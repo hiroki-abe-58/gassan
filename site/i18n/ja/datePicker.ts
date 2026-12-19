@@ -10,6 +10,7 @@ export default {
       timePicker: '時刻',
       time12: '12 時間制',
       businessHours: '10:00〜18:00、15 分刻み',
+      dateTimePicker: '日時',
       colorPicker: '色',
       date: '日付（ネイティブ）',
       time: '時刻（ネイティブ）',
@@ -67,6 +68,17 @@ export default {
       { key: 'Esc', action: '決めずに閉じ、ボタンへ戻る（モーダルは閉じない）' },
     ],
   },
+  dateTime: {
+    title: '日時',
+    intro: 'DateTimePicker は、日付の欄と時刻の欄を並べて 1 つの値にする。予定の開始や締め切りのように、日と時刻を一緒に決めるときに使う。',
+    body: [
+      '値はネイティブの `type="datetime-local"` と同じ `YYYY-MM-DDTHH:mm` で、時間帯は持たない。どの土地の時計かは、利用側が決めて保存する。',
+      '日付と時刻がそろったときに `onValueChange` を呼ぶ。片方だけでは値にしない。`defaultTime` を渡すと、日付を選んだだけでその時刻が入る。',
+      '`min` / `max` は日時で渡す。日付の欄にはその日を、時刻の欄には端の日を選んでいる間だけその時刻を当てる。日付を変えて時刻が外に出たら、端の日時へ寄せる。',
+    ],
+    exampleTitle: '予定の開始と終了',
+    exampleDescription: '終了は開始より前を選べない。終了の日付を選ぶと、開始と同じ時刻が入る。',
+  },
   color: {
     title: '色',
     intro: 'ColorPicker は、彩度と明るさの面・色相の帯・16 進数の欄で色を選ぶ。ポップアップはテーマの色で描き、色は動かすたびに変わる。よく使う色を渡すと、押すだけで選べる見本を並べる。',
@@ -123,6 +135,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: '日付・時刻・色が満たす仕様',

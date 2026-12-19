@@ -41,6 +41,8 @@ import footerButtons from './footerButtons';
 import gateCustom from './gateCustom';
 import imperativeConfirm from './imperativeConfirm';
 import japaneseAddress from './japaneseAddress';
+import dateTimeEvent from './dateTimeEvent';
+import inlineEditProject from './inlineEditProject';
 import japaneseBank from './japaneseBank';
 import japaneseBirthDate from './japaneseBirthDate';
 import japaneseEmail from './japaneseEmail';
@@ -54,7 +56,9 @@ import kindForm from './kindForm';
 import kindView from './kindView';
 import lineBreakModal from './lineBreakModal';
 import memberTable from './memberTable';
+import multiSelectTeam from './multiSelectTeam';
 import notifyBell from './notifyBell';
+import paymentCardForm from './paymentCardForm';
 import playground from './playground';
 import projectSettings from './projectSettings';
 import providerEnglish from './providerEnglish';
@@ -128,6 +132,8 @@ export default {
   footerButtons,
   gateCustom,
   imperativeConfirm,
+  dateTimeEvent,
+  inlineEditProject,
   japaneseAddress,
   japaneseBank,
   japaneseBirthDate,
@@ -142,7 +148,9 @@ export default {
   kindView,
   lineBreakModal,
   memberTable,
+  multiSelectTeam,
   notifyBell,
+  paymentCardForm,
   playground,
   projectSettings,
   providerEnglish,

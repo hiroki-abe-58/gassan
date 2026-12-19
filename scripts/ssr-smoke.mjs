@@ -114,6 +114,16 @@ import {
   ImportPage,
   parseCsv,
   toCsv,
+  ModalMultiSelect,
+  ModalDateTimePicker,
+  InlineEdit,
+  PaymentCardFields,
+  cardBrand,
+  cardCodeLength,
+  formatCardNumber,
+  isCardNumber,
+  formatCardExpiry,
+  isCardExpiry,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1248,6 +1258,79 @@ for (const [label, passed] of [
   [
     'toCsv and parseCsv round-trip quoted fields and neutralise formulas without the DOM',
     csvText === '\ufeff会社名,メモ\r\n"高橋, 工業",\'=1+1' && JSON.stringify(parseCsv(csvText)) === JSON.stringify([['会社名', 'メモ'], ['高橋, 工業', "'=1+1"]]),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 入力部品②（I-38〜I-41）。一覧もカレンダーも閉じたまま描き、選んだ値は隠した欄で送れる。読み上げの領域は空で置いておく。
+// その場の編集は表示のボタンで描く。カードの番号と有効期限の関数は DOM を使わないので、サーバーの検査にもそのまま使える。
+const multiSelectHtml = render(
+  h(ModalMultiSelect, {
+    'aria-label': '担当',
+    name: 'owners',
+    defaultValue: ['suzuki', 'sato'],
+    options: [
+      { value: 'sato', label: '佐藤 美咲' },
+      { value: 'suzuki', label: '鈴木 大輔' },
+    ],
+  }),
+);
+const dateTimeHtml = render(h(ModalDateTimePicker, { 'aria-label': '開始', name: 'start', defaultValue: '2026-10-18T19:30' }));
+const inlineEditHtml = render(h(InlineEdit, { label: 'プロジェクト名', defaultValue: '四半期の計画', onSave: noop }));
+const inlineReadOnlyHtml = render(h(InlineEdit, { label: 'メモ', readOnly: true }));
+const paymentHtml = render(h(PaymentCardFields, { label: 'カード情報', name: 'card', required: true, defaultValue: { number: '378282246310005', expiry: '08/29', code: '', name: '' } }));
+for (const [label, passed] of [
+  [
+    'MultiSelect renders the chosen values as tags in the chosen order, one hidden input each, a closed combobox and an empty status on the server',
+    /class="g-input g-tags g-multi"/.test(multiSelectHtml) &&
+      textOf(multiSelectHtml) === '鈴木 大輔佐藤 美咲' &&
+      /role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="担当"/.test(multiSelectHtml) &&
+      /<input type="hidden" name="owners" value="suzuki"\/><input type="hidden" name="owners" value="sato"\/>/.test(multiSelectHtml) &&
+      /aria-label="鈴木 大輔 を取り除く"/.test(multiSelectHtml) &&
+      !/role="listbox"/.test(multiSelectHtml) &&
+      /<span class="g-sr-only" role="status"><\/span>/.test(multiSelectHtml),
+  ],
+  [
+    'DateTimePicker renders a named group with the date and the time and submits one combined value on the server',
+    /<div class="g-datetime" role="group" aria-label="開始">/.test(dateTimeHtml) &&
+      textOf(dateTimeHtml) === '2026年10月18日(日)19:30' &&
+      /aria-label="時刻"/.test(dateTimeHtml) &&
+      /<input type="hidden" name="start" value="2026-10-18T19:30"\/>/.test(dateTimeHtml) &&
+      !/<dialog[^>]*\sopen/.test(dateTimeHtml),
+  ],
+  [
+    'InlineEdit renders the value as a button named with the label and the value, and a read-only one as plain text on the server',
+    /<button type="button" class="g-inline-edit-view" aria-label="プロジェクト名「四半期の計画」を編集">/.test(inlineEditHtml) &&
+      !/<input|<textarea/.test(inlineEditHtml) &&
+      textOf(inlineEditHtml) === '四半期の計画' &&
+      /<span class="g-inline-edit-static"><span class="g-inline-edit-text" data-placeholder="">/.test(inlineReadOnlyHtml) &&
+      textOf(inlineReadOnlyHtml) === '未設定' &&
+      !/<button/.test(inlineReadOnlyHtml),
+  ],
+  [
+    'PaymentCardFields renders the grouped number, the autocomplete tokens, the brand as the description and the code length of the brand on the server',
+    /<fieldset class="g-field g-fieldset g-payment">/.test(paymentHtml) &&
+      /autoComplete="cc-number" class="g-bare" name="card\.number" value="3782 822463 10005"/.test(paymentHtml) &&
+      /autoComplete="cc-exp"[^>]*name="card\.expiry" value="08\/29"/.test(paymentHtml) &&
+      /autoComplete="cc-csc"/.test(paymentHtml) &&
+      /autoComplete="cc-name"/.test(paymentHtml) &&
+      (paymentHtml.match(/inputMode="numeric"/g) ?? []).length === 3 &&
+      textOf(paymentHtml).includes('American Express のカード') &&
+      textOf(paymentHtml).includes('カードの表面にある 4 桁の数字') &&
+      /<span class="g-sr-only" role="status">American Express のカード<\/span>/.test(paymentHtml),
+  ],
+  [
+    'The card helpers format, recognise and validate numbers and expiry dates without the DOM',
+    formatCardNumber('４２４２-4242 4242 4242') === '4242 4242 4242 4242' &&
+      cardBrand('4242') === 'visa' &&
+      cardCodeLength('amex') === 4 &&
+      isCardNumber('4242424242424242') &&
+      !isCardNumber('4242424242424241') &&
+      formatCardExpiry('829') === '08/29' &&
+      isCardExpiry('08/29', new Date('2026-10-18T00:00:00Z')) &&
+      !isCardExpiry('08/26', new Date('2026-10-18T00:00:00Z')),
   ],
 ]) {
   if (passed) ok(label);

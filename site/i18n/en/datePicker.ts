@@ -12,6 +12,7 @@ export default {
       timePicker: 'Time',
       time12: '12-hour clock',
       businessHours: '10:00–18:00, every 15 minutes',
+      dateTimePicker: 'Date and time',
       colorPicker: 'Color',
       date: 'Date (native)',
       time: 'Time (native)',
@@ -69,6 +70,17 @@ export default {
       { key: 'Esc', action: 'Closes without selecting and returns to the button (the modal stays open)' },
     ],
   },
+  dateTime: {
+    title: 'Date and time',
+    intro: 'DateTimePicker puts a date field and a time field side by side and combines them into one value. Use it when the day and the time are decided together, as with the start of an event or a deadline.',
+    body: [
+      'The value is `YYYY-MM-DDTHH:mm`, the same as the native `type="datetime-local"`, and carries no time zone. Your app decides which place’s local time it is, and stores that.',
+      '`onValueChange` is called once both the date and the time are set. One of them alone does not make a value. Pass `defaultTime`, and just choosing a date fills in that time.',
+      'Pass `min` / `max` as a date and time. The date part limits the date field, and the time part limits the time field only while the boundary day is selected. If changing the date puts the time out of range, the value snaps to the boundary date and time.',
+    ],
+    exampleTitle: 'Start and end of an event',
+    exampleDescription: 'The end cannot be earlier than the start. Choose the end date, and the same time as the start is filled in.',
+  },
   color: {
     title: 'Color',
     intro: 'ColorPicker lets you choose a color with a saturation and brightness area, a hue strip and a hex code field. The popup is drawn in the theme’s colors, and the color updates live as you move the controls. Pass the colors you use often, and it lines them up as swatches that can be picked with a single press.',
@@ -125,6 +137,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: 'Specification items date, time and color inputs satisfy',

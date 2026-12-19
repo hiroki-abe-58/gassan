@@ -12,6 +12,7 @@ export default {
       timePicker: '时间',
       time12: '12 小时制',
       businessHours: '10:00〜18:00，间隔 15 分钟',
+      dateTimePicker: '日期时间',
       colorPicker: '颜色',
       date: '日期（原生）',
       time: '时间（原生）',
@@ -69,6 +70,17 @@ export default {
       { key: 'Esc', action: '不确定直接关闭，回到按钮（模态框不关闭）' },
     ],
   },
+  dateTime: {
+    title: '日期时间',
+    intro: 'DateTimePicker 把日期和时间两个输入项排在一起，合成一个值。像日程的开始时间或截止时间这样，需要同时确定日期和时间时使用。',
+    body: [
+      '值与原生的 `type="datetime-local"` 一样，是 `YYYY-MM-DDTHH:mm`，不带时区。是哪个地方的时间，由使用方决定并保存。',
+      '日期和时间都选好时调用 `onValueChange`。只有其中一个时不构成值。传入 `defaultTime` 后，只要选了日期就会填入该时间。',
+      '`min` / `max` 以日期时间传入。日期的输入项按其中的日期限制；时间的输入项只在选中端点那一天时，按其中的时间限制。改了日期后时间如果超出范围，就调整为端点的日期时间。',
+    ],
+    exampleTitle: '日程的开始与结束',
+    exampleDescription: '结束不能选择早于开始的时间。选择结束的日期后，会填入与开始相同的时间。',
+  },
   color: {
     title: '颜色',
     intro: 'ColorPicker 用饱和度和亮度的面板、色相条和十六进制输入框来选择颜色。弹出层用主题的颜色绘制，每次移动，颜色都会随之改变。传入常用颜色后，会排出一按就能选中的色块。',
@@ -125,6 +137,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: '日期、时间与颜色满足的规范',

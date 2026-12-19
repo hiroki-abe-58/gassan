@@ -41,6 +41,8 @@ export default {
     datePicker: 'Date, time and color',
     fileDrop: 'Files',
     japaneseInput: 'Japanese inputs',
+    inlineEdit: 'Inline editing',
+    paymentCard: 'Card details',
     media: 'Media and Gallery',
     chart: 'Modal.Chart',
     sheet: 'Sheets and Handle',

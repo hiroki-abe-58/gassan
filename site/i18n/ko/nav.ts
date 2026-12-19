@@ -41,6 +41,8 @@ export default {
     datePicker: '날짜·시간·색',
     fileDrop: '파일',
     japaneseInput: '일본 폼 입력',
+    inlineEdit: '인라인 편집',
+    paymentCard: '카드 정보',
     media: 'Media와 Gallery',
     chart: 'Modal.Chart',
     sheet: '시트와 Handle',

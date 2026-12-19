@@ -10,6 +10,7 @@ import { ModalChart } from './chart';
 import { ModalCheckbox, ModalCheckboxGroup, ModalRadioGroup, ModalRating, ModalSegmented } from './choices';
 import { ModalCalendar, ModalDateRangePicker, ModalRangeCalendar } from './calendar';
 import { ModalDatePicker } from './date-picker';
+import { ModalDateTimePicker } from './date-time-picker';
 import { ModalAlert, ModalChips, ModalField, ModalFieldset, ModalSwitch, ModalTable } from './fields';
 import { ModalFileDrop } from './file-drop';
 import {
@@ -23,7 +24,7 @@ import {
 import { ModalPasswordStrength } from './password-strength';
 import { ModalNativeSelect } from './native-select';
 import { ModalEmailInput } from './email-input';
-import { ModalCombobox, ModalSelect } from './select';
+import { ModalCombobox, ModalMultiSelect, ModalSelect } from './select';
 import { ModalRangeSlider, ModalSlider } from './slider';
 import { ModalTagInput } from './tag-input';
 import { ModalTimePicker } from './time-picker';
@@ -62,8 +63,9 @@ export {
 } from './inputs';
 export { ModalCheckbox, ModalCheckboxGroup, ModalRadioGroup, ModalSegmented, ModalRating } from './choices';
 export { ModalSlider, ModalRangeSlider } from './slider';
-export { ModalSelect, ModalCombobox } from './select';
+export { ModalSelect, ModalCombobox, ModalMultiSelect } from './select';
 export { ModalDatePicker } from './date-picker';
+export { ModalDateTimePicker } from './date-time-picker';
 export { ModalCalendar, ModalRangeCalendar, ModalDateRangePicker, commonDateRanges } from './calendar';
 export { ModalTimePicker } from './time-picker';
 export { ModalColorPicker } from './color-picker';
@@ -79,6 +81,10 @@ export { NameFields } from './name-fields';
 export { AddressFields } from './address-fields';
 export { BirthDateInput } from './birth-date-input';
 export { BankAccountFields } from './bank-account-fields';
+// その場の編集（I-40）と、支払いのカードの欄（I-41）。カードの番号と有効期限の関数は、単体でも使える。
+export { InlineEdit } from './inline-edit';
+export { PaymentCardFields } from './payment-card-fields';
+export { cardBrand, cardCodeLength, formatCardNumber, isCardNumber, formatCardExpiry, isCardExpiry, CARD_BRAND_NAMES } from './payment';
 export {
   toHalfWidth,
   toFullWidth,
@@ -241,8 +247,9 @@ export {
   ModalRating as Rating,
 } from './choices';
 export { ModalSlider as Slider, ModalRangeSlider as RangeSlider } from './slider';
-export { ModalSelect as Select, ModalCombobox as Combobox } from './select';
+export { ModalSelect as Select, ModalCombobox as Combobox, ModalMultiSelect as MultiSelect } from './select';
 export { ModalDatePicker as DatePicker } from './date-picker';
+export { ModalDateTimePicker as DateTimePicker } from './date-time-picker';
 export { ModalCalendar as Calendar, ModalRangeCalendar as RangeCalendar, ModalDateRangePicker as DateRangePicker } from './calendar';
 export { ModalTimePicker as TimePicker } from './time-picker';
 export { ModalColorPicker as ColorPicker } from './color-picker';
@@ -323,8 +330,9 @@ export type {
   ModalRatingProps,
 } from './choices';
 export type { ModalSliderProps, ModalRangeSliderProps } from './slider';
-export type { SelectOption, ModalSelectProps, ModalComboboxProps } from './select';
+export type { SelectOption, ModalSelectProps, ModalComboboxProps, ModalMultiSelectProps } from './select';
 export type { ModalDatePickerProps, CalendarOptions } from './date-picker';
+export type { ModalDateTimePickerProps } from './date-time-picker';
 export type { ModalCalendarProps, ModalRangeCalendarProps, ModalDateRangePickerProps, DateRangePreset } from './calendar';
 export type { ModalTimePickerProps } from './time-picker';
 export type { ModalColorPickerProps, ColorSwatch } from './color-picker';
@@ -336,6 +344,9 @@ export type { NameFieldsProps, PersonName } from './name-fields';
 export type { AddressFieldsProps, JapaneseAddress, PostalAddress } from './address-fields';
 export type { BirthDateInputProps } from './birth-date-input';
 export type { BankAccountFieldsProps, BankAccount, BankAccountType } from './bank-account-fields';
+export type { InlineEditProps } from './inline-edit';
+export type { PaymentCardFieldsProps, PaymentCard } from './payment-card-fields';
+export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {
   ToastAction,
@@ -611,7 +622,9 @@ export const Modal = {
   RangeSlider: ModalRangeSlider,
   Select: ModalSelect,
   Combobox: ModalCombobox,
+  MultiSelect: ModalMultiSelect,
   DatePicker: ModalDatePicker,
+  DateTimePicker: ModalDateTimePicker,
   DateRangePicker: ModalDateRangePicker,
   Calendar: ModalCalendar,
   RangeCalendar: ModalRangeCalendar,

@@ -1583,7 +1583,7 @@
     transition: rotate var(--g-dur-fast) var(--g-ease-move);
   }
   .g-select:not(.g-date, .g-time-picker) > [aria-expanded="true"] > .g-select-icon,
-  .g-combobox:has(> [aria-expanded="true"]) > .g-input-action > svg { rotate: 180deg; }
+  :is(.g-combobox, .g-multi):has(> [aria-expanded="true"]) > .g-input-action > svg { rotate: 180deg; }
 
   /* --- 6.4 popup / listbox -------------------------------------------------
    * top layer に出す（C-12 / I-02）。位置と、入る高さ（--g-popup-room）は JS が測って入れる。 */
@@ -4645,6 +4645,59 @@
     .g-files-tile[data-selected] { border-color: Highlight; outline: 1px solid Highlight; }
     .g-files-drop { border-color: Highlight; }
   }
+
+  /* --- 9.40 multi select（I-38） ------------------------------------------------------------------
+   * タグの入力（9.20）の枠に、候補を開く印を足す。印は枠の端に置いたままにして、タグが何行に折り返しても
+   * 動かさない（並びの中に置くと、最後の行に 1 つだけ落ちる）。 */
+  .g-multi { position: relative; padding-inline-end: 44px; }
+  .g-multi > .g-input-action { position: absolute; inset-block-start: 3px; inset-inline-end: 4px; }
+
+  /* --- 9.41 date-time（I-39） ---------------------------------------------------------------------
+   * 日付の欄と時刻の欄を並べる。狭い器では 2 段に折り返す。 */
+  .g-datetime { display: flex; flex-wrap: wrap; gap: 8px; min-inline-size: 0; }
+  .g-datetime-date { flex: 3 1 11rem; min-inline-size: 0; }
+  .g-datetime-time { flex: 2 1 7rem; min-inline-size: 0; }
+
+  /* --- 9.42 inline edit（I-40） -------------------------------------------------------------------
+   * 表示は、文と鉛筆の印を並べたボタン。まわりの文字の大きさと太さをそのまま使う（見出しの中にも置ける）。
+   * 触れると地の色を敷いて、押せることを伝える。編集の間は、欄と「保存」「キャンセル」を 1 行に並べる。 */
+  .g-inline-edit { display: grid; gap: 4px; min-inline-size: 0; }
+  /* 表示の箱は、欄と同じ高さ・同じ文字の位置にする（欄の枠 1px + 余白 4px + 8px）。編集に入っても、文字もまわりも動かない。
+   * 読むだけの値も同じ箱に入れて、編集できる値と左をそろえる */
+  :is(.g-inline-edit-view, .g-inline-edit-static) {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: 8px;
+    max-inline-size: 100%;
+    min-block-size: var(--g-tap);
+    padding: 4px 13px;
+  }
+  .g-inline-edit-view {
+    border: 0;
+    border-radius: var(--g-radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .g-inline-edit-view:hover { background: var(--g-hover); }
+  .g-inline-edit-view:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-inline-edit-view > svg { flex: none; inline-size: 16px; block-size: 16px; color: var(--g-fg-muted); }
+  /* 何行もの値は、改行をそのまま見せる。長い語は器の中で折る（.g-phrase と同じ break-word。英語などには器が付かない） */
+  .g-inline-edit-text { min-inline-size: 0; overflow-wrap: break-word; white-space: pre-wrap; }
+  .g-inline-edit-text[data-placeholder] { color: var(--g-fg-muted); }
+  .g-inline-edit-row { display: flex; align-items: flex-start; gap: 6px; }
+  .g-inline-edit-row > :first-child { flex: 1; min-inline-size: 0; }
+  .g-inline-edit-actions { display: flex; flex: none; align-items: center; min-block-size: var(--g-tap); }
+
+  /* --- 9.43 payment card（I-41） ------------------------------------------------------------------
+   * 番号・（有効期限とセキュリティコードを 2 列）・名義を積む。
+   * 2 列は、見出しの「セキュリティコード」が 1 行に収まる幅（8.5rem）を割ったら 1 列に戻す（320px で見出しがはみ出た）。 */
+  .g-payment { row-gap: 14px; }
+  .g-payment > legend { margin-block-end: -8px; }
+  .g-payment-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); align-items: start; gap: 14px 12px; }
 }
 
 /* ===========================================================================

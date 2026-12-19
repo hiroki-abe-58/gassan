@@ -40,6 +40,8 @@ export default {
     datePicker: '日付・時刻・色',
     fileDrop: 'ファイル',
     japaneseInput: '日本の入力',
+    inlineEdit: 'その場の編集',
+    paymentCard: 'カード情報',
     media: 'Media と Gallery',
     chart: 'Modal.Chart',
     sheet: 'シートと Handle',

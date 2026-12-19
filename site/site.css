@@ -909,6 +909,24 @@
   color: var(--s-ink-2);
   font-size: 0.9375rem;
 }
+/* その場の編集の見本。見出しの中に置いた名前と、名前と値の並び */
+.s-inline-title {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+.s-inline-meta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0;
+}
+.s-inline-meta > dt { color: var(--s-ink-2); font-size: 0.9375rem; }
+.s-inline-meta > dd { margin: 0; }
+/* カードの欄の見本。ボタンは欄の幅に広げず、左に置く */
+.s-payment-demo { max-inline-size: 26rem; }
+.s-payment-demo > .g-btn { justify-self: start; }
 /* 日本の入力の見本。欄は器の幅に合わせて 1〜3 列、受け取った値は折り返して全部見せる */
 .s-jp-grid {
   display: grid;

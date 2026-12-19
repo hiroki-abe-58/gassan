@@ -309,6 +309,8 @@ const EXTRA_INTERFACES = new Set([
   'PostalAddress',
   'PersonName',
   'BankAccount',
+  // 支払いのカード（I-41）。
+  'PaymentCard',
   // ログインと登録の形（P-21〜P-30）と業種ごとの登録（P-31・I-32〜I-37）。
   'RegistrationStep',
   'RememberedAccount',

@@ -12,6 +12,7 @@ export default {
       timePicker: '시간',
       time12: '12시간제',
       businessHours: '10:00~18:00, 15분 간격',
+      dateTimePicker: '날짜와 시간',
       colorPicker: '색',
       date: '날짜(네이티브)',
       time: '시간(네이티브)',
@@ -69,6 +70,17 @@ export default {
       { key: 'Esc', action: '확정하지 않고 닫은 뒤 버튼으로 돌아간다(모달은 닫지 않는다)' },
     ],
   },
+  dateTime: {
+    title: '날짜와 시간',
+    intro: 'DateTimePicker는 날짜 입력란과 시간 입력란을 나란히 놓아 하나의 값으로 만든다. 일정의 시작이나 마감처럼, 날짜와 시간을 함께 정할 때 쓴다.',
+    body: [
+      '값은 네이티브 `type="datetime-local"`과 같은 `YYYY-MM-DDTHH:mm`이며, 시간대는 갖지 않는다. 어느 지역의 시간인지는 사용하는 쪽에서 정해 저장한다.',
+      '날짜와 시간이 모두 갖춰졌을 때 `onValueChange`를 호출한다. 한쪽만으로는 값으로 삼지 않는다. `defaultTime`을 넘기면 날짜를 고르기만 해도 그 시간이 들어간다.',
+      '`min` / `max`는 날짜와 시간으로 넘긴다. 날짜 입력란에는 그 날짜를, 시간 입력란에는 범위 끝의 날짜를 고른 동안에만 그 시간을 적용한다. 날짜를 바꿔 시간이 범위 밖으로 나가면, 범위 끝의 날짜와 시간으로 맞춘다.',
+    ],
+    exampleTitle: '일정의 시작과 종료',
+    exampleDescription: '종료는 시작 이전을 고를 수 없다. 종료 날짜를 고르면 시작과 같은 시간이 들어간다.',
+  },
   color: {
     title: '색',
     intro: 'ColorPicker는 채도·밝기 영역, 색상 띠, 16진수 입력란으로 색을 고른다. 팝업은 테마의 색으로 그리고, 색은 움직일 때마다 바뀐다. 자주 쓰는 색을 넘기면, 누르기만 하면 고를 수 있는 견본을 늘어놓는다.',
@@ -125,6 +137,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: '날짜·시간·색이 충족하는 명세',

@@ -366,6 +366,22 @@ export interface GassanLabels {
   /** やめる・やり直すボタンの名前。 */
   uploadCancel: (name: string) => string;
   uploadRetry: (name: string) => string;
+  /** 日時の欄の、時刻の側の名前。I-39。 */
+  time: string;
+  /** その場の編集。表示のボタンの名前（「タイトル「四半期の計画」を編集」）・保存・空のときの文・保存に失敗したときの文。I-40。 */
+  editValue: (label: string, value: string) => string;
+  save: string;
+  notSet: string;
+  saveFailed: string;
+  /** カードの欄の名前と説明。セキュリティコードの説明は桁数（3 か 4）で言い分ける。I-41。 */
+  cardNumber: string;
+  cardExpiry: string;
+  cardExpiryPlaceholder: string;
+  cardCode: string;
+  cardCodeHelp: (digits: number) => string;
+  cardName: string;
+  /** 番号から見分けたブランドの読み上げ（「Visa のカード」）。 */
+  cardBrand: (name: string) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -610,6 +626,18 @@ export const japaneseLabels: GassanLabels = {
   uploadStatus: (status) => ({ queued: '待機中', uploading: 'アップロード中', done: '完了', error: '失敗' })[status],
   uploadCancel: (name) => `${name} のアップロードをやめる`,
   uploadRetry: (name) => `${name} をもう一度アップロード`,
+  time: '時刻',
+  editValue: (label, value) => `${label}「${value}」を編集`,
+  save: '保存',
+  notSet: '未設定',
+  saveFailed: '保存できませんでした',
+  cardNumber: 'カード番号',
+  cardExpiry: '有効期限',
+  cardExpiryPlaceholder: '月/年',
+  cardCode: 'セキュリティコード',
+  cardCodeHelp: (digits) => (digits === 4 ? 'カードの表面にある 4 桁の数字' : 'カードの裏面にある 3 桁の数字'),
+  cardName: 'カードの名義',
+  cardBrand: (name) => `${name} のカード`,
 };
 
 export const englishLabels: GassanLabels = {
@@ -858,6 +886,18 @@ export const englishLabels: GassanLabels = {
   uploadStatus: (status) => ({ queued: 'Waiting', uploading: 'Uploading', done: 'Done', error: 'Failed' })[status],
   uploadCancel: (name) => `Cancel upload of ${name}`,
   uploadRetry: (name) => `Retry upload of ${name}`,
+  time: 'Time',
+  editValue: (label, value) => `Edit ${label}: ${value}`,
+  save: 'Save',
+  notSet: 'Not set',
+  saveFailed: "Couldn't save",
+  cardNumber: 'Card number',
+  cardExpiry: 'Expiry date',
+  cardExpiryPlaceholder: 'MM/YY',
+  cardCode: 'Security code',
+  cardCodeHelp: (digits) => (digits === 4 ? 'The 4 digits on the front of the card' : 'The 3 digits on the back of the card'),
+  cardName: 'Name on card',
+  cardBrand: (name) => `${name} card`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

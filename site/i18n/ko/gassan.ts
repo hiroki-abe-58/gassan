@@ -268,6 +268,18 @@ const labels: GassanLabels = {
   uploadStatus: (status) => ({ queued: '대기 중', uploading: '업로드 중', done: '완료', error: '실패' })[status],
   uploadCancel: (name) => `${name} 업로드 취소`,
   uploadRetry: (name) => `${name} 다시 업로드`,
+  time: '시간',
+  editValue: (label, value) => `${label} "${value}" 편집`,
+  save: '저장',
+  notSet: '설정 안 됨',
+  saveFailed: '저장하지 못했습니다',
+  cardNumber: '카드 번호',
+  cardExpiry: '유효 기간',
+  cardExpiryPlaceholder: 'MM/YY',
+  cardCode: '보안 코드',
+  cardCodeHelp: (digits) => (digits === 4 ? '카드 앞면에 있는 4자리 숫자' : '카드 뒷면에 있는 3자리 숫자'),
+  cardName: '카드 명의',
+  cardBrand: (name) => `${name} 카드`,
 };
 
 export default labels;

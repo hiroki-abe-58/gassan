@@ -140,10 +140,20 @@ import { gzipSync } from 'node:zlib';
  * 項目の Menu を含む）、UploadList 13,808 B、FileManagerPage 38,111 B（名前を聞く窓と確かめる窓を含む）、ImportPage 27,574 B。
  * CSV の読み書きだけの束は parseCsv 7,426 B・toCsv 7,277 B・readCsvFile 7,683 B で、どの束にも載る土台（約 7.1 KB）を除くと
  * 0.2〜0.6 KB。styles.css の残りは約 730 B なので、次に部品を足すときは引き上げる。
+ *
+ * 2026-12-20、JS を 246 → 250 KB に引き上げた。入力部品の 2 段目（I-38〜I-41。いくつも選べるセレクト・日時の欄・その場の編集・
+ * 支払いのカードの欄と、番号・有効期限の関数）と、その日本語・英語の文言を足したため（JS 約 4 KB・styles.css 約 0.3 KB）。
+ * いくつも選べるセレクトは一覧（Listbox）をセレクト・コンボボックスと、日時の欄はカレンダーと時刻の列を I-16・I-20 と共有にした。
+ * MultiSelect と DateTimePicker は入力部品なので Modal 名前空間に入る（2026-10-18 の判断）。そのぶん、minify した束で Modal だけが
+ * 44,751 → 45,934 B に増える。ほかの束に載るのは文言 12 個だけ（Button だけ 11,573 → 11,749 B）。新しい部品だけの束は
+ * ModalMultiSelect 17,989 B（ModalCombobox だけは 17,739 B）、ModalDateTimePicker 18,282 B（ModalDatePicker だけは 15,635 B）、
+ * InlineEdit 14,452 B、PaymentCardFields 13,894 B。カードの関数だけの束は cardBrand 7,670 B・formatCardNumber 7,775 B・
+ * isCardNumber 7,779 B・formatCardExpiry 7,503 B・isCardExpiry 7,363 B で、どの束にも載る土台（約 7.1 KB）を除くと 0.3〜0.7 KB。
+ * styles.css は 33 KB のまま（残りは約 450 B。次に部品を足すときは引き上げる）。
  */
 const BUDGETS = {
-  'dist/index.js': 246 * 1024,
-  'dist/index.cjs': 246 * 1024,
+  'dist/index.js': 250 * 1024,
+  'dist/index.cjs': 250 * 1024,
   'dist/styles.css': 33 * 1024,
   'dist/templates.css': 10 * 1024,
 };
@@ -466,6 +476,19 @@ const REQUIRED_EXPORTS = [
   'readCsvFile',
   'FileManagerPage',
   'ImportPage',
+  'ModalMultiSelect',
+  'MultiSelect',
+  'ModalDateTimePicker',
+  'DateTimePicker',
+  'InlineEdit',
+  'PaymentCardFields',
+  'cardBrand',
+  'cardCodeLength',
+  'formatCardNumber',
+  'isCardNumber',
+  'formatCardExpiry',
+  'isCardExpiry',
+  'CARD_BRAND_NAMES',
 ];
 
 let failed = false;

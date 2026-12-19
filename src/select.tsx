@@ -10,7 +10,7 @@ import {
 
 import type { ControlAria } from './fields';
 import { useControllable } from './internal/controllable';
-import { isComposing, warnDuplicateKeys } from './internal/dom';
+import { focusInputOnFrame, isComposing, warnDuplicateKeys } from './internal/dom';
 import { Icon } from './internal/icons';
 import { firstEnabled, navigate } from './internal/listbox';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
@@ -46,7 +46,10 @@ interface ListboxProps {
   labelledBy: string | undefined;
   options: readonly SelectOption[];
   active: number;
-  selected: string | null;
+  /** その value を選んでいるか。 */
+  isSelected: (value: string) => boolean;
+  /** いくつも選べる一覧（aria-multiselectable）。 */
+  multiple?: boolean;
   anchorRef: RefObject<HTMLElement | null>;
   onActive: (index: number) => void;
   onPick: (index: number) => void;
@@ -54,13 +57,13 @@ interface ListboxProps {
 }
 
 /**
- * 候補の一覧。I-02 / I-11 / I-12。
+ * 候補の一覧。I-02 / I-11 / I-12 / I-38。
  *
  * フォーカスは起点（ボタンや入力欄）に置いたまま、aria-activedescendant で
  * 「いまどれを指しているか」だけを伝える。押下で起点からフォーカスを奪わないよう、
  * mousedown の既定動作を止める。
  */
-function Listbox({ open, id, labelledBy, options, active, selected, anchorRef, onActive, onPick, onDismiss }: ListboxProps): ReactNode {
+function Listbox({ open, id, labelledBy, options, active, isSelected, multiple, anchorRef, onActive, onPick, onDismiss }: ListboxProps): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
   const listRef = useRef<HTMLUListElement>(null);
@@ -71,14 +74,14 @@ function Listbox({ open, id, labelledBy, options, active, selected, anchorRef, o
 
   return (
     <Popup open={open} anchorRef={anchorRef} onDismiss={onDismiss} scrollbars onMouseDown={(event) => event.preventDefault()}>
-      <ul ref={listRef} className="g-listbox" role="listbox" id={id} aria-labelledby={labelledBy}>
+      <ul ref={listRef} className="g-listbox" role="listbox" id={id} aria-labelledby={labelledBy} aria-multiselectable={multiple ? true : undefined}>
         {options.map((option, index) => (
           <li
             key={option.value}
             id={`${id}-${String(index)}`}
             className="g-option"
             role="option"
-            aria-selected={option.value === selected}
+            aria-selected={isSelected(option.value)}
             aria-disabled={option.disabled ? true : undefined}
             data-active={index === active ? '' : undefined}
             onPointerMove={() => {
@@ -248,7 +251,7 @@ export function ModalSelect({
         labelledBy={ariaLabelledBy ?? id}
         options={options}
         active={active}
-        selected={selected}
+        isSelected={(candidate) => candidate === selected}
         anchorRef={anchorRef}
         onActive={setActive}
         onPick={(index) => {
@@ -429,13 +432,226 @@ export function ModalCombobox({
         labelledBy={ariaLabelledBy ?? id}
         options={shown}
         active={active}
-        selected={selected}
+        isSelected={(candidate) => candidate === selected}
         anchorRef={anchorRef}
         onActive={setActive}
         onPick={(index) => choose(shown[index])}
         onDismiss={() => setOpen(false)}
       />
       {name ? <input type="hidden" name={name} value={selected ?? ''} /> : null}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* MultiSelect                                                                */
+/* -------------------------------------------------------------------------- */
+
+export interface ModalMultiSelectProps extends ControlAria, DataAttributes {
+  options: readonly SelectOption[];
+  /** 選んでいる value（選んだ順）。渡すと制御になる。 */
+  value?: readonly string[];
+  defaultValue?: readonly string[];
+  onValueChange?: (value: string[]) => void;
+  /** 何も選んでいないときの表示。 */
+  placeholder?: string;
+  disabled?: boolean;
+  /** 渡すと、選んだ value ごとに hidden input を置き、ネイティブの form 送信に値を載せる。 */
+  name?: string;
+  className?: string;
+}
+
+const NO_VALUES: readonly string[] = [];
+
+/**
+ * いくつも選べるセレクト。I-38。
+ *
+ * 選んだものを入力欄の中にタグで並べ、打って候補を絞る（WAI-ARIA APG の combobox と、いくつも選べる listbox）。
+ * 欄を押すか ↑↓ で候補を開く。候補を決めても一覧は開いたままで、続けて選べる。もう一度決めると外れる。フォーカスは入力欄に置いたまま、
+ * ↑↓ で指し、Enter で決め、Esc で閉じる。何も打っていないときの Backspace は、最後に選んだものを外す。
+ * タグの × は名前に選択肢の名前を持ち、選んだ・外したは role="status" で伝える。
+ * 一覧にない文字列は値にしない（打ちかけの文字は、離れたときに消す）。IME の変換中の Enter は確定に使わせる。
+ */
+export function ModalMultiSelect({
+  options,
+  value,
+  defaultValue = NO_VALUES,
+  onValueChange,
+  placeholder,
+  disabled = false,
+  name,
+  id,
+  className,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  'aria-describedby': ariaDescribedBy,
+  'aria-invalid': ariaInvalid,
+  'aria-required': ariaRequired,
+  ...rest
+}: ModalMultiSelectProps): ReactNode {
+  const labels = useLabels();
+  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, onValueChange ? (next) => onValueChange([...next]) : undefined);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [announcement, setAnnouncement] = useState('');
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listId = `${useId()}-listbox`;
+  useWarnDuplicates('Modal.MultiSelect', options);
+
+  const shown = filterOptions(options, query);
+  const labelOf = (candidate: string): string => options.find((option) => option.value === candidate)?.label ?? candidate;
+
+  const remove = (candidate: string): void => {
+    setSelected(selected.filter((item) => item !== candidate));
+    setAnnouncement(labels.tagRemoved(labelOf(candidate)));
+  };
+
+  /** 候補を決める。選んでいれば外し、選んでいなければ足す。一覧は開いたままにする。 */
+  const toggle = (option: SelectOption | undefined): void => {
+    if (!option || option.disabled) return;
+    if (selected.includes(option.value)) remove(option.value);
+    else {
+      setSelected([...selected, option.value]);
+      setAnnouncement(labels.tagAdded(option.label));
+    }
+    // 打って絞っていたら、次を探せるように欄を空に戻す。指す位置は、同じ候補に合わせ直す
+    if (query !== '') {
+      setQuery('');
+      setActive(options.indexOf(option));
+    }
+  };
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>): void => {
+    if (isComposing(event)) return;
+    const { key } = event;
+    if (key === 'Backspace') {
+      const last = selected[selected.length - 1];
+      if (query === '' && last !== undefined) {
+        event.preventDefault();
+        remove(last);
+      }
+      return;
+    }
+    if (!open) {
+      if (key !== 'ArrowDown' && key !== 'ArrowUp') return;
+      setActive(event.altKey ? -1 : firstEnabled(shown, key === 'ArrowUp'));
+      setOpen(true);
+    } else if (key === 'Escape') setOpen(false);
+    else if (key === 'Enter') {
+      if (active < 0) return;
+      toggle(shown[active]);
+    } else if (key === 'ArrowDown' || key === 'ArrowUp') {
+      setActive(navigate(key, shown, active) ?? active);
+    } else return;
+    event.preventDefault();
+  };
+
+  return (
+    <div
+      {...domPassthrough(rest, 'Modal.MultiSelect')}
+      ref={anchorRef}
+      className={className ? `g-input g-tags g-multi ${className}` : 'g-input g-tags g-multi'}
+      data-disabled={disabled ? '' : undefined}
+      onMouseDown={focusInputOnFrame}
+      onClick={(event) => {
+        // 欄のどこを押しても候補を開く（選んだものしか見えない欄なので、押して何も起きないと選び方が分からない）。
+        // タグの × と、開閉の印は自分で動く
+        if (disabled || open || (event.target as Element).closest('button')) return;
+        setActive(-1);
+        setOpen(true);
+      }}
+    >
+      {selected.length > 0 ? (
+        <ul className="g-tags-list">
+          {selected.map((item) => (
+            <li key={item} className="g-tag">
+              <span className="g-tag-label">{labelOf(item)}</span>
+              <button
+                type="button"
+                className="g-tag-remove"
+                aria-label={labels.removeTag(labelOf(item))}
+                disabled={disabled}
+                onClick={() => {
+                  remove(item);
+                  inputRef.current?.focus();
+                }}
+              >
+                <Icon name="close" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      <input
+        ref={inputRef}
+        type="text"
+        id={id}
+        className="g-bare g-tags-input"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-activedescendant={open && active >= 0 ? `${listId}-${String(active)}` : undefined}
+        aria-label={ariaLabel}
+        aria-labelledby={ariaLabelledBy}
+        aria-describedby={ariaDescribedBy}
+        aria-invalid={ariaInvalid}
+        aria-required={ariaRequired}
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={selected.length === 0 ? placeholder : undefined}
+        disabled={disabled}
+        value={query}
+        onChange={(event) => {
+          const text = event.target.value;
+          setQuery(text);
+          setActive(firstEnabled(filterOptions(options, text)));
+          setOpen(true);
+        }}
+        onKeyDown={handleKeyDown}
+        onBlur={() => {
+          setOpen(false);
+          setQuery('');
+        }}
+      />
+      <button
+        type="button"
+        className="g-input-action"
+        tabIndex={-1}
+        aria-hidden="true"
+        disabled={disabled}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          inputRef.current?.focus();
+          if (open) {
+            setOpen(false);
+            return;
+          }
+          setActive(-1);
+          setOpen(true);
+        }}
+      >
+        <Icon name="chevronDown" />
+      </button>
+      <Listbox
+        open={open}
+        id={listId}
+        labelledBy={ariaLabelledBy ?? id}
+        options={shown}
+        active={active}
+        isSelected={(candidate) => selected.includes(candidate)}
+        multiple
+        anchorRef={anchorRef}
+        onActive={setActive}
+        onPick={(index) => toggle(shown[index])}
+        onDismiss={() => setOpen(false)}
+      />
+      {name ? selected.map((item) => <input key={item} type="hidden" name={name} value={item} />) : null}
+      <span className="g-sr-only" role="status">
+        {announcement}
+      </span>
     </div>
   );
 }

@@ -21,6 +21,8 @@ import gate from './gate';
 import header from './header';
 import home from './home';
 import imperative from './imperative';
+import inlineEdit from './inlineEdit';
+import paymentCard from './paymentCard';
 import toast from './toast';
 import uiBadges from './uiBadges';
 import uiButtons from './uiButtons';
@@ -103,6 +105,8 @@ export default {
   datePicker,
   fileDrop,
   japaneseInput,
+  inlineEdit,
+  paymentCard,
   media,
   chart,
   sheet,

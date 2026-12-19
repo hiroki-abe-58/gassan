@@ -265,6 +265,18 @@ const labels: GassanLabels = {
   uploadStatus: (status) => ({ queued: '等待中', uploading: '上傳中', done: '已完成', error: '失敗' })[status],
   uploadCancel: (name) => `取消上傳 ${name}`,
   uploadRetry: (name) => `重新上傳 ${name}`,
+  time: '時間',
+  editValue: (label, value) => `編輯${label}「${value}」`,
+  save: '儲存',
+  notSet: '未設定',
+  saveFailed: '儲存失敗',
+  cardNumber: '卡號',
+  cardExpiry: '有效期限',
+  cardExpiryPlaceholder: '月/年',
+  cardCode: '安全碼',
+  cardCodeHelp: (digits) => (digits === 4 ? '卡片正面的 4 位數字' : '卡片背面的 3 位數字'),
+  cardName: '持卡人姓名',
+  cardBrand: (name) => `${name} 卡`,
 };
 
 export default labels;
