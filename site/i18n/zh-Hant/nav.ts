@@ -58,6 +58,7 @@ export default {
     uiCarousel: '輪播',
     uiChat: '聊天',
     uiScroll: '捲軸',
+    uiPanes: '工具列與分割窗格',
     templatesAuth: '登入與註冊',
     templatesAuthPatterns: '登入與註冊的模式',
     templatesRegistrationPresets: '各產業的註冊',

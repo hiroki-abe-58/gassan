@@ -1,0 +1,21 @@
+export default {
+  label: '書式',
+  history: '履歴',
+  undo: '取り消す',
+  redo: 'やり直す',
+  text: '文字',
+  bold: '太字',
+  italic: '斜体',
+  underline: '下線',
+  align: '揃え',
+  alignLeft: '左揃え',
+  alignCenter: '中央揃え',
+  alignRight: '右揃え',
+  share: '共有',
+  sample: 'ツールバーには Tab で 1 度だけ止まる。中の操作の間は、矢印キーで移る。',
+  comments: {
+    disabled: '使えない操作（disabled）は、矢印キーで飛ばす',
+    pressed: '押した状態は aria-pressed で伝える（地の色は Toolbar が付ける）',
+    end: 'align="end" のまとまりから後ろは、終わりの側へ寄る',
+  },
+};

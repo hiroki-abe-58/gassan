@@ -57,6 +57,7 @@ export default {
     uiCarousel: 'カルーセル',
     uiChat: 'チャット',
     uiScroll: 'スクロールバー',
+    uiPanes: 'ツールバーと面の分割',
     templatesAuth: 'ログインと登録',
     templatesAuthPatterns: 'ログインと登録の形',
     templatesRegistrationPresets: '業種ごとの登録',

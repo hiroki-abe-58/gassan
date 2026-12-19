@@ -143,6 +143,11 @@ export { Carousel } from './carousel';
 export { ChatThread, ChatComposer, TypingIndicator, ChatSuggestions } from './chat';
 export { ChatWidget } from './chat-widget';
 export { ScrollArea, PageScrollbar, SCROLLBAR_VISIBILITIES } from './scroll-area';
+// 土台の部品（U-36〜U-39）。アプリの種類を問わずに使う、操作の列・面の分割・下の案内・長い一覧。
+export { Toolbar, ToolbarGroup } from './toolbar';
+export { SplitPane } from './split-pane';
+export { BottomNav } from './bottom-nav';
+export { VirtualList } from './virtual-list';
 
 /* ------------------------------------------------------------------ templates */
 
@@ -385,6 +390,10 @@ export type {
 } from './chat';
 export type { ChatWidgetProps } from './chat-widget';
 export type { ScrollAreaProps, PageScrollbarProps, ScrollbarVisibility } from './scroll-area';
+export type { ToolbarProps, ToolbarGroupProps } from './toolbar';
+export type { SplitPaneProps } from './split-pane';
+export type { BottomNavProps, BottomNavItem } from './bottom-nav';
+export type { VirtualListProps, VirtualListHandle } from './virtual-list';
 export type { AccordionItem, AccordionProps } from './disclosure';
 export type { TooltipProps, PopoverProps, MenuItem, MenuSeparator, MenuGroup, MenuEntry, MenuProps, ContextMenuProps } from './overlay';
 export type { BreadcrumbItem, BreadcrumbsProps, PaginationProps, StepItem, StepsProps } from './navigation';

@@ -897,7 +897,8 @@
     .g-float:has(> .g-input > .g-bare:first-child) > .g-label,
     .g-heatmap-column,
     .g-gantt-months > span,
-    .g-gantt-now-label
+    .g-gantt-now-label,
+    .g-bottomnav-label
   ) wbr { display: none; }
 
   /* --- 3.9 focus ---------------------------------------------------------
@@ -3851,6 +3852,188 @@
   }
   .g-color-swatch > input:checked + span { box-shadow: 0 0 0 2px var(--g-surface), 0 0 0 4px var(--g-fg); }
   .g-color-swatch > input:focus-visible + span { outline: 2px solid var(--g-focus); outline-offset: 5px; }
+
+  /* --- 9.31 toolbar（U-36） ------------------------------------------------------------------
+   * 操作を 1 列に並べ、入らなければ折り返す。まとまりの間は 1px の線で区切る。
+   * 押した状態（aria-pressed）のボタンは、地の色と文字の色で示す（状態は aria-pressed でも伝わる）。 */
+  .g-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-inline-size: 0; }
+  .g-toolbar-group { display: flex; align-items: center; gap: 4px; }
+  .g-toolbar-group[data-align="end"] { margin-inline-start: auto; }
+  .g-toolbar-group + .g-toolbar-group:not([data-align="end"]) {
+    margin-inline-start: 4px;
+    padding-inline-start: 8px;
+    border-inline-start: 1px solid var(--g-border);
+  }
+  .g-toolbar[data-orientation="vertical"] { flex-flow: column nowrap; align-items: center; inline-size: max-content; }
+  .g-toolbar[data-orientation="vertical"] .g-toolbar-group { flex-direction: column; }
+  .g-toolbar[data-orientation="vertical"] .g-toolbar-group[data-align="end"] { margin-inline-start: 0; margin-block-start: auto; }
+  .g-toolbar[data-orientation="vertical"] .g-toolbar-group + .g-toolbar-group:not([data-align="end"]) {
+    margin-inline-start: 0;
+    margin-block-start: 4px;
+    padding-inline-start: 0;
+    padding-block-start: 8px;
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--g-border);
+  }
+  .g-toolbar :is(.g-btn, .g-iconbtn)[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface));
+    color: color-mix(in srgb, var(--g-accent) 82%, var(--g-fg));
+  }
+  @media (forced-colors: active) {
+    .g-toolbar :is(.g-btn, .g-iconbtn)[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+
+  /* --- 9.32 split pane（U-37） ----------------------------------------------------------------
+   * 大きさを持つ面は --g-splitter-size（JS が書く）の幅で、もう片方が残りを埋める。仕切りは 1px の線で、
+   * 当たりは線の両側へ広げる。始めの側は線の ::before、終わりの側は面の中身の後に置いた .g-splitter-grab
+   * （面の中身より後に描かれるので、z-index が要らない）。面は中身を切り抜くだけで、送るのは中に置く ScrollArea。 */
+  .g-splitter { display: flex; box-sizing: border-box; inline-size: 100%; block-size: 100%; min-inline-size: 0; min-block-size: 0; }
+  .g-splitter[data-orientation="vertical"] { flex-direction: column; }
+  .g-splitter-pane { position: relative; flex: 1 1 0; min-inline-size: 0; min-block-size: 0; overflow: clip; }
+  .g-splitter-primary { flex: none; inline-size: var(--g-splitter-size, 280px); max-inline-size: calc(100% - 1px); }
+  .g-splitter[data-orientation="vertical"] > .g-splitter-primary {
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: var(--g-splitter-size, 280px);
+    max-block-size: calc(100% - 1px);
+  }
+  .g-splitter-pane[hidden] { display: none; }
+  /* 面の直下に置いた ScrollArea は、面の高さいっぱいに広げる（あふれた分を面の中で送れる） */
+  .g-splitter-pane > .g-scroll { block-size: 100%; }
+  .g-splitter-bar {
+    position: relative;
+    flex: none;
+    inline-size: 1px;
+    background: var(--g-border);
+    cursor: col-resize;
+    touch-action: none;
+    transition: background-color var(--g-dur-fast) linear, box-shadow var(--g-dur-fast) linear;
+  }
+  .g-splitter-bar::before { content: ""; position: absolute; inset-block: 0; inset-inline: -4px 0; }
+  .g-splitter-grab { position: absolute; inset-block: 0; inset-inline-start: 0; inline-size: 4px; cursor: col-resize; touch-action: none; }
+  .g-splitter[data-orientation="vertical"] > .g-splitter-bar { inline-size: auto; block-size: 1px; cursor: row-resize; }
+  .g-splitter[data-orientation="vertical"] > .g-splitter-bar::before { inset-inline: 0; inset-block: -4px 0; }
+  .g-splitter[data-orientation="vertical"] > .g-splitter-pane > .g-splitter-grab {
+    inset-block: 0 auto;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: 4px;
+    cursor: row-resize;
+  }
+  /* 指では当たりを広げる（線の両側 12px） */
+  @media (pointer: coarse) {
+    .g-splitter-bar::before { inset-inline-start: -12px; }
+    .g-splitter-grab { inline-size: 12px; }
+    .g-splitter[data-orientation="vertical"] > .g-splitter-bar::before { inset-inline-start: 0; inset-block-start: -12px; }
+    .g-splitter[data-orientation="vertical"] > .g-splitter-pane > .g-splitter-grab { inline-size: auto; block-size: 12px; }
+  }
+  /* 掴める所にいる間と引いている間は、線をアクセントの色で 3px に見せる（外側へ 1px ずつ。面の大きさは変えない） */
+  .g-splitter-bar:hover,
+  .g-splitter:has(> .g-splitter-pane > .g-splitter-grab:hover) > .g-splitter-bar,
+  .g-splitter[data-dragging] > .g-splitter-bar {
+    background: var(--g-accent);
+    box-shadow: 0 0 0 1px var(--g-accent);
+  }
+  /* 1px の線を隙間のある輪で囲むと 2 本の線に見えるので、線ごとフォーカスの色にして 1 本の太い線にする */
+  .g-splitter-bar:focus-visible { background: var(--g-focus); outline: 2px solid var(--g-focus); outline-offset: 0; }
+  /* 引いている間は、面の中の文字を選ばせず、面の中の操作にポインタを取られない */
+  .g-splitter[data-dragging] { user-select: none; }
+  .g-splitter[data-dragging] > .g-splitter-pane { pointer-events: none; }
+  @media (forced-colors: active) {
+    .g-splitter-bar { background: CanvasText; }
+    .g-splitter-bar:hover,
+    .g-splitter[data-dragging] > .g-splitter-bar { background: Highlight; box-shadow: 0 0 0 1px Highlight; }
+  }
+
+  /* --- 9.33 bottom nav（U-38） ----------------------------------------------------------------
+   * 項目は同じ幅で並べ、印の下に名前を出す。いまの画面は印の後ろの地と太字で示す（色だけにしない）。
+   * 上の端は 1px の線。fixed では画面の下に固定し、端末の下の余白を空ける。 */
+  .g-bottomnav {
+    box-sizing: border-box;
+    border-block-start: 1px solid var(--g-border);
+    background: var(--g-surface);
+    color: var(--g-fg);
+    padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
+  .g-bottomnav[data-position="fixed"] { position: fixed; inset-inline: 0; inset-block-end: 0; }
+  .g-bottomnav-list {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0 max(4px, env(safe-area-inset-right, 0px)) 0 max(4px, env(safe-area-inset-left, 0px));
+    list-style: none;
+  }
+  .g-bottomnav-list > li { display: grid; min-inline-size: 0; }
+  .g-bottomnav-item {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    min-block-size: 56px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: var(--g-radius-control);
+    background: none;
+    color: var(--g-fg-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .g-bottomnav-item:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-bottomnav-icon {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 56px;
+    block-size: 28px;
+    border-radius: 999px;
+    transition: background-color var(--g-dur-fast) linear;
+  }
+  .g-bottomnav-icon > svg { inline-size: 22px; block-size: 22px; }
+  .g-bottomnav-item:hover .g-bottomnav-icon { background: var(--g-hover); }
+  .g-bottomnav-item:active .g-bottomnav-icon { scale: var(--g-press-scale); }
+  .g-bottomnav-label { max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-bottomnav-item[aria-current="page"] { color: var(--g-fg); font-weight: 650; }
+  .g-bottomnav-item[aria-current="page"] .g-bottomnav-icon {
+    background: color-mix(in srgb, var(--g-accent) 16%, var(--g-surface));
+    color: color-mix(in srgb, var(--g-accent) 82%, var(--g-fg));
+  }
+  .g-bottomnav-badge {
+    position: absolute;
+    inset-block-start: -2px;
+    inset-inline-start: calc(50% + 4px);
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-inline-size: 16px;
+    block-size: 16px;
+    padding-inline: 4px;
+    border-radius: 999px;
+    background: var(--g-danger);
+    color: var(--g-on-danger);
+    font-size: 0.625rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  @media (forced-colors: active) {
+    .g-bottomnav-item[aria-current="page"] .g-bottomnav-icon { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+  @media print {
+    .g-bottomnav[data-position="fixed"] { display: none; }
+  }
+
+  /* --- 9.34 virtual list（U-39） ----------------------------------------------------------------
+   * 全体の高さの器の中に、見えている行だけを位置を決めて置く。窓とバーは ScrollArea（U-35）。 */
+  .g-vlist { block-size: 100%; }
+  .g-vlist-items { position: relative; }
+  .g-vlist-row { position: absolute; inset-inline: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .g-vlist-cell { min-inline-size: 0; min-block-size: 0; }
 }
 
 /* ===========================================================================

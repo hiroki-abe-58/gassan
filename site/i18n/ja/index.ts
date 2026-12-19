@@ -26,6 +26,7 @@ import uiBadges from './uiBadges';
 import uiButtons from './uiButtons';
 import uiCarousel from './uiCarousel';
 import uiChat from './uiChat';
+import uiPanes from './uiPanes';
 import uiScroll from './uiScroll';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
@@ -113,6 +114,7 @@ const messages = {
   uiCharts,
   uiCarousel,
   uiChat,
+  uiPanes,
   uiScroll,
   templates,
   templateDocs,

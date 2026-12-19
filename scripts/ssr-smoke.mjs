@@ -96,6 +96,11 @@ import {
   ToastHost,
   Tooltip,
   TreeView,
+  Toolbar,
+  ToolbarGroup,
+  SplitPane,
+  BottomNav,
+  VirtualList,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -939,6 +944,42 @@ if (
   ok('ContextMenu renders only its target, and ColorPicker renders the normalized value as the description on the server');
 } else {
   fail('ContextMenu renders only its target, and ColorPicker renders the normalized value as the description on the server');
+}
+
+// 土台の部品（U-36〜U-39）。ツールバーの止まり先は描いた後に 1 つにする（サーバーでは tabindex を書かない）。
+// 仕切りは大きさを px の値として持ち、長い一覧は窓の高さぶんの行だけを、全体の数と位置を付けて描く。
+const foundationHtml = renderToString(
+  h(
+    Fragment,
+    null,
+    h(Toolbar, { label: '書式' }, h(ToolbarGroup, { label: '文字' }, h('button', { type: 'button' }, '太字'), h('button', { type: 'button' }, '斜体'))),
+    h(SplitPane, { label: 'サイドバー', start: 'フォルダ', end: '中身', defaultSize: 240, collapsible: true, defaultCollapsed: true }),
+    h(BottomNav, {
+      label: 'メイン',
+      current: 'inbox',
+      items: [
+        { id: 'home', label: 'ホーム', icon: null, href: '/' },
+        { id: 'inbox', label: '受信箱', icon: null, href: '/inbox', badge: 3, badgeLabel: '未読 3件' },
+      ],
+    }),
+    h(VirtualList, { label: 'ログ', count: 1000, itemSize: 20, height: 200, overscan: 2, renderItem: (index) => `行 ${String(index + 1)}` }),
+  ),
+);
+if (
+  /role="toolbar"[^>]*aria-label="書式"/.test(foundationHtml) &&
+  /role="group"[^>]*aria-label="文字"/.test(foundationHtml) &&
+  !/<button[^>]*tabindex/.test(foundationHtml) &&
+  /class="g-splitter-pane g-splitter-primary"[^>]*hidden=""/.test(foundationHtml) &&
+  /role="separator"[^>]*aria-label="サイドバー"[^>]*aria-orientation="vertical"[^>]*aria-valuemin="0"[^>]*aria-valuenow="0"[^>]*aria-valuetext="たたんでいます"/.test(foundationHtml) &&
+  /<a href="\/inbox"[^>]*aria-current="page"/.test(foundationHtml) &&
+  textOf(foundationHtml).includes('受信箱 未読 3件') &&
+  /role="group"[^>]*aria-label="ログ"[^>]*tabindex="0"/.test(foundationHtml) &&
+  (foundationHtml.match(/role="listitem"/g) ?? []).length === 12 &&
+  /role="listitem"[^>]*aria-setsize="1000"[^>]*aria-posinset="12"/.test(foundationHtml)
+) {
+  ok('Toolbar, SplitPane, BottomNav and VirtualList render the names, the collapsed pane, the current screen and only the first rows on the server');
+} else {
+  fail('Toolbar, SplitPane, BottomNav and VirtualList render the names, the collapsed pane, the current screen and only the first rows on the server');
 }
 
 // アプリの中のページ（P-13〜P-17）。見ている人の時間帯はサーバーでは分からないので、SiteProvider の timeZone が無ければ

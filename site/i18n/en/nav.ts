@@ -58,6 +58,7 @@ export default {
     uiCarousel: 'Carousel',
     uiChat: 'Chat',
     uiScroll: 'Scrollbars',
+    uiPanes: 'Toolbar and split panes',
     templatesAuth: 'Sign-in and sign-up',
     templatesAuthPatterns: 'Sign-in and sign-up patterns',
     templatesRegistrationPresets: 'Registration by industry',

@@ -239,6 +239,8 @@ const labels: GassanLabels = {
   yuchoSymbol: 'สัญลักษณ์',
   yuchoNumber: 'หมายเลข',
   yuchoTransfer: (branch, type, number) => `สำหรับการโอน: สาขา ${branch}・${type}・บัญชี ${number}`,
+  paneSize: (px) => `${px} พิกเซล`,
+  paneCollapsed: 'ย่อแล้ว',
 };
 
 export default labels;

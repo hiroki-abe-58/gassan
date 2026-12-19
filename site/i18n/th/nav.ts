@@ -58,6 +58,7 @@ export default {
     uiCarousel: 'ภาพหมุนเวียน',
     uiChat: 'แชต',
     uiScroll: 'แถบสกรอลล์',
+    uiPanes: 'แถบเครื่องมือและการแบ่งแผง',
     templatesAuth: 'เข้าสู่ระบบและสมัครสมาชิก',
     templatesAuthPatterns: 'รูปแบบการเข้าสู่ระบบและสมัครสมาชิก',
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',

@@ -3866,6 +3866,152 @@
   font-weight: 650;
 }
 
+/* 土台の部品のページ（U-36〜U-39）の見本 */
+.s-editor-demo {
+  display: grid;
+  inline-size: min(100%, 38rem);
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-radius-lg);
+  background: var(--s-surface);
+}
+.s-editor-demo > .g-toolbar {
+  padding: 6px 8px;
+  border-block-end: 1px solid var(--s-line);
+}
+.s-editor-sheet {
+  margin: 0;
+  padding: 20px;
+  min-block-size: 5rem;
+  line-height: 1.8;
+}
+.s-split-demo {
+  display: grid;
+  gap: 12px;
+  inline-size: min(100%, 38rem);
+}
+.s-split-demo > .s-demo-row {
+  align-items: center;
+  justify-content: flex-start;
+}
+/* 面は器の高さいっぱいに広がるので、高さは器に付ける */
+.s-split-frame {
+  block-size: 18rem;
+  overflow: hidden;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-radius-lg);
+  background: var(--s-surface);
+}
+.s-split-folders {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+.s-split-folders button {
+  inline-size: 100%;
+  min-block-size: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--s-radius-sm);
+  background: none;
+  color: var(--s-ink-2);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.s-split-folders button:hover {
+  background: var(--s-surface-2);
+}
+.s-split-folders button[aria-current="true"] {
+  background: var(--s-accent-soft);
+  color: var(--s-ink);
+  font-weight: 650;
+}
+.s-split-folders button:focus-visible {
+  outline-offset: -2px;
+}
+/* 面は読む人がいくらでも狭くできる。列は minmax(0, 1fr) にして文節や単語に列を広げさせず、
+ * 1 語が面より長いときは語の中で折る（英語やタイ語は .g-phrase の器を持たないので、ここで break-word を書く） */
+.s-split-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
+  align-content: start;
+  gap: 6px;
+  padding: 14px 16px;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.s-split-body > p {
+  margin: 0;
+  color: var(--s-ink-2);
+}
+/* スマホの画面に見立てた枠。下の案内は枠の下の端に置く */
+.s-phone {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  inline-size: min(100%, 20rem);
+  block-size: 22rem;
+  overflow: hidden;
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-radius-xl);
+  background: var(--s-surface);
+}
+.s-phone-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 8px;
+  padding: 24px 20px;
+  line-height: 1.7;
+}
+.s-phone-screen > p {
+  margin: 0;
+  color: var(--s-ink-2);
+  font-size: 0.9375rem;
+}
+.s-vlist-demo {
+  display: grid;
+  gap: 12px;
+  inline-size: min(100%, 30rem);
+}
+.s-vlist-demo > .s-demo-row {
+  justify-content: flex-start;
+}
+.s-vlist-box {
+  border: 1px solid var(--s-line);
+  border-radius: var(--s-radius-lg);
+  background: var(--s-surface);
+}
+.s-vlist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-sizing: border-box;
+  block-size: 100%;
+  padding-inline: 16px;
+  border-block-end: 1px solid var(--s-line);
+  font-size: 0.875rem;
+}
+.s-vlist-row > :first-child {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.s-vlist-row > :last-child {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--s-ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

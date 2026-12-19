@@ -1,6 +1,7 @@
 import type ja from '../../ja/demos';
 import bodyScroll from './bodyScroll';
 import bookingCalendar from './bookingCalendar';
+import bottomNavApp from './bottomNavApp';
 import carouselCases from './carouselCases';
 import carouselNews from './carouselNews';
 import chartFeatures from './chartFeatures';
@@ -66,17 +67,21 @@ import scrollMonthly from './scrollMonthly';
 import selectForm from './selectForm';
 import sheetDetents from './sheetDetents';
 import sliderForm from './sliderForm';
+import splitWorkspace from './splitWorkspace';
 import textForm from './textForm';
 import titleClamp from './titleClamp';
 import toastInModal from './toastInModal';
 import toastPromise from './toastPromise';
 import toastTones from './toastTones';
 import toastUndo from './toastUndo';
+import toolbarEditor from './toolbarEditor';
 import treeFiles from './treeFiles';
+import virtualOrders from './virtualOrders';
 
 export default {
   bodyScroll,
   bookingCalendar,
+  bottomNavApp,
   carouselCases,
   carouselNews,
   chartFeatures,
@@ -142,11 +147,14 @@ export default {
   selectForm,
   sheetDetents,
   sliderForm,
+  splitWorkspace,
   textForm,
   titleClamp,
   toastInModal,
   toastPromise,
   toastTones,
   toastUndo,
+  toolbarEditor,
   treeFiles,
+  virtualOrders,
 } satisfies typeof ja;

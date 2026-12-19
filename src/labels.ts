@@ -314,6 +314,9 @@ export interface GassanLabels {
   yuchoSymbol: string;
   yuchoNumber: string;
   yuchoTransfer: (branch: string, type: string, number: string) => string;
+  /** 仕切りが読む面の大きさ（px）と、畳んでいるときの言い方。U-37。 */
+  paneSize: (px: number) => string;
+  paneCollapsed: string;
 }
 
 export const japaneseLabels: GassanLabels = {
@@ -522,6 +525,8 @@ export const japaneseLabels: GassanLabels = {
   yuchoSymbol: '記号',
   yuchoNumber: '番号',
   yuchoTransfer: (branch, type, number) => `振込用の店名・口座番号: ${branch}・${type}・${number}`,
+  paneSize: (px) => `${px} ピクセル`,
+  paneCollapsed: 'たたんでいます',
 };
 
 export const englishLabels: GassanLabels = {
@@ -737,6 +742,8 @@ export const englishLabels: GassanLabels = {
   yuchoSymbol: 'Symbol',
   yuchoNumber: 'Number',
   yuchoTransfer: (branch, type, number) => `For transfers: branch ${branch}, ${type}, account ${number}`,
+  paneSize: (px) => `${px} pixels`,
+  paneCollapsed: 'Collapsed',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

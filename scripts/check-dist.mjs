@@ -105,10 +105,16 @@ import { gzipSync } from 'node:zlib';
  * 障害の経過・登録、当たる所の強調・絞り込みと狭い器の面）を足したため（JS 約 5.5 KB・templates.css 約 0.7 KB）。強調は
  * コマンドパレットと共有にした（internal/match）。名前つき import でだけ使うので、minify した束で Modal だけ・LineChart だけ・
  * MailboxPage だけ・OrderReviewPage だけは ±13 B の中で変わらない（ServiceStatusPage だけは 22,623 B、SearchPage だけは 28,292 B）。
+ * 2026-12-19、JS を 210 → 214 KB に引き上げた。土台の部品（U-36〜U-39。ツールバー・面の分割・下の案内・長い一覧）を
+ * 足したため（JS 約 4.6 KB・CSS 約 1.0 KB）。名前つき import でだけ使うので、ほかの束に載るのは仕切りの読み上げの文言 2 つ
+ * だけ（minify した束で Modal だけ 43,953 → 43,985 B、MailboxPage だけ 33,854 → 33,881 B、LineChart だけ・OrderReviewPage
+ * だけ・ServiceStatusPage だけ・SearchPage だけ・ScrollArea だけ・Button だけも +26〜32 B。新しい部品だけの束は Toolbar
+ * 8,418 B・SplitPane 8,524 B・BottomNav 8,028 B・VirtualList 10,595 B）。styles.css は 29 KB の予算の中（28,529 → 29,533 B）。
+ * 残りは約 160 B なので、次に部品を足すときは引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 210 * 1024,
-  'dist/index.cjs': 210 * 1024,
+  'dist/index.js': 214 * 1024,
+  'dist/index.cjs': 214 * 1024,
   'dist/styles.css': 29 * 1024,
   'dist/templates.css': 9 * 1024,
 };
@@ -411,6 +417,11 @@ const REQUIRED_EXPORTS = [
   'NotificationSettingsPage',
   'ServiceStatusPage',
   'SearchPage',
+  'Toolbar',
+  'ToolbarGroup',
+  'SplitPane',
+  'BottomNav',
+  'VirtualList',
 ];
 
 let failed = false;

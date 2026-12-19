@@ -236,6 +236,8 @@ const labels: GassanLabels = {
   yuchoSymbol: '记号',
   yuchoNumber: '号码',
   yuchoTransfer: (branch, type, number) => `转账用：支行 ${branch}・${type}・账号 ${number}`,
+  paneSize: (px) => `${px} 像素`,
+  paneCollapsed: '已折叠',
 };
 
 export default labels;

@@ -235,6 +235,8 @@ const labels: GassanLabels = {
   yuchoSymbol: '기호',
   yuchoNumber: '번호',
   yuchoTransfer: (branch, type, number) => `이체용: 지점 ${branch}・${type}・계좌번호 ${number}`,
+  paneSize: (px) => `${px}픽셀`,
+  paneCollapsed: '접힘',
 };
 
 export default labels;

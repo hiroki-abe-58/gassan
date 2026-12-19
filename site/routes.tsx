@@ -35,6 +35,7 @@ import { UiCommandPage } from './pages/ui/CommandPage';
 import { UiChartsPage } from './pages/ui/ChartsPage';
 import { UiCarouselPage } from './pages/ui/CarouselPage';
 import { UiChatPage } from './pages/ui/ChatPage';
+import { UiPanesPage } from './pages/ui/PanesPage';
 import { UiScrollPage } from './pages/ui/ScrollPage';
 import { UiDataPage } from './pages/ui/DataPage';
 import { UiFeedbackPage } from './pages/ui/FeedbackPage';
@@ -126,6 +127,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/ui/carousel', key: 'uiCarousel', section: 'ui', Component: UiCarouselPage },
   { path: '/ui/chat', key: 'uiChat', section: 'ui', Component: UiChatPage },
   { path: '/ui/scroll', key: 'uiScroll', section: 'ui', Component: UiScrollPage },
+  { path: '/ui/panes', key: 'uiPanes', section: 'ui', Component: UiPanesPage },
   { path: '/components/provider', key: 'provider', section: 'components', Component: ProviderPage },
 
   // 公開済みのリンクを壊さないよう、パスは /components の下のまま。ナビの節だけを分ける。
