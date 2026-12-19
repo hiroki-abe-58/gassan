@@ -782,6 +782,64 @@ export interface TemplateLabels {
     noResultsTitle: (query: string) => string;
     noResultsDescription: string;
   };
+  /** 記録の一覧（ResourceListPage）。P-41。 */
+  resourceList: {
+    /** 見方のタブの並びの名前。 */
+    views: string;
+    /** 絞り込みの目印（role="search"）の名前。 */
+    filters: string;
+    /** 選ぶ絞り込みの「すべて」の選択肢（「状態: すべて」）。 */
+    allOf: (label: string) => string;
+    clear: string;
+    /** 条件に合う数（「1,234 件」）。 */
+    count: (count: number) => string;
+    noMatch: string;
+  };
+  /** 記録の詳細（ResourceDetailPage）。P-42。 */
+  resourceDetail: {
+    /** 横の柱（補足の面）の名前。 */
+    aside: string;
+    activity: string;
+    noActivity: string;
+    delete: string;
+    deleteTitle: (name: string) => string;
+    deleteDescription: string;
+  };
+  /** 記録の作成と編集（ResourceFormPage）。P-43。 */
+  resourceForm: {
+    save: string;
+    create: string;
+    discard: string;
+    discardTitle: string;
+    discardDescription: string;
+    /** 保存の帯に出す、変えた所があるときの文。 */
+    unsaved: string;
+    saved: string;
+  };
+  /** ダッシュボード（DashboardPage）。P-44。 */
+  dashboard: {
+    title: string;
+    range: string;
+    refresh: string;
+    refreshed: string;
+    /** 最後に更新した時刻（「最終更新 14:05」）。 */
+    updated: (time: string) => string;
+    /** 主な数字の並びの名前。 */
+    stats: string;
+    customize: string;
+    customizeTitle: string;
+    customizeDescription: string;
+    /** 並べ替える一覧の名前。 */
+    widgets: string;
+    reset: string;
+    done: string;
+    /** カードを読み込めなかったときの文。 */
+    failed: string;
+    /** カードに出すものが無いときの文。 */
+    empty: string;
+    /** すべてのカードを隠しているときの文。 */
+    allHidden: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -2498,6 +2556,102 @@ export const searchResultsLabels: TemplateLabelPair<'searchResults'> = {
   },
 };
 
+export const resourceListLabels: TemplateLabelPair<'resourceList'> = {
+  ja: {
+    views: '表示の切り替え',
+    filters: '一覧の絞り込み',
+    allOf: (label) => `${label}: すべて`,
+    clear: '条件をクリア',
+    count: (count) => `${count.toLocaleString('ja-JP')} 件`,
+    noMatch: '条件に合うものはありません',
+  },
+  en: {
+    views: 'Views',
+    filters: 'Filter the list',
+    allOf: (label) => `${label}: All`,
+    clear: 'Clear filters',
+    count: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'item' : 'items'}`,
+    noMatch: 'Nothing matches these filters',
+  },
+};
+
+export const resourceDetailLabels: TemplateLabelPair<'resourceDetail'> = {
+  ja: {
+    aside: '補足',
+    activity: '履歴',
+    noActivity: 'まだ履歴はありません',
+    delete: '削除',
+    deleteTitle: (name) => `${name} を削除しますか`,
+    deleteDescription: '削除すると、元に戻せません。',
+  },
+  en: {
+    aside: 'Details',
+    activity: 'Activity',
+    noActivity: 'No activity yet',
+    delete: 'Delete',
+    deleteTitle: (name) => `Delete ${name}?`,
+    deleteDescription: 'This can’t be undone.',
+  },
+};
+
+export const resourceFormLabels: TemplateLabelPair<'resourceForm'> = {
+  ja: {
+    save: '保存',
+    create: '作成',
+    discard: '変更を破棄',
+    discardTitle: '変更を破棄しますか',
+    discardDescription: '保存していない変更は失われます。',
+    unsaved: '保存していない変更があります',
+    saved: '保存しました',
+  },
+  en: {
+    save: 'Save',
+    create: 'Create',
+    discard: 'Discard changes',
+    discardTitle: 'Discard changes?',
+    discardDescription: 'Your unsaved changes will be lost.',
+    unsaved: 'You have unsaved changes',
+    saved: 'Saved',
+  },
+};
+
+export const dashboardLabels: TemplateLabelPair<'dashboard'> = {
+  ja: {
+    title: 'ダッシュボード',
+    range: '期間',
+    refresh: '更新',
+    refreshed: '最新の内容に更新しました',
+    updated: (time) => `最終更新 ${time}`,
+    stats: '主な数字',
+    customize: '表示を変える',
+    customizeTitle: 'ダッシュボードの表示を変える',
+    customizeDescription: '出すカードを選び、つまみで並べ替えます。',
+    widgets: 'カードの並び',
+    reset: '既定に戻す',
+    done: '完了',
+    failed: 'このカードを読み込めませんでした',
+    empty: 'この期間のデータはありません',
+    allHidden: 'カードをすべて隠しています。「表示を変える」から出せます。',
+  },
+  en: {
+    title: 'Dashboard',
+    range: 'Date range',
+    refresh: 'Refresh',
+    refreshed: 'Updated to the latest data',
+    updated: (time) => `Last updated ${time}`,
+    stats: 'Key numbers',
+    customize: 'Customize',
+    customizeTitle: 'Customize the dashboard',
+    customizeDescription: 'Choose which cards to show, and drag the handles to reorder them.',
+    widgets: 'Card order',
+    reset: 'Reset to default',
+    done: 'Done',
+    failed: 'Couldn’t load this card',
+    empty: 'No data for this period',
+    allHidden: 'All cards are hidden. Use “Customize” to show them.',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -2546,6 +2700,10 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     notificationSettings: notificationSettingsLabels[lang],
     serviceStatus: serviceStatusLabels[lang],
     searchResults: searchResultsLabels[lang],
+    resourceList: resourceListLabels[lang],
+    resourceDetail: resourceDetailLabels[lang],
+    resourceForm: resourceFormLabels[lang],
+    dashboard: dashboardLabels[lang],
   };
 }
 

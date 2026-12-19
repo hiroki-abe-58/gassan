@@ -957,6 +957,12 @@
   display: grid;
   gap: 16px;
 }
+/* 記録の詳細の見本: 横の柱のタグの並び */
+.s-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 /* グラフのページ: カードに置く小さなグラフ（4 枚）。狭い画面では 1 列 */
 .s-chart-widgets {
   display: grid;

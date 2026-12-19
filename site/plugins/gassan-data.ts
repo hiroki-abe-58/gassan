@@ -287,6 +287,14 @@ const EXTRA_INTERFACES = new Set([
   'SearchFacet',
   'SearchFacetOption',
   'SearchQuery',
+  // 業務アプリの土台（P-41〜P-44）。
+  'ResourceQuery',
+  'ResourceView',
+  'ResourceSection',
+  'ResourceFormSection',
+  'DashboardStat',
+  'DashboardWidget',
+  'DashboardLayout',
   // 日本の入力（I-25〜I-31）。
   'JapaneseAddress',
   'PostalAddress',

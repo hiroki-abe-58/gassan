@@ -70,6 +70,7 @@ export default {
     templatesApp: '應用程式外框',
     templatesAppPages: '設定、成員與帳單',
     templatesWorkspace: 'API 金鑰、稽核紀錄與通知',
+    templatesBusiness: '清單、詳細、編輯與儀表板',
     templatesConversations: '聊天與 AI 助理',
     templatesMail: '郵件',
     provider: 'GassanProvider',

@@ -146,6 +146,12 @@ export const PREVIEWS = [
   'app-api-keys',
   'app-audit-log',
   'app-notifications',
+  'app-customers',
+  'app-customers-empty',
+  'app-customer',
+  'app-customer-edit',
+  'app-customer-new',
+  'app-analytics',
   'onboarding',
   'invite',
   'invite-signed-out',
@@ -419,6 +425,12 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'app-api-keys':
       case 'app-audit-log':
       case 'app-notifications':
+      case 'app-customers':
+      case 'app-customers-empty':
+      case 'app-customer':
+      case 'app-customer-edit':
+      case 'app-customer-new':
+      case 'app-analytics':
         return <AtlasApp page={name} />;
       case 'onboarding':
         return <OnboardingSample />;

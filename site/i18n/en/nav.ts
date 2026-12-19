@@ -70,6 +70,7 @@ export default {
     templatesApp: 'App shell',
     templatesAppPages: 'Settings, members and billing',
     templatesWorkspace: 'API keys, audit log and notifications',
+    templatesBusiness: 'List, detail, edit and dashboard',
     templatesConversations: 'Chat and AI assistant',
     templatesMail: 'Mail',
     provider: 'GassanProvider',

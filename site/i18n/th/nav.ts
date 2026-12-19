@@ -70,6 +70,7 @@ export default {
     templatesApp: 'โครงแอป',
     templatesAppPages: 'การตั้งค่า สมาชิก และการเรียกเก็บเงิน',
     templatesWorkspace: 'คีย์ API บันทึกการตรวจสอบ และการแจ้งเตือน',
+    templatesBusiness: 'รายการ รายละเอียด การแก้ไข และแดชบอร์ด',
     templatesConversations: 'แชตและผู้ช่วย AI',
     templatesMail: 'อีเมล',
     provider: 'GassanProvider',

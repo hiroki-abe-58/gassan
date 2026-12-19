@@ -138,6 +138,8 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-sched-day',
   'data-sched-event',
   'data-today',
+  // 記録の詳細（P-42）
+  'data-aside',
 ]);
 
 /**

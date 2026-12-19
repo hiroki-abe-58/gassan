@@ -135,13 +135,12 @@ export interface SearchFormProps {
   label: string;
   /** 渡すと form を role="search" の目印にする（名前はこの文）。ほかの絞り込みと一緒に目印の中へ置くなら渡さない。 */
   landmark?: string;
-  inputRef?: RefObject<HTMLInputElement | null>;
 }
 
 /**
  * 探す欄と「検索」のボタン。打つたびではなく、送ったときに絞り込む（サーバーで探す一覧・日本語の変換・読み上げのため）。
  */
-export function SearchForm({ value, onSubmit, label, landmark, inputRef }: SearchFormProps): ReactNode {
+export function SearchForm({ value, onSubmit, label, landmark }: SearchFormProps): ReactNode {
   const { common } = useTemplateLabels(COMMON_LABELS);
   const [draft, setDraft] = useState(value);
   const [last, setLast] = useState(value);
@@ -159,7 +158,7 @@ export function SearchForm({ value, onSubmit, label, landmark, inputRef }: Searc
         onSubmit(draft.trim());
       }}
     >
-      <ModalSearchInput ref={inputRef} aria-label={label} placeholder={label} value={draft} onChange={(event) => setDraft(event.target.value)} />
+      <ModalSearchInput aria-label={label} placeholder={label} value={draft} onChange={(event) => setDraft(event.target.value)} />
       <Button type="submit">{common.search}</Button>
     </form>
   );

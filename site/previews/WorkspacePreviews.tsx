@@ -10,7 +10,7 @@ import {
 } from '@genelab/gassan';
 
 import { fmt, useDemoText, useT, type Messages } from '../i18n';
-import { USER_EMAIL, minutesAgo, wait } from './shared';
+import { USER_EMAIL, localDay, minutesAgo, wait } from './shared';
 
 const DAY = 24 * 60;
 
@@ -108,12 +108,6 @@ function auditEvents(a: Messages['workspace']['samples'], names: Messages['demos
   }
   return events;
 }
-
-/** ブラウザの時間帯での日付（期間の絞り込みは、表と同じ時間帯の暦の日で比べる）。 */
-const localDay = (time: AuditEvent['time']): string => {
-  const date = new Date(time);
-  return `${String(date.getFullYear())}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-};
 
 const matches = (event: SampleEvent, query: AuditLogQuery): boolean => {
   const text = query.text.toLowerCase();

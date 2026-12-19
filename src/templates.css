@@ -682,13 +682,13 @@
   /* --- T11〜T13 アプリの中のページ（P-13〜P-15） -------------------------------------
    * 設定・メンバー・請求は AppShell の main に置く中身。自分を器にして、置いた所の幅で形を決める。
    * 見出しの帯の下は、知らせの帯・数・表・節を同じ間隔で積む。 */
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results) {
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard) {
     container-type: inline-size;
     display: grid;
     gap: 16px;
     min-inline-size: 0;
   }
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results) > .g-page-header { margin-block-end: 8px; }
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard) > .g-page-header { margin-block-end: 8px; }
   .g-app-subtitle { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
 
   /* T11 settings（P-13）。節ごとに見出しと説明を左、中身を右に置く（器が狭いときは縦に積む）。節の間は 1px の線、
@@ -1121,11 +1121,11 @@
   .g-api-key-expiry { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .g-api-key-secret { display: grid; gap: 8px; }
   .g-api-key-secret > .g-copy { justify-self: start; }
-  .g-audit-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .g-list-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .g-search-form { display: flex; flex: 1 1 18rem; gap: 8px; min-inline-size: 0; }
   .g-search-form > .g-search { flex: 1; min-inline-size: 0; }
-  .g-audit-filter { flex: 0 1 14rem; min-inline-size: 0; }
-  .g-audit-count { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-list-filter { flex: 0 1 14rem; min-inline-size: 0; }
+  .g-list-count { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
   .g-notification-fixed { display: inline-flex; color: var(--g-success); }
   .g-notification-fixed > svg { inline-size: 18px; block-size: 18px; }
   .g-notification-paused { margin: 0 0 8px; color: var(--g-fg-muted); font-size: 0.875rem; }
@@ -1193,6 +1193,56 @@
     .g-results-layout { grid-template-columns: 14rem minmax(0, 1fr); }
     .g-results-facets { display: grid; gap: 16px; align-content: start; }
     .g-results-filter-button { display: none; }
+  }
+
+  /* --- T24 業務アプリの土台（P-41〜P-44） ----------------------------------------------
+   * 記録の一覧は、監査ログと同じ絞り込みの行（.g-list-filters）と件数を使う。
+   * 詳細は節（面）を積み、横の柱は広い器でだけ右に並べる。 */
+  .g-resource-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .g-resource-meta-text { color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-btn.g-resource-delete { color: var(--g-danger); }
+  .g-resource-layout { display: grid; align-items: start; gap: 16px; min-inline-size: 0; }
+  :is(.g-resource-main, .g-resource-aside) { display: grid; gap: 16px; min-inline-size: 0; }
+  .g-resource-empty { margin: 0; color: var(--g-fg-muted); }
+  /* 作成と編集。節は設定（P-13）と同じ形。保存の帯は画面の下に貼り付き、面と線で本文から浮かせる */
+  .g-resource-fields { display: grid; gap: 16px; min-inline-size: 0; }
+  .g-resource-bar {
+    position: sticky;
+    inset-block-end: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    background: var(--g-surface);
+  }
+  /* ダッシュボード。主な数字は入るだけ並べ、カードは 6 列の格子に幅（3 分の 1・半分・1 行）で置く */
+  .g-dashboard-updated { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-dashboard-range { inline-size: 15rem; max-inline-size: 100%; }
+  .g-dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .g-dashboard-stat {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-inline-size: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    background: var(--g-surface);
+  }
+  .g-dashboard-stat-chart { min-inline-size: 0; }
+  .g-dashboard-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .g-dashboard-cell { display: grid; grid-column: span 6; min-inline-size: 0; }
+  .g-dashboard-cell > .g-card { align-content: start; min-inline-size: 0; }
+  .g-dashboard-state { display: grid; justify-items: start; gap: 8px; color: var(--g-fg-muted); }
+  .g-dashboard-state > p,
+  .g-dashboard-hidden { margin: 0; }
+  .g-dashboard-hidden { color: var(--g-fg-muted); }
+  /* 器の幅で決める形は、各部品の規則より後に書く（@container は詳細度を足さないので） */
+  @container (min-width: 640px) {
+    .g-dashboard-cell:is([data-size="half"], [data-size="third"]) { grid-column: span 3; }
+  }
+  @container (min-width: 960px) {
+    .g-resource-layout[data-aside] { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); }
+    .g-dashboard-cell[data-size="third"] { grid-column: span 2; }
   }
 }
 

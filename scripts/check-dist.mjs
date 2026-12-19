@@ -123,10 +123,17 @@ import { gzipSync } from 'node:zlib';
  * MailboxPage だけ 34,047 → 34,336 B、LineChart だけ 16,958 → 17,241 B、Button だけ 11,076 → 11,360 B、ScrollArea だけ
  * 9,546 → 9,829 B、Menu だけ 14,976 → 15,261 B。Scheduler だけの束は 25,899 B で、頭の帯の Toolbar・Button、「ほか」の
  * Popover、時間の表の ScrollArea を含む）。
+ *
+ * 同日、JS を 228 → 234 KB に引き上げた。業務アプリの土台のテンプレート 4 つ（P-41〜P-44。記録の一覧・詳細・作成と編集、
+ * ダッシュボード）と、その日本語・英語の文言を足したため（JS 約 4.5 KB）。既存の部品の組み合わせなので、ほかの束は
+ * 変わらない（minify した束で Modal だけ 44,524 → 44,527 B、Button だけ 11,360 → 11,365 B）。監査ログは絞り込みの行を
+ * 記録の一覧と共有にした（AuditLogPage だけの束は 27,816 → 27,919 B）。新しいテンプレートだけの束は ResourceListPage 27,841 B、
+ * ResourceDetailPage 25,517 B、ResourceFormPage 25,191 B（設定の節を使うが、SettingsPage 29,357 B は載らない）、
+ * DashboardPage 36,119 B（「表示を変える」の並べ替えと、期間の選択のカレンダーを含む）。
  */
 const BUDGETS = {
-  'dist/index.js': 228 * 1024,
-  'dist/index.cjs': 228 * 1024,
+  'dist/index.js': 234 * 1024,
+  'dist/index.cjs': 234 * 1024,
   'dist/styles.css': 32 * 1024,
   'dist/templates.css': 9 * 1024,
 };
@@ -437,6 +444,10 @@ const REQUIRED_EXPORTS = [
   'SortableList',
   'KanbanBoard',
   'Scheduler',
+  'ResourceListPage',
+  'ResourceDetailPage',
+  'ResourceFormPage',
+  'DashboardPage',
 ];
 
 let failed = false;

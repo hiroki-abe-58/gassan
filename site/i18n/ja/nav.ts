@@ -69,6 +69,7 @@ export default {
     templatesApp: 'アプリの枠',
     templatesAppPages: '設定・メンバー・請求',
     templatesWorkspace: 'API キー・監査ログ・通知',
+    templatesBusiness: '一覧・詳細・編集・ダッシュボード',
     templatesConversations: 'チャットと AI アシスタント',
     templatesMail: 'メール',
     provider: 'GassanProvider',

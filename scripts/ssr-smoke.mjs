@@ -20,6 +20,10 @@ import {
   AuditLogPage,
   AuthDialog,
   CookieConsent,
+  DashboardPage,
+  ResourceDetailPage,
+  ResourceFormPage,
+  ResourceListPage,
   NotificationSettingsPage,
   SearchPage,
   ServiceStatusPage,
@@ -1070,6 +1074,91 @@ if (
   ok('Scheduler renders the month grid with one tab stop, the named events and closed "more" buttons, and the week time grid without the now line, on the server');
 } else {
   fail('Scheduler renders the month grid with one tab stop, the named events and closed "more" buttons, and the week time grid without the now line, on the server');
+}
+
+// 業務アプリの土台（P-41〜P-44）。確かめる窓と「表示を変える」の窓は閉じたまま描き、保存の帯の status は空で置いておく。
+// ダッシュボードの最後の更新は、timeZone が無ければ UTC で描く。カードは layout の並びで、隠したものは描かない。
+const businessHtml = render(
+  h(
+    'div',
+    null,
+    h(ResourceListPage, {
+      title: '顧客',
+      label: '顧客の一覧',
+      columns: [{ key: 'name', header: '会社', cell: (row) => row.name, sortable: true }],
+      rows: [{ id: 'c1', name: '山田商店' }],
+      getRowId: (row) => row.id,
+      query: { text: '', view: 'all', filters: {}, sort: { key: 'name', direction: 'ascending' }, page: 1 },
+      onQueryChange: noop,
+      total: 1,
+      pageCount: 1,
+      views: [{ value: 'all', label: 'すべて', count: 1 }],
+      searchLabel: '会社の名前で探す',
+      filters: [{ key: 'plan', label: 'プラン', options: [{ value: 'pro', label: 'プロ' }] }],
+    }),
+    h(ResourceDetailPage, {
+      name: '山田商店',
+      sections: [{ id: 'contract', title: '契約', items: [{ term: 'プラン', details: 'プロ' }] }],
+      aside: [{ id: 'owner', title: '担当', items: [{ term: '営業', details: '佐藤 葵' }] }],
+      onDelete: noop,
+    }),
+    h(ResourceFormPage, {
+      title: '顧客を編集',
+      dirty: false,
+      onSubmit: noop,
+      onDiscard: noop,
+      sections: [{ id: 'basic', title: '基本の情報', children: h('input', { 'aria-label': '会社の名前', defaultValue: '山田商店' }) }],
+    }),
+    h(DashboardPage, {
+      updatedAt: '2026-10-26T00:41:00Z',
+      stats: [{ id: 'revenue', label: '今月の売上', value: '¥1,204,000' }],
+      widgets: [
+        { id: 'sales', title: '売上の推移', size: 'full', children: 'グラフ' },
+        { id: 'orders', title: '新しい注文', children: '注文の表' },
+        { id: 'tasks', title: 'やること', size: 'third', error: true },
+      ],
+      layout: { order: ['tasks'], hidden: ['orders'] },
+      onLayoutChange: noop,
+    }),
+  ),
+);
+// カードの格子だけを見る（閉じている「表示を変える」の窓の中には、隠したカードの名前もある）
+const dashboardGridStart = businessHtml.indexOf('class="g-dashboard-grid"');
+const dashboardGridEnd = businessHtml.indexOf('<dialog', dashboardGridStart);
+const dashboardGrid = dashboardGridStart < 0 ? '' : businessHtml.slice(dashboardGridStart, dashboardGridEnd < 0 ? undefined : dashboardGridEnd);
+for (const [label, passed] of [
+  [
+    'ResourceListPage renders the view tabs, the filter landmark, the count and the sorted column on the server',
+    /role="tablist"[^>]*aria-label="表示の切り替え"/.test(businessHtml) &&
+      /role="search"[^>]*aria-label="一覧の絞り込み"/.test(businessHtml) &&
+      textOf(businessHtml).includes('プラン: すべて') &&
+      /class="g-list-count"[^>]*>1 件</.test(businessHtml) &&
+      /aria-sort="ascending"/.test(businessHtml),
+  ],
+  [
+    'ResourceDetailPage renders the sections as named regions, the aside and no open dialog on the server',
+    /<aside[^>]*aria-label="補足"/.test(businessHtml) && /class="g-resource-layout"[^>]*data-aside=""/.test(businessHtml) && textOf(businessHtml).includes('契約プランプロ') && !/<dialog[^>]*\sopen/.test(businessHtml),
+  ],
+  [
+    'ResourceFormPage renders the save bar with an empty status and only the save button on the server',
+    // 変えた所が無いので、いつも置いてある status は空で、その次が保存のボタン（破棄のボタンは間に無い）
+    /class="g-resource-bar"><div class="g-settings-actions"><p class="g-settings-status" role="status"><\/p><button type="submit"/.test(businessHtml) && />保存</.test(businessHtml),
+  ],
+  [
+    'DashboardPage renders the cards in the layout order without the hidden one, and the updated time in UTC, on the server',
+    /aria-label="主な数字"/.test(businessHtml) &&
+      textOf(businessHtml).includes('最終更新 2026/10/26 0:41') &&
+      (dashboardGrid.match(/class="g-dashboard-cell"/g) ?? []).length === 2 &&
+      textOf(dashboardGrid).indexOf('やること') >= 0 &&
+      textOf(dashboardGrid).indexOf('やること') < textOf(dashboardGrid).indexOf('売上の推移') &&
+      !textOf(dashboardGrid).includes('新しい注文') &&
+      textOf(businessHtml).includes('新しい注文') &&
+      /data-size="third"/.test(dashboardGrid) &&
+      textOf(dashboardGrid).includes('このカードを読み込めませんでした'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
 }
 
 // アプリの中のページ（P-13〜P-17）。見ている人の時間帯はサーバーでは分からないので、SiteProvider の timeZone が無ければ

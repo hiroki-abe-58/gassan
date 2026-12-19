@@ -194,6 +194,11 @@ export { AuditLogPage } from './templates/audit-log';
 export { NotificationSettingsPage } from './templates/notification-settings';
 export { ServiceStatusPage } from './templates/service-status';
 export { SearchPage } from './templates/search';
+// 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
+export { ResourceListPage } from './templates/resource-list';
+export { ResourceDetailPage } from './templates/resource-detail';
+export { ResourceFormPage } from './templates/resource-form';
+export { DashboardPage } from './templates/dashboard';
 export { ErrorPage, MaintenancePage } from './templates/status';
 export { SiteLayout } from './templates/site-layout';
 export { DocumentPage, FaqPage, PricingPage, ContactPage, ChangelogPage } from './templates/public';
@@ -522,6 +527,10 @@ export type {
   IncidentStage,
 } from './templates/service-status';
 export type { SearchPageProps, SearchResult, SearchFacet, SearchFacetOption, SearchQuery } from './templates/search';
+export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter, ResourceFilterValue } from './templates/resource-list';
+export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
+export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';
+export type { DashboardPageProps, DashboardStat, DashboardWidget, DashboardLayout } from './templates/dashboard';
 export type { ErrorPageProps, MaintenancePageProps, MaintenanceUpdate } from './templates/status';
 export type { ErrorStatus, TemplateLabels } from './templates/labels';
 export type { SubmitResult } from './templates/form';

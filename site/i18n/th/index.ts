@@ -62,6 +62,7 @@ import textInput from './textInput';
 import theme from './theme';
 import title from './title';
 import verification from './verification';
+import business from './business';
 import workspace from './workspace';
 
 export default {
@@ -125,6 +126,7 @@ export default {
   registrationPresets,
   commerce,
   workspace,
+  business,
   provider,
   spec,
   verification,

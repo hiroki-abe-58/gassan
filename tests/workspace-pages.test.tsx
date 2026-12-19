@@ -145,7 +145,7 @@ describe('監査ログ / P-37', () => {
     const first = within(table).getAllByRole('row')[1] as HTMLElement;
     expect(within(first).getByRole('rowheader')).toHaveTextContent('佐藤 葵aoi@example.com');
     expect(within(first).getAllByRole('cell').map((cell) => cell.textContent)).toEqual(['メンバーを招待した', 'ren@example.com', '203.0.113.4東京, 日本', '2026/10/26 9:41:05']);
-    const count = document.querySelector('.g-audit-count');
+    const count = document.querySelector('.g-list-count');
     expect(count).toHaveAttribute('role', 'status');
     expect(count).toHaveTextContent('1,234 件');
     expect(screen.getByRole('search', { name: '記録の絞り込み' })).toBeInTheDocument();

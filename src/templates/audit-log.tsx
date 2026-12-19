@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 import { Button } from '../button';
 import { ModalDateRangePicker, commonDateRanges } from '../calendar';
@@ -11,7 +11,8 @@ import { PageHeader } from '../page-header';
 import { ModalSelect, type SelectOption } from '../select';
 import { formatDateTime, runAction, timeZoneName, type SubmitResult } from './form';
 import { auditLogLabels, commonLabels } from './labels';
-import { SearchForm, useNotice } from './page-parts';
+import { ListCount, ListFilters } from './list-parts';
+import { useNotice } from './page-parts';
 import { useTemplateLabels, useTimeZone } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -94,7 +95,6 @@ export function AuditLogPage({
   const timeZone = useTimeZone();
   const { common, auditLog: l } = labels;
   const { notice, report } = useNotice();
-  const searchRef = useRef<HTMLInputElement>(null);
   const filtered = query.text !== '' || query.action !== null || query.range !== null;
   const change = (patch: Partial<Omit<AuditLogQuery, 'page'>>): void => onQueryChange({ ...query, ...patch, page: 1 });
   // 日時の列の見出しに添える時間帯の名前。夏時間で変わるので、表の最初の記録の時点の名前にする
@@ -150,12 +150,17 @@ export function AuditLogPage({
         }
       />
       {notice}
-      <div className="g-audit-filters" role="search" aria-label={l.filters}>
-        <SearchForm value={query.text} onSubmit={(text) => change({ text })} label={l.search} inputRef={searchRef} />
+      <ListFilters
+        label={l.filters}
+        search={{ value: query.text, label: l.search, onSubmit: (text) => change({ text }) }}
+        filtered={filtered}
+        clearLabel={l.clear}
+        onClear={() => onQueryChange({ text: '', action: null, range: null, page: 1 })}
+      >
         {actions ? (
           <ModalSelect
             aria-label={l.action}
-            className="g-audit-filter"
+            className="g-list-filter"
             options={[{ value: ALL, label: l.allActions }, ...actions]}
             value={query.action ?? ALL}
             onValueChange={(value) => change({ action: value === ALL ? null : value })}
@@ -163,28 +168,14 @@ export function AuditLogPage({
         ) : null}
         <ModalDateRangePicker
           aria-label={l.range}
-          className="g-audit-filter"
+          className="g-list-filter"
           placeholder={l.range}
           value={query.range}
           presets={commonDateRanges(gassan)}
           onValueChange={(range) => change({ range })}
         />
-        {filtered ? (
-          <Button
-            variant="tertiary"
-            onClick={() => {
-              onQueryChange({ text: '', action: null, range: null, page: 1 });
-              // 「条件をクリア」は消えるので、探す欄へフォーカスを移す
-              searchRef.current?.focus();
-            }}
-          >
-            {l.clear}
-          </Button>
-        ) : null}
-      </div>
-      <p className="g-audit-count" role="status">
-        {loading ? null : l.count(total)}
-      </p>
+      </ListFilters>
+      <ListCount loading={loading}>{l.count(total)}</ListCount>
       <DataTable
         label={l.title}
         density="compact"
