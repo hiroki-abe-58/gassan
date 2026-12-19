@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 305 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 307 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（305 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（307 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 305 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 307 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -276,6 +276,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ScrollArea` `PageScrollbar` | 自行繪製的捲軸，在各瀏覽器與作業系統中外觀一致（捲動本身仍交給瀏覽器）。互動視窗內文、清單、聊天、表格等元件內部的捲動也使用同樣的捲軸 |
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | 應用程式畫面的基礎：以方向鍵移動的工具列，可拖曳分隔線、用鍵盤調整或收合的分割窗格，手機上的底部導覽，以及無論有幾千筆都只繪製可見列的清單 |
 | `SortableList` `KanbanBoard` | 由使用者決定順序的畫面：可透過拖曳把手、把手的選單或 Alt + 方向鍵調整順序的清單，以及在各欄之間移動卡片的看板。每次移動後都會朗讀新的位置 |
+| `Scheduler` | 把行程排在日期與時間上的畫面：可切換月、週、日、清單 4 種檢視。行程可透過拖曳、拖曳下緣調整長度，或 Alt + 方向鍵移動；可選取空檔時段，每次移動後都會朗讀新的日期與時間 |
 | `ChatWidget` | 網站右下角的聊天機器人。從圓形浮動按鈕開啟非強制回應的小視窗，可展開為右側面板；在手機寬度下會變成全螢幕的底部面板 |
 | `SiteProvider` `SignInPage` `SignUpPage` `TwoFactorPage` `ForgotPasswordPage` `ResetPasswordPage` `VerifyEmailPage` `SignOutPage` | 登入與帳號相關的頁面（`templates.css`） |
 | `AuthDialog` `EmailFirstPage` `MagicLinkPage` `PhoneSignInPage` `QuickSignUpPage` `RegistrationWizardPage` `PasskeyPromptPage` `AccountChooserPage` `ReauthDialog` `GuestAccountCard` | 登入與註冊入口的多種形式：從頁首開啟的對話框、先詢問電子郵件的登入、免密碼的電子郵件連結與簡訊驗證碼、只填電子郵件的暫時註冊與邊填邊儲存的分步正式註冊、密碼金鑰、帳號選擇、重新驗證與登入逾時、訪客購買後建立帳號 |

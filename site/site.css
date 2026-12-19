@@ -4069,6 +4069,20 @@
   gap: 12px;
   inline-size: 100%;
 }
+/* 予定表の見本。器いっぱいに広げる（デモの台は中央寄せの flex なので、幅を明示する） */
+.s-sched-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  inline-size: 100%;
+}
+/* サイドバーに置いたときの幅。月の表示は、器の幅で升を畳む */
+.s-sched-narrow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  inline-size: min(100%, 21rem);
+}
 .s-kanban-task {
   display: grid;
   gap: 8px;

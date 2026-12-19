@@ -60,6 +60,7 @@ export default {
     uiScroll: 'แถบสกรอลล์',
     uiPanes: 'แถบเครื่องมือและการแบ่งแผง',
     uiSortable: 'การจัดลำดับและกระดานคัมบัง',
+    uiScheduler: 'ตารางนัดหมาย',
     templatesAuth: 'เข้าสู่ระบบและสมัครสมาชิก',
     templatesAuthPatterns: 'รูปแบบการเข้าสู่ระบบและสมัครสมาชิก',
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',

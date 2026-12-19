@@ -59,6 +59,7 @@ export default {
     uiScroll: 'スクロールバー',
     uiPanes: 'ツールバーと面の分割',
     uiSortable: '並べ替えとかんばん',
+    uiScheduler: '予定表',
     templatesAuth: 'ログインと登録',
     templatesAuthPatterns: 'ログインと登録の形',
     templatesRegistrationPresets: '業種ごとの登録',

@@ -60,6 +60,7 @@ export default {
     uiScroll: 'Scrollbars',
     uiPanes: 'Toolbar and split panes',
     uiSortable: 'Sortable lists and kanban',
+    uiScheduler: 'Scheduler',
     templatesAuth: 'Sign-in and sign-up',
     templatesAuthPatterns: 'Sign-in and sign-up patterns',
     templatesRegistrationPresets: 'Registration by industry',

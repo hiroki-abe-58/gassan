@@ -1,0 +1,90 @@
+import type ja from '../ja/uiScheduler';
+
+export default {
+  lead: '把行程排在日期與時間上的畫面元件。以一個元件在月、週、日、清單 4 種檢視之間切換，還能拖曳行程來移動。用於會議行程、預約時段、班表、發布排程。',
+  scheduler: {
+    title: '行事曆',
+    intro: 'Scheduler 會把傳入的行程（events）排在包含所選日期（date）的月、週、日裡。行程與日期都由使用端保存，元件只負責繪製，以及通知按了什麼、移動了什麼。',
+    exampleTitle: '團隊行程',
+    exampleDescription: '在頂端的工具列切換檢視與期間。把行程拖曳到另一天，或按下行程，在開啟的視窗裡變更日期與時間。在週檢視與日檢視中，拖曳行程的下緣可改變長度。',
+    keysCaption: '儲存格上的按鍵',
+    head: { key: '操作', action: '動作' },
+    rows: [
+      { key: '← → ↑ ↓', action: '在日期之間移動（月檢視的 ↑ ↓ 移動 1 週；週檢視與日檢視的 ↑ ↓ 在時段之間移動）' },
+      { key: 'Home / End', action: '移到一週的開頭與結尾' },
+      { key: 'PageUp / PageDown', action: '移到上一個、下一個月、週、日（在月檢視中加按 Shift 則移動 1 年）' },
+      { key: 'Enter / Space', action: '選擇該日期或時段（onSlotSelect）' },
+      { key: 'Tab', action: '從儲存格前進到當天的行程與數量按鈕' },
+    ],
+    notes: [
+      '在月檢視中，Tab 只會停在所選日期的行程上，不讓人用 Tab 走過整個月的行程。要到其他日期的行程，先用方向鍵移到那一天再前進。',
+      '超過每天顯示數量（maxEventsPerDay）的行程會收進「+2」按鈕，按下後會開啟列出當天所有行程的視窗。',
+      '週檢視與日檢視的時間表會繪製 0 點到 24 點，開啟時把早上（scrollTime）顯示在最上方。只想顯示營業時間時，傳入 dayStart 與 dayEnd。',
+      '今天的標記與目前時間的線，由裝置的時鐘決定。在伺服器上繪製時，要傳入 today（伺服器與裝置的日期才不會不一致）。',
+    ],
+  },
+  move: {
+    title: '移動行程',
+    intro: '傳入 onEventChange，就能變更行程的日期與時間。移動方式有 3 種，都會把行程與新的 start / end 傳給同一個 onEventChange。元件不會改寫行程，所以要接收結果並更新 events。',
+    keysCaption: '移動行程的方式',
+    head: { key: '操作', action: '動作' },
+    rows: [
+      { key: '拖曳', action: '在月檢視中移動日期，在週檢視與日檢視中移動日期與時間。放開即確定，按 Esc 取消' },
+      { key: '拖曳下緣', action: '在週檢視與日檢視中變更結束時間' },
+      { key: '用手指長按後拖曳', action: '長按會抓起行程。立刻移動則是捲動畫面' },
+      { key: 'Alt + ← →', action: '每次移動 1 天' },
+      { key: 'Alt + ↑ ↓', action: '在週檢視與日檢視中移動 1 格（slotMinutes），在月檢視中移動 1 週' },
+      { key: 'Alt + Shift + 方向鍵', action: '只移動結束的一端（整天的行程用 ← → 逐日移動，有時間的行程用 ↑ ↓ 逐格移動）' },
+      { key: '按下行程', action: 'onEventSelect。在開啟的視窗裡放日期與時間的欄位' },
+    ],
+    notes: [
+      '為了讓無法拖曳的人也能變更日期與時間，要在按下行程後開啟的視窗裡放日期與時間的欄位（WCAG 2.5.7）。只傳入 onEventChange 而沒有 onEventSelect 時，開發環境會出現警告。',
+      '每次移動都會朗讀標題與新的日期時間，例如：已將「晨會」改為 10月21日週三 上午9:30 – 上午10:00。',
+      '不能移動的行程要加上 locked。無法拖曳，也無法用按鍵移動。',
+      '是否接受移動的結果，由使用端決定（不允許重疊、不讓放到營業時間以外等）。不更動 events 的話，行程會留在原處。',
+    ],
+  },
+  slots: {
+    title: '按下空檔來選擇',
+    intro: '傳入 onSlotSelect，日期的儲存格與時間表裡的時段就能按下（用鍵盤時，在儲存格上按 Enter 或 Space）。用在選擇預約時段的畫面，或開啟新增行程視窗的地方。',
+    exampleTitle: '預約時段',
+    exampleDescription: '按下空著的時段，就會選取那 1 小時。只顯示營業時間（上午 9 點到下午 7 點），並把 1 格設為 1 小時。',
+    notes: [
+      '時段會以 1 格的 start 與 end 傳出。要佔幾格，讓使用者在開啟的視窗裡決定。',
+      '已額滿的時段與公休日，要當成行程傳入。元件沒有「不能按的時段」這種設定，所以是否接受被按下的時段，由使用端決定。',
+    ],
+  },
+  compact: {
+    title: '放在狹窄的容器裡',
+    intro: '容器的寬度小於 34rem 時，月檢視的儲存格只顯示日期與行程數量（取決於所在容器的寬度，而不是畫面的寬度）。按下數量，會開啟當天行程的視窗。',
+    exampleTitle: '側邊欄的行程',
+    exampleDescription: '放在寬 21rem 的容器裡的月檢視。以 views 把可顯示的檢視限定為月與清單。',
+  },
+  data: {
+    title: '行程的傳入方式',
+    intro: '日期與時間以字串傳入。元件不處理時差，所以要先換算成想顯示的時區再傳入。',
+    tableCaption: 'start 與 end 的寫法',
+    head: { form: '寫法', meaning: '意義' },
+    rows: [
+      { form: "start: '2026-10-20'", meaning: '整天的行程（僅當天）' },
+      { form: "start: '2026-10-20', end: '2026-10-22'", meaning: '整天的行程（20 日到 22 日，包含 end 當天）' },
+      { form: "start: '2026-10-20T10:00'", meaning: '有時間的行程（從 10 點起 1 小時）' },
+      { form: "start: '2026-10-20T10:00', end: '2026-10-20T11:30'", meaning: '有時間的行程（到 11 點 30 分）' },
+      { form: "start: '2026-10-20T22:00', end: '2026-10-21T06:00'", meaning: '跨日的行程（達 24 小時以上時，和整天的行程一樣顯示成橫條）' },
+    ],
+  },
+  choose: {
+    title: '該用哪一個',
+    tableCaption: '日期相關元件的選用方式',
+    head: { part: '元件', when: '適用場合' },
+    rows: [
+      { part: 'Scheduler', when: '把行程排在日期與時間上，用來檢視與移動的地方（會議行程、預約時段、排班、發布排程）' },
+      { part: 'Calendar', when: '選擇一個日期（或一段期間）的地方。不顯示行程（可加上有空位的標記）' },
+      { part: 'GanttChart', when: '檢視持續多天的工作之間的重疊與進度的地方' },
+      { part: 'KanbanBoard', when: '不依日期，而依狀態區分工作的地方' },
+    ],
+  },
+  codeCaption: '用法',
+  code: "import { Scheduler } from '@genelab/gassan';\n\n<Scheduler\n  label=\"團隊行程\"\n  events={events} // [{ id, title, start: '2026-10-20T10:00', end: '2026-10-20T11:30' }, ...]\n  onEventSelect={(event) => openEditor(event)} // 在開啟的視窗裡放日期與時間的欄位\n  onEventChange={({ event, start, end }) => {\n    // 拖曳或 Alt + 方向鍵移動後的結果。接收後更新 events\n    setEvents((list) => list.map((item) => (item.id === event.id ? { ...item, start, end } : item)));\n  }}\n  onSlotSelect={(slot) => openCreator(slot)} // { start, end, allDay }\n/>\n\n// 只顯示營業時間的週檢視（預約時段）\n<Scheduler\n  label=\"預約時段\"\n  events={bookings}\n  views={['week', 'day']}\n  firstDayOfWeek={1}\n  dayStart=\"09:00\"\n  dayEnd=\"19:00\"\n  slotMinutes={60}\n  onSlotSelect={reserve}\n/>",
+  a11yCaption: '行事曆的行為',
+} satisfies typeof ja;

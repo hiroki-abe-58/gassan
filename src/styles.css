@@ -898,7 +898,10 @@
     .g-heatmap-column,
     .g-gantt-months > span,
     .g-gantt-now-label,
-    .g-bottomnav-label
+    .g-bottomnav-label,
+    .g-sched-holiday,
+    .g-sched-event-time,
+    .g-sched-event-title
   ) wbr { display: none; }
 
   /* --- 3.9 focus ---------------------------------------------------------
@@ -4146,6 +4149,383 @@
   @media (forced-colors: active) {
     .g-kanban-column { border-color: CanvasText; }
     .g-kanban-column[data-over] { border-color: Highlight; }
+  }
+
+  /* --- 9.37 scheduler（U-42・U-43） ----------------------------------------------------------------
+   * 日の升（月の表示の週と、時間の表の上の行）は 7 等分の grid。日をまたぐ帯は、始まりの升に置いて幅を升の数ぶんに
+   * 伸ばす（升をまたいで 1 つのボタン）。升の内側の幅を揃えるために、升の線は終わりの側だけに引き、行を 1px 外へ出して
+   * 最後の線を器の枠に重ねる。帯は position: relative で後ろの升の地の上に描く（重なりの順を z-index で決めない）。
+   * 時間の表は、升の行（線と、押して選ぶ時間帯）の上に、日ごとの列を重ねて予定を置く。位置と高さは JS が割合で書く。
+   * 狭い器（container query）では、月の表示の予定を畳んで件数だけを出す（押すと、その日の予定の窓が開く）。 */
+  .g-sched {
+    --g-sched-lane: 1.5rem;
+    --g-sched-hour: 3rem;
+    --g-sched-gutter: 3.5rem;
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-inline-size: 0;
+    color: var(--g-fg);
+  }
+  .g-sched[data-dragging] { user-select: none; }
+  /* 引いている間は、ポインタの下が何であっても掴んでいる形にする（動きは window で受けるので、予定の外へ出る） */
+  .g-sched[data-dragging="move"],
+  .g-sched[data-dragging="move"] * { cursor: grabbing; }
+  .g-sched[data-dragging="resize"],
+  .g-sched[data-dragging="resize"] * { cursor: ns-resize; }
+  .g-sched-bar { row-gap: 6px; }
+  .g-sched-title { flex: 1 1 auto; min-inline-size: 0; margin: 0; padding-inline: 6px; font-size: 1rem; font-weight: 650; line-height: 1.4; }
+  .g-sched-nav:dir(rtl) > svg { scale: -1 1; }
+
+  .g-sched-month,
+  .g-sched-timeview {
+    min-inline-size: 0;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+    overflow: hidden;
+    background: var(--g-surface);
+  }
+  .g-sched-timeview { display: flex; flex-direction: column; }
+  /* 縦に送れるときは、バーの帯の幅を端に空ける（重ねたままだと、最後の日の予定の端を掴めない） */
+  .g-sched-timeview:has(> .g-sched-scroll > .g-scrollbar[data-axis="y"][data-overflow]) { --g-sched-edge: var(--g-scrollbar-hit); }
+  .g-sched-top { padding-inline-end: var(--g-sched-edge, 0px); border-block-end: 1px solid var(--g-border); }
+  .g-sched-weekdays,
+  .g-sched-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-inline-end: -1px; }
+  /* 上の行は、下の時間の表と列の幅を揃える（行を外へ出さず、最後の升の線を引かない） */
+  .g-sched-top > .g-sched-row { grid-template-columns: var(--g-sched-gutter) repeat(var(--g-sched-days, 7), minmax(0, 1fr)); margin-inline-end: 0; }
+  .g-sched-top .g-sched-cell:last-child { border-inline-end: 0; }
+  .g-sched-month > .g-sched-row { border-block-start: 1px solid var(--g-border); }
+  .g-sched-weekday { padding: 6px 4px; color: var(--g-fg-muted); font-size: 0.75rem; font-weight: 600; text-align: center; }
+  /* 曜日は 2 通り描いてある。1 字の書き方は、狭い器でだけ出す */
+  .g-sched-weekday-narrow { display: none; }
+  .g-sched-weekday[data-weekday="0"] { color: var(--g-sunday); }
+  .g-sched-weekday[data-weekday="6"] { color: var(--g-saturday); }
+  .g-sched-cell {
+    display: grid;
+    grid-template-rows: auto calc(var(--g-sched-lanes, 3) * var(--g-sched-lane)) auto;
+    align-content: start;
+    row-gap: 2px;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding-block: 4px;
+    border-inline-end: 1px solid var(--g-border);
+  }
+  /* 選んでいる日は内側の線で示す（地を塗ると、曜日の色と控えめな文字の比を測り直すことになる） */
+  .g-sched-cell[aria-selected="true"] { box-shadow: inset 0 0 0 1px var(--g-accent); }
+  .g-sched-cell[data-over] {
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface));
+    box-shadow: inset 0 0 0 2px var(--g-accent);
+  }
+  .g-sched-cell:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-sched-date { display: flex; align-items: center; gap: 4px; min-inline-size: 0; padding-inline: 6px; font-size: 0.8125rem; line-height: 1.5rem; }
+  .g-sched-top .g-sched-date { flex-wrap: wrap; justify-content: center; gap: 0 8px; padding-inline: 2px; color: var(--g-fg-muted); }
+  /* 曜日の左右の余白は間隔に任せる（余白を持たせると、狭い列で 2 字の曜日「週六」が字の間で折れる） */
+  .g-sched-top .g-sched-weekday { padding-inline: 0; }
+  .g-sched-daynum {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    min-inline-size: 1.5rem;
+    block-size: 1.5rem;
+    padding-inline: 4px;
+    border-radius: 999px;
+    color: var(--g-fg);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* 曜日の色は、地が面の色の升だけ（置く先を示す地の上では、比を割りうる） */
+  .g-sched-cell:is([data-weekday="0"], [data-holiday]):not([data-over]) :is(.g-sched-daynum, .g-sched-weekday) { color: var(--g-sunday); }
+  .g-sched-cell[data-weekday="6"]:not([data-holiday], [data-over]) :is(.g-sched-daynum, .g-sched-weekday) { color: var(--g-saturday); }
+  .g-sched-cell[data-outside] .g-sched-daynum { color: var(--g-fg-muted); font-weight: 400; }
+  /* 今日の丸の上の数字は、曜日の色より後に決める（土日や祝日が今日でも、丸の色に埋もれない） */
+  .g-sched-cell[aria-current="date"] > .g-sched-date > .g-sched-daynum { background: var(--g-accent); color: var(--g-on-accent); }
+  .g-sched-holiday {
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--g-sunday);
+    font-size: 0.6875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .g-sched-cell[data-over] .g-sched-holiday { color: var(--g-fg); }
+  .g-sched-lanes {
+    display: grid;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: var(--g-sched-lane);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* 升の内側の幅は「升の幅 − 線の 1px」。span 個ぶんの升をまたぐには、線のぶんを足し戻す */
+  .g-sched-lane {
+    position: relative;
+    grid-column: 1;
+    box-sizing: border-box;
+    inline-size: calc(var(--g-sched-span, 1) * (100% + 1px) - 1px);
+    min-inline-size: 0;
+    padding: 1px 3px;
+  }
+
+  .g-sched-event {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    inline-size: 100%;
+    block-size: 100%;
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--g-fg);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: start;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  button.g-sched-event { cursor: pointer; }
+  button.g-sched-event:hover { background: var(--g-hover); }
+  .g-sched-event:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-sched-event[data-dragging] { opacity: 0.45; }
+  /* 帯と、時間の表の予定は、予定の色を薄く敷いて同じ色の細い枠で囲む（横の太い線では強調しない。§5-21）。
+   * 文字は本文の色のまま（色は飾り） */
+  .g-sched-lane > .g-sched-event[data-banner],
+  .g-sched-block > .g-sched-event {
+    border: 1px solid color-mix(in srgb, var(--g-sched-color, var(--g-accent)) 55%, var(--g-surface));
+    background: color-mix(in srgb, var(--g-sched-color, var(--g-accent)) 16%, var(--g-surface));
+  }
+  .g-sched-lane > button.g-sched-event[data-banner]:hover,
+  .g-sched-block > button.g-sched-event:hover { background: color-mix(in srgb, var(--g-sched-color, var(--g-accent)) 26%, var(--g-surface)); }
+  .g-sched-event:is([data-continues="before"], [data-continues="both"]) { border-start-start-radius: 0; border-end-start-radius: 0; }
+  .g-sched-event:is([data-continues="after"], [data-continues="both"]) { border-start-end-radius: 0; border-end-end-radius: 0; }
+  /* その日だけの予定（月の表示）と一覧の行は、色の丸を前に置く */
+  :is(.g-sched-lane, .g-sched-list > li) > .g-sched-event:not([data-banner])::before,
+  .g-sched-list > li > .g-sched-event::before {
+    content: "";
+    flex: none;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--g-sched-color, var(--g-accent));
+  }
+  .g-sched-event-time { flex: none; color: var(--g-fg-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .g-sched-event-title { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-sched-more {
+    grid-row: 3;
+    justify-self: start;
+    min-block-size: 1.5rem;
+    margin-inline: 3px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--g-fg-muted);
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+  .g-sched-more:hover { background: var(--g-hover); color: var(--g-fg); }
+  .g-sched-more:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-sched-more[data-rest="0"],
+  .g-sched-more-all { display: none; }
+  .g-popup.g-popover.g-sched-pop { inline-size: min(20rem, calc(100vw - 16px)); }
+
+  .g-sched-gutter {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding-inline: 2px 6px;
+    border-inline-end: 1px solid var(--g-border);
+    color: var(--g-fg-muted);
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    text-align: end;
+  }
+  .g-sched-top .g-sched-gutter { display: flex; align-items: flex-end; justify-content: flex-end; padding-block-end: 8px; }
+  .g-sched-scroll { max-block-size: var(--g-sched-height, 32rem); }
+  .g-sched-time { position: relative; }
+  .g-sched-slots { padding-inline-end: var(--g-sched-edge, 0px); }
+  .g-sched-slotrow {
+    display: grid;
+    grid-template-columns: var(--g-sched-gutter) repeat(var(--g-sched-days, 7), minmax(0, 1fr));
+    block-size: calc(var(--g-sched-hour) * var(--g-sched-slot, 30) / 60);
+  }
+  .g-sched-hour { display: block; padding-block-start: 2px; }
+  /* 午前・午後の語と時は、それぞれ 1 つの塊のまま折る */
+  .g-sched-hour-part { display: inline-block; }
+  .g-sched-slot { box-sizing: border-box; min-inline-size: 0; border-inline-end: 1px solid var(--g-border); border-block-start: 1px dotted var(--g-border); }
+  .g-sched-slot:last-child { border-inline-end: 0; }
+  .g-sched-slotrow[data-hour] > .g-sched-slot { border-block-start-style: solid; }
+  .g-sched-slotrow:first-child > .g-sched-slot { border-block-start: 0; }
+  .g-sched-slot[role="gridcell"]:hover { background: var(--g-hover); }
+  .g-sched-slot[aria-selected="true"] { background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface)); }
+  .g-sched-slot:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  /* 列の重ねは升を覆うので、押す合図は予定だけが受ける（空いた所は下の升へ通す） */
+  .g-sched-columns {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(var(--g-sched-days, 7), minmax(0, 1fr));
+    /* 時刻の列のぶんは余白で空ける（空の列を置くと、行を決めた項目の自動配置が 2 日目をそこへ入れる） */
+    padding-inline: var(--g-sched-gutter) var(--g-sched-edge, 0px);
+    pointer-events: none;
+  }
+  .g-sched-column { position: relative; min-inline-size: 0; }
+  .g-sched-column[data-today] { background: color-mix(in srgb, var(--g-accent) 6%, transparent); }
+  .g-sched-blocks { margin: 0; padding: 0; list-style: none; }
+  .g-sched-block {
+    position: absolute;
+    box-sizing: border-box;
+    min-block-size: 1.25rem;
+    padding-block: 1px;
+    padding-inline: 1px 3px;
+    pointer-events: auto;
+  }
+  .g-sched-block > .g-sched-event {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0;
+    padding: 2px 6px;
+    overflow: hidden;
+  }
+  .g-sched-block .g-sched-event-title { flex: none; font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+  /* 時刻は、始まり（とつなぎ）と終わりの 2 つの塊。1 行に入りきらなければ、終わりの塊ごと次の行へ送って隠す（字の途中で切らない） */
+  .g-sched-block .g-sched-event-time { display: flex; flex-wrap: wrap; max-block-size: 1.4em; overflow: hidden; color: var(--g-fg); font-size: 0.6875rem; line-height: 1.4; }
+  .g-sched-time-part { white-space: pre; }
+  /* 下の端を引いて伸ばすつまみ。指で押しても画面を送らない */
+  .g-sched-resize { position: absolute; inset-block-end: 0; inset-inline: 0; block-size: 8px; cursor: ns-resize; touch-action: none; }
+  .g-sched-resize::after {
+    content: "";
+    position: absolute;
+    inset-block-end: 3px;
+    inset-inline-start: calc(50% - 8px);
+    inline-size: 16px;
+    block-size: 2px;
+    border-radius: 1px;
+    background: var(--g-fg-muted);
+    opacity: 0;
+    transition: opacity var(--g-dur-fast) linear;
+  }
+  .g-sched-block:hover > .g-sched-resize::after,
+  .g-sched[data-dragging="resize"] .g-sched-resize::after { opacity: 1; }
+  @media (pointer: coarse) {
+    .g-sched-resize { block-size: 16px; }
+    .g-sched-resize::after { opacity: 1; }
+  }
+  .g-sched-preview {
+    position: absolute;
+    inset-inline: 1px 3px;
+    box-sizing: border-box;
+    padding: 2px 6px;
+    border: 2px dashed var(--g-accent);
+    border-radius: 4px;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface));
+    color: var(--g-fg);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
+  .g-sched-now { position: absolute; inset-inline: 0; block-size: 2px; margin-block-start: -1px; background: var(--g-danger); }
+  .g-sched-now::before {
+    content: "";
+    position: absolute;
+    inset-block-start: -3px;
+    inset-inline-start: -4px;
+    inline-size: 8px;
+    block-size: 8px;
+    border-radius: 50%;
+    background: var(--g-danger);
+  }
+
+  .g-sched-agenda {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+    list-style: none;
+  }
+  .g-sched-agenda-day { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr); gap: 4px 12px; padding: 10px 12px; }
+  .g-sched-agenda-day + .g-sched-agenda-day { border-block-start: 1px solid var(--g-border); }
+  .g-sched-agenda-date { margin: 0; padding-block: 8px; font-size: 0.875rem; font-weight: 650; line-height: 1.4; }
+  .g-sched-agenda-date:is([data-weekday="0"], [data-holiday]) { color: var(--g-sunday); }
+  .g-sched-agenda-date[data-weekday="6"]:not([data-holiday]) { color: var(--g-saturday); }
+  .g-sched-agenda-date[aria-current="date"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .g-sched-list { display: flex; flex-direction: column; gap: 2px; min-inline-size: 0; margin: 0; padding: 0; list-style: none; }
+  .g-sched-list .g-sched-event { align-items: baseline; gap: 8px; min-block-size: 2.25rem; padding: 8px; font-size: 0.875rem; line-height: 1.4; }
+  .g-sched-list .g-sched-event::before { align-self: center; }
+  .g-sched-list .g-sched-event-time { min-inline-size: 5.5em; }
+  .g-sched-list .g-sched-event-title { white-space: normal; overflow-wrap: anywhere; }
+  .g-sched-empty {
+    margin: 0;
+    padding: 24px 12px;
+    border: 1px dashed var(--g-border-strong);
+    border-radius: var(--g-radius-control);
+    color: var(--g-fg-muted);
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+
+  @container (max-width: 34rem) {
+    /* 狭い器: 月の表示は日と件数だけにする（予定の題は読めない幅になる）。件数を押すと、その日の予定の窓が開く */
+    .g-sched-month .g-sched-cell { grid-template-rows: auto auto; row-gap: 0; min-block-size: 4.25rem; }
+    .g-sched-month .g-sched-date { justify-content: center; padding-inline: 0; }
+    .g-sched-month :is(.g-sched-lanes, .g-sched-holiday, .g-sched-more-rest) { display: none; }
+    .g-sched-month .g-sched-more[data-rest] {
+      display: grid;
+      place-items: center;
+      grid-row: 2;
+      justify-self: stretch;
+      min-block-size: 2.25rem;
+      margin: 0;
+      padding: 0;
+    }
+    .g-sched-more-all {
+      display: inline-grid;
+      place-items: center;
+      box-sizing: border-box;
+      min-inline-size: 1.5rem;
+      block-size: 1.5rem;
+      padding-inline: 5px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface));
+      color: var(--g-fg);
+    }
+    /* 押せる範囲は升の幅のままにして、手応えは件数の丸で返す（升いっぱいの四角は出さない） */
+    .g-sched-month .g-sched-more[data-rest]:hover { background: transparent; }
+    .g-sched-more:is(:hover, [aria-expanded="true"]) > .g-sched-more-all { background: color-mix(in srgb, var(--g-accent) 26%, var(--g-surface)); }
+    .g-sched-body { --g-sched-gutter: 2.75rem; }
+    .g-sched-top .g-sched-holiday { display: none; }
+    .g-sched-block > .g-sched-event { padding-inline: 3px; }
+    /* 曜日は 1 字に、7 日を並べる週の予定は題だけにする（列の幅が、短い曜日にも始まりの時刻にも足りない） */
+    .g-sched-weekday-short,
+    .g-sched[data-view="week"] .g-sched-block .g-sched-event-time { display: none; }
+    .g-sched-weekday-narrow { display: inline; }
+    .g-sched-agenda-day { grid-template-columns: minmax(0, 1fr); }
+    .g-sched-agenda-date { padding-block: 2px; }
+  }
+  @media (forced-colors: active) {
+    .g-sched-event { border: 1px solid CanvasText; }
+    .g-sched-cell[aria-selected="true"] { box-shadow: none; outline: 1px solid Highlight; outline-offset: -1px; }
+    .g-sched-cell[data-over],
+    .g-sched-slot[aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    .g-sched-cell[aria-current="date"] > .g-sched-date > .g-sched-daynum { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .g-sched-now,
+    .g-sched-now::before { background: Highlight; }
+    .g-sched-preview { border-color: Highlight; }
   }
 }
 

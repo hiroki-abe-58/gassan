@@ -246,6 +246,18 @@ const labels: GassanLabels = {
   moveToGroup: (group) => `移到“${group}”`,
   itemMoved: (name, position, total) => `已将“${name}”移到 ${total} 项中的第 ${position} 位`,
   itemMovedToGroup: (name, group, position, total) => `已将“${name}”移到“${group}”，${total} 项中的第 ${position} 位`,
+  schedulerToolbar: '期间与视图',
+  schedulerView: '视图',
+  schedulerViewName: (view) => ({ month: '月', week: '周', day: '日', agenda: '列表' })[view],
+  schedulerPrevious: (view) => ({ month: '上个月', week: '上一周', day: '前一天', agenda: '上个月' })[view],
+  schedulerNext: (view) => ({ month: '下个月', week: '下一周', day: '后一天', agenda: '下个月' })[view],
+  allDay: '全天',
+  schedulerSlots: '时间段',
+  schedulerEventCount: (count) => `${String(count)} 个日程`,
+  schedulerEmpty: '这段期间没有日程',
+  schedulerRange: (start, end) => `${start} – ${end}`,
+  schedulerChanged: (title, when) => `已将“${title}”改为 ${when}`,
+  schedulerMoveHint: '可用 Alt 加方向键移动。同时按住 Shift 可改变时长',
 };
 
 export default labels;

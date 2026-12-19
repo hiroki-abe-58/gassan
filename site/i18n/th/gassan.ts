@@ -249,6 +249,19 @@ const labels: GassanLabels = {
   moveToGroup: (group) => `ย้ายไปที่ "${group}"`,
   itemMoved: (name, position, total) => `ย้าย "${name}" ไปลำดับที่ ${position} จาก ${total} รายการแล้ว`,
   itemMovedToGroup: (name, group, position, total) => `ย้าย "${name}" ไปที่ "${group}" ลำดับที่ ${position} จาก ${total} รายการแล้ว`,
+  schedulerToolbar: 'ช่วงเวลาและมุมมอง',
+  schedulerView: 'มุมมอง',
+  schedulerViewName: (view) => ({ month: 'เดือน', week: 'สัปดาห์', day: 'วัน', agenda: 'รายการ' })[view],
+  schedulerPrevious: (view) =>
+    ({ month: 'เดือนก่อนหน้า', week: 'สัปดาห์ก่อนหน้า', day: 'วันก่อนหน้า', agenda: 'เดือนก่อนหน้า' })[view],
+  schedulerNext: (view) => ({ month: 'เดือนถัดไป', week: 'สัปดาห์ถัดไป', day: 'วันถัดไป', agenda: 'เดือนถัดไป' })[view],
+  allDay: 'ทั้งวัน',
+  schedulerSlots: 'ช่วงเวลา',
+  schedulerEventCount: (count) => `${String(count)} นัดหมาย`,
+  schedulerEmpty: 'ไม่มีนัดหมายในช่วงเวลานี้',
+  schedulerRange: (start, end) => `${start} – ${end}`,
+  schedulerChanged: (title, when) => `เปลี่ยน "${title}" เป็น ${when} แล้ว`,
+  schedulerMoveHint: 'ใช้ Alt กับปุ่มลูกศรเพื่อย้าย กด Shift ร่วมด้วยเพื่อเปลี่ยนความยาว',
 };
 
 export default labels;

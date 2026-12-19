@@ -1,0 +1,90 @@
+import type ja from '../ja/uiScheduler';
+
+export default {
+  lead: '날짜와 시간 위에 일정을 늘어놓는 화면을 위한 컴포넌트. 월·주·일·목록의 네 가지 보기를 하나의 컴포넌트에서 전환하고, 일정을 잡고 끌어서 옮길 수 있다. 회의 일정, 예약 시간대, 근무표, 게시 일정에 쓴다.',
+  scheduler: {
+    title: '일정표',
+    intro: 'Scheduler는 넘겨받은 일정(events)을, 선택한 날짜(date)가 들어 있는 월·주·일에 늘어놓는다. 일정도 날짜도 사용하는 쪽이 관리하고, 컴포넌트는 그리는 일과 무엇을 눌렀는지·옮겼는지 알리는 일만 한다.',
+    exampleTitle: '팀 일정',
+    exampleDescription: '맨 위의 도구 모음에서 보기와 기간을 전환한다. 일정을 잡고 다른 날로 끌거나, 일정을 눌러 열리는 창에서 날짜와 시간을 바꾼다. 주 보기와 일 보기에서는 일정의 아래쪽 끝을 끌어 길이를 바꿀 수 있다.',
+    keysCaption: '칸 위에서 쓰는 키',
+    head: { key: '조작', action: '동작' },
+    rows: [
+      { key: '← → ↑ ↓', action: '날짜를 옮긴다(월 보기의 ↑ ↓는 1주, 주 보기와 일 보기의 ↑ ↓는 시간대)' },
+      { key: 'Home / End', action: '주의 처음과 끝으로' },
+      { key: 'PageUp / PageDown', action: '이전·다음 월·주·일로(월 보기에서는 Shift를 함께 누르면 1년)' },
+      { key: 'Enter / Space', action: '그 날짜·시간대를 선택한다(onSlotSelect)' },
+      { key: 'Tab', action: '칸에서 그날의 일정과 건수 버튼으로 나아간다' },
+    ],
+    notes: [
+      '월 보기에서는 Tab이 멈추는 일정을 선택한 날짜의 것으로 좁혀 두었다. 한 달 치 일정을 전부 Tab으로 거쳐 가게 하지 않는다. 다른 날의 일정으로는 화살표 키로 날짜를 옮긴 뒤에 나아간다.',
+      '하루에 늘어놓는 수(maxEventsPerDay)를 넘는 일정은 “+2” 버튼으로 묶고, 누르면 그날의 일정을 모두 늘어놓은 창이 열린다.',
+      '주 보기와 일 보기의 시간표는 0시부터 24시까지를 그리고, 열렸을 때 아침(scrollTime)을 위쪽 끝에 맞춘다. 영업시간만 보여 주려면 dayStart와 dayEnd를 넘긴다.',
+      '오늘 표시와 현재 시각의 선은 기기의 시계로 정해진다. 서버에서 그린다면 today를 넘긴다(서버와 기기에서 날짜가 어긋나지 않는다).',
+    ],
+  },
+  move: {
+    title: '일정 옮기기',
+    intro: 'onEventChange를 넘기면 일정의 날짜와 시간을 바꿀 수 있다. 옮기는 방법은 세 가지이고, 모두 같은 onEventChange에 일정과 새 start / end를 넘긴다. 컴포넌트는 일정을 고쳐 쓰지 않으므로, 받아서 events를 갱신한다.',
+    keysCaption: '일정을 옮기는 방법',
+    head: { key: '조작', action: '동작' },
+    rows: [
+      { key: '잡고 끌기', action: '월 보기에서는 날짜를, 주 보기와 일 보기에서는 날짜와 시간을 옮긴다. 놓으면 확정되고, Esc로 취소한다' },
+      { key: '아래쪽 끝 끌기', action: '주 보기와 일 보기에서 끝나는 시간을 바꾼다' },
+      { key: '손가락으로 길게 누른 뒤 끌기', action: '길게 누르면 일정을 잡는다. 바로 움직이면 화면을 스크롤한다' },
+      { key: 'Alt + ← →', action: '하루씩 옮긴다' },
+      { key: 'Alt + ↑ ↓', action: '주 보기와 일 보기에서는 한 칸(slotMinutes), 월 보기에서는 1주 옮긴다' },
+      { key: 'Alt + Shift + 화살표', action: '끝만 옮긴다(종일 일정은 ← →로 하루씩, 시간이 있는 일정은 ↑ ↓로 한 칸씩)' },
+      { key: '일정 누르기', action: 'onEventSelect. 열린 창에 날짜와 시간 입력란을 둔다' },
+    ],
+    notes: [
+      '끄는 동작을 할 수 없는 사람도 날짜와 시간을 바꿀 수 있도록, 일정을 눌러 열리는 창에 날짜와 시간 입력란을 둔다(WCAG 2.5.7). onEventChange만 넘기고 onEventSelect가 없으면 개발 중에 경고가 나온다.',
+      '옮길 때마다 “"아침 회의"을(를) 10월 21일 (수) 오전 9:30 ~ 오전 10:00(으)로 변경했습니다”처럼 제목과 새 날짜·시간을 읽어 준다.',
+      '옮길 수 없는 일정에는 locked를 붙인다. 끌 수 없고, 키로도 움직이지 않는다.',
+      '옮긴 결과를 받아들일지는 사용하는 쪽이 정한다(겹침을 허용하지 않는다, 영업시간 밖에 두지 못하게 한다 등). events를 바꾸지 않으면 일정은 원래 자리에 머문다.',
+    ],
+  },
+  slots: {
+    title: '빈 시간을 눌러서 고르기',
+    intro: 'onSlotSelect를 넘기면 날짜 칸과 시간표의 시간대를 누를 수 있게 된다(키로는 칸 위에서 Enter나 Space). 예약 시간대를 고르는 화면이나, 일정을 추가하는 창을 여는 곳에 쓴다.',
+    exampleTitle: '예약 시간대',
+    exampleDescription: '비어 있는 시간대를 누르면 그 1시간을 고른다. 영업시간(오전 9시부터 오후 7시까지)만 보여 주고, 한 칸을 1시간으로 했다.',
+    notes: [
+      '시간대는 한 칸 분량의 start와 end로 넘어온다. 몇 칸을 잡을지는 열린 창에서 정하게 한다.',
+      '이미 찬 시간대나 정기 휴무일은 일정으로 넘긴다. 컴포넌트는 “누를 수 없는 시간대”를 갖지 않으므로, 눌린 시간대를 받아들일지는 사용하는 쪽이 정한다.',
+    ],
+  },
+  compact: {
+    title: '좁은 컨테이너에 두기',
+    intro: '월 보기는 컨테이너의 너비가 34rem보다 좁아지면 칸에 날짜와 건수만 보여 준다(화면의 너비가 아니라, 놓인 컨테이너의 너비로 정해진다). 건수를 누르면 그날의 일정 창이 열린다.',
+    exampleTitle: '사이드바의 일정',
+    exampleDescription: '너비 21rem의 컨테이너에 둔 월 보기. views로, 보여 줄 보기를 월과 목록으로 좁혔다.',
+  },
+  data: {
+    title: '일정을 넘기는 방법',
+    intro: '날짜와 시간은 문자열로 넘긴다. 시차는 다루지 않으므로, 보여 주려는 표준 시간대로 바꾼 뒤에 넘긴다.',
+    tableCaption: 'start와 end를 쓰는 방법',
+    head: { form: '쓰는 방법', meaning: '의미' },
+    rows: [
+      { form: "start: '2026-10-20'", meaning: '종일 일정(그날 하루만)' },
+      { form: "start: '2026-10-20', end: '2026-10-22'", meaning: '종일 일정(20일부터 22일까지. end의 날짜를 포함한다)' },
+      { form: "start: '2026-10-20T10:00'", meaning: '시간이 있는 일정(10시부터 1시간)' },
+      { form: "start: '2026-10-20T10:00', end: '2026-10-20T11:30'", meaning: '시간이 있는 일정(11시 30분까지)' },
+      { form: "start: '2026-10-20T22:00', end: '2026-10-21T06:00'", meaning: '날을 넘기는 일정(24시간 이상이면 종일 일정과 같은 띠로 그린다)' },
+    ],
+  },
+  choose: {
+    title: '어느 것을 쓸까',
+    tableCaption: '날짜 컴포넌트의 구분',
+    head: { part: '컴포넌트', when: '쓰는 상황' },
+    rows: [
+      { part: 'Scheduler', when: '일정을 날짜와 시간 위에 늘어놓고 보거나 옮기는 곳(회의 일정·예약 시간대·교대 근무·게시 일정)' },
+      { part: 'Calendar', when: '날짜를 하나(또는 기간을) 고르는 곳. 일정은 실리지 않는다(빈자리 표시는 붙일 수 있다)' },
+      { part: 'GanttChart', when: '여러 날 이어지는 작업의 겹침과 진행 상황을 보는 곳' },
+      { part: 'KanbanBoard', when: '날짜가 아니라 상태로 업무를 나누는 곳' },
+    ],
+  },
+  codeCaption: '사용법',
+  code: "import { Scheduler } from '@genelab/gassan';\n\n<Scheduler\n  label=\"팀 일정\"\n  events={events} // [{ id, title, start: '2026-10-20T10:00', end: '2026-10-20T11:30' }, ...]\n  onEventSelect={(event) => openEditor(event)} // 열린 창에 날짜와 시간 입력란을 둔다\n  onEventChange={({ event, start, end }) => {\n    // 끌기·Alt + 화살표로 옮긴 결과. 받아서 events를 갱신한다\n    setEvents((list) => list.map((item) => (item.id === event.id ? { ...item, start, end } : item)));\n  }}\n  onSlotSelect={(slot) => openCreator(slot)} // { start, end, allDay }\n/>\n\n// 영업시간만 보여 주는 주 보기(예약 시간대)\n<Scheduler\n  label=\"예약 시간대\"\n  events={bookings}\n  views={['week', 'day']}\n  firstDayOfWeek={1}\n  dayStart=\"09:00\"\n  dayEnd=\"19:00\"\n  slotMinutes={60}\n  onSlotSelect={reserve}\n/>",
+  a11yCaption: '일정표의 동작',
+} satisfies typeof ja;

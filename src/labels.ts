@@ -2,6 +2,7 @@ import { createContext, createElement, useContext, type ReactNode } from 'react'
 
 import { japaneseHolidayResolver, type HolidayResolver } from './holidays';
 import type { DateRangePresetKey } from './internal/dates';
+import type { SchedulerView } from './internal/schedule';
 import type { ScrollbarVisibility } from './internal/scrollbars';
 import { LineBreakContext, type LineBreakMode } from './phrase';
 import { DEFAULT_BLOCKED_MESSAGE, DEFAULT_UNRESOLVED_GATE_MESSAGE, type MotionPreset } from './types';
@@ -328,6 +329,27 @@ export interface GassanLabels {
   /** 動かした後の読み上げ。position は 1 から数える。 */
   itemMoved: (name: string, position: number, total: number) => string;
   itemMovedToGroup: (name: string, group: string, position: number, total: number) => string;
+  /** 予定表の頭の帯の名前と、表示の切り替え（まとまりの名前と、それぞれの表示の名前）。U-42。 */
+  schedulerToolbar: string;
+  schedulerView: string;
+  schedulerViewName: (view: SchedulerView) => string;
+  /** 前へ・次へのボタンの名前。表示に合わせて「前の月」「前の週」「前の日」と言い分ける。 */
+  schedulerPrevious: (view: SchedulerView) => string;
+  schedulerNext: (view: SchedulerView) => string;
+  /** 終日の予定の時刻の欄と、時間の表の上の行の名前。 */
+  allDay: string;
+  /** 時間の表（押して時間帯を選ぶ升）の名前。 */
+  schedulerSlots: string;
+  /** その日の予定の数（日の升の読み上げ名と、「ほか」のボタンの名前に入る）。 */
+  schedulerEventCount: (count: number) => string;
+  /** 一覧の表示で、その期間に予定が無いとき。 */
+  schedulerEmpty: string;
+  /** 予定の始まりと終わりのつなぎ方（「10:00〜11:30」「10月21日(水)〜10月23日(金)」）。両端の書き方は Intl に任せる。 */
+  schedulerRange: (start: string, end: string) => string;
+  /** 予定を動かした・長さを変えた後の読み上げ。when は新しい日時。U-43。 */
+  schedulerChanged: (title: string, when: string) => string;
+  /** 動かせる予定に添える、キーの使い方（説明として読まれる）。 */
+  schedulerMoveHint: string;
 }
 
 export const japaneseLabels: GassanLabels = {
@@ -546,6 +568,18 @@ export const japaneseLabels: GassanLabels = {
   moveToGroup: (group) => `「${group}」へ移す`,
   itemMoved: (name, position, total) => `「${name}」を ${total} 個のうち ${position} 番目へ移しました`,
   itemMovedToGroup: (name, group, position, total) => `「${name}」を「${group}」の ${total} 個のうち ${position} 番目へ移しました`,
+  schedulerToolbar: '期間と表示',
+  schedulerView: '表示',
+  schedulerViewName: (view) => ({ month: '月', week: '週', day: '日', agenda: '一覧' })[view],
+  schedulerPrevious: (view) => ({ month: '前の月', week: '前の週', day: '前の日', agenda: '前の月' })[view],
+  schedulerNext: (view) => ({ month: '次の月', week: '次の週', day: '次の日', agenda: '次の月' })[view],
+  allDay: '終日',
+  schedulerSlots: '時間帯',
+  schedulerEventCount: (count) => `予定 ${String(count)} 件`,
+  schedulerEmpty: 'この期間に予定はありません',
+  schedulerRange: (start, end) => `${start}〜${end}`,
+  schedulerChanged: (title, when) => `「${title}」を ${when} に変えました`,
+  schedulerMoveHint: 'Alt と矢印キーで動かせます。Shift を足すと長さが変わります',
 };
 
 export const englishLabels: GassanLabels = {
@@ -771,6 +805,18 @@ export const englishLabels: GassanLabels = {
   moveToGroup: (group) => `Move to ${group}`,
   itemMoved: (name, position, total) => `Moved ${name} to position ${position} of ${total}`,
   itemMovedToGroup: (name, group, position, total) => `Moved ${name} to ${group}, position ${position} of ${total}`,
+  schedulerToolbar: 'Period and view',
+  schedulerView: 'View',
+  schedulerViewName: (view) => ({ month: 'Month', week: 'Week', day: 'Day', agenda: 'Agenda' })[view],
+  schedulerPrevious: (view) => ({ month: 'Previous month', week: 'Previous week', day: 'Previous day', agenda: 'Previous month' })[view],
+  schedulerNext: (view) => ({ month: 'Next month', week: 'Next week', day: 'Next day', agenda: 'Next month' })[view],
+  allDay: 'All day',
+  schedulerSlots: 'Time slots',
+  schedulerEventCount: (count) => (count === 1 ? '1 event' : `${String(count)} events`),
+  schedulerEmpty: 'No events in this period',
+  schedulerRange: (start, end) => `${start} – ${end}`,
+  schedulerChanged: (title, when) => `Changed ${title} to ${when}`,
+  schedulerMoveHint: 'Use Alt and the arrow keys to move. Add Shift to change the length.',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

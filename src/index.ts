@@ -151,6 +151,7 @@ export { VirtualList } from './virtual-list';
 // 並べ替え（U-40・U-41）。つまみを掴んで引く・つまみのメニュー・Alt + 矢印で、項目やカードを動かす。
 export { SortableList } from './sortable';
 export { KanbanBoard } from './kanban';
+export { Scheduler } from './scheduler';
 
 /* ------------------------------------------------------------------ templates */
 
@@ -399,6 +400,7 @@ export type { BottomNavProps, BottomNavItem } from './bottom-nav';
 export type { VirtualListProps, VirtualListHandle } from './virtual-list';
 export type { SortableListProps, SortableMove } from './sortable';
 export type { KanbanBoardProps, KanbanColumn, KanbanMove } from './kanban';
+export type { SchedulerProps, SchedulerEvent, SchedulerView, SchedulerSlot, SchedulerChange } from './scheduler';
 export type { AccordionItem, AccordionProps } from './disclosure';
 export type { TooltipProps, PopoverProps, MenuItem, MenuSeparator, MenuGroup, MenuEntry, MenuProps, ContextMenuProps } from './overlay';
 export type { BreadcrumbItem, BreadcrumbsProps, PaginationProps, StepItem, StepsProps } from './navigation';

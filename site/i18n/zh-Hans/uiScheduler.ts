@@ -1,0 +1,90 @@
+import type ja from '../ja/uiScheduler';
+
+export default {
+  lead: '把日程排在日期和时间上的界面组件。用一个组件在月、周、日、列表 4 种视图之间切换，还能按住日程拖动。用于会议日程、预约时段、排班表、发布日程。',
+  scheduler: {
+    title: '日程表',
+    intro: 'Scheduler 把传入的日程（events）排在包含所选日期（date）的月、周、日里。日程和日期都由使用方持有，组件只负责绘制，并通知按下了什么、移动了什么。',
+    exampleTitle: '团队日程',
+    exampleDescription: '在顶部的工具栏切换视图和期间。按住日程拖到另一天，或按下日程，在打开的窗口里修改日期和时间。在周视图和日视图中，拖动日程的下边缘可以改变时长。',
+    keysCaption: '单元格上的按键',
+    head: { key: '操作', action: '动作' },
+    rows: [
+      { key: '← → ↑ ↓', action: '在日期之间移动（月视图的 ↑ ↓ 移动 1 周；周视图和日视图的 ↑ ↓ 在时间段之间移动）' },
+      { key: 'Home / End', action: '移到一周的开头和结尾' },
+      { key: 'PageUp / PageDown', action: '移到上一个、下一个月、周、日（在月视图中加按 Shift 则移动 1 年）' },
+      { key: 'Enter / Space', action: '选择该日期或时间段（onSlotSelect）' },
+      { key: 'Tab', action: '从单元格前进到当天的日程和数量按钮' },
+    ],
+    notes: [
+      '在月视图中，Tab 只会停在所选日期的日程上，不让人用 Tab 走遍整个月的日程。要到其他日期的日程，先用方向键移到那一天，再往前走。',
+      '超过每天显示数量（maxEventsPerDay）的日程会合并成“+2”按钮，按下后会打开列出当天全部日程的窗口。',
+      '周视图和日视图的时间表会绘制 0 点到 24 点，打开时把早上（scrollTime）显示在最上方。只想显示营业时间的话，就传入 dayStart 和 dayEnd。',
+      '今天的标记和当前时间的线由设备的时钟决定。在服务器上渲染时，要传入 today（这样服务器和设备的日期就不会不一致）。',
+    ],
+  },
+  move: {
+    title: '移动日程',
+    intro: '传入 onEventChange，就能修改日程的日期和时间。移动方式有 3 种，都会把日程和新的 start / end 传给同一个 onEventChange。组件不会改写日程，所以要接收结果并更新 events。',
+    keysCaption: '移动日程的方式',
+    head: { key: '操作', action: '动作' },
+    rows: [
+      { key: '按住拖动', action: '在月视图中移动日期，在周视图和日视图中移动日期和时间。松开即确定，按 Esc 取消' },
+      { key: '拖动下边缘', action: '在周视图和日视图中改变结束时间' },
+      { key: '用手指长按后拖动', action: '长按会抓起日程。马上移动则是滚动画面' },
+      { key: 'Alt + ← →', action: '每次移动 1 天' },
+      { key: 'Alt + ↑ ↓', action: '在周视图和日视图中移动 1 格（slotMinutes），在月视图中移动 1 周' },
+      { key: 'Alt + Shift + 方向键', action: '只移动结束的一端（全天日程用 ← → 按天移动，带时间的日程用 ↑ ↓ 按格移动）' },
+      { key: '按下日程', action: 'onEventSelect。在打开的窗口里放日期和时间的输入栏' },
+    ],
+    notes: [
+      '为了让无法做拖动动作的人也能修改日期和时间，要在按下日程后打开的窗口里放日期和时间的输入栏（WCAG 2.5.7）。只传入 onEventChange 而没有 onEventSelect 时，开发环境下会出现警告。',
+      '每次移动后，都会播报标题和新的日期时间，例如：已将“晨会”改为 10月21日周三 09:30 – 10:00。',
+      '不能移动的日程要加上 locked。既拖不动，也不能用按键移动。',
+      '是否接受移动的结果，由使用方决定（不允许重叠、不让放到营业时间以外等）。不改变 events 的话，日程会留在原处。',
+    ],
+  },
+  slots: {
+    title: '按下空闲时间来选择',
+    intro: '传入 onSlotSelect，日期的单元格和时间表里的时间段就可以按下（用键盘时，在单元格上按 Enter 或 Space）。用在选择预约时段的界面，或打开添加日程窗口的地方。',
+    exampleTitle: '预约时段',
+    exampleDescription: '按下空闲的时间段，就会选中那 1 小时。只显示营业时间（9 点到 19 点），并把 1 格设为 1 小时。',
+    notes: [
+      '时间段以 1 格的 start 和 end 传出。要占几格，让用户在打开的窗口里决定。',
+      '已约满的时段和固定休息日，要作为日程传入。组件没有“不能按的时间段”这种设定，所以是否接受被按下的时间段，由使用方决定。',
+    ],
+  },
+  compact: {
+    title: '放在狭窄的容器里',
+    intro: '容器的宽度小于 34rem 时，月视图的单元格里只显示日期和日程数量（取决于所在容器的宽度，而不是屏幕的宽度）。按下数量，会打开当天日程的窗口。',
+    exampleTitle: '侧边栏里的日程',
+    exampleDescription: '放在宽 21rem 的容器里的月视图。用 views 把可显示的视图限定为月和列表。',
+  },
+  data: {
+    title: '日程的传入方式',
+    intro: '日期和时间以字符串传入。组件不处理时差，所以要先换算成想显示的时区再传入。',
+    tableCaption: 'start 和 end 的写法',
+    head: { form: '写法', meaning: '含义' },
+    rows: [
+      { form: "start: '2026-10-20'", meaning: '全天日程（仅当天）' },
+      { form: "start: '2026-10-20', end: '2026-10-22'", meaning: '全天日程（20 日到 22 日，包含 end 当天）' },
+      { form: "start: '2026-10-20T10:00'", meaning: '带时间的日程（从 10 点起 1 小时）' },
+      { form: "start: '2026-10-20T10:00', end: '2026-10-20T11:30'", meaning: '带时间的日程（到 11 点 30 分）' },
+      { form: "start: '2026-10-20T22:00', end: '2026-10-21T06:00'", meaning: '跨天的日程（达到 24 小时以上时，和全天日程一样显示成横条）' },
+    ],
+  },
+  choose: {
+    title: '如何选择',
+    tableCaption: '如何选择日期相关的组件',
+    head: { part: '组件', when: '使用场景' },
+    rows: [
+      { part: 'Scheduler', when: '把日程排在日期和时间上，用来查看和移动的地方（会议日程、预约时段、排班、发布日程）' },
+      { part: 'Calendar', when: '选择一个日期（或一段期间）的地方。不显示日程（可以加上有空位的标记）' },
+      { part: 'GanttChart', when: '查看持续多天的工作之间的重叠和进度的地方' },
+      { part: 'KanbanBoard', when: '不按日期，而按状态划分工作的地方' },
+    ],
+  },
+  codeCaption: '用法',
+  code: "import { Scheduler } from '@genelab/gassan';\n\n<Scheduler\n  label=\"团队日程\"\n  events={events} // [{ id, title, start: '2026-10-20T10:00', end: '2026-10-20T11:30' }, ...]\n  onEventSelect={(event) => openEditor(event)} // 在打开的窗口里放日期和时间的输入栏\n  onEventChange={({ event, start, end }) => {\n    // 拖动或 Alt + 方向键移动后的结果。接收后更新 events\n    setEvents((list) => list.map((item) => (item.id === event.id ? { ...item, start, end } : item)));\n  }}\n  onSlotSelect={(slot) => openCreator(slot)} // { start, end, allDay }\n/>\n\n// 只显示营业时间的周视图（预约时段）\n<Scheduler\n  label=\"预约时段\"\n  events={bookings}\n  views={['week', 'day']}\n  firstDayOfWeek={1}\n  dayStart=\"09:00\"\n  dayEnd=\"19:00\"\n  slotMinutes={60}\n  onSlotSelect={reserve}\n/>",
+  a11yCaption: '日程表的行为',
+} satisfies typeof ja;

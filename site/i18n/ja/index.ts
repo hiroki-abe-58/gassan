@@ -29,6 +29,7 @@ import uiChat from './uiChat';
 import uiPanes from './uiPanes';
 import uiScroll from './uiScroll';
 import uiSortable from './uiSortable';
+import uiScheduler from './uiScheduler';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -118,6 +119,7 @@ const messages = {
   uiPanes,
   uiScroll,
   uiSortable,
+  uiScheduler,
   templates,
   templateDocs,
   templateSamples,

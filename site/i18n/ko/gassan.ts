@@ -245,6 +245,18 @@ const labels: GassanLabels = {
   moveToGroup: (group) => `"${group}"(으)로 이동`,
   itemMoved: (name, position, total) => `"${name}"을(를) ${total}개 중 ${position}번째로 옮겼습니다`,
   itemMovedToGroup: (name, group, position, total) => `"${name}"을(를) "${group}"의 ${total}개 중 ${position}번째로 옮겼습니다`,
+  schedulerToolbar: '기간과 보기',
+  schedulerView: '보기',
+  schedulerViewName: (view) => ({ month: '월', week: '주', day: '일', agenda: '목록' })[view],
+  schedulerPrevious: (view) => ({ month: '이전 달', week: '이전 주', day: '이전 날', agenda: '이전 달' })[view],
+  schedulerNext: (view) => ({ month: '다음 달', week: '다음 주', day: '다음 날', agenda: '다음 달' })[view],
+  allDay: '종일',
+  schedulerSlots: '시간대',
+  schedulerEventCount: (count) => `일정 ${String(count)}건`,
+  schedulerEmpty: '이 기간에는 일정이 없습니다',
+  schedulerRange: (start, end) => `${start} ~ ${end}`,
+  schedulerChanged: (title, when) => `"${title}"을(를) ${when}(으)로 변경했습니다`,
+  schedulerMoveHint: 'Alt와 화살표 키로 옮길 수 있습니다. Shift를 함께 누르면 길이가 바뀝니다',
 };
 
 export default labels;

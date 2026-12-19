@@ -60,6 +60,7 @@ export default {
     uiScroll: '捲軸',
     uiPanes: '工具列與分割窗格',
     uiSortable: '調整順序與看板',
+    uiScheduler: '行事曆',
     templatesAuth: '登入與註冊',
     templatesAuthPatterns: '登入與註冊的模式',
     templatesRegistrationPresets: '各產業的註冊',

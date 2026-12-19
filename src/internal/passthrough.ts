@@ -129,6 +129,15 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-reorder-item',
   'data-reorder-list',
   'data-reorder-zone',
+  // 予定表（U-42・U-43）
+  'data-banner',
+  'data-continues',
+  'data-hour',
+  'data-rest',
+  'data-sched-column',
+  'data-sched-day',
+  'data-sched-event',
+  'data-today',
 ]);
 
 /**

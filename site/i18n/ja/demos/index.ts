@@ -67,6 +67,9 @@ import registrationWork from './registrationWork';
 import scrimLevels from './scrimLevels';
 import scrollActivity from './scrollActivity';
 import scrollCustom from './scrollCustom';
+import schedulerBooking from './schedulerBooking';
+import schedulerCompact from './schedulerCompact';
+import schedulerTeam from './schedulerTeam';
 import scrollMonthly from './scrollMonthly';
 import selectForm from './selectForm';
 import sheetDetents from './sheetDetents';
@@ -150,6 +153,9 @@ export default {
   scrimLevels,
   scrollActivity,
   scrollCustom,
+  schedulerBooking,
+  schedulerCompact,
+  schedulerTeam,
   scrollMonthly,
   selectForm,
   sheetDetents,

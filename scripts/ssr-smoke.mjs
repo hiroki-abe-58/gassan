@@ -103,6 +103,7 @@ import {
   VirtualList,
   SortableList,
   KanbanBoard,
+  Scheduler,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1030,6 +1031,45 @@ if (
   ok('SortableList and KanbanBoard render the named lists, the closed grips and the empty live regions, and no ghost, on the server');
 } else {
   fail('SortableList and KanbanBoard render the named lists, the closed grips and the empty live regions, and no ghost, on the server');
+}
+
+// 予定表（U-42・U-43）。today を渡せば、サーバーの時計と時間帯に関わらず同じ日に印が付く。「ほか」の窓は閉じたまま描き、
+// いまの時刻の線は描かない（端末の時計で決まるので、描いた後に入れる。サーバーの時刻で描くと hydration で食い違う）。
+const schedulerEvents = [
+  { id: 'standup', title: '朝会', start: '2026-10-20T09:30', end: '2026-10-20T10:00' },
+  { id: 'trip', title: '出張', start: '2026-10-21', end: '2026-10-23' },
+];
+const schedulerMonthHtml = renderToString(
+  h(Scheduler, { label: 'チームの予定', events: schedulerEvents, today: '2026-10-20', defaultDate: '2026-10-20', onEventSelect: noop, onEventChange: noop }),
+);
+const schedulerWeekHtml = renderToString(
+  h(Scheduler, { label: 'チームの予定', events: schedulerEvents, today: '2026-10-20', defaultDate: '2026-10-20', defaultView: 'week', onSlotSelect: noop }),
+);
+if (
+  /role="group"[^>]*aria-label="チームの予定"[^>]*data-view="month"/.test(schedulerMonthHtml) &&
+  /role="toolbar"[^>]*aria-label="期間と表示"/.test(schedulerMonthHtml) &&
+  textOf(schedulerMonthHtml).includes('2026年10月') &&
+  (schedulerMonthHtml.match(/role="gridcell"/g) ?? []).length === 35 &&
+  (schedulerMonthHtml.match(/role="gridcell"[^>]*tabindex="0"/g) ?? []).length === 1 &&
+  /role="gridcell"[^>]*aria-label="2026年10月20日火曜日、予定 1 件"[^>]*aria-selected="true"[^>]*aria-current="date"/.test(schedulerMonthHtml) &&
+  /role="gridcell"[^>]*aria-label="2026年10月12日月曜日、スポーツの日"/.test(schedulerMonthHtml) &&
+  textOf(schedulerMonthHtml).includes('朝会、10月20日(火) 09:30〜10:00') &&
+  textOf(schedulerMonthHtml).includes('出張、10月21日(水)〜10月23日(金)') &&
+  /--g-sched-span:3/.test(schedulerMonthHtml) &&
+  (schedulerMonthHtml.match(/<button[^>]*aria-expanded="false"[^>]*class="g-sched-more"|<button[^>]*class="g-sched-more"[^>]*aria-expanded="false"/g) ?? []).length === 4 &&
+  !schedulerMonthHtml.includes('role="dialog"') &&
+  /role="status"><\/span>/.test(schedulerMonthHtml) &&
+  /data-view="week"/.test(schedulerWeekHtml) &&
+  /role="grid"[^>]*aria-label="時間帯"/.test(schedulerWeekHtml) &&
+  (schedulerWeekHtml.match(/data-sched-column="/g) ?? []).length === 7 &&
+  /data-sched-column="2026-10-20"[^>]*data-today=""/.test(schedulerWeekHtml) &&
+  /role="gridcell"[^>]*aria-label="2026年10月20日火曜日、09:30"/.test(schedulerWeekHtml) &&
+  /inset-block-start:39\.583%/.test(schedulerWeekHtml) &&
+  !schedulerWeekHtml.includes('g-sched-now')
+) {
+  ok('Scheduler renders the month grid with one tab stop, the named events and closed "more" buttons, and the week time grid without the now line, on the server');
+} else {
+  fail('Scheduler renders the month grid with one tab stop, the named events and closed "more" buttons, and the week time grid without the now line, on the server');
 }
 
 // アプリの中のページ（P-13〜P-17）。見ている人の時間帯はサーバーでは分からないので、SiteProvider の timeZone が無ければ

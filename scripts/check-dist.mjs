@@ -116,11 +116,18 @@ import { gzipSync } from 'node:zlib';
  * 載るのは並べ替えの文言 8 つだけ（minify した束で Modal だけ 43,985 → 44,166 B、MailboxPage だけ 33,881 → 34,047 B、
  * LineChart だけ 16,789 → 16,958 B、Button だけ 10,902 → 11,076 B、ScrollArea だけ 9,378 → 9,546 B、Menu だけ
  * 14,804 → 14,976 B。新しい部品だけの束は SortableList 18,711 B・KanbanBoard 19,046 B で、うち約 15 KB はつまみの Menu）。
+ * 同日、JS を 219 → 228 KB、styles.css を 30 → 32 KB に引き上げた。予定表（U-42・U-43。月・週・日・一覧の 4 つの表示と、
+ * 予定を引く・伸ばす・キーで動かす仕組み）を足したため（JS 約 9.6 KB・CSS 約 2.1 KB）。時刻の読み書き・週の始まり・
+ * 引いている間の送りは、時刻の選択・カレンダー・ガントチャート・並べ替えと共有にした（internal/times・dates・autoscroll）。
+ * 名前つき import でだけ使うので、ほかの束に載るのは予定表の文言 12 個だけ（minify した束で Modal だけ 44,166 → 44,435 B、
+ * MailboxPage だけ 34,047 → 34,336 B、LineChart だけ 16,958 → 17,241 B、Button だけ 11,076 → 11,360 B、ScrollArea だけ
+ * 9,546 → 9,829 B、Menu だけ 14,976 → 15,261 B。Scheduler だけの束は 25,899 B で、頭の帯の Toolbar・Button、「ほか」の
+ * Popover、時間の表の ScrollArea を含む）。
  */
 const BUDGETS = {
-  'dist/index.js': 219 * 1024,
-  'dist/index.cjs': 219 * 1024,
-  'dist/styles.css': 30 * 1024,
+  'dist/index.js': 228 * 1024,
+  'dist/index.cjs': 228 * 1024,
+  'dist/styles.css': 32 * 1024,
   'dist/templates.css': 9 * 1024,
 };
 
@@ -429,6 +436,7 @@ const REQUIRED_EXPORTS = [
   'VirtualList',
   'SortableList',
   'KanbanBoard',
+  'Scheduler',
 ];
 
 let failed = false;

@@ -1,0 +1,90 @@
+import type ja from '../ja/uiScheduler';
+
+export default {
+  lead: 'A component for screens that lay events out over dates and times. One component switches between four views (Month, Week, Day and Agenda), and events can be dragged to move them. Use it for meeting schedules, booking slots, shift rosters and publishing schedules.',
+  scheduler: {
+    title: 'Scheduler',
+    intro: 'Scheduler lays out the events you pass (events) in the month, week or day that contains the selected date (date). Your app holds both the events and the date; the component only renders them and reports what was pressed or moved.',
+    exampleTitle: 'Team schedule',
+    exampleDescription: 'Switch the view and the period from the toolbar at the top. Drag an event to another day, or press an event and change its date and time in the window that opens. In the Week and Day views, drag the bottom edge of an event to change its length.',
+    keysCaption: 'Keys on a cell',
+    head: { key: 'Input', action: 'Action' },
+    rows: [
+      { key: '← → ↑ ↓', action: 'Moves between days (↑ ↓ moves one week in the Month view, and between time slots in the Week and Day views)' },
+      { key: 'Home / End', action: 'Goes to the start and the end of the week' },
+      { key: 'PageUp / PageDown', action: 'Goes to the previous and the next month, week or day (in the Month view, add Shift to move one year)' },
+      { key: 'Enter / Space', action: 'Selects that day or time slot (onSlotSelect)' },
+      { key: 'Tab', action: 'Moves on from the cell to that day’s events and its event count button' },
+    ],
+    notes: [
+      'In the Month view, Tab stops only on the events of the selected day, so that nobody has to tab through a whole month of events. To reach the events of another day, move to that day with the arrow keys first.',
+      'Events beyond the number shown per day (maxEventsPerDay) are gathered into a “+2” button. Pressing it opens a window that lists all of that day’s events.',
+      'The time grid in the Week and Day views renders all 24 hours, from 0:00 to 24:00, and opens with the morning (scrollTime) at the top. To show business hours only, pass dayStart and dayEnd.',
+      'The today marker and the current-time line follow the device’s clock. When rendering on the server, pass today, so that the date does not differ between the server and the device.',
+    ],
+  },
+  move: {
+    title: 'Moving events',
+    intro: 'Pass onEventChange, and the date and time of events can be changed. There are three ways to move an event, and each of them passes the event and its new start / end to the same onEventChange. The component does not rewrite the events, so take the result and update events.',
+    keysCaption: 'Ways to move an event',
+    head: { key: 'Input', action: 'Action' },
+    rows: [
+      { key: 'Drag', action: 'Moves the day in the Month view, and the day and time in the Week and Day views. Release to confirm, or press Esc to cancel' },
+      { key: 'Drag the bottom edge', action: 'Changes the end time in the Week and Day views' },
+      { key: 'Touch and hold, then drag', action: 'Holding picks the event up. Moving right away scrolls the screen instead' },
+      { key: 'Alt + ← →', action: 'Moves the event one day at a time' },
+      { key: 'Alt + ↑ ↓', action: 'Moves the event one slot (slotMinutes) in the Week and Day views, and one week in the Month view' },
+      { key: 'Alt + Shift + arrows', action: 'Moves only the end (← → by day for all-day events, ↑ ↓ by slot for timed ones)' },
+      { key: 'Press an event', action: 'onEventSelect. Put date and time fields in the window you open' },
+    ],
+    notes: [
+      'So that people who cannot drag can change the date and time too, put date and time fields in the window that opens when an event is pressed (WCAG 2.5.7). Passing onEventChange without onEventSelect logs a warning in development.',
+      'Every move announces the title and the new date and time, as in “Changed Stand-up to Wed, Oct 21, 9:30 AM – 10:00 AM”.',
+      'Set locked on events that must not move. They cannot be dragged, and the keys do not move them either.',
+      'Your app decides whether to accept the result of a move (no overlaps, nothing outside business hours, and so on). If events is not changed, the event stays where it was.',
+    ],
+  },
+  slots: {
+    title: 'Selecting a free time slot',
+    intro: 'Pass onSlotSelect, and day cells and the time slots in the time grid become pressable (from the keyboard, Enter or Space on a cell). Use it for screens where a booking slot is chosen, or where a window for adding an event is opened.',
+    exampleTitle: 'Booking slots',
+    exampleDescription: 'Press a free time slot to select that hour. Only business hours (9 AM to 7 PM) are shown, and one slot is one hour.',
+    notes: [
+      'A time slot is passed as the start and end of a single slot. How many slots to take is for the user to decide in the window you open.',
+      'Pass taken slots and closing days as events. The component has no notion of “time slots that cannot be pressed”, so your app decides whether to accept the time slot that was pressed.',
+    ],
+  },
+  compact: {
+    title: 'In a narrow container',
+    intro: 'When its container is narrower than 34rem, the Month view shows only the day and the event count in each cell (this follows the width of the container it is placed in, not the width of the screen). Pressing the count opens the window with that day’s events.',
+    exampleTitle: 'Schedule in a sidebar',
+    exampleDescription: 'The Month view placed in a container 21rem wide. views limits the views on offer to Month and Agenda.',
+  },
+  data: {
+    title: 'Passing events',
+    intro: 'Pass dates and times as strings. Time differences are not handled, so convert to the time zone you want to show before passing them.',
+    tableCaption: 'How to write start and end',
+    head: { form: 'Form', meaning: 'Meaning' },
+    rows: [
+      { form: "start: '2026-10-20'", meaning: 'An all-day event (that day only)' },
+      { form: "start: '2026-10-20', end: '2026-10-22'", meaning: 'An all-day event (from the 20th to the 22nd, including the end day)' },
+      { form: "start: '2026-10-20T10:00'", meaning: 'A timed event (one hour from 10:00)' },
+      { form: "start: '2026-10-20T10:00', end: '2026-10-20T11:30'", meaning: 'A timed event (until 11:30)' },
+      { form: "start: '2026-10-20T22:00', end: '2026-10-21T06:00'", meaning: 'An event that crosses midnight (at 24 hours or longer, it is drawn as a bar, like an all-day event)' },
+    ],
+  },
+  choose: {
+    title: 'Which to use',
+    tableCaption: 'Choosing between the date components',
+    head: { part: 'Component', when: 'When to use' },
+    rows: [
+      { part: 'Scheduler', when: 'Where events are laid out over dates and times to be viewed and moved (meeting schedules, booking slots, shifts, publishing schedules)' },
+      { part: 'Calendar', when: 'Where a single date (or a range) is picked. It does not carry events (availability marks can be added)' },
+      { part: 'GanttChart', when: 'Where the overlap and progress of work that runs over many days is viewed' },
+      { part: 'KanbanBoard', when: 'Where work is divided by status rather than by date' },
+    ],
+  },
+  codeCaption: 'Usage',
+  code: "import { Scheduler } from '@genelab/gassan';\n\n<Scheduler\n  label=\"Team schedule\"\n  events={events} // [{ id, title, start: '2026-10-20T10:00', end: '2026-10-20T11:30' }, ...]\n  onEventSelect={(event) => openEditor(event)} // Put date and time fields in the window you open\n  onEventChange={({ event, start, end }) => {\n    // The result of a drag or Alt + arrow. Take it and update events\n    setEvents((list) => list.map((item) => (item.id === event.id ? { ...item, start, end } : item)));\n  }}\n  onSlotSelect={(slot) => openCreator(slot)} // { start, end, allDay }\n/>\n\n// Week view with business hours only (booking slots)\n<Scheduler\n  label=\"Booking slots\"\n  events={bookings}\n  views={['week', 'day']}\n  firstDayOfWeek={1}\n  dayStart=\"09:00\"\n  dayEnd=\"19:00\"\n  slotMinutes={60}\n  onSlotSelect={reserve}\n/>",
+  a11yCaption: 'How the scheduler behaves',
+} satisfies typeof ja;
