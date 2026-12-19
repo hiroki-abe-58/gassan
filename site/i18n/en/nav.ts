@@ -43,6 +43,7 @@ export default {
     japaneseInput: 'Japanese inputs',
     inlineEdit: 'Inline editing',
     paymentCard: 'Card details',
+    richText: 'Rich text',
     media: 'Media and Gallery',
     chart: 'Modal.Chart',
     sheet: 'Sheets and Handle',

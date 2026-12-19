@@ -43,6 +43,7 @@ export default {
     japaneseInput: '日本表单输入',
     inlineEdit: '就地编辑',
     paymentCard: '银行卡信息',
+    richText: '富文本',
     media: 'Media 与 Gallery',
     chart: 'Modal.Chart',
     sheet: '底部面板与 Handle',

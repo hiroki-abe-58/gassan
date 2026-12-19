@@ -1,0 +1,78 @@
+export default {
+  lead: 'RichTextEditor は、太字・見出し・箇条書き・引用・コード・リンクを付けて書くための欄。値は決まった要素だけの HTML で、RichTextContent がそれを安全に表示する。記事やお知らせの本文、コメント、商品の説明に向く。',
+  gallery: {
+    title: '見本',
+    intro: '道具は `tools` で絞れる。絞った欄には、貼り付けても、その書式は入らない。',
+    items: {
+      basic: '全部の道具',
+      compact: '道具を絞る（コメント向け）',
+      disabled: '無効',
+    },
+    samples: {
+      placeholder: '本文を書く',
+      commentPlaceholder: 'コメントを書く',
+      disabledValue: '<p>公開した記事は、<strong>ここでは直せない</strong>。</p>',
+    },
+  },
+  page: {
+    title: 'フォームの中で',
+    intro: '`Modal.Field` の中に置くと、ラベルが欄の名前になり、説明とエラーも結ばれる。`onValueChange` で受け取った HTML をそのまま保存し、表示するときは `RichTextContent` に渡す。',
+    exampleTitle: 'お知らせの本文',
+    exampleDescription: '書いた内容が、下の表示と値にそのまま出る。ほかのページから文を写して貼ると、色や文字の大きさは落ち、見出しや箇条書きだけが残る。',
+  },
+  formats: {
+    title: '道具と、値の要素',
+    intro: '値に入る要素は、下の表のものと、段落（`p`）・項目（`li`）・改行（`br`）・文中のコード（`code`）だけ。属性は、リンクの `href` のほかは持たない。',
+    tableCaption: '道具と、値に書く要素',
+    head: { tool: 'tools の名前', element: '値の要素', note: '補足' },
+    notes: {
+      bold: '`b` で渡しても `strong` にそろえる',
+      italic: '`i` で渡しても `em` にそろえる',
+      underline: '',
+      strike: '`strike` と `del` も `s` にそろえる',
+      link: 'リンク先は http・https・mailto・tel と、`/` か `#` で始まるものだけ。`target` などの属性は持たない',
+      heading: '`h1` は `h2` にそろえる（ページの題と重ならない）',
+      subheading: '`h4`〜`h6` は `h3` にそろえる',
+      bulletList: '',
+      numberList: '',
+      quote: '中は段落',
+      codeBlock: '中は文字と改行だけ',
+    },
+  },
+  content: {
+    title: '表示と、サーバーでの検査',
+    body: [
+      '保存した HTML は `RichTextContent` に渡す。HTML を流し込まずに、決まった要素だけを React の要素として組み立てるので、保存した後で中身が書き換えられていても、script やイベントの属性は描かれない。',
+      'サーバーで受け取った値は、保存する前に `sanitizeRichText` を通す。編集の欄を通らずに送られた値も、同じ形にそろう。DOM を使わない関数なので、サーバーでもそのまま動く。`tools` を渡すと、欄と同じ書式だけを残す。',
+      '表示の文は文節で折れる。コードの中は、書いたとおりに出す。',
+    ],
+  },
+  keys: {
+    title: 'キー操作',
+    tableCaption: 'RichTextEditor のキー操作',
+    head: { key: 'キー', action: '動き' },
+    rows: [
+      { key: 'Ctrl / ⌘ + B・I・U', action: '太字・斜体・下線（道具にあるものだけ）' },
+      { key: 'Ctrl / ⌘ + K', action: 'リンクの窓を開く。キャレットがリンクの中なら、いまのリンク先が入っている' },
+      { key: 'Ctrl / ⌘ + Z', action: '元に戻す' },
+      { key: 'Ctrl / ⌘ + Shift + Z、Ctrl + Y', action: 'やり直す' },
+      { key: 'Enter', action: '新しい段落か、次の項目。空の項目・引用の中の空の段落・コードの末尾の空の行では、段落に戻る' },
+      { key: 'Shift + Enter', action: '段を分けずに改行する' },
+      { key: 'Backspace', action: '見出し・項目・引用・コードの頭では、その行を段落に戻す' },
+      { key: 'Tab', action: '次の部品へ進む。欄に閉じ込めない' },
+      { key: 'Shift + Tab', action: 'ツールバーへ移る。← → で道具を選び、Home / End で端へ' },
+      { key: 'Esc', action: 'リンクの窓だけを閉じて、欄に戻る。外のモーダルは閉じない' },
+    ],
+  },
+  behavior: {
+    title: '値・貼り付け・元に戻す',
+    body: [
+      '`onValueChange` には、決まった要素だけに整えた HTML が届く。文字が 1 つも無ければ空の文字列なので、必須の検査は空かどうかを見るだけで済む。',
+      '貼り付けた HTML は、欄に入る前に同じ関数を通る。色や文字の大きさ、script、画像は落ち、見出しや箇条書きの形だけが残る。コードの中には、文字として入る。',
+      '「元に戻す」は欄が自分で覚える。続けて打った文字は 1 回にまとまり、道具での変更と貼り付けは 1 回ずつ戻る。',
+      '日本語などの変換中（IME）は、欄の中身を書き直さない。変換を確定する Enter で段落に戻ることもない。',
+      '画像・表・入れ子の箇条書きを作る道具と、掴んで動かす操作は持たない。渡した値の中にある入れ子の箇条書きは、そのまま残る。',
+    ],
+  },
+  a11yCaption: 'リッチテキストが満たす仕様',
+};

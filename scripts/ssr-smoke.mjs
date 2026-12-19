@@ -124,6 +124,11 @@ import {
   isCardNumber,
   formatCardExpiry,
   isCardExpiry,
+  RichTextEditor,
+  RichTextContent,
+  sanitizeRichText,
+  parseRichText,
+  linkHref,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1331,6 +1336,59 @@ for (const [label, passed] of [
       formatCardExpiry('829') === '08/29' &&
       isCardExpiry('08/29', new Date('2026-10-18T00:00:00Z')) &&
       !isCardExpiry('08/26', new Date('2026-10-18T00:00:00Z')),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// リッチテキスト（I-42・I-43）。欄の中身は最初から HTML に入り、外から来た HTML は決まった要素だけになる。
+const HOSTILE_RICH =
+  '<h1 onclick="x()">題</h1><p style="color:red">本文は<b>太字</b>と<a href="javascript:alert(1)">危ない</a><a href="https://example.com/" target="_blank">安全</a>。</p><script>alert(1)</script><img src=x onerror=alert(1)>';
+const CLEAN_RICH = '<h2>題</h2><p>本文は<strong>太字</strong>と危ない<a href="https://example.com/">安全</a>。</p>';
+const richFieldHtml = render(
+  h(Modal.Field, { label: '本文', help: '補足', required: true }, (control) =>
+    h(RichTextEditor, { ...control, name: 'body', defaultValue: HOSTILE_RICH, placeholder: '本文を書く' }),
+  ),
+);
+const richEmptyHtml = render(h(RichTextEditor, { 'aria-label': 'コメント', tools: ['bold', 'link'], disabled: true, name: 'comment' }));
+const richContentHtml = render(h(RichTextContent, { html: HOSTILE_RICH }));
+for (const [label, passed] of [
+  [
+    'RichTextEditor renders the sanitized value inside a textbox named by the Field label, three tool groups and the HTML as a hidden input on the server',
+    /<label class="g-label" for="([^"]+)" id="\1-label">/.test(richFieldHtml) &&
+      /id="([^"]+)" class="g-rich-body g-rich-text"[^>]* role="textbox" aria-multiline="true" aria-labelledby="\1-label" aria-describedby="\1-help" aria-required="true" aria-placeholder="本文を書く" contentEditable="true">/.test(
+        richFieldHtml,
+      ) &&
+      richFieldHtml.includes(`contentEditable="true">${CLEAN_RICH}</div><input type="hidden" name="body" value="`) &&
+      !/<script|onclick|onerror|javascript:|<img|style="color/.test(richFieldHtml) &&
+      /role="toolbar" aria-label="書式"/.test(richFieldHtml) &&
+      (richFieldHtml.match(/role="group"/g) ?? []).length === 3 &&
+      (richFieldHtml.match(/<button/g) ?? []).length === 13,
+  ],
+  [
+    'RichTextEditor with fewer tools, disabled and empty renders two disabled tools, an empty paragraph marked as empty and a disabled hidden input on the server',
+    (richEmptyHtml.match(/<button disabled=""/g) ?? []).length === 2 &&
+      /role="textbox" aria-multiline="true" aria-label="コメント" aria-disabled="true" data-empty="" contentEditable="false"><p><br><\/p><\/div>/.test(richEmptyHtml) &&
+      /<input type="hidden" disabled="" name="comment" value=""\/>/.test(richEmptyHtml),
+  ],
+  [
+    'RichTextContent renders only the fixed elements as elements, with phrase breaks, no script, event attribute or unsafe link, and an empty container for an empty value on the server',
+    /^<div class="g-rich-text"><h2>/.test(richContentHtml) &&
+      /<strong><span class="g-phrase">太字<\/span><\/strong>/.test(richContentHtml) &&
+      /<a href="https:\/\/example\.com\/"><span class="g-phrase">安全<\/span><\/a>/.test(richContentHtml) &&
+      textOf(richContentHtml) === '題本文は太字と危ない安全。' &&
+      !/<script|onclick|onerror|javascript:|<img|target=|style=/.test(richContentHtml) &&
+      render(h(RichTextContent, { html: '  <p> </p> ' })) === '<div class="g-rich-text"></div>',
+  ],
+  [
+    'The rich text helpers sanitize, limit the formats to the given tools and normalise link targets without the DOM',
+    sanitizeRichText(HOSTILE_RICH) === CLEAN_RICH &&
+      sanitizeRichText(HOSTILE_RICH, { tools: ['link'] }) === '<p>題</p><p>本文は太字と危ない<a href="https://example.com/">安全</a>。</p>' &&
+      sanitizeRichText('  <p> </p> ') === '' &&
+      JSON.stringify(parseRichText('<p>a<b>b</b></p>')) === '[{"tag":"p","children":["a",{"tag":"strong","children":["b"]}]}]' &&
+      linkHref('example.com') === 'https://example.com' &&
+      linkHref('javascript:alert(1)') === null,
   ],
 ]) {
   if (passed) ok(label);

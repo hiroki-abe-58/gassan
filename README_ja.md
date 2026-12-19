@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、319項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、321項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（319項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（321項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の319項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の321項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -263,6 +263,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `Modal.TagInput` `Modal.PasswordStrength` | タグ（貼り付けと IME に対応）と、新しいパスワードの強さ |
 | `Modal.NativeSelect` `Modal.EmailInput` `AddressFields` `NameFields` `BirthDateInput` `BankAccountFields` | 日本の入力。全角半角・ハイフン・かなを受け取った側でそろえ（`Input` の `normalize` と `toHalfWidth` などの関数）、郵便番号から住所を、変換前の読みからフリガナを入れる。自動入力が効くネイティブの select、メールの打ち間違いの候補、和暦を添えた生年月日、ゆうちょ銀行の記号・番号を振込用に直す口座 |
 | `Modal.MultiSelect` `Modal.DateTimePicker` `InlineEdit` `PaymentCardFields` | 入力の 2 段目。選んだものをタグで並べ、選んでも一覧を閉じないセレクト。日付と時刻を 1 つの値（`YYYY-MM-DDTHH:mm`）にする欄。値を読む形のまま置き、押すとその場で欄に変わる編集（Enter で保存・Esc でやめる。失敗したら打った文字を残す）。番号を区切り、ブランドを見分け、ブラウザのカードの自動入力に応えるカードの欄（どこにも送らない。`isCardNumber` などの関数は、サーバーの検査にも使える） |
+| `RichTextEditor` `RichTextContent` `sanitizeRichText` | リッチテキスト。太字・見出し・箇条書き・引用・コード・リンクを付けて書ける欄で、値は決まった要素だけの HTML。貼り付けた HTML は無害化してから入れ、「元に戻す」は欄が自分で覚える。`RichTextContent` は保存した HTML を流し込まずに React の要素として描き、`sanitizeRichText` は DOM を使わないので、サーバーでも保存の前に同じ検査ができる |
 | `toast` `ToastHost` | 残り時間のメーターつきのトースト |
 | `Button` `ButtonLink` `IconButton` `CopyButton` `Badge` `Avatar` `AvatarGroup` `Kbd` `Divider` | ページの上（モーダルの外）で使うボタンと印 |
 | `Card` `Stat` `EmptyState` `DescriptionList` `Timeline` `Progress` `Spinner` `Skeleton` `Banner` | 器・数・進み具合・知らせ |

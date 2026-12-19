@@ -43,6 +43,7 @@ export default {
     japaneseInput: '일본 폼 입력',
     inlineEdit: '인라인 편집',
     paymentCard: '카드 정보',
+    richText: '리치 텍스트',
     media: 'Media와 Gallery',
     chart: 'Modal.Chart',
     sheet: '시트와 Handle',

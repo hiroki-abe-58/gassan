@@ -50,6 +50,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-disabled',
   'data-dragging',
   'data-edge',
+  'data-empty',
   'data-end',
   'data-exiting',
   'data-filled',

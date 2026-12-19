@@ -20,6 +20,7 @@ import home from './home';
 import imperative from './imperative';
 import inlineEdit from './inlineEdit';
 import paymentCard from './paymentCard';
+import richText from './richText';
 import toast from './toast';
 import uiBadges from './uiBadges';
 import uiButtons from './uiButtons';
@@ -104,6 +105,7 @@ export default {
   japaneseInput,
   inlineEdit,
   paymentCard,
+  richText,
   media,
   chart,
   sheet,

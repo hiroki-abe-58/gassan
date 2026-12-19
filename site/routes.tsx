@@ -26,6 +26,7 @@ import { FileDropPage } from './pages/components/FileDropPage';
 import { InlineEditPage } from './pages/components/InlineEditPage';
 import { JapaneseInputPage } from './pages/components/JapaneseInputPage';
 import { PaymentCardPage } from './pages/components/PaymentCardPage';
+import { RichTextPage } from './pages/components/RichTextPage';
 import { FooterPage } from './pages/components/FooterPage';
 import { GatePage } from './pages/components/GatePage';
 import { HeaderPage } from './pages/components/HeaderPage';
@@ -151,6 +152,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/components/japanese-input', key: 'japaneseInput', section: 'forms', Component: JapaneseInputPage },
   { path: '/components/inline-edit', key: 'inlineEdit', section: 'forms', Component: InlineEditPage },
   { path: '/components/payment-card', key: 'paymentCard', section: 'forms', Component: PaymentCardPage },
+  { path: '/components/rich-text', key: 'richText', section: 'forms', Component: RichTextPage },
 
   { path: '/templates/auth', key: 'templatesAuth', section: 'templates', Component: AuthTemplatesPage },
   { path: '/templates/auth-patterns', key: 'templatesAuthPatterns', section: 'templates', Component: AuthPatternsTemplatesPage },

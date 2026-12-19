@@ -40,6 +40,7 @@ import imperativeConfirm from './imperativeConfirm';
 import japaneseAddress from './japaneseAddress';
 import dateTimeEvent from './dateTimeEvent';
 import inlineEditProject from './inlineEditProject';
+import richTextArticle from './richTextArticle';
 import japaneseBank from './japaneseBank';
 import japaneseBirthDate from './japaneseBirthDate';
 import japaneseEmail from './japaneseEmail';
@@ -131,6 +132,7 @@ export default {
   imperativeConfirm,
   dateTimeEvent,
   inlineEditProject,
+  richTextArticle,
   japaneseAddress,
   japaneseBank,
   japaneseBirthDate,

@@ -4698,6 +4698,78 @@
   .g-payment { row-gap: 14px; }
   .g-payment > legend { margin-block-end: -8px; }
   .g-payment-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); align-items: start; gap: 14px 12px; }
+
+  /* --- 9.44 rich text（I-42 / I-43） --------------------------------------------------------------
+   * .g-rich-text は中身の書き方で、編集の欄（.g-rich-body）と表示（RichTextContent）が同じものを使う。
+   * 打っている間と、表示したときとで、見た目が変わらないようにするため。
+   * 段の間は margin ではなく、前の段との間だけを空ける（頭と末尾に余白が出ない）。 */
+  .g-rich-text { min-inline-size: 0; line-height: 1.7; overflow-wrap: break-word; }
+  .g-rich-text :is(p, h2, h3, ul, ol, blockquote, pre) { margin: 0; }
+  .g-rich-text :is(p, h2, h3, ul, ol, blockquote, pre) + :is(p, h2, h3, ul, ol, blockquote, pre) { margin-block-start: 0.75em; }
+  .g-rich-text :is(li, blockquote) > :is(ul, ol) { margin-block-start: 0.25em; }
+  .g-rich-text h2 { font-size: 1.25em; font-weight: 700; line-height: 1.4; }
+  .g-rich-text h3 { font-size: 1.0625em; font-weight: 700; line-height: 1.5; }
+  .g-rich-text :is(p, li) + h2, .g-rich-text :is(ul, ol, blockquote, pre) + h2 { margin-block-start: 1.25em; }
+  .g-rich-text :is(ul, ol) { padding-inline-start: 1.5em; }
+  .g-rich-text ul { list-style: disc; }
+  .g-rich-text ol { list-style: decimal; }
+  .g-rich-text li + li { margin-block-start: 0.25em; }
+  /* 引用は字下げと控えめな文字色で分ける。左は細い区切り線（太い帯は使わない。§5-21） */
+  .g-rich-text blockquote { padding-inline-start: 14px; border-inline-start: 1px solid var(--g-border-strong); color: var(--g-fg-muted); }
+  .g-rich-text pre {
+    padding: 10px 12px;
+    border-radius: var(--g-radius-control);
+    background: color-mix(in srgb, var(--g-fg) 5%, var(--g-surface));
+    font: 0.875em/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .g-rich-text code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--g-fg) 7%, transparent);
+    font: 0.875em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    overflow-wrap: anywhere;
+  }
+  .g-rich-text a { color: var(--g-accent); text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .g-rich-text :is(strong, b) { font-weight: 700; }
+
+  .g-rich {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-inline-size: 0;
+    border: 1px solid var(--g-border-strong);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+    color-scheme: var(--g-color-scheme);
+  }
+  /* リングは枠に出す（.g-input と同じ）。欄そのもののリングは消す */
+  .g-rich:has(> .g-rich-body:focus) { outline: 2px solid var(--g-focus); outline-offset: -1px; }
+  .g-rich[data-invalid] { border-color: var(--g-danger); }
+  .g-rich[data-disabled] { opacity: 0.55; }
+  .g-rich[data-disabled] .g-rich-body { cursor: not-allowed; }
+  .g-rich-tools { padding: 4px; border-block-end: 1px solid var(--g-border); }
+  /* 高さの下限は行数（rows）で持つ。1.7em は .g-rich-text の行の高さ、20px は上下の余白 */
+  .g-rich-body {
+    position: relative;
+    min-block-size: calc(var(--g-rich-rows, 5) * 1.7em + 20px);
+    max-block-size: 60dvh;
+    overflow: auto;
+    padding: 10px 12px;
+    outline: 0;
+    cursor: text;
+  }
+  /* 空のときの文。欄の最初の行に重ねる（中身には入れないので、値にも選択にも入らない） */
+  .g-rich-body[data-empty]::before {
+    content: attr(aria-placeholder);
+    position: absolute;
+    inset: 10px 12px auto;
+    color: var(--g-fg-muted);
+    pointer-events: none;
+  }
+  .g-popup.g-rich-link { display: grid; gap: 10px; inline-size: min(20rem, calc(100vw - 16px)); padding: 12px; }
+  .g-rich-link-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
 }
 
 /* ===========================================================================

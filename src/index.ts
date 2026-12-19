@@ -85,6 +85,9 @@ export { BankAccountFields } from './bank-account-fields';
 export { InlineEdit } from './inline-edit';
 export { PaymentCardFields } from './payment-card-fields';
 export { cardBrand, cardCodeLength, formatCardNumber, isCardNumber, formatCardExpiry, isCardExpiry, CARD_BRAND_NAMES } from './payment';
+export { RichTextEditor } from './rich-text-editor';
+export { RichTextContent } from './rich-text-content';
+export { sanitizeRichText, parseRichText, linkHref } from './rich-text';
 export {
   toHalfWidth,
   toFullWidth,
@@ -346,6 +349,9 @@ export type { BirthDateInputProps } from './birth-date-input';
 export type { BankAccountFieldsProps, BankAccount, BankAccountType } from './bank-account-fields';
 export type { InlineEditProps } from './inline-edit';
 export type { PaymentCardFieldsProps, PaymentCard } from './payment-card-fields';
+export type { RichTextEditorProps } from './rich-text-editor';
+export type { RichTextContentProps } from './rich-text-content';
+export type { RichTextTool, RichTextTag, RichTextNode, RichTextElement, RichTextOptions } from './rich-text';
 export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {

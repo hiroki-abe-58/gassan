@@ -382,6 +382,31 @@ export interface GassanLabels {
   cardName: string;
   /** 番号から見分けたブランドの読み上げ（「Visa のカード」）。 */
   cardBrand: (name: string) => string;
+  /** リッチテキストの欄のツールバーの名前。I-42。 */
+  richTextToolbar: string;
+  /** ツールバーの中のまとまりの名前（文字の飾り・段の種類・取り消しとやり直し）。 */
+  richTextGroupText: string;
+  richTextGroupBlock: string;
+  richTextGroupHistory: string;
+  /** 道具の名前。印だけのボタンの名前と、吹き出しになる。 */
+  richTextBold: string;
+  richTextItalic: string;
+  richTextUnderline: string;
+  richTextStrike: string;
+  richTextHeading: string;
+  richTextSubheading: string;
+  richTextBulletList: string;
+  richTextNumberList: string;
+  richTextQuote: string;
+  richTextCodeBlock: string;
+  richTextLink: string;
+  richTextUndo: string;
+  richTextRedo: string;
+  /** リンク先を入れる窓の、欄の名前・ボタン・使えないリンク先のエラー。 */
+  richTextLinkUrl: string;
+  richTextLinkApply: string;
+  richTextLinkRemove: string;
+  richTextLinkInvalid: string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -638,6 +663,27 @@ export const japaneseLabels: GassanLabels = {
   cardCodeHelp: (digits) => (digits === 4 ? 'カードの表面にある 4 桁の数字' : 'カードの裏面にある 3 桁の数字'),
   cardName: 'カードの名義',
   cardBrand: (name) => `${name} のカード`,
+  richTextToolbar: '書式',
+  richTextGroupText: '文字の書式',
+  richTextGroupBlock: '段落の書式',
+  richTextGroupHistory: '取り消しとやり直し',
+  richTextBold: '太字',
+  richTextItalic: '斜体',
+  richTextUnderline: '下線',
+  richTextStrike: '取り消し線',
+  richTextHeading: '見出し',
+  richTextSubheading: '小見出し',
+  richTextBulletList: '箇条書き',
+  richTextNumberList: '番号つきの箇条書き',
+  richTextQuote: '引用',
+  richTextCodeBlock: 'コード',
+  richTextLink: 'リンク',
+  richTextUndo: '元に戻す',
+  richTextRedo: 'やり直す',
+  richTextLinkUrl: 'リンク先',
+  richTextLinkApply: '適用',
+  richTextLinkRemove: 'リンクを外す',
+  richTextLinkInvalid: 'http・https・mailto・tel のリンク先を入れてください',
 };
 
 export const englishLabels: GassanLabels = {
@@ -898,6 +944,27 @@ export const englishLabels: GassanLabels = {
   cardCodeHelp: (digits) => (digits === 4 ? 'The 4 digits on the front of the card' : 'The 3 digits on the back of the card'),
   cardName: 'Name on card',
   cardBrand: (name) => `${name} card`,
+  richTextToolbar: 'Formatting',
+  richTextGroupText: 'Text formatting',
+  richTextGroupBlock: 'Paragraph formatting',
+  richTextGroupHistory: 'Undo and redo',
+  richTextBold: 'Bold',
+  richTextItalic: 'Italic',
+  richTextUnderline: 'Underline',
+  richTextStrike: 'Strikethrough',
+  richTextHeading: 'Heading',
+  richTextSubheading: 'Subheading',
+  richTextBulletList: 'Bulleted list',
+  richTextNumberList: 'Numbered list',
+  richTextQuote: 'Quote',
+  richTextCodeBlock: 'Code block',
+  richTextLink: 'Link',
+  richTextUndo: 'Undo',
+  richTextRedo: 'Redo',
+  richTextLinkUrl: 'Link address',
+  richTextLinkApply: 'Apply',
+  richTextLinkRemove: 'Remove link',
+  richTextLinkInvalid: 'Enter an http, https, mailto, or tel address',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

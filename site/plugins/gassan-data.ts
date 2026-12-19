@@ -223,6 +223,7 @@ const EXTRA_INTERFACES = new Set([
   'SchedulerSlot',
   'SchedulerChange',
   'CalendarOptions',
+  'RichTextOptions',
   'DateRange',
   'DateRangePreset',
   'ConfirmOptions',

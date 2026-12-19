@@ -147,7 +147,8 @@ export function ModalField({
   const floating = labelPlacement === 'floating';
 
   const labelElement = (
-    <label className="g-label" htmlFor={fieldId}>
+    // id は、入力欄ではない部品（リッチテキストの欄）が aria-labelledby で名前に使う
+    <label className="g-label" htmlFor={fieldId} id={`${fieldId}-label`}>
       <LabelContent label={label} required={required} requiredBadge={requiredBadge} readOnly={readOnly} />
     </label>
   );

@@ -924,6 +924,20 @@
 }
 .s-inline-meta > dt { color: var(--s-ink-2); font-size: 0.9375rem; }
 .s-inline-meta > dd { margin: 0; }
+/* リッチテキストの見本。表示は箱で囲まず、細い線で編集の欄と分ける。値の HTML はコード（pre）のまま、折り返して全部見せる */
+.s-rich-preview {
+  display: grid;
+  gap: 8px;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--s-line);
+}
+.s-rich-caption {
+  margin: 0;
+  color: var(--s-ink-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.s-rich-html { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* カードの欄の見本。ボタンは欄の幅に広げず、左に置く */
 .s-payment-demo { max-inline-size: 26rem; }
 .s-payment-demo > .g-btn { justify-self: start; }

@@ -150,11 +150,20 @@ import { gzipSync } from 'node:zlib';
  * InlineEdit 14,452 B、PaymentCardFields 13,894 B。カードの関数だけの束は cardBrand 7,670 B・formatCardNumber 7,775 B・
  * isCardNumber 7,779 B・formatCardExpiry 7,503 B・isCardExpiry 7,363 B で、どの束にも載る土台（約 7.1 KB）を除くと 0.3〜0.7 KB。
  * styles.css は 33 KB のまま（残りは約 450 B。次に部品を足すときは引き上げる）。
+ *
+ * 同じ 2026-12-20、JS を 250 → 264 KB、styles.css を 33 → 34 KB に引き上げた。リッチテキストの欄と表示（I-42・I-43）と、
+ * 日本語・英語の文言 21 個を足したため（JS 約 14.4 KB・styles.css 約 0.6 KB）。JS の増え方が大きいのは、HTML を読んで決まった要素
+ * だけにする関数（DOM を使わず、サーバーでも動く。属性の引用符までブラウザと同じに読む）、欄の DOM を組み直す操作、欄そのもの、
+ * 表示が文字に戻す名前つきの実体参照の表（HTML 4 の 253 個）を持つから。Modal 名前空間には入れず、名前つき import でだけ使う。
+ * ほかの束に載るのは文言だけ（minify した束で Modal だけ 45,934 → 46,243 B・Button だけ 11,749 → 12,050 B）。
+ * 新しい部品だけの束は RichTextEditor 26,845 B・RichTextContent 15,517 B、関数だけの束は sanitizeRichText 10,076 B・
+ * parseRichText 10,001 B・linkHref 7,760 B で、どの束にも載る土台（約 7.4 KB）を除くと 0.3〜2.6 KB。
+ * 残りは JS が約 1.5 KB（CJS）、styles.css が約 900 B。次に部品を足すときは引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 250 * 1024,
-  'dist/index.cjs': 250 * 1024,
-  'dist/styles.css': 33 * 1024,
+  'dist/index.js': 264 * 1024,
+  'dist/index.cjs': 264 * 1024,
+  'dist/styles.css': 34 * 1024,
   'dist/templates.css': 10 * 1024,
 };
 
@@ -489,6 +498,11 @@ const REQUIRED_EXPORTS = [
   'formatCardExpiry',
   'isCardExpiry',
   'CARD_BRAND_NAMES',
+  'RichTextEditor',
+  'RichTextContent',
+  'sanitizeRichText',
+  'parseRichText',
+  'linkHref',
 ];
 
 let failed = false;
