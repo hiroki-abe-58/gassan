@@ -1593,6 +1593,9 @@
     border-radius: var(--g-radius-control);
     background: var(--g-surface);
     color: var(--g-fg);
+    /* 起点のある場所の揃えと折り返しを引き継がない（表のセルは末尾に揃えて 1 行で書くが、そこから開くメニューは頭から書いて折り返す）。 */
+    text-align: start;
+    white-space: normal;
     box-shadow: var(--g-shadow);
     color-scheme: var(--g-color-scheme);
     /* 起点の側から広がって出る（V-04）。起点の中央への原点は JS（placePopup）が入れる。 */
@@ -2865,7 +2868,8 @@
 
   /* --- 9.10 progress / spinner / skeleton（U-06〜U-08） --------------------------- */
   .g-progress { display: grid; gap: 6px; }
-  .g-progress-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 0.875rem; }
+  /* 名前と値が 1 行に入らなければ、値を次の行へ送る（狭い器で、両方を語の途中で折らない）。 */
+  .g-progress-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; font-size: 0.875rem; }
   .g-progress-label { font-weight: 600; }
   .g-progress-value { color: var(--g-fg-muted); font-variant-numeric: tabular-nums; }
   .g-progress-track {

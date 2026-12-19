@@ -28,6 +28,28 @@ interface TemplateFormOptions<V> {
 }
 
 /**
+ * 直す所のまとめ（ErrorSummary）へフォーカスを移す手立て。P-03。
+ *
+ * まとめがもう出ていれば、その場で移す。まだ無ければ、描いた後に移す（まとめは描いた後にしか無い）。
+ * 描いた後だけに頼ると、直す所を残したまま 2 度送ったときに状態が変わらず、描き直しが起きないので移らない
+ * （次に何かを打って描き直したときに、打っている途中のフォーカスを奪ってしまう）。
+ */
+export function useSummaryFocus() {
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
+  useEffect(() => {
+    if (!pending.current) return;
+    pending.current = false;
+    summaryRef.current?.focus();
+  });
+  const focusSummary = (): void => {
+    if (summaryRef.current) summaryRef.current.focus();
+    else pending.current = true;
+  };
+  return { summaryRef, focusSummary };
+}
+
+/**
  * テンプレートのフォームの状態。P-03。
  *
  * 送信するまではエラーを出さない（打っている途中で責めない）。送信して直す所があれば、フォームの上に
@@ -48,8 +70,7 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<ReactNode>(null);
-  const summaryRef = useRef<HTMLDivElement>(null);
-  const focusSummary = useRef(false);
+  const { summaryRef, focusSummary } = useSummaryFocus();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -57,13 +78,6 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
       mounted.current = false;
     };
   }, []);
-
-  // まとめは描いた後にしか無いので、描き終えてからフォーカスを移す。
-  useEffect(() => {
-    if (!focusSummary.current) return;
-    focusSummary.current = false;
-    summaryRef.current?.focus();
-  });
 
   const errors: FormErrors<V> = submitted ? validate(values) : {};
   const idOf = (name: keyof V & string): string => `${base}-${name}`;
@@ -92,7 +106,7 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
     setSubmitted(true);
     if (Object.keys(validate(current)).length > 0) {
       setFormError(null);
-      focusSummary.current = true;
+      focusSummary();
       return;
     }
     void run(current);

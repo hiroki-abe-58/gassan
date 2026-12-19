@@ -251,6 +251,21 @@ describe('送信の流れ / P-03', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  it('直す所を残したまま 2 度送っても、まとめへフォーカスを移す。その後に打っても、フォーカスを奪わない', async () => {
+    const user = userEvent.setup();
+    renderInSite(<SignInPage onSubmit={vi.fn()} />);
+    const submit = screen.getByRole('button', { name: 'ログイン' });
+    await user.click(submit);
+    const summary = document.querySelector('.g-form-summary') as HTMLElement;
+    expect(summary).toHaveFocus();
+    // 2 度目は状態が変わらない（描き直しが起きない）。それでも、その場でまとめへ移す
+    await user.click(submit);
+    expect(summary).toHaveFocus();
+    const email = screen.getByLabelText('メールアドレス');
+    await user.type(email, 'h');
+    expect(email).toHaveFocus();
+  });
+
   it('送信の間はボタンが処理中になり、二度押しで二度送らない', async () => {
     const user = userEvent.setup();
     let finish: () => void = () => undefined;
