@@ -125,6 +125,16 @@ describe('API キー / P-36', () => {
     await notice('本番のサーバー を無効にしました');
     await vi.waitFor(() => expect(screen.getByRole('button', { name: 'API キーを作る' })).toHaveFocus());
   });
+
+  it('P-36 無効にするのを確かめる窓の題は、閉じた後も開いていたときのまま（閉じる動きの間に、名前の無い文に変わらない）', async () => {
+    const user = userEvent.setup();
+    renderInSite(<ApiKeysPage keys={KEYS} onCreate={vi.fn()} onRevoke={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: '本番のサーバー を無効にする' }));
+    const dialog = screen.getByRole('dialog', { name: '本番のサーバー を無効にしますか' });
+    await user.click(within(dialog).getByRole('button', { name: 'キャンセル' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(dialog).toHaveTextContent('本番のサーバー を無効にしますか');
+  });
 });
 
 const EVENTS: AuditEvent[] = [

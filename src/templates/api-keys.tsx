@@ -16,7 +16,7 @@ import { ModalRoot } from '../root';
 import { ModalSelect } from '../select';
 import { FormError, formatDate, formatDateTime, type SubmitResult } from './form';
 import { apiKeysLabels, commonLabels } from './labels';
-import { ConfirmDialog, useNotice } from './page-parts';
+import { ConfirmDialog, useLast, useNotice } from './page-parts';
 import { useTemplateLabels, useTimeZone } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -99,6 +99,7 @@ export function ApiKeysPage({
   const { notice, show } = useNotice();
   const [creating, setCreating] = useState(false);
   const [revoking, setRevoking] = useState<ApiKey | null>(null);
+  const revoked = useLast(revoking);
   const createRef = useRef<HTMLButtonElement>(null);
   const list = new Intl.ListFormat(labels.locale, { type: 'conjunction' });
   const scopeLabel = (value: string): string => scopes?.find((scope) => scope.value === value)?.label ?? value;
@@ -185,11 +186,11 @@ export function ApiKeysPage({
         <ConfirmDialog
           open={revoking !== null}
           onClose={() => setRevoking(null)}
-          title={a.revokeTitle(revoking?.name ?? '')}
+          title={a.revokeTitle(revoked?.name ?? '')}
           description={a.revokeDescription}
           confirm={a.revoke}
-          onConfirm={() => onRevoke(revoking?.id ?? '')}
-          onDone={() => show(a.revoked(revoking?.name ?? ''))}
+          onConfirm={() => onRevoke(revoked?.id ?? '')}
+          onDone={() => show(a.revoked(revoked?.name ?? ''))}
           fallbackFocus={onCreate ? createRef : undefined}
         />
       ) : null}

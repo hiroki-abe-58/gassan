@@ -7,7 +7,7 @@
  */
 import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { hydrateRoot, type Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -261,6 +261,37 @@ describe('メンバー / P-14', () => {
     await user.click(within(table).getByRole('button', { name: '高橋 陽菜 の操作' }));
     await user.click(screen.getByRole('menuitem', { name: 'ワークスペースから外す' }));
     expect(within(screen.getByRole('dialog', { name: '高橋 陽菜 を外しますか' })).queryByRole('alert')).toBeNull();
+  });
+
+  it('外すのを確かめるモーダルの題は、閉じた後も開いていたときのまま。外した人が一覧から消えても、名前のまま', async () => {
+    const user = userEvent.setup();
+    function Team(): ReactNode {
+      const [members, setMembers] = useState(MEMBERS);
+      return (
+        <MembersPage
+          members={members}
+          roles={ROLES}
+          currentUserId="u1"
+          onRemove={(ids) => setMembers((current) => current.filter((member) => !ids.includes(member.id)))}
+        />
+      );
+    }
+    renderInSite(<Team />);
+    const table = screen.getByRole('table', { name: 'メンバー' });
+    await user.click(within(table).getByRole('button', { name: '鈴木 蓮 の操作' }));
+    await user.click(screen.getByRole('menuitem', { name: 'ワークスペースから外す' }));
+    const dialog = screen.getByRole('dialog', { name: '鈴木 蓮 を外しますか' });
+    await user.click(within(dialog).getByRole('button', { name: 'キャンセル' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    // 閉じる動きの間に「0 人を外しますか」へ変わらない（閉じた窓の中身は、閉じる動きの間に見えていたもの）
+    expect(dialog).toHaveTextContent('鈴木 蓮 を外しますか');
+
+    await user.click(within(table).getByRole('button', { name: '鈴木 蓮 の操作' }));
+    await user.click(screen.getByRole('menuitem', { name: 'ワークスペースから外す' }));
+    await user.click(within(dialog).getByRole('button', { name: 'ワークスペースから外す' }));
+    await notice('1 人を外しました');
+    expect(within(table).queryByText('鈴木 蓮')).toBeNull();
+    expect(dialog).toHaveTextContent('鈴木 蓮 を外しますか');
   });
 
   it('招待はメールアドレスをタグでまとめて入れ（形の合わないものは付けない）、無ければ欄へ戻し、送ったら人数を知らせる', async () => {

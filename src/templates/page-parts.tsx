@@ -18,6 +18,18 @@ import { useTemplateLabels } from './site';
 
 const COMMON_LABELS = { common: commonLabels } as const;
 
+/**
+ * 窓の中身にする値を、窓を閉じた後も持っておく。
+ *
+ * 「どれを消すか」のような値を null に戻して窓を閉じると、閉じる動きの間、題が空の値の文（「0 件を削除しますか」）に
+ * 変わって見える。窓の中身は、この値（最後に開いていたときの値）で描く。開いているかは、元の値で決める。
+ */
+export function useLast<T>(value: T | null): T | null {
+  const [last, setLast] = useState(value);
+  if (value !== null && value !== last) setLast(value);
+  return value ?? last;
+}
+
 type NoticeState = { tone: 'success' | 'error'; text: ReactNode };
 
 /**

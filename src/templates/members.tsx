@@ -20,7 +20,7 @@ import { ModalSelect, normalizeForMatch } from '../select';
 import { ModalTagInput } from '../tag-input';
 import { FormError, formatDateTime, looksLikeEmail, runAction, type SubmitResult } from './form';
 import { commonLabels, membersLabels } from './labels';
-import { ConfirmDialog, useNotice } from './page-parts';
+import { ConfirmDialog, useLast, useNotice } from './page-parts';
 import { useTemplateLabels, useTimeZone } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -113,13 +113,19 @@ export function MembersPage({
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
   const { notice, report, show } = useNotice();
-  const [removing, setRemoving] = useState<string[] | null>(null);
+  /** 外すのを確かめている人たち。題は、開いたときの名前で作っておく（外した後は一覧から名前を引けない）。 */
+  const [removing, setRemoving] = useState<{ ids: string[]; title: string } | null>(null);
+  const removal = useLast(removing);
   const [inviting, setInviting] = useState(false);
   // 外した行は消えるので、済んだらフォーカスを探す欄へ移す
   const searchRef = useRef<HTMLInputElement>(null);
 
   const roleLabel = (value: string): string => roles.find((role) => role.value === value)?.label ?? value;
-  const nameOf = (id: string): string => members.find((member) => member.id === id)?.name ?? id;
+  const askRemove = (ids: string[]): void => {
+    const only = ids.length === 1 ? ids[0] : undefined;
+    const title = only === undefined ? m.removeManyTitle(ids.length) : m.removeTitle(members.find((member) => member.id === only)?.name ?? only);
+    setRemoving({ ids, title });
+  };
   const needle = normalizeForMatch(query.trim());
   const shown = needle ? members.filter((member) => normalizeForMatch(`${member.name} ${member.email}`).includes(needle)) : members;
 
@@ -237,7 +243,7 @@ export function MembersPage({
         bulkActions={
           onRemove
             ? (ids) => (
-                <Button size="sm" onClick={() => setRemoving(ids)}>
+                <Button size="sm" onClick={() => askRemove(ids)}>
                   {m.remove}
                 </Button>
               )
@@ -255,7 +261,7 @@ export function MembersPage({
                       </IconButton>
                     }
                     items={[{ value: 'remove', label: m.remove, tone: 'danger' }]}
-                    onSelect={() => setRemoving([member.id])}
+                    onSelect={() => askRemove([member.id])}
                   />
                 )
             : undefined
@@ -318,12 +324,12 @@ export function MembersPage({
         <ConfirmDialog
           open={removing !== null}
           onClose={() => setRemoving(null)}
-          title={removing && removing.length === 1 ? m.removeTitle(nameOf(removing[0] ?? '')) : m.removeManyTitle(removing?.length ?? 0)}
+          title={removal?.title ?? ''}
           description={m.removeDescription}
           confirm={m.remove}
-          onConfirm={() => onRemove(removing ?? [])}
+          onConfirm={() => onRemove(removal?.ids ?? [])}
           onDone={() => {
-            const ids = removing ?? [];
+            const ids = removal?.ids ?? [];
             setSelected((current) => current.filter((id) => !ids.includes(id)));
             show(m.removed(ids.length));
           }}
