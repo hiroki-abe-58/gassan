@@ -6210,7 +6210,11 @@
   }
   .g-scroll > :is(.g-scroll-viewport, .g-scrollbar) { grid-area: 1 / 1; }
   /* 窓は position を持つ（横に送る中の読み上げ専用の文字が、器の外へ逃げて文書を広げないように。B-13 / §10-36） */
-  .g-scroll > .g-scroll-viewport { position: relative; min-block-size: 0; overflow: auto; overscroll-behavior: contain; }
+  .g-scroll > .g-scroll-viewport { position: relative; min-block-size: 0; overflow: auto; }
+  /* スクロールの連鎖を止めるのは、あふれている向きだけ。Chrome は、あふれていない器でも overscroll-behavior を効かせるので、
+   * 向きを問わずに止めると、横だけ送る表やあふれていない一覧の上で、ホイールでページを送れなくなる（実測）。 */
+  .g-scroll:has(> .g-scrollbar[data-axis="y"][data-overflow]) > .g-scroll-viewport { overscroll-behavior-y: contain; }
+  .g-scroll:has(> .g-scrollbar[data-axis="x"][data-overflow]) > .g-scroll-viewport { overscroll-behavior-x: contain; }
   .g-scroll > .g-scroll-viewport:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
 
   /* ネイティブのバーを隠す（Firefox・Chrome 121 以降は scrollbar-width、Safari は ::-webkit-scrollbar）。
