@@ -107,6 +107,30 @@ export function mockMediaQueries(...matching: readonly string[]): void {
 }
 
 /* -------------------------------------------------------------------------- */
+/* direction                                                                  */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * jsdom は dir 属性を direction の計算値に映さない（どの要素でも '' を返す）。
+ * dir="rtl" の中の要素にだけ 'rtl' を返すように、getComputedStyle を差し替える。
+ * 差し替えないと、右から左の言語のテストは左から右のまま走る（端で回る部品では、それでも通ってしまう）。
+ */
+export function mockDirection(): void {
+  const real = globalThis.getComputedStyle.bind(globalThis);
+  vi.spyOn(globalThis, 'getComputedStyle').mockImplementation((element: Element, pseudo?: string | null) => {
+    const style = real(element, pseudo);
+    if (!element.closest('[dir="rtl"]')) return style;
+    return new Proxy(style, {
+      get: (target, key) => {
+        if (key === 'direction') return 'rtl';
+        const value: unknown = Reflect.get(target, key);
+        return typeof value === 'function' ? (value as (...args: unknown[]) => unknown).bind(target) : value;
+      },
+    });
+  });
+}
+
+/* -------------------------------------------------------------------------- */
 /* render                                                                     */
 /* -------------------------------------------------------------------------- */
 

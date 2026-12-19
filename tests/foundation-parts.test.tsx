@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { BottomNav, IconButton, SearchInput, SplitPane, Toolbar, ToolbarGroup, VirtualList, type VirtualListHandle } from '../src';
 import { resetWarnings } from '../src/internal/dom';
+import { mockDirection } from './utils';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -76,19 +77,24 @@ describe('ツールバー / U-36', () => {
     expect(document.activeElement).toBe(button('選択'));
     unmount();
 
+    // 操作を 3 つにする（2 つだと、端で回るので向きを取り違えていても通る）
+    mockDirection();
     render(
       <div dir="rtl">
         <Toolbar label="書式">
           <IconButton label="太字">B</IconButton>
           <IconButton label="斜体">I</IconButton>
+          <IconButton label="下線">U</IconButton>
         </Toolbar>
       </div>,
     );
     await user.tab();
     await user.keyboard('{ArrowLeft}');
     expect(document.activeElement).toBe(button('斜体'));
+    await user.keyboard('{ArrowLeft}');
+    expect(document.activeElement).toBe(button('下線'));
     await user.keyboard('{ArrowRight}');
-    expect(document.activeElement).toBe(button('太字'));
+    expect(document.activeElement).toBe(button('斜体'));
   });
 
   it('U-36 使えない操作は飛ばし、aria-disabled の操作には止まる。文字の欄の上では矢印を奪わない', async () => {
@@ -259,6 +265,27 @@ describe('大きさを変えられる面 / U-37', () => {
     bar('タイムライン').focus();
     await user.keyboard('{ArrowUp}{ArrowUp}{ArrowDown}');
     expect(bar('タイムライン')).toHaveAttribute('aria-valuenow', '248');
+  });
+
+  it('U-37 右から左の言語では、仕切りの動く向きに合わせて ←→ を返す。ポインタの位置も右の端から測る', () => {
+    mockDirection();
+    render(
+      <div dir="rtl">
+        <SplitPane label="サイドバー" start="右" end="左" defaultSize={240} min={160} max={400} data-testid="split" />
+      </div>,
+    );
+    // 始めの側の面は右にある。仕切りを左へ動かすと広がる
+    fireEvent.keyDown(bar(), { key: 'ArrowLeft' });
+    expect(bar()).toHaveAttribute('aria-valuenow', '256');
+    fireEvent.keyDown(bar(), { key: 'ArrowRight' });
+    fireEvent.keyDown(bar(), { key: 'ArrowRight' });
+    expect(bar()).toHaveAttribute('aria-valuenow', '224');
+    mockBox(screen.getByTestId('split'), 800, 600);
+    // 器の右の端（800）から 224px の所が仕切り。そこから左へ 60px 引く
+    fireEvent.pointerDown(bar(), { pointerId: 1, button: 0, clientX: 576 });
+    fireEvent.pointerMove(bar(), { pointerId: 1, clientX: 516 });
+    expect(bar()).toHaveAttribute('aria-valuenow', '284');
+    fireEvent.pointerUp(bar(), { pointerId: 1 });
   });
 
   it('U-37 collapsible なら Enter で畳み、もう一度で元の大きさに戻す。畳んだ面は hidden で、値は 0 と「たたんでいます」', async () => {
