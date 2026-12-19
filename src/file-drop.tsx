@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 
 import type { ControlAria } from './fields';
+import { formatBytes } from './internal/bytes';
 import { useControllable } from './internal/controllable';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
@@ -72,12 +73,6 @@ export function ModalFileDrop({
   const [files, setFiles] = useControllable<readonly File[]>(value, defaultValue, (next) => onValueChange?.([...next]));
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const size = (bytes: number): string =>
-    new Intl.NumberFormat(labels.locale, {
-      style: 'unit',
-      unit: bytes < 1_000_000 ? 'kilobyte' : 'megabyte',
-      maximumFractionDigits: 1,
-    }).format(bytes < 1_000_000 ? bytes / 1000 : bytes / 1_000_000);
 
   // 一覧と input の中身をそろえる。取り除いたファイルが form 送信に残らないように。
   useEffect(() => {
@@ -153,7 +148,7 @@ export function ModalFileDrop({
             <li key={`${file.name}-${String(file.lastModified)}-${String(index)}`} className="g-file-item">
               <Icon name="file" />
               <span className="g-file-name">{file.name}</span>
-              <span className="g-file-size">{size(file.size)}</span>
+              <span className="g-file-size">{formatBytes(file.size, labels.locale)}</span>
               <button
                 type="button"
                 className="g-input-action"

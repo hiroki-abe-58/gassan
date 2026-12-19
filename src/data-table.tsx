@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
-import { Button } from './button';
 import { Skeleton } from './feedback';
+import { BulkBar } from './internal/bulk-bar';
 import { useControllable } from './internal/controllable';
 import { warnDuplicateKeys } from './internal/dom';
 import { Icon } from './internal/icons';
@@ -286,15 +286,7 @@ export function DataTable<T>({
 
   return (
     <div {...domPassthrough(rest, 'DataTable')} className={cx('g-data-table', className)} data-density={density === 'compact' ? 'compact' : undefined}>
-      {selected.length > 0 ? (
-        <div className="g-data-table-bulk">
-          <p className="g-data-table-count">{phrase(labels.selectedCount(selected.length))}</p>
-          {bulkActions ? <div className="g-data-table-bulk-actions">{bulkActions([...selected])}</div> : null}
-          <Button variant="tertiary" size="sm" onClick={() => updateSelection([])}>
-            {labels.clearSelection}
-          </Button>
-        </div>
-      ) : null}
+      {selected.length > 0 ? <BulkBar count={selected.length} actions={bulkActions?.([...selected])} onClear={() => updateSelection([])} /> : null}
       {/* 横に送る窓と、自前のバー（U-35）を重ねる器 */}
       <div className="g-scroll">
         <div
