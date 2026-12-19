@@ -947,6 +947,26 @@
   padding: 0;
   list-style: none;
 }
+/* ビューアの見本の、サムネイルの一覧。押すと、その絵から開く */
+.s-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.s-thumb {
+  display: block;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+}
+.s-thumb:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+.s-thumb > img { display: block; inline-size: 120px; block-size: 90px; object-fit: cover; }
 /* カードの欄の見本。ボタンは欄の幅に広げず、左に置く */
 .s-payment-demo { max-inline-size: 26rem; }
 .s-payment-demo > .g-btn { justify-self: start; }

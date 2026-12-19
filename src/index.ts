@@ -90,6 +90,10 @@ export { RichTextContent } from './rich-text-content';
 export { sanitizeRichText, parseRichText, linkHref } from './rich-text';
 // 動画と音声のプレーヤー（U-46 / U-47）。
 export { VideoPlayer, AudioPlayer } from './media-player';
+// 拡大できる画像・画像のビューア・前後の比較（U-48〜U-50）。
+export { ImageZoom } from './image-zoom';
+export { ImageViewer } from './image-viewer';
+export { ImageCompare } from './image-compare';
 export {
   toHalfWidth,
   toFullWidth,
@@ -355,6 +359,9 @@ export type { RichTextEditorProps } from './rich-text-editor';
 export type { RichTextContentProps } from './rich-text-content';
 export type { RichTextTool, RichTextTag, RichTextNode, RichTextElement, RichTextOptions } from './rich-text';
 export type { PlayerBaseProps, VideoPlayerProps, AudioPlayerProps, PlayerSource, PlayerTrack } from './media-player';
+export type { ImageZoomProps } from './image-zoom';
+export type { ImageViewerProps, ViewerImage } from './image-viewer';
+export type { ImageCompareProps, CompareImage } from './image-compare';
 export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {

@@ -908,7 +908,8 @@
     .g-files-meta,
     .g-uploads-name,
     .g-uploads-size,
-    .g-uploads-state
+    .g-uploads-state,
+    .g-image-compare-tag
   ) wbr { display: none; }
 
   /* --- 3.9 focus ---------------------------------------------------------
@@ -4852,6 +4853,125 @@
   }
   .g-player:fullscreen { grid-template-rows: minmax(0, 1fr) auto; border: 0; border-radius: 0; }
   .g-player:fullscreen > .g-player-frame { aspect-ratio: auto; }
+
+  /* --- 9.46 image zoom（U-48） ---------------------------------------------------------------------
+   * 絵は、送れる窓（ScrollArea）の中の 1 枚。器に収めた大きさ（拡大率 1）は「窓の幅」と「窓の高さ × 比率」の小さい方で、
+   * 拡大は、その幅に拡大率を掛けるだけ（窓の大きさは container の単位で読む。JS では測らない）。
+   * 絵が窓より小さい間は真ん中に置く。auto の margin は負にならないので、窓より大きくなっても、始めの端が切れない。 */
+  .g-zoom { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-inline-size: 0; }
+  .g-zoom-view { container-type: size; aspect-ratio: var(--g-zoom-ratio); border-radius: var(--g-radius-control); background: var(--g-hover); }
+  .g-zoom-view > .g-zoom-canvas { display: flex; border-radius: inherit; touch-action: pan-x pan-y; }
+  .g-zoom-image {
+    flex: none;
+    inline-size: calc(min(100cqi, 100cqb * var(--g-zoom-ratio)) * var(--g-zoom-scale));
+    max-inline-size: none;
+    block-size: auto;
+    aspect-ratio: var(--g-zoom-ratio);
+    margin: auto;
+    user-select: none;
+  }
+  .g-zoom[data-zoomed] .g-zoom-canvas { cursor: grab; }
+  .g-zoom[data-zoomed] .g-zoom-canvas:active { cursor: grabbing; }
+  .g-zoom-tools { display: flex; align-items: center; justify-content: center; }
+  .g-zoom-level { position: relative; min-inline-size: 3.25rem; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-align: center; }
+
+  /* --- 9.47 image viewer（U-49） -------------------------------------------------------------------
+   * 窓いっぱいのパネルの本文の行に、絵の列と「前へ・次へ」を置く。列は scroll-snap の横の列で、1 枚が列の幅を取る。
+   * 絵の窓は、比率ではなく、残りの高さを全部取る（絵は、その中に収まる大きさで真ん中に出る）。 */
+  .g-viewer-stage { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); min-block-size: 0; min-inline-size: 0; }
+  .g-panel > .g-viewer-stage { grid-row: 2; grid-column: 1; }
+  .g-viewer-track {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .g-viewer-track::-webkit-scrollbar { display: none; }
+  .g-viewer-track:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-viewer-slide {
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    min-inline-size: 0;
+    min-block-size: 0;
+    margin: 0;
+    padding-inline: var(--g-pad-inline);
+    scroll-snap-align: center;
+  }
+  .g-viewer-slide > .g-zoom { grid-template-rows: minmax(0, 1fr) auto; min-block-size: 0; }
+  .g-viewer-slide > .g-zoom > .g-zoom-view { aspect-ratio: auto; }
+  .g-viewer-caption { margin: 0; padding-block: 2px 4px; color: var(--g-fg-muted); font-size: 0.875rem; text-align: center; }
+  .g-viewer-nav { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 var(--g-pad-inline) 8px; }
+  .g-viewer-count { position: relative; min-inline-size: 4rem; margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; text-align: center; }
+
+  /* --- 9.48 image compare（U-50） ------------------------------------------------------------------
+   * 前の絵を下に敷き、後の絵を、仕切りから終わりの端までの切り抜きの中に重ねる。切り抜きの中の絵は器と同じ大きさで、
+   * 終わりの端に合わせて置く（器の幅は container の単位で読む）。右から左でも、前が始めの側になる。
+   * 仕切りを動かすのは、全体に重ねた見えない range。つまみの真ん中が器の端から端まで動くように、range を両側へ
+   * つまみの半分ずつ広げる（広げないと、0 と 100 で仕切りが端まで行かない）。つまみは器と同じ高さにして、
+   * 仕切りのどこを掴んでも動くようにする。 */
+  .g-image-compare {
+    container-type: size;
+    position: relative;
+    aspect-ratio: var(--g-ratio, 16 / 9);
+    min-inline-size: 0;
+    border-radius: var(--g-radius-control);
+    background: var(--g-hover);
+    overflow: hidden;
+    user-select: none;
+  }
+  .g-image-compare-image { position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 100cqi; max-inline-size: none; block-size: 100%; object-fit: cover; }
+  .g-image-compare-after { position: absolute; inset-block: 0; inset-inline: var(--g-compare-at) 0; overflow: hidden; }
+  /* 札と仕切りは、絵の色に依らず読めるように、暗い地を敷いた白・影を付けた白で描く */
+  .g-image-compare-tag {
+    position: absolute;
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    padding: 2px 8px;
+    border-radius: var(--g-radius-control);
+    background: rgb(0 0 0 / 0.6);
+    color: #fff;
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+  .g-image-compare-after > .g-image-compare-tag { inset-inline: auto 8px; }
+  /* 幅 0 の器の真ん中に、つまみの列を置く（列ごと中央に寄せる。項目だけ寄せると、列が始めの端から伸びて、つまみが片側へずれる） */
+  .g-image-compare-grip { position: absolute; inset-block: 0; inset-inline-start: var(--g-compare-at); display: grid; place-content: center; inline-size: 0; }
+  .g-image-compare-grip::before { content: ""; position: absolute; inset-block: 0; inset-inline-start: -1px; inline-size: 2px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25); }
+  .g-image-compare-grip > svg {
+    position: relative;
+    box-sizing: content-box;
+    inline-size: 20px;
+    block-size: 20px;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: #fff;
+    color: #1a1a1a;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+  }
+  .g-image-compare-range {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--g-tap) / -2);
+    inline-size: calc(100% + var(--g-tap));
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .g-image-compare-range::-webkit-slider-runnable-track { block-size: 100%; }
+  .g-image-compare-range::-moz-range-track { block-size: 100%; }
+  .g-image-compare-range::-webkit-slider-thumb { appearance: none; inline-size: var(--g-tap); block-size: 100cqb; }
+  .g-image-compare-range::-moz-range-thumb { inline-size: var(--g-tap); block-size: 100cqb; border: 0; }
+  .g-image-compare:has(> .g-image-compare-range:focus-visible) > .g-image-compare-grip > svg { outline: 2px solid var(--g-focus); outline-offset: 2px; }
 }
 
 /* ===========================================================================

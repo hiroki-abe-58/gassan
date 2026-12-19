@@ -65,6 +65,7 @@ export default {
     uiScheduler: '予定表',
     uiFiles: 'ファイルの一覧とアップロード',
     uiPlayer: '動画と音声のプレーヤー',
+    uiImage: '画像のビューアと前後の比較',
     templatesAuth: 'ログインと登録',
     templatesAuthPatterns: 'ログインと登録の形',
     templatesRegistrationPresets: '業種ごとの登録',

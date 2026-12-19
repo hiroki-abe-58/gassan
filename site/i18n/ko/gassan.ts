@@ -315,6 +315,15 @@ const labels: GassanLabels = {
   mediaCaptionsOff: '끄기',
   mediaFullscreen: '전체 화면',
   mediaError: '재생할 수 없습니다',
+  zoomView: '표시 범위',
+  zoomIn: '확대',
+  zoomOut: '축소',
+  zoomReset: '전체 보기',
+  zoomLevel: (percent) => `확대율 ${String(percent)}%`,
+  compareBefore: '전',
+  compareAfter: '후',
+  comparePosition: '구분선 위치',
+  compareValue: (before, after, percent) => `${before} ${String(percent)}%, ${after} ${String(100 - percent)}%`,
 };
 
 export default labels;

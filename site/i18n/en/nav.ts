@@ -66,6 +66,7 @@ export default {
     uiScheduler: 'Scheduler',
     uiFiles: 'File browser and uploads',
     uiPlayer: 'Video and audio players',
+    uiImage: 'Image viewer and before/after',
     templatesAuth: 'Sign-in and sign-up',
     templatesAuthPatterns: 'Sign-in and sign-up patterns',
     templatesRegistrationPresets: 'Registration by industry',

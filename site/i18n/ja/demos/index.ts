@@ -60,6 +60,9 @@ import memberTable from './memberTable';
 import multiSelectTeam from './multiSelectTeam';
 import notifyBell from './notifyBell';
 import paymentCardForm from './paymentCardForm';
+import imageCompareGrade from './imageCompareGrade';
+import imageViewerThumbs from './imageViewerThumbs';
+import imageZoomPhoto from './imageZoomPhoto';
 import playerAudio from './playerAudio';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
@@ -156,6 +159,9 @@ export default {
   multiSelectTeam,
   notifyBell,
   paymentCardForm,
+  imageCompareGrade,
+  imageViewerThumbs,
+  imageZoomPhoto,
   playerAudio,
   playerChapters,
   playerVideo,

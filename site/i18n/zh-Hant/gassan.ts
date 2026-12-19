@@ -312,6 +312,15 @@ const labels: GassanLabels = {
   mediaCaptionsOff: '關閉',
   mediaFullscreen: '全螢幕',
   mediaError: '無法播放',
+  zoomView: '顯示範圍',
+  zoomIn: '放大',
+  zoomOut: '縮小',
+  zoomReset: '顯示全圖',
+  zoomLevel: (percent) => `縮放比例 ${String(percent)}%`,
+  compareBefore: '前',
+  compareAfter: '後',
+  comparePosition: '分隔線位置',
+  compareValue: (before, after, percent) => `${before} ${String(percent)}%，${after} ${String(100 - percent)}%`,
 };
 
 export default labels;

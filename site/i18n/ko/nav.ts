@@ -66,6 +66,7 @@ export default {
     uiScheduler: '일정표',
     uiFiles: '파일 목록과 업로드',
     uiPlayer: '동영상과 오디오 플레이어',
+    uiImage: '이미지 뷰어와 전후 비교',
     templatesAuth: '로그인과 가입',
     templatesAuthPatterns: '로그인과 가입 패턴',
     templatesRegistrationPresets: '업종별 가입',

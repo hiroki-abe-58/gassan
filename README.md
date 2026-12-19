@@ -18,17 +18,17 @@ Line breaking for Japanese, Chinese and Korean and accessibility are written dow
 
 **Documentation site: <https://hiroki-abe-58.github.io/gassan/#/en>**
 — design principles (why modals exist, the 4-layer model, the 5 kinds, accessibility), styles (scrim, color and contrast, theme, sizing, line breaking, motion),
-live demos and the API of every component and form control, the page templates, and the specification of 323 behaviors, laid out like the Material Design 3 guidelines.
+live demos and the API of every component and form control, the page templates, and the specification of 326 behaviors, laid out like the Material Design 3 guidelines.
 The site is available in English, [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [한국어](https://hiroki-abe-58.github.io/gassan/#/ko) and [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) (switch with the globe button in the top bar).
 It has a light / dark theme and a choice of primary colors; whichever color you pick, its text and fills are derived to meet the WCAG contrast ratios.
 Every table, count and API description on the site is generated at build time from the specification and the type definitions; no number is written by hand.
 
-The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 323 behaviors, a decision matrix and a quality rubric).
+The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 326 behaviors, a decision matrix and a quality rubric).
 Put that file in the context when coding with an AI assistant.
 
 | Document | Contents |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 323 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
+| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 326 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | The original requirements broken down, one row each: implemented / achieved by composition / on the roadmap |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | Minimal examples of putting gassan's form controls inside a modal, and notes on wrapping components from other libraries for what gassan does not provide |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | Native `<dialog>` vs Base UI vs React Aria vs Radix (as of 2026-09-29, primary sources only) |
@@ -266,6 +266,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `Modal.MultiSelect` `Modal.DateTimePicker` `InlineEdit` `PaymentCardFields` | More inputs. A select that shows the chosen options as tags and keeps the list open while you choose; a field that makes one value (`YYYY-MM-DDTHH:mm`) out of a date and a time; editing in place, where a value shown as text turns into a field when pressed (Enter saves, Esc cancels, and a failed save keeps what was typed); and card fields that group the number, recognise the brand and work with the browser's card autofill (they send nothing anywhere, and functions such as `isCardNumber` also work for validation on the server) |
 | `RichTextEditor` `RichTextContent` `sanitizeRichText` | Rich text. A field for writing with bold, headings, bulleted lists, quotes, code and links, whose value is HTML made of a fixed set of elements; pasted HTML is sanitized before it goes in, and undo is kept by the field. `RichTextContent` displays the saved HTML as React elements without injecting it, and `sanitizeRichText` uses no DOM, so the server can run the same check before saving |
 | `VideoPlayer` `AudioPlayer` | Video and audio players. The browser's own controls are not used: play, seek, mute, volume, playback speed, captions and full screen are gassan buttons, sliders and menus with the same names and keys in every browser and language (`k` / Space, arrow keys, `m`, `f` — only while focus is inside the player). The bar always sits below the picture instead of hiding over it. The seek slider reads its position in words ("1 minute 23 seconds of 4 minutes 56 seconds"). No autoplay and no loop |
+| `ImageZoom` `ImageViewer` `ImageCompare` | A zoomable image, an image viewer and a before/after comparison. Zooming only changes the size of the image; moving it is the browser's own scrolling, so fingers, the wheel, keys and the scrollbar all work as they are. Zoom with the buttons, `+` / `-` / `0`, Ctrl (⌘) and the wheel, two fingers or a double-click, and the point under the pointer stays where it is. The viewer is a modal that fills the window: move with Previous / Next, the arrow keys or a swipe. It loads only the current image and its neighbors, and nothing until it is opened. The divider of the comparison is a slider laid over the images that says its position in words ("Before 40%, After 60%") |
 | `toast` `ToastHost` | Toasts with a meter for the time left |
 | `Button` `ButtonLink` `IconButton` `CopyButton` `Badge` `Avatar` `AvatarGroup` `Kbd` `Divider` | Buttons and marks for the page, outside modals |
 | `Card` `Stat` `EmptyState` `DescriptionList` `Timeline` `Progress` `Spinner` `Skeleton` `Banner` | Containers, numbers, progress and notices |

@@ -614,6 +614,10 @@ describe('sheet detents and handle', () => {
       // グラフ（Q-02〜Q-05）。系列の色と、描く領域の高さ。どちらも要素ごとに書く。
       '--g-viz-color',
       '--g-viz-height',
+      // 拡大できる画像（U-48）の比率と拡大率、前後の比較（U-50）の仕切りの位置。
+      '--g-zoom-ratio',
+      '--g-zoom-scale',
+      '--g-compare-at',
     ]);
     const missing = [...sheets.matchAll(/var\((--g-[\w-]+)(\s*,)?/g)]
       .filter((m) => !m[2] && !defined.has(m[1] ?? '') && !setByScript.has(m[1] ?? ''))

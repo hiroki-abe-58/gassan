@@ -321,6 +321,15 @@ const labels: GassanLabels = {
   mediaCaptionsOff: 'ปิด',
   mediaFullscreen: 'เต็มหน้าจอ',
   mediaError: 'ไม่สามารถเล่นได้',
+  zoomView: 'พื้นที่แสดงภาพ',
+  zoomIn: 'ขยาย',
+  zoomOut: 'ย่อ',
+  zoomReset: 'แสดงทั้งภาพ',
+  zoomLevel: (percent) => `อัตราขยาย ${String(percent)}%`,
+  compareBefore: 'ก่อน',
+  compareAfter: 'หลัง',
+  comparePosition: 'ตำแหน่งเส้นแบ่ง',
+  compareValue: (before, after, percent) => `${before} ${String(percent)}% ${after} ${String(100 - percent)}%`,
 };
 
 export default labels;

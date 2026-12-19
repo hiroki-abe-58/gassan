@@ -66,6 +66,7 @@ export default {
     uiScheduler: 'ตารางนัดหมาย',
     uiFiles: 'รายการไฟล์และการอัปโหลด',
     uiPlayer: 'เครื่องเล่นวิดีโอและเสียง',
+    uiImage: 'ตัวแสดงภาพและการเปรียบเทียบก่อน/หลัง',
     templatesAuth: 'เข้าสู่ระบบและสมัครสมาชิก',
     templatesAuthPatterns: 'รูปแบบการเข้าสู่ระบบและสมัครสมาชิก',
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',

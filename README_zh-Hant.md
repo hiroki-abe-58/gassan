@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 323 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 326 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（323 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（326 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 323 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 326 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -266,6 +266,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `Modal.MultiSelect` `Modal.DateTimePicker` `InlineEdit` `PaymentCardFields` | 第二批輸入元件。把已選項目以標籤排列、選取後不關閉清單的多選下拉；把日期與時間合成一個值（`YYYY-MM-DDTHH:mm`）的欄位；以文字顯示值、按下後就地變成欄位的編輯（Enter 儲存、Esc 取消，儲存失敗時保留已輸入的文字）；以及分隔卡號、辨識卡片品牌、支援瀏覽器付款卡自動填入的付款卡欄位（不會送往任何地方；`isCardNumber` 等函式也可用於伺服器端驗證） |
 | `RichTextEditor` `RichTextContent` `sanitizeRichText` | 富文字。可以用粗體、標題、項目符號清單、引用、程式碼與連結來書寫的欄位，值是只含固定元素的 HTML。貼上的 HTML 會先經過淨化再放入，復原由欄位自己記錄。`RichTextContent` 不直接注入已儲存的 HTML，而是把它繪製成 React 元素；`sanitizeRichText` 不使用 DOM，所以伺服器也能在儲存前做同樣的檢查 |
 | `VideoPlayer` `AudioPlayer` | 影片與音訊播放器。不使用瀏覽器內建的 controls：播放、播放位置、靜音、音量、播放速度、字幕和全螢幕都用 gassan 的按鈕、滑桿和選單來繪製，名稱與按鍵（`k` / 空白鍵、方向鍵、`m`、`f`，只在焦點位於播放器內時有效）在任何瀏覽器和語言下都相同。控制列一律顯示在畫面下方，不會疊在畫面上再隱藏。播放位置的滑桿會用文字讀出位置（「1 分 23 秒，共 4 分 56 秒」）。不提供自動播放和循環播放 |
+| `ImageZoom` `ImageViewer` `ImageCompare` | 可放大的圖片、圖片檢視器與前後比較。放大只改變圖片的大小，移動則交給瀏覽器的捲動（手指、滾輪、按鍵、捲軸都照常有效）。可以用按鈕、`+` / `-` / `0`、Ctrl（⌘）加滾輪、雙指捏合、按兩下來放大，不論哪一種，指標下方的圖片都不會移動。檢視器是佔滿整個視窗的模態視窗，用「上一項」「下一項」、方向鍵或手指滑動來切換；只載入目前這一張與相鄰的兩張，開啟之前不會載入任何圖片。前後比較的分隔線是疊在圖片上的滑桿，會用文字讀出位置（「前 40%，後 60%」） |
 | `toast` `ToastHost` | 附剩餘時間計時條的快顯通知 |
 | `Button` `ButtonLink` `IconButton` `CopyButton` `Badge` `Avatar` `AvatarGroup` `Kbd` `Divider` | 在頁面上（modal 之外）使用的按鈕與記號 |
 | `Card` `Stat` `EmptyState` `DescriptionList` `Timeline` `Progress` `Spinner` `Skeleton` `Banner` | 容器、數值、進度與通知 |

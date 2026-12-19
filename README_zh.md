@@ -18,17 +18,17 @@
 
 **文档站点：<https://hiroki-abe-58.github.io/gassan/#/zh-Hans>**
 — 以类似 Material Design 3 指南的形式，阅读设计理念（模态框存在的理由、四层模型、五种类型、无障碍）、
-样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 323 项行为规范。
+样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 326 项行为规范。
 站点提供简体中文、[English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 和 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用顶栏的地球图标切换）。
 站点还支持切换浅色 / 深色显示和主色。无论选择哪种颜色，文字与填充色都会被推导为满足 WCAG 对比度要求的颜色。
 站点上的表格、数量和 API 说明全部在构建时从规范文档和类型定义生成，没有任何手写的数字。
 
-完整设计见 [`modal.skill.md`](./modal.skill.md)（323 项行为表、决策矩阵、质量评分标准）。
+完整设计见 [`modal.skill.md`](./modal.skill.md)（326 项行为表、决策矩阵、质量评分标准）。
 使用 AI 编程时，请把这个文件放进上下文。
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 323 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 326 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 拆解原始需求，逐行标明“已实现 / 通过组合实现 / 在路线图中”的审计表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在模态框中放置 gassan 表单部件的最小示例，以及用其他库的组件补足 gassan 没有的部件时需要注意的地方 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>` / Base UI / React Aria / Radix 的比较（截至 2026-09-29，仅引用一手资料） |
@@ -266,6 +266,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `Modal.MultiSelect` `Modal.DateTimePicker` `InlineEdit` `PaymentCardFields` | 第二批输入部件。把已选项以标签排列、选择后不关闭列表的多选框；把日期和时间合成一个值（`YYYY-MM-DDTHH:mm`）的输入框；以文字显示值、按下后就地变成输入框的编辑（Enter 保存，Esc 取消，保存失败时保留已输入的文字）；以及分隔卡号、识别卡品牌、支持浏览器银行卡自动填充的银行卡输入框（不向任何地方发送；`isCardNumber` 等函数也可用于服务器端校验） |
 | `RichTextEditor` `RichTextContent` `sanitizeRichText` | 富文本。可以用加粗、标题、项目符号列表、引用、代码和链接来书写的输入框，值是只含固定元素的 HTML。粘贴的 HTML 先经过净化再放入，撤销由输入框自己记录。`RichTextContent` 不直接注入已保存的 HTML，而是把它绘制成 React 元素；`sanitizeRichText` 不使用 DOM，所以服务器也能在保存前做同样的检查 |
 | `VideoPlayer` `AudioPlayer` | 视频与音频播放器。不使用浏览器自带的 controls：播放、播放位置、静音、音量、播放速度、字幕和全屏都用 gassan 的按钮、滑块和菜单来绘制，名称与按键（`k` / 空格、方向键、`m`、`f`，仅在焦点位于播放器内时生效）在任何浏览器和语言下都相同。控制栏始终显示在画面下方，不会叠在画面上再隐藏。播放位置的滑块会用文字读出位置（“1 分 23 秒，共 4 分 56 秒”）。不提供自动播放和循环 |
+| `ImageZoom` `ImageViewer` `ImageCompare` | 可放大的图片、图片查看器和前后对比。放大只改变图片的大小，移动交给浏览器的滚动（手指、滚轮、按键、滚动条都照常可用）。可以用按钮、`+` / `-` / `0`、Ctrl（⌘）加滚轮、双指、双击来放大，无论哪种方式，指针下方的图片都不会移动。查看器是铺满窗口的模态框，用“上一个”“下一个”、方向键或手指来切换；只加载当前的一张和它两侧相邻的图片，打开之前不加载任何图片。前后对比的分隔线是叠在图片上的滑块，会用文字读出位置（“前 40%，后 60%”） |
 | `toast` `ToastHost` | 带剩余时间计时条的轻提示 |
 | `Button` `ButtonLink` `IconButton` `CopyButton` `Badge` `Avatar` `AvatarGroup` `Kbd` `Divider` | 在页面上（模态框之外）使用的按钮和标记 |
 | `Card` `Stat` `EmptyState` `DescriptionList` `Timeline` `Progress` `Spinner` `Skeleton` `Banner` | 容器、数值、进度与通知 |

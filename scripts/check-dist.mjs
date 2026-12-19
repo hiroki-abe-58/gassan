@@ -165,11 +165,19 @@ import { gzipSync } from 'node:zlib';
  * ほかの束に載るのは文言だけ（minify した束で Modal だけ 46,243 → 46,424 B・Button だけ 12,050 → 12,247 B）。
  * 新しい部品だけの束は VideoPlayer 21,181 B・AudioPlayer 20,495 B（スライダー・メニュー・ボタンを含む。Menu だけの束は 17,429 B）。
  * styles.css は 34 KB のまま（残りは約 300 B）。JS の残りは約 1.3 KB（CJS）。次に部品を足すときは引き上げる。
+ *
+ * 同じ 2026-12-20、JS を 268 → 272 KB、styles.css を 34 → 35 KB に引き上げた。画像の拡大・ビューア・前後の比較（U-48〜U-50）と、
+ * 日本語・英語の文言 9 個を足したため（JS 約 3.5 KB・styles.css 約 0.8 KB）。横の列の位置の読み取り（カルーセル・ギャラリーと共有）の
+ * 直しも、ここに入る。Modal 名前空間には入れず、名前つき import でだけ使う。ほかの束に載るのは、文言と、ギャラリーが使う列の直し
+ * （minify した束で Modal だけ 46,424 → 46,758 B・Button だけ 12,247 → 12,370 B）。
+ * 新しい部品だけの束は ImageZoom 13,914 B・ImageViewer 24,799 B・ImageCompare 9,368 B（ImageZoom はスクロールする領域とボタンを、
+ * ImageViewer はモーダルと ImageZoom を含む。ScrollArea だけの束は 10,833 B）。
+ * 残りは JS が約 1.8 KB（CJS）、styles.css が約 500 B。次に部品を足すときは引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 268 * 1024,
-  'dist/index.cjs': 268 * 1024,
-  'dist/styles.css': 34 * 1024,
+  'dist/index.js': 272 * 1024,
+  'dist/index.cjs': 272 * 1024,
+  'dist/styles.css': 35 * 1024,
   'dist/templates.css': 10 * 1024,
 };
 
@@ -511,6 +519,9 @@ const REQUIRED_EXPORTS = [
   'linkHref',
   'VideoPlayer',
   'AudioPlayer',
+  'ImageZoom',
+  'ImageViewer',
+  'ImageCompare',
 ];
 
 let failed = false;

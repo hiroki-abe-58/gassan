@@ -430,6 +430,19 @@ export interface GassanLabels {
   mediaFullscreen: string;
   /** 読めなかったときの文。 */
   mediaError: string;
+  /** 拡大できる画像（U-48）の、送れる窓の名前と、ボタンの名前。 */
+  zoomView: string;
+  zoomIn: string;
+  zoomOut: string;
+  zoomReset: string;
+  /** 拡大率の読み上げ（「拡大率 150%」）。 */
+  zoomLevel: (percent: number) => string;
+  /** 前後の比較（U-50）の、絵に重ねる札の既定。 */
+  compareBefore: string;
+  compareAfter: string;
+  /** 仕切りのつまみの名前と、位置の読み上げ（「前 40%・後 60%」）。渡るのは、札の文と、前の絵が見えている割合。 */
+  comparePosition: string;
+  compareValue: (before: string, after: string, percent: number) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -721,6 +734,15 @@ export const japaneseLabels: GassanLabels = {
   mediaCaptionsOff: 'オフ',
   mediaFullscreen: '全画面',
   mediaError: '再生できませんでした',
+  zoomView: '表示範囲',
+  zoomIn: '拡大',
+  zoomOut: '縮小',
+  zoomReset: '全体を表示',
+  zoomLevel: (percent) => `拡大率 ${String(percent)}%`,
+  compareBefore: '前',
+  compareAfter: '後',
+  comparePosition: '仕切りの位置',
+  compareValue: (before, after, percent) => `${before} ${String(percent)}%・${after} ${String(100 - percent)}%`,
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1021,6 +1043,15 @@ export const englishLabels: GassanLabels = {
   mediaCaptionsOff: 'Off',
   mediaFullscreen: 'Full screen',
   mediaError: 'This media could not be played',
+  zoomView: 'Image view',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  zoomReset: 'Fit to view',
+  zoomLevel: (percent) => `Zoom ${String(percent)}%`,
+  compareBefore: 'Before',
+  compareAfter: 'After',
+  comparePosition: 'Divider position',
+  compareValue: (before, after, percent) => `${before} ${String(percent)}%, ${after} ${String(100 - percent)}%`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

@@ -226,6 +226,8 @@ const EXTRA_INTERFACES = new Set([
   'RichTextOptions',
   'PlayerSource',
   'PlayerTrack',
+  'ViewerImage',
+  'CompareImage',
   'DateRange',
   'DateRangePreset',
   'ConfirmOptions',

@@ -131,6 +131,9 @@ import {
   linkHref,
   VideoPlayer,
   AudioPlayer,
+  ImageZoom,
+  ImageViewer,
+  ImageCompare,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1436,6 +1439,74 @@ for (const [label, passed] of [
     ) &&
       controlsOf(audioPlayerHtml) === '再生 / 再生位置 / ミュート / 音量' &&
       !/<track|g-player-frame/.test(audioPlayerHtml),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 画像の拡大・ビューア・前後の比較（U-48〜U-50）。絵の比率は、大きさを渡せば最初から決まり、渡さなければ 4 : 3 で始める
+// （読み込んでから決め直す）。閉じたビューアは絵を 1 枚も置かない（閉じた窓の中の <img> も、ブラウザは読み込む）。
+const zoomHtml = render(h(ImageZoom, { src: '/photo.jpg', alt: '港の朝', width: 1280, height: 960 }));
+const zoomedHtml = render(h(ImageZoom, { src: '/photo.jpg', alt: '港の朝', defaultScale: 2 }));
+const VIEWER_IMAGES = [
+  { src: '/a.jpg', alt: '正面', caption: '正面から' },
+  { src: '/b.jpg', alt: '側面' },
+  { src: '/c.jpg', alt: '背面' },
+  { src: '/d.jpg', alt: '付属品' },
+];
+const viewerHtml = render(h(ImageViewer, { open: true, onOpenChange: noop, label: '商品の写真', images: VIEWER_IMAGES }));
+const viewerClosedHtml = render(h(ImageViewer, { open: false, onOpenChange: noop, label: '商品の写真', images: VIEWER_IMAGES }));
+const compareHtml = render(
+  h(ImageCompare, {
+    label: '色の補正',
+    before: { src: '/before.jpg', alt: '補正する前の写真', label: '補正前' },
+    after: { src: '/after.jpg', alt: '補正した後の写真' },
+    defaultValue: 40,
+  }),
+);
+const slidesOf = (markup) => [...markup.matchAll(/<figure class="g-viewer-slide" role="group" aria-label="([^"]+)">/g)].map((match) => match[1]).join(' / ');
+const imagesOf = (markup) => [...markup.matchAll(/<img [^>]*src="([^"]+)"/g)].map((match) => match[1]).join(' ');
+for (const [label, passed] of [
+  [
+    'ImageZoom renders the image inside a named, focusable scroll viewport with its size, and the tools with zoom out and fit disabled at 100% on the server',
+    zoomHtml.includes('<div class="g-zoom" style="--g-zoom-ratio:1.3333333333333333;--g-zoom-scale:1">') &&
+      zoomHtml.includes(
+        '<div class="g-scroll-viewport g-zoom-canvas" role="group" aria-label="表示範囲" tabindex="0"><img class="g-zoom-image" src="/photo.jpg" alt="港の朝" width="1280" height="960" draggable="false" decoding="async"/>',
+      ) &&
+      controlsOf(zoomHtml) === '縮小 / 拡大 / 全体を表示' &&
+      /<button aria-disabled="true"[^>]* aria-label="縮小"/.test(zoomHtml) &&
+      /<button aria-disabled="true"[^>]* aria-label="全体を表示"/.test(zoomHtml) &&
+      !/<button aria-disabled="true"[^>]* aria-label="拡大"/.test(zoomHtml) &&
+      zoomHtml.includes('<span class="g-sr-only" aria-live="polite">拡大率 100%</span>'),
+  ],
+  [
+    'ImageZoom with defaultScale and no size starts zoomed at 4 : 3 with every tool enabled on the server',
+    zoomedHtml.includes('<div class="g-zoom" data-zoomed="" style="--g-zoom-ratio:1.3333333333333333;--g-zoom-scale:2">') &&
+      !zoomedHtml.includes('aria-disabled') &&
+      zoomedHtml.includes('拡大率 200%'),
+  ],
+  [
+    'ImageViewer open on the server renders a full view dialog without the open attribute, a named figure per image, only the current image and its neighbour, and the count with the previous button disabled',
+    /<dialog id="[^"]+" class="g-dialog g-viewer" data-kind="view" data-size="full"/.test(viewerHtml) &&
+      !/<dialog[^>]* open/.test(viewerHtml) &&
+      viewerHtml.includes('<div class="g-viewer-track" tabindex="0" role="group" aria-label="商品の写真">') &&
+      slidesOf(viewerHtml) === '4件中1件目 / 4件中2件目 / 4件中3件目 / 4件中4件目' &&
+      imagesOf(viewerHtml) === '/a.jpg /b.jpg' &&
+      textOf(viewerHtml).includes('正面から') &&
+      /<button aria-disabled="true"[^>]* aria-label="前へ"/.test(viewerHtml) &&
+      !/<button aria-disabled="true"[^>]* aria-label="次へ"/.test(viewerHtml) &&
+      viewerHtml.includes('<span class="g-sr-only" aria-live="polite">4件中1件目</span>'),
+  ],
+  [
+    'ImageViewer closed on the server keeps the figures but places no image, so nothing is loaded or preloaded',
+    slidesOf(viewerClosedHtml) === '4件中1件目 / 4件中2件目 / 4件中3件目 / 4件中4件目' && !/<img|rel="preload"|g-zoom/.test(viewerClosedHtml),
+  ],
+  [
+    'ImageCompare renders a named group with the before image, the after image in its clip, decorative tags and grip, and a range that says how much of each shows on the server',
+    compareHtml.includes(
+      '<div class="g-image-compare" role="group" aria-label="色の補正" style="--g-compare-at:40%"><img class="g-image-compare-image" src="/before.jpg" alt="補正する前の写真" draggable="false"/><span class="g-image-compare-tag" aria-hidden="true">補正前</span><div class="g-image-compare-after"><img class="g-image-compare-image" src="/after.jpg" alt="補正した後の写真" draggable="false"/><span class="g-image-compare-tag" aria-hidden="true">後</span></div><span class="g-image-compare-grip" aria-hidden="true">',
+    ) && compareHtml.includes('<input type="range" class="g-image-compare-range" min="0" max="100" step="1" aria-label="仕切りの位置" aria-valuetext="補正前 40%・後 60%" value="40"/>'),
   ],
 ]) {
   if (passed) ok(label);

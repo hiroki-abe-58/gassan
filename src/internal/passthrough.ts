@@ -85,6 +85,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-weekday',
   'data-wrap',
   'data-zero',
+  'data-zoomed',
   // 分析のグラフと図（Q-13〜Q-20）
   'data-axes',
   'data-milestone',

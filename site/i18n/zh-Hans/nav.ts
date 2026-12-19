@@ -66,6 +66,7 @@ export default {
     uiScheduler: '日程表',
     uiFiles: '文件列表与上传',
     uiPlayer: '视频与音频播放器',
+    uiImage: '图片查看器与前后对比',
     templatesAuth: '登录与注册',
     templatesAuthPatterns: '登录与注册的模式',
     templatesRegistrationPresets: '按行业注册',
