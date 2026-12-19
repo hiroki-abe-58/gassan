@@ -159,10 +159,16 @@ import { gzipSync } from 'node:zlib';
  * 新しい部品だけの束は RichTextEditor 26,845 B・RichTextContent 15,517 B、関数だけの束は sanitizeRichText 10,076 B・
  * parseRichText 10,001 B・linkHref 7,760 B で、どの束にも載る土台（約 7.4 KB）を除くと 0.3〜2.6 KB。
  * 残りは JS が約 1.5 KB（CJS）、styles.css が約 900 B。次に部品を足すときは引き上げる。
+ *
+ * 同じ 2026-12-20、JS を 264 → 268 KB に引き上げた。動画と音声のプレーヤー（U-46・U-47）、メニューのひとつを選ぶ項目（U-21）、
+ * 日本語・英語の文言 13 個を足したため（JS 約 4.3 KB・styles.css 約 0.6 KB）。Modal 名前空間には入れず、名前つき import でだけ使う。
+ * ほかの束に載るのは文言だけ（minify した束で Modal だけ 46,243 → 46,424 B・Button だけ 12,050 → 12,247 B）。
+ * 新しい部品だけの束は VideoPlayer 21,181 B・AudioPlayer 20,495 B（スライダー・メニュー・ボタンを含む。Menu だけの束は 17,429 B）。
+ * styles.css は 34 KB のまま（残りは約 300 B）。JS の残りは約 1.3 KB（CJS）。次に部品を足すときは引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 264 * 1024,
-  'dist/index.cjs': 264 * 1024,
+  'dist/index.js': 268 * 1024,
+  'dist/index.cjs': 268 * 1024,
   'dist/styles.css': 34 * 1024,
   'dist/templates.css': 10 * 1024,
 };
@@ -503,6 +509,8 @@ const REQUIRED_EXPORTS = [
   'sanitizeRichText',
   'parseRichText',
   'linkHref',
+  'VideoPlayer',
+  'AudioPlayer',
 ];
 
 let failed = false;

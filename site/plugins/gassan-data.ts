@@ -224,6 +224,8 @@ const EXTRA_INTERFACES = new Set([
   'SchedulerChange',
   'CalendarOptions',
   'RichTextOptions',
+  'PlayerSource',
+  'PlayerTrack',
   'DateRange',
   'DateRangePreset',
   'ConfirmOptions',
@@ -381,6 +383,8 @@ const EXTRA_INTERFACES = new Set([
 /** Props 型 → 既定値を読む関数名。名前から機械的に決まらないものだけ書く。 */
 const COMPONENT_OF: Record<string, string> = {
   ModalIconButtonProps: 'ModalClose',
+  // どちらのプレーヤーも同じ既定値。動画の側から読む。
+  PlayerBaseProps: 'VideoPlayer',
 };
 
 function docOf(checker: ts.TypeChecker, node: ts.Node & { name?: ts.Node }): string {

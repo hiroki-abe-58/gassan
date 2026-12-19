@@ -65,6 +65,7 @@ export default {
     uiSortable: 'Sortable lists and kanban',
     uiScheduler: 'Scheduler',
     uiFiles: 'File browser and uploads',
+    uiPlayer: 'Video and audio players',
     templatesAuth: 'Sign-in and sign-up',
     templatesAuthPatterns: 'Sign-in and sign-up patterns',
     templatesRegistrationPresets: 'Registration by industry',

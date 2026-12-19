@@ -64,6 +64,7 @@ export default {
     uiSortable: '並べ替えとかんばん',
     uiScheduler: '予定表',
     uiFiles: 'ファイルの一覧とアップロード',
+    uiPlayer: '動画と音声のプレーヤー',
     templatesAuth: 'ログインと登録',
     templatesAuthPatterns: 'ログインと登録の形',
     templatesRegistrationPresets: '業種ごとの登録',

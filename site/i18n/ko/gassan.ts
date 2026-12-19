@@ -301,6 +301,20 @@ const labels: GassanLabels = {
   richTextLinkApply: '적용',
   richTextLinkRemove: '링크 제거',
   richTextLinkInvalid: 'http, https, mailto, tel 주소를 입력해 주세요',
+  mediaPlay: '재생',
+  mediaPause: '일시정지',
+  mediaSeek: '재생 위치',
+  mediaTime: (hours, minutes, seconds) =>
+    `${hours > 0 ? `${String(hours)}시간 ` : ''}${hours > 0 || minutes > 0 ? `${String(minutes)}분 ` : ''}${String(seconds)}초`,
+  mediaPosition: (elapsed, total) => `${total} 중 ${elapsed}`,
+  mediaMute: '음소거',
+  mediaVolume: '음량',
+  mediaSpeed: (rate) => `재생 속도(${rate})`,
+  mediaRate: (rate) => `${String(rate)}×`,
+  mediaCaptions: '자막',
+  mediaCaptionsOff: '끄기',
+  mediaFullscreen: '전체 화면',
+  mediaError: '재생할 수 없습니다',
 };
 
 export default labels;

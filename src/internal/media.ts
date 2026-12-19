@@ -1,0 +1,92 @@
+import { useEffect, useState, type RefObject } from 'react';
+
+/** 動画・音声の要素から読んだ状態。プレーヤー（U-46 / U-47）の操作の部品が、これだけを見て描く。 */
+export interface MediaState {
+  paused: boolean;
+  /** 続きのデータを待って止まっている。 */
+  waiting: boolean;
+  /** 読めなかった（壊れている・形式を再生できない・届かない）。 */
+  failed: boolean;
+  /** いまの位置（秒）。 */
+  time: number;
+  /** 長さ（秒）。分かるまでと、終わりの無い配信は 0。 */
+  duration: number;
+  /** いまの位置から続けて読めている所の終わり（秒）。 */
+  buffered: number;
+  /** 0〜1。 */
+  volume: number;
+  muted: boolean;
+  rate: number;
+}
+
+const INITIAL: MediaState = { paused: true, waiting: false, failed: false, time: 0, duration: 0, buffered: 0, volume: 1, muted: false, rate: 1 };
+
+/** 要素が状態を変えたことを知らせる合図。どれが来ても、要素から全部を読み直す。 */
+const EVENTS = ['play', 'playing', 'pause', 'waiting', 'canplay', 'ended', 'timeupdate', 'durationchange', 'loadedmetadata', 'progress', 'seeking', 'seeked', 'volumechange', 'ratechange', 'emptied'];
+
+/** 「待っている」を終わらせる合図（続きが届いた・止めた・終わった・読み直した・読めなかった）。 */
+const ENDS_WAITING = ['playing', 'canplay', 'pause', 'ended', 'emptied', 'error'];
+
+/** いまの位置を含む、読めている範囲の終わり。 */
+function bufferedEnd(media: HTMLMediaElement): number {
+  const { buffered, currentTime } = media;
+  for (let index = 0; index < buffered.length; index += 1) {
+    if (buffered.start(index) <= currentTime && currentTime <= buffered.end(index)) return buffered.end(index);
+  }
+  return 0;
+}
+
+function read(media: HTMLMediaElement, previous: MediaState, type: string): MediaState {
+  // source を並べたときの失敗は、要素の error ではなく networkState（3 は、使える source が無い）に出る
+  const failed = type !== 'emptied' && (media.error != null || media.networkState === 3);
+  const waiting = type === 'waiting' || (previous.waiting && !ENDS_WAITING.includes(type));
+  return {
+    paused: media.paused,
+    waiting: waiting && !failed,
+    failed,
+    time: media.currentTime,
+    duration: Number.isFinite(media.duration) ? media.duration : 0,
+    buffered: bufferedEnd(media),
+    volume: media.volume,
+    muted: media.muted,
+    rate: media.playbackRate,
+  };
+}
+
+const same = (a: MediaState, b: MediaState): boolean => (Object.keys(a) as (keyof MediaState)[]).every((key) => a[key] === b[key]);
+
+/**
+ * 動画・音声の要素の状態を、合図のたびに要素から読み直して持つ。
+ * 正は要素の側にある（状態を二重に持って、再生の位置や音量がずれることを避ける）。
+ * 操作は要素を直に呼び（play()・currentTime）、その結果は要素の合図で戻ってくる。
+ */
+export function useMediaState(ref: RefObject<HTMLMediaElement | null>): MediaState {
+  const [state, setState] = useState(INITIAL);
+  useEffect(() => {
+    const media = ref.current;
+    if (!media) return undefined;
+    const sync = (event?: Event): void => {
+      setState((previous) => {
+        const next = read(media, previous, event?.type ?? '');
+        return same(previous, next) ? previous : next;
+      });
+    };
+    sync();
+    for (const type of EVENTS) media.addEventListener(type, sync);
+    // source の読み込みの失敗は親へ上がってこないので、下りの段で受ける
+    media.addEventListener('error', sync, true);
+    return () => {
+      for (const type of EVENTS) media.removeEventListener(type, sync);
+      media.removeEventListener('error', sync, true);
+    };
+  }, [ref]);
+  return state;
+}
+
+/** 秒を「分:秒」（withHours なら「時:分:秒」）にする。目に見える時間の表記。 */
+export function clockOf(seconds: number, withHours: boolean): string {
+  const whole = Math.max(0, Math.floor(seconds));
+  const tail = `:${String(whole % 60).padStart(2, '0')}`;
+  if (!withHours) return `${String(Math.floor(whole / 60))}${tail}`;
+  return `${String(Math.floor(whole / 3600))}:${String(Math.floor(whole / 60) % 60).padStart(2, '0')}${tail}`;
+}

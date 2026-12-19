@@ -34,6 +34,7 @@ import uiScroll from './uiScroll';
 import uiSortable from './uiSortable';
 import uiScheduler from './uiScheduler';
 import uiFiles from './uiFiles';
+import uiPlayer from './uiPlayer';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -130,6 +131,7 @@ export default {
   uiSortable,
   uiScheduler,
   uiFiles,
+  uiPlayer,
   templates,
   templateDocs,
   templateSamples,

@@ -65,6 +65,7 @@ export default {
     uiSortable: '調整順序與看板',
     uiScheduler: '行事曆',
     uiFiles: '檔案清單與上傳',
+    uiPlayer: '影片與音訊播放器',
     templatesAuth: '登入與註冊',
     templatesAuthPatterns: '登入與註冊的模式',
     templatesRegistrationPresets: '各產業的註冊',

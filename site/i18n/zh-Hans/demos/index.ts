@@ -57,6 +57,9 @@ import memberTable from './memberTable';
 import multiSelectTeam from './multiSelectTeam';
 import notifyBell from './notifyBell';
 import paymentCardForm from './paymentCardForm';
+import playerAudio from './playerAudio';
+import playerChapters from './playerChapters';
+import playerVideo from './playerVideo';
 import playground from './playground';
 import projectSettings from './projectSettings';
 import providerEnglish from './providerEnglish';
@@ -150,6 +153,9 @@ export default {
   multiSelectTeam,
   notifyBell,
   paymentCardForm,
+  playerAudio,
+  playerChapters,
+  playerVideo,
   playground,
   projectSettings,
   providerEnglish,

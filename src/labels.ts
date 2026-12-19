@@ -407,6 +407,29 @@ export interface GassanLabels {
   richTextLinkApply: string;
   richTextLinkRemove: string;
   richTextLinkInvalid: string;
+  /** 動画・音声のプレーヤーの、再生と一時停止のボタンの名前（押すと起きることを名前にする）。U-46 / U-47。 */
+  mediaPlay: string;
+  mediaPause: string;
+  /** 再生位置のつまみの名前。 */
+  mediaSeek: string;
+  /** 時間の読み上げ（「1 時間 2 分 3 秒」）。上の単位は、0 なら省く。 */
+  mediaTime: (hours: number, minutes: number, seconds: number) => string;
+  /** 再生位置の読み上げ（「4 分 56 秒のうち 1 分 23 秒」）。渡るのは mediaTime の結果。 */
+  mediaPosition: (elapsed: string, total: string) => string;
+  /** ミュートのボタン（押された状態で伝える）と、音量のつまみの名前。 */
+  mediaMute: string;
+  mediaVolume: string;
+  /** 再生速度のボタンの名前（いまの速度を添える。「再生速度（1.5×）」）。渡るのは mediaRate の結果。 */
+  mediaSpeed: (rate: string) => string;
+  /** 速度の書き方（「1.5×」）。ボタンに出す字と、選ぶ項目の名前になる。小数点の書き方が違う言語はここで直す。 */
+  mediaRate: (rate: number) => string;
+  /** 字幕のボタンの名前と、字幕を出さない項目の名前。 */
+  mediaCaptions: string;
+  mediaCaptionsOff: string;
+  /** 全画面のボタンの名前（押された状態で伝える）。 */
+  mediaFullscreen: string;
+  /** 読めなかったときの文。 */
+  mediaError: string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -684,7 +707,24 @@ export const japaneseLabels: GassanLabels = {
   richTextLinkApply: '適用',
   richTextLinkRemove: 'リンクを外す',
   richTextLinkInvalid: 'http・https・mailto・tel のリンク先を入れてください',
+  mediaPlay: '再生',
+  mediaPause: '一時停止',
+  mediaSeek: '再生位置',
+  mediaTime: (hours, minutes, seconds) =>
+    `${hours > 0 ? `${String(hours)} 時間 ` : ''}${hours > 0 || minutes > 0 ? `${String(minutes)} 分 ` : ''}${String(seconds)} 秒`,
+  mediaPosition: (elapsed, total) => `${total}のうち ${elapsed}`,
+  mediaMute: 'ミュート',
+  mediaVolume: '音量',
+  mediaSpeed: (rate) => `再生速度（${rate}）`,
+  mediaRate: (rate) => `${String(rate)}×`,
+  mediaCaptions: '字幕',
+  mediaCaptionsOff: 'オフ',
+  mediaFullscreen: '全画面',
+  mediaError: '再生できませんでした',
 };
+
+/** 英語の、数と単位（「1 minute」「2 minutes」）。 */
+const englishCount = (count: number, unit: string): string => `${String(count)} ${unit}${count === 1 ? '' : 's'}`;
 
 export const englishLabels: GassanLabels = {
   close: 'Close',
@@ -965,6 +1005,22 @@ export const englishLabels: GassanLabels = {
   richTextLinkApply: 'Apply',
   richTextLinkRemove: 'Remove link',
   richTextLinkInvalid: 'Enter an http, https, mailto, or tel address',
+  mediaPlay: 'Play',
+  mediaPause: 'Pause',
+  mediaSeek: 'Seek',
+  mediaTime: (hours, minutes, seconds) =>
+    [hours > 0 ? englishCount(hours, 'hour') : '', hours > 0 || minutes > 0 ? englishCount(minutes, 'minute') : '', englishCount(seconds, 'second')]
+      .filter((part) => part !== '')
+      .join(' '),
+  mediaPosition: (elapsed, total) => `${elapsed} of ${total}`,
+  mediaMute: 'Mute',
+  mediaVolume: 'Volume',
+  mediaSpeed: (rate) => `Playback speed (${rate})`,
+  mediaRate: (rate) => `${String(rate)}×`,
+  mediaCaptions: 'Captions',
+  mediaCaptionsOff: 'Off',
+  mediaFullscreen: 'Full screen',
+  mediaError: 'This media could not be played',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

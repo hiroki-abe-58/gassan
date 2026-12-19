@@ -65,6 +65,7 @@ export default {
     uiSortable: 'การจัดลำดับและกระดานคัมบัง',
     uiScheduler: 'ตารางนัดหมาย',
     uiFiles: 'รายการไฟล์และการอัปโหลด',
+    uiPlayer: 'เครื่องเล่นวิดีโอและเสียง',
     templatesAuth: 'เข้าสู่ระบบและสมัครสมาชิก',
     templatesAuthPatterns: 'รูปแบบการเข้าสู่ระบบและสมัครสมาชิก',
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',

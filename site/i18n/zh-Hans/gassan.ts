@@ -302,6 +302,20 @@ const labels: GassanLabels = {
   richTextLinkApply: '应用',
   richTextLinkRemove: '移除链接',
   richTextLinkInvalid: '请输入 http、https、mailto 或 tel 地址',
+  mediaPlay: '播放',
+  mediaPause: '暂停',
+  mediaSeek: '播放位置',
+  mediaTime: (hours, minutes, seconds) =>
+    `${hours > 0 ? `${String(hours)} 小时 ` : ''}${hours > 0 || minutes > 0 ? `${String(minutes)} 分 ` : ''}${String(seconds)} 秒`,
+  mediaPosition: (elapsed, total) => `${elapsed}，共 ${total}`,
+  mediaMute: '静音',
+  mediaVolume: '音量',
+  mediaSpeed: (rate) => `播放速度（${rate}）`,
+  mediaRate: (rate) => `${String(rate)}×`,
+  mediaCaptions: '字幕',
+  mediaCaptionsOff: '关闭',
+  mediaFullscreen: '全屏',
+  mediaError: '无法播放',
 };
 
 export default labels;

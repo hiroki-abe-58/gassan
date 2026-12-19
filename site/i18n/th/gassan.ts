@@ -307,6 +307,20 @@ const labels: GassanLabels = {
   richTextLinkApply: 'นำไปใช้',
   richTextLinkRemove: 'ลบลิงก์',
   richTextLinkInvalid: 'กรอกที่อยู่แบบ http, https, mailto หรือ tel',
+  mediaPlay: 'เล่น',
+  mediaPause: 'หยุดชั่วคราว',
+  mediaSeek: 'ตำแหน่งการเล่น',
+  mediaTime: (hours, minutes, seconds) =>
+    `${hours > 0 ? `${String(hours)} ชั่วโมง ` : ''}${hours > 0 || minutes > 0 ? `${String(minutes)} นาที ` : ''}${String(seconds)} วินาที`,
+  mediaPosition: (elapsed, total) => `${elapsed} จาก ${total}`,
+  mediaMute: 'ปิดเสียง',
+  mediaVolume: 'ระดับเสียง',
+  mediaSpeed: (rate) => `ความเร็วในการเล่น (${rate})`,
+  mediaRate: (rate) => `${String(rate)}×`,
+  mediaCaptions: 'คำบรรยาย',
+  mediaCaptionsOff: 'ปิด',
+  mediaFullscreen: 'เต็มหน้าจอ',
+  mediaError: 'ไม่สามารถเล่นได้',
 };
 
 export default labels;

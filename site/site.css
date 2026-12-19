@@ -938,6 +938,15 @@
   font-weight: 600;
 }
 .s-rich-html { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+/* プレーヤーの見本の、章の一覧。番号は出さず、ボタンを横に並べる */
+.s-chapters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 /* カードの欄の見本。ボタンは欄の幅に広げず、左に置く */
 .s-payment-demo { max-inline-size: 26rem; }
 .s-payment-demo > .g-btn { justify-self: start; }

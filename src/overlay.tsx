@@ -17,6 +17,7 @@ import {
 } from 'react';
 
 import { mergeRefs, useControllable } from './internal/controllable';
+import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { Popup } from './internal/popup';
 import { useEvent } from './internal/use-event';
@@ -337,6 +338,11 @@ export interface MenuItem {
   tone?: 'danger';
   /** 渡すとリンクになる（別のページへ移る項目）。 */
   href?: string;
+  /**
+   * いくつかの中からひとつを選ぶ項目（並び順・再生速度など）。渡すと role="menuitemradio" になり、選ばれている項目に印が付く。
+   * ひとつを選ぶ項目には全部に渡す（選ばれていない項目は false）。印が名前の前の場所を使うので、icon は出ない。
+   */
+  checked?: boolean;
   /** 選んだとき。 */
   onSelect?: () => void;
 }
@@ -474,10 +480,11 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
       ref: (element: HTMLElement | null) => {
         itemRefs.current[at] = element;
       },
-      role: 'menuitem',
+      role: item.checked === undefined ? 'menuitem' : 'menuitemradio',
       tabIndex: -1,
       className: 'g-menu-item',
       'data-tone': item.tone,
+      'aria-checked': item.checked,
       'aria-disabled': item.disabled ? true : undefined,
       onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
         if (document.activeElement !== event.currentTarget) event.currentTarget.focus();
@@ -485,7 +492,14 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
     };
     const body = (
       <>
-        {item.icon ? <span className="g-menu-icon">{item.icon}</span> : null}
+        {item.checked === undefined ? (
+          item.icon ? (
+            <span className="g-menu-icon">{item.icon}</span>
+          ) : null
+        ) : (
+          // 選ばれていない項目も印の幅を取る（名前の頭がそろう）
+          <span className="g-menu-icon g-menu-check">{item.checked ? <Icon name="check" /> : null}</span>
+        )}
         <span className="g-menu-label">{phrase(item.label)}</span>
         {item.shortcut ? (
           <kbd className="g-menu-shortcut" aria-hidden="true">

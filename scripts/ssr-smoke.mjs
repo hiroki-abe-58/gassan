@@ -129,6 +129,8 @@ import {
   sanitizeRichText,
   parseRichText,
   linkHref,
+  VideoPlayer,
+  AudioPlayer,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1389,6 +1391,51 @@ for (const [label, passed] of [
       JSON.stringify(parseRichText('<p>a<b>b</b></p>')) === '[{"tag":"p","children":["a",{"tag":"strong","children":["b"]}]}]' &&
       linkHref('example.com') === 'https://example.com' &&
       linkHref('javascript:alert(1)') === null,
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 動画と音声のプレーヤー（U-46・U-47）。操作の帯は最初から HTML に入る。サーバーでは長さも、全画面にできるかも
+// 分からないので、再生位置は使えない状態で描き、全画面のボタンは出さない（ブラウザで分かってから出す）。
+const videoPlayerHtml = render(
+  h(VideoPlayer, {
+    label: '製品の紹介',
+    poster: '/intro.jpg',
+    src: [
+      { src: '/intro.webm', type: 'video/webm' },
+      { src: '/intro.mp4', type: 'video/mp4' },
+    ],
+    tracks: [
+      { src: '/intro.ja.vtt', srcLang: 'ja', label: '日本語', default: true },
+      { src: '/intro.en.vtt', srcLang: 'en', label: 'English' },
+    ],
+  }),
+);
+const audioPlayerHtml = render(h(AudioPlayer, { label: '今週の放送', src: '/show.mp3', playbackRates: [1] }));
+const controlsOf = (markup) => [...markup.matchAll(/<(?:button|input)[^>]* aria-label="([^"]+)"/g)].map((match) => match[1]).join(' / ');
+for (const [label, passed] of [
+  [
+    'VideoPlayer renders a named group, a video without browser controls, its sources, only the default caption track and the bar with a disabled seek slider on the server',
+    videoPlayerHtml.includes('<div class="g-player" data-kind="video" role="group" aria-label="製品の紹介">') &&
+      videoPlayerHtml.includes('<video class="g-player-video" poster="/intro.jpg" preload="metadata" playsInline="">') &&
+      !/<video[^>]* (controls|autoplay|loop)/i.test(videoPlayerHtml) &&
+      videoPlayerHtml.includes(
+        '<source src="/intro.webm" type="video/webm"/><source src="/intro.mp4" type="video/mp4"/><track kind="subtitles" src="/intro.ja.vtt" srcLang="ja" label="日本語"/></video>',
+      ) &&
+      videoPlayerHtml.includes('<div class="g-player-bar" dir="ltr">') &&
+      /<input type="range"[^>]* disabled=""[^>]* aria-label="再生位置" aria-valuetext="0 秒"/.test(videoPlayerHtml) &&
+      videoPlayerHtml.includes('<span class="g-player-time" aria-hidden="true">–:––</span>') &&
+      controlsOf(videoPlayerHtml) === '再生位置 / 再生 / ミュート / 音量 / 再生速度（1×） / 字幕',
+  ],
+  [
+    'AudioPlayer renders an audio element without browser controls and a one-row bar that starts with the play button, without a speed button for a single rate, on the server',
+    audioPlayerHtml.includes(
+      '<div class="g-player" data-kind="audio" role="group" aria-label="今週の放送"><audio src="/show.mp3" preload="metadata"></audio><div class="g-player-bar" dir="ltr">',
+    ) &&
+      controlsOf(audioPlayerHtml) === '再生 / 再生位置 / ミュート / 音量' &&
+      !/<track|g-player-frame/.test(audioPlayerHtml),
   ],
 ]) {
   if (passed) ok(label);

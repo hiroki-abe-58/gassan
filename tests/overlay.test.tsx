@@ -6,6 +6,7 @@
  */
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { IconButton, Menu, Popover, Tooltip } from '../src';
@@ -242,5 +243,48 @@ describe('メニュー / U-21', () => {
     expect(within(menu).getAllByRole('menuitem')).toHaveLength(3);
     expect(fireEvent.keyDown(within(menu).getByRole('menuitem', { name: '新しい順' }), { key: 'Escape' })).toBe(false);
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('checked を渡した項目は menuitemradio になり、選ばれている 1 つを aria-checked と印で示す。印の場所は、選ばれていない項目にも取る', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    function Sorter(): ReactNode {
+      const [order, setOrder] = useState('new');
+      return (
+        <Menu
+          trigger={<button type="button">並び順</button>}
+          onSelect={(value) => {
+            onSelect(value);
+            if (value !== 'reset') setOrder(value);
+          }}
+          items={[
+            { type: 'group', label: '並び順', items: [{ value: 'new', label: '新しい順', checked: order === 'new' }, { value: 'old', label: '古い順', checked: order === 'old', icon: <svg data-testid="own-icon" /> }] },
+            { type: 'separator' },
+            { value: 'reset', label: '元に戻す' },
+          ]}
+        />
+      );
+    }
+    render(<Sorter />);
+    const trigger = screen.getByRole('button', { name: '並び順' });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    const radios = (): HTMLElement[] => screen.getAllByRole('menuitemradio');
+    expect(radios().map((item) => `${item.textContent ?? ''}=${item.getAttribute('aria-checked') ?? ''}`)).toEqual(['新しい順=true', '古い順=false']);
+    // 選ばない項目は menuitem のままで、aria-checked を持たない
+    expect(screen.getByRole('menuitem', { name: '元に戻す' })).not.toHaveAttribute('aria-checked');
+    // 印は名前の前の場所に 1 つ。選ばれていない項目も同じ場所を空けておく（名前の頭がそろう）。icon は出さない
+    expect(radios().map((item) => item.querySelectorAll('.g-menu-check').length)).toEqual([1, 1]);
+    expect(radios().map((item) => item.querySelectorAll('.g-menu-check > svg').length)).toEqual([1, 0]);
+    expect(radios()[0]?.querySelector('.g-menu-check > svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.queryByTestId('own-icon')).toBeNull();
+    // 項目の間の動き方と選び方は、ほかの項目と同じ
+    expect(radios()[0]).toHaveFocus();
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(onSelect).toHaveBeenCalledWith('old');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(trigger).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(radios().map((item) => item.getAttribute('aria-checked'))).toEqual(['false', 'true']);
   });
 });

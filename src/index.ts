@@ -88,6 +88,8 @@ export { cardBrand, cardCodeLength, formatCardNumber, isCardNumber, formatCardEx
 export { RichTextEditor } from './rich-text-editor';
 export { RichTextContent } from './rich-text-content';
 export { sanitizeRichText, parseRichText, linkHref } from './rich-text';
+// 動画と音声のプレーヤー（U-46 / U-47）。
+export { VideoPlayer, AudioPlayer } from './media-player';
 export {
   toHalfWidth,
   toFullWidth,
@@ -352,6 +354,7 @@ export type { PaymentCardFieldsProps, PaymentCard } from './payment-card-fields'
 export type { RichTextEditorProps } from './rich-text-editor';
 export type { RichTextContentProps } from './rich-text-content';
 export type { RichTextTool, RichTextTag, RichTextNode, RichTextElement, RichTextOptions } from './rich-text';
+export type { PlayerBaseProps, VideoPlayerProps, AudioPlayerProps, PlayerSource, PlayerTrack } from './media-player';
 export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {
