@@ -241,6 +241,14 @@ const labels: GassanLabels = {
   yuchoTransfer: (branch, type, number) => `สำหรับการโอน: สาขา ${branch}・${type}・บัญชี ${number}`,
   paneSize: (px) => `${px} พิกเซล`,
   paneCollapsed: 'ย่อแล้ว',
+  reorderItem: (name) => `จัดลำดับ "${name}"`,
+  moveBackward: 'เลื่อนไปข้างหน้าหนึ่งลำดับ',
+  moveForward: 'เลื่อนไปข้างหลังหนึ่งลำดับ',
+  moveToStart: 'ย้ายไปลำดับแรก',
+  moveToEnd: 'ย้ายไปลำดับสุดท้าย',
+  moveToGroup: (group) => `ย้ายไปที่ "${group}"`,
+  itemMoved: (name, position, total) => `ย้าย "${name}" ไปลำดับที่ ${position} จาก ${total} รายการแล้ว`,
+  itemMovedToGroup: (name, group, position, total) => `ย้าย "${name}" ไปที่ "${group}" ลำดับที่ ${position} จาก ${total} รายการแล้ว`,
 };
 
 export default labels;

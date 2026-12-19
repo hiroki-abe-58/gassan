@@ -4034,6 +4034,119 @@
   .g-vlist-items { position: relative; }
   .g-vlist-row { position: absolute; inset-inline: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
   .g-vlist-cell { min-inline-size: 0; min-block-size: 0; }
+
+  /* --- 9.35 reorder / sortable list（U-40） -------------------------------------------------------
+   * つまみは項目の前の小さなボタン（押すとメニュー、掴んで引くと並べ替え）。指で引いても画面を送らないように
+   * touch-action を切る。引いている間の写しは popover で top layer に出し（重なりの順を z-index で決めない）、
+   * 位置は JS が translate で書く。元の項目は置く先を示す破線の枠にする（中身は透かすだけ。visibility で隠すと、
+   * つまみがフォーカスを失う）。 */
+  .g-reorder-grip { display: inline-flex; flex: none; }
+  .g-reorder-handle {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: 28px;
+    block-size: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--g-radius-control);
+    background: transparent;
+    color: var(--g-fg-muted);
+    cursor: grab;
+    touch-action: none;
+    transition: background-color var(--g-dur-fast) linear, color var(--g-dur-fast) linear;
+  }
+  .g-reorder-handle > svg { inline-size: 20px; block-size: 20px; }
+  .g-reorder-handle path { stroke-width: 2.4; }
+  .g-reorder-handle:is(button):hover,
+  .g-reorder-handle[aria-expanded="true"] { background: var(--g-hover); color: var(--g-fg); }
+  /* 輪は内側に描く（外に出すと、隣の文字や項目の枠に重なる） */
+  .g-reorder-handle:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-reorder-handle:disabled { color: color-mix(in srgb, var(--g-fg-muted) 45%, transparent); cursor: not-allowed; }
+  @media (pointer: coarse) {
+    .g-reorder-handle { inline-size: 36px; block-size: var(--g-tap); }
+  }
+  :is(.g-sortable, .g-kanban)[data-dragging] { user-select: none; }
+  /* 引いている間は、ポインタの下が何であっても掴んでいる形にする（動きは window で受けるので、つまみの外へ出る） */
+  :is(.g-sortable, .g-kanban)[data-dragging],
+  :is(.g-sortable, .g-kanban)[data-dragging] * { cursor: grabbing; }
+  .g-reorder-ghost {
+    position: fixed;
+    inset: 0 auto auto 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
+    pointer-events: none;
+  }
+  .g-reorder-ghost > * { box-sizing: border-box; inline-size: 100%; block-size: 100%; box-shadow: var(--g-shadow); }
+
+  .g-sortable { min-inline-size: 0; }
+  .g-sortable-list { position: relative; display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .g-sortable[data-orientation="horizontal"] > .g-sortable-list { flex-direction: row; }
+  .g-sortable-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding-block: 6px;
+    padding-inline: 4px 12px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+    color: var(--g-fg);
+  }
+  .g-sortable[data-orientation="horizontal"] .g-sortable-item { flex: none; }
+  .g-sortable-content { flex: 1 1 auto; min-inline-size: 0; }
+  :is(.g-sortable-item, .g-kanban-card)[data-dragging] { border-style: dashed; border-color: var(--g-border-strong); background: var(--g-hover); }
+  :is(.g-sortable-item, .g-kanban-card)[data-dragging] > * { opacity: 0; }
+
+  /* --- 9.36 kanban（U-41） ------------------------------------------------------------------------
+   * 列は同じ幅で横に並び、入りきらなければ板を横に送る（窓とバーは ScrollArea。U-35）。列の高さは中身に合わせ、
+   * 空の列にもカードを置ける高さを残す。引いているカードが上にある列は、枠の色でも示す。 */
+  .g-kanban { min-inline-size: 0; }
+  .g-kanban-columns { display: flex; align-items: flex-start; gap: 12px; padding: 4px; }
+  .g-kanban-column {
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 15rem;
+    gap: 8px;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 24rem;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: var(--g-radius);
+    background: var(--g-hover);
+    transition: border-color var(--g-dur-fast) linear;
+  }
+  .g-kanban-column[data-over] { border-color: var(--g-accent); }
+  .g-kanban-head { display: flex; align-items: center; gap: 8px; padding: 4px 6px; }
+  .g-kanban-title { min-inline-size: 0; font-size: 0.875rem; font-weight: 650; color: var(--g-fg); }
+  .g-kanban-count { color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .g-kanban-list { position: relative; display: flex; flex-direction: column; gap: 8px; min-block-size: 44px; margin: 0; padding: 0; list-style: none; }
+  .g-kanban-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+    box-sizing: border-box;
+    padding-block: 6px;
+    padding-inline: 2px 10px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+    color: var(--g-fg);
+  }
+  .g-kanban-card-body { flex: 1 1 auto; min-inline-size: 0; padding-block: 6px; }
+  .g-kanban-foot { display: flex; }
+  @media (forced-colors: active) {
+    .g-kanban-column { border-color: CanvasText; }
+    .g-kanban-column[data-over] { border-color: Highlight; }
+  }
 }
 
 /* ===========================================================================

@@ -111,11 +111,16 @@ import { gzipSync } from 'node:zlib';
  * だけ・ServiceStatusPage だけ・SearchPage だけ・ScrollArea だけ・Button だけも +26〜32 B。新しい部品だけの束は Toolbar
  * 8,418 B・SplitPane 8,524 B・BottomNav 8,028 B・VirtualList 10,595 B）。styles.css は 29 KB の予算の中（28,529 → 29,533 B）。
  * 残りは約 160 B なので、次に部品を足すときは引き上げる。
+ * 同日、JS を 214 → 219 KB、styles.css を 29 → 30 KB に引き上げた。並べ替えられる一覧とかんばん（U-40・U-41）を足したため
+ * （JS 約 5.2 KB・CSS 約 0.6 KB。並べ替えの仕組みは 2 つの部品が共有する）。名前つき import でだけ使うので、ほかの束に
+ * 載るのは並べ替えの文言 8 つだけ（minify した束で Modal だけ 43,985 → 44,166 B、MailboxPage だけ 33,881 → 34,047 B、
+ * LineChart だけ 16,789 → 16,958 B、Button だけ 10,902 → 11,076 B、ScrollArea だけ 9,378 → 9,546 B、Menu だけ
+ * 14,804 → 14,976 B。新しい部品だけの束は SortableList 18,711 B・KanbanBoard 19,046 B で、うち約 15 KB はつまみの Menu）。
  */
 const BUDGETS = {
-  'dist/index.js': 214 * 1024,
-  'dist/index.cjs': 214 * 1024,
-  'dist/styles.css': 29 * 1024,
+  'dist/index.js': 219 * 1024,
+  'dist/index.cjs': 219 * 1024,
+  'dist/styles.css': 30 * 1024,
   'dist/templates.css': 9 * 1024,
 };
 
@@ -422,6 +427,8 @@ const REQUIRED_EXPORTS = [
   'SplitPane',
   'BottomNav',
   'VirtualList',
+  'SortableList',
+  'KanbanBoard',
 ];
 
 let failed = false;

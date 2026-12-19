@@ -59,6 +59,7 @@ export default {
     uiChat: 'แชต',
     uiScroll: 'แถบสกรอลล์',
     uiPanes: 'แถบเครื่องมือและการแบ่งแผง',
+    uiSortable: 'การจัดลำดับและกระดานคัมบัง',
     templatesAuth: 'เข้าสู่ระบบและสมัครสมาชิก',
     templatesAuthPatterns: 'รูปแบบการเข้าสู่ระบบและสมัครสมาชิก',
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',

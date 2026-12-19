@@ -216,6 +216,9 @@ function countExports(): number {
 const EXTRA_INTERFACES = new Set([
   'BottomNavItem',
   'VirtualListHandle',
+  'SortableMove',
+  'KanbanColumn',
+  'KanbanMove',
   'CalendarOptions',
   'DateRange',
   'DateRangePreset',

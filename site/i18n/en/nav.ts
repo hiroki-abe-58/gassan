@@ -59,6 +59,7 @@ export default {
     uiChat: 'Chat',
     uiScroll: 'Scrollbars',
     uiPanes: 'Toolbar and split panes',
+    uiSortable: 'Sortable lists and kanban',
     templatesAuth: 'Sign-in and sign-up',
     templatesAuthPatterns: 'Sign-in and sign-up patterns',
     templatesRegistrationPresets: 'Registration by industry',

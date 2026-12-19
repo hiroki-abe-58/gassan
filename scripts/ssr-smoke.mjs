@@ -101,6 +101,8 @@ import {
   SplitPane,
   BottomNav,
   VirtualList,
+  SortableList,
+  KanbanBoard,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -980,6 +982,54 @@ if (
   ok('Toolbar, SplitPane, BottomNav and VirtualList render the names, the collapsed pane, the current screen and only the first rows on the server');
 } else {
   fail('Toolbar, SplitPane, BottomNav and VirtualList render the names, the collapsed pane, the current screen and only the first rows on the server');
+}
+
+// 並べ替えられる一覧とかんばん（U-40・U-41）。つまみはメニューを閉じたまま描き、引いている間の写し（popover）は描かない。
+// 読み上げの領域は空のまま先に置いておく（動かした時に足した領域は、最初の知らせを読まないことがある）。
+const sortableHtml = renderToString(
+  h(
+    Fragment,
+    null,
+    h(SortableList, {
+      label: '作業の順',
+      items: ['設計', '実装'],
+      itemKey: (item) => item,
+      itemLabel: (item) => item,
+      renderItem: (item, index) => `${String(index + 1)}. ${item}`,
+      onReorder: noop,
+    }),
+    h(KanbanBoard, {
+      label: '開発の板',
+      columns: [
+        { id: 'todo', label: '未着手', items: ['検証'] },
+        { id: 'done', label: '完了', items: [] },
+      ],
+      itemKey: (item) => item,
+      itemLabel: (item) => item,
+      renderItem: (item) => item,
+      onMove: noop,
+    }),
+  ),
+);
+if (
+  /role="list"[^>]*aria-label="作業の順"/.test(sortableHtml) &&
+  /role="group"[^>]*aria-label="開発の板"/.test(sortableHtml) &&
+  (sortableHtml.match(/data-reorder-item="/g) ?? []).length === 3 &&
+  (sortableHtml.match(/<button[^>]*aria-haspopup="menu"/g) ?? []).length === 3 &&
+  (sortableHtml.match(/<button[^>]*aria-expanded="false"/g) ?? []).length === 3 &&
+  sortableHtml.includes('aria-label="「設計」を並べ替える"') &&
+  sortableHtml.includes('aria-label="「検証」を並べ替える"') &&
+  textOf(sortableHtml).includes('1. 設計') &&
+  textOf(sortableHtml).includes('2. 実装') &&
+  /class="g-kanban-count">1</.test(sortableHtml) &&
+  /class="g-kanban-count">0</.test(sortableHtml) &&
+  (sortableHtml.match(/role="status"><\/span>/g) ?? []).length === 2 &&
+  !sortableHtml.includes('g-reorder-ghost') &&
+  !sortableHtml.includes('role="menu"')
+) {
+  ok('SortableList and KanbanBoard render the named lists, the closed grips and the empty live regions, and no ghost, on the server');
+} else {
+  fail('SortableList and KanbanBoard render the named lists, the closed grips and the empty live regions, and no ghost, on the server');
 }
 
 // アプリの中のページ（P-13〜P-17）。見ている人の時間帯はサーバーでは分からないので、SiteProvider の timeZone が無ければ

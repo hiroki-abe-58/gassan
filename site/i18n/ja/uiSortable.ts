@@ -1,0 +1,56 @@
+export default {
+  lead: '順番を利用者が決める画面の部品。手順や設定の並べ替えに使う一覧と、仕事を列の間で動かすかんばん。どちらも、掴んで引くだけでなく、メニューとキーボードからも同じように動かせる。',
+  sortable: {
+    title: '並べ替えられる一覧',
+    intro: 'SortableList は、項目の前に「つまみ」を置く。つまみを掴んで引くと、項目の写しがポインタに付いて、元の項目は置く先へ先に動く。離すと onReorder が、動かした後の並びを渡す。並びは利用側が持つ。',
+    exampleTitle: '公開までの手順',
+    exampleDescription: 'つまみを掴んで上下に引く。つまみを押すと「1 つ前へ・1 つ後ろへ・先頭へ・末尾へ」のメニューが開く。',
+    horizontalTitle: '横に並べる',
+    horizontalDescription: 'orientation="horizontal" で 1 行に並べる。表の列の順や、タブの順を決める所に使う。',
+    keysCaption: 'つまみの操作',
+    head: { key: '操作', action: '動き' },
+    rows: [
+      { key: '掴んで引く', action: '置く先へ項目が動く。離すと確定し、Esc でやめる' },
+      { key: 'Enter / Space・押す', action: '動かす先を選ぶメニューを開く' },
+      { key: 'Alt + ↑ ↓（横の一覧では ← →）', action: '1 つずつ動かす' },
+    ],
+    notes: [
+      '引く動きができない人も並べ替えられるように、メニューとキーをいつも用意している（WCAG 2.5.7）。つまみを隠して「引くだけ」にしない。',
+      '動かすたびに、名前と新しい位置を読み上げる（「公開する」を 5 個のうち 2 番目へ移しました）。itemLabel には、項目を見分けられる名前を渡す。',
+      '引いている間に器の端へ寄ると、器を送る。長い一覧でも、送りながら置く先を決められる。',
+      '横の一覧は折り返さない。何行にも折り返す格子の並べ替えには使えない。',
+    ],
+  },
+  kanban: {
+    title: 'かんばん',
+    intro: 'KanbanBoard は、列を横に並べて、カードを列の中と列の間で動かす。動かし方は並べ替えられる一覧と同じで、つまみのメニューに「ほかの列へ移す」が加わる。動かすと onMove が、動かした後の列を渡す。',
+    exampleTitle: '開発の板',
+    exampleDescription: 'カードのつまみを掴んで、ほかの列へ引く。空の列にも置ける。列が入りきらないときは、板を横に送る。',
+    keysCaption: 'カードのつまみの操作',
+    head: { key: '操作', action: '動き' },
+    rows: [
+      { key: '掴んで引く', action: '列の中・ほかの列へ動かす。カードが上にある列は、枠の色が変わる' },
+      { key: 'Enter / Space・押す', action: '列の中の移動と、「〜へ移す」（ほかの列の先頭へ）のメニューを開く' },
+      { key: 'Alt + ↑ ↓', action: '列の中を 1 つずつ動かす' },
+      { key: 'Alt + ← →', action: '隣の列の同じ位置へ移す（無ければ末尾）' },
+    ],
+    notes: [
+      'カードの中身は renderItem で自由に描ける。カードを開く操作は、中身の中にリンクかボタンとして置く（カード全体を押せるようにしない。つまみと取り違える）。',
+      '列の下に「カードを足す」のような操作を置くなら、columnFooter を渡す。',
+      '列の数え方や上限の決まりは、部品は持たない。onMove で受け取った結果を見て、利用側が受け入れるかどうかを決める（columns を変えなければ、カードは元の所へ戻る）。',
+    ],
+  },
+  choose: {
+    title: 'どれを使うか',
+    tableCaption: '並べ替えの部品の使い分け',
+    head: { part: '部品', when: '使う場面' },
+    rows: [
+      { part: 'SortableList', when: '1 つの並びの順を決める所（手順・優先の順・表の列・ホームに出す項目）' },
+      { part: 'KanbanBoard', when: '状態ごとの列の間で、仕事や案件を動かす所（タスク・採用の選考・商談の段階）' },
+      { part: 'DataTable の並べ替え', when: '値の大小で並べ直すだけの所（利用者が順を決めるのではない）' },
+    ],
+  },
+  codeCaption: '使い方',
+  code: "import { KanbanBoard, SortableList } from '@genelab/gassan';\n\n// 並べ替えられる一覧（並びは利用側が持つ）\n<SortableList\n  label=\"公開までの手順\"\n  items={steps}\n  itemKey={(step) => step.id}\n  itemLabel={(step) => step.title}\n  renderItem={(step) => <StepRow step={step} />}\n  onReorder={(next) => setSteps(next)}\n/>\n\n// かんばん\n<KanbanBoard\n  label=\"開発の板\"\n  columns={columns} // [{ id: 'todo', label: '未着手', items: [...] }, ...]\n  itemKey={(task) => task.id}\n  itemLabel={(task) => task.title}\n  renderItem={(task) => <TaskCard task={task} />}\n  onMove={(next, move) => {\n    setColumns(next);\n    save(move); // { id, from: { column, index }, to: { column, index } }\n  }}\n/>",
+  a11yCaption: '並べ替えの振る舞い',
+};

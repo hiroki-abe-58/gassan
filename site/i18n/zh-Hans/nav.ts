@@ -59,6 +59,7 @@ export default {
     uiChat: '聊天',
     uiScroll: '滚动条',
     uiPanes: '工具栏与拆分窗格',
+    uiSortable: '调整顺序与看板',
     templatesAuth: '登录与注册',
     templatesAuthPatterns: '登录与注册的模式',
     templatesRegistrationPresets: '按行业注册',

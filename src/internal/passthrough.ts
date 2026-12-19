@@ -124,6 +124,11 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-variant',
   'data-visibility',
   'data-g-page-scrollbar',
+  'data-ghost',
+  'data-over',
+  'data-reorder-item',
+  'data-reorder-list',
+  'data-reorder-zone',
 ]);
 
 /**

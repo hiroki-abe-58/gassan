@@ -4011,6 +4011,71 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* 並べ替えの見本。列は minmax(0, 1fr)（中身の幅に押し広げられない） */
+.s-sortable-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  inline-size: min(100%, 30rem);
+}
+.s-sortable-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.s-sortable-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--s-surface-3);
+  color: var(--s-ink-2);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.s-sortable-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.s-sortable-text > span {
+  color: var(--s-ink-2);
+  font-size: 0.8125rem;
+}
+/* 横の一覧は折り返さない。バーのぶんの余白を下に取る */
+.s-sortable-strip .g-sortable {
+  inline-size: max-content;
+  padding-block-end: 12px;
+}
+.s-sortable-chip {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.s-kanban-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  inline-size: 100%;
+}
+.s-kanban-task {
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.s-kanban-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--s-ink-2);
+  font-size: 0.8125rem;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

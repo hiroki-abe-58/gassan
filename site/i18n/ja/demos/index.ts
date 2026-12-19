@@ -45,6 +45,7 @@ import japaneseBirthDate from './japaneseBirthDate';
 import japaneseEmail from './japaneseEmail';
 import japaneseName from './japaneseName';
 import japaneseNormalize from './japaneseNormalize';
+import kanbanTasks from './kanbanTasks';
 import kindConfirm from './kindConfirm';
 import kindConsent from './kindConsent';
 import kindFlow from './kindFlow';
@@ -70,6 +71,8 @@ import scrollMonthly from './scrollMonthly';
 import selectForm from './selectForm';
 import sheetDetents from './sheetDetents';
 import sliderForm from './sliderForm';
+import sortableColumns from './sortableColumns';
+import sortableSteps from './sortableSteps';
 import splitWorkspace from './splitWorkspace';
 import textForm from './textForm';
 import titleClamp from './titleClamp';
@@ -125,6 +128,7 @@ export default {
   japaneseEmail,
   japaneseName,
   japaneseNormalize,
+  kanbanTasks,
   kindConfirm,
   kindConsent,
   kindFlow,
@@ -150,6 +154,8 @@ export default {
   selectForm,
   sheetDetents,
   sliderForm,
+  sortableColumns,
+  sortableSteps,
   splitWorkspace,
   textForm,
   titleClamp,

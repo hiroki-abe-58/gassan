@@ -59,6 +59,7 @@ export default {
     uiChat: '채팅',
     uiScroll: '스크롤바',
     uiPanes: '툴바와 패널 분할',
+    uiSortable: '순서 바꾸기와 칸반',
     templatesAuth: '로그인과 가입',
     templatesAuthPatterns: '로그인과 가입 패턴',
     templatesRegistrationPresets: '업종별 가입',

@@ -237,6 +237,14 @@ const labels: GassanLabels = {
   yuchoTransfer: (branch, type, number) => `이체용: 지점 ${branch}・${type}・계좌번호 ${number}`,
   paneSize: (px) => `${px}픽셀`,
   paneCollapsed: '접힘',
+  reorderItem: (name) => `"${name}" 순서 바꾸기`,
+  moveBackward: '한 칸 앞으로 이동',
+  moveForward: '한 칸 뒤로 이동',
+  moveToStart: '맨 앞으로 이동',
+  moveToEnd: '맨 뒤로 이동',
+  moveToGroup: (group) => `"${group}"(으)로 이동`,
+  itemMoved: (name, position, total) => `"${name}"을(를) ${total}개 중 ${position}번째로 옮겼습니다`,
+  itemMovedToGroup: (name, group, position, total) => `"${name}"을(를) "${group}"의 ${total}개 중 ${position}번째로 옮겼습니다`,
 };
 
 export default labels;

@@ -234,6 +234,14 @@ const labels: GassanLabels = {
   yuchoTransfer: (branch, type, number) => `轉帳用：分行 ${branch}・${type}・帳號 ${number}`,
   paneSize: (px) => `${px} 像素`,
   paneCollapsed: '已收合',
+  reorderItem: (name) => `調整「${name}」的順序`,
+  moveBackward: '前移一位',
+  moveForward: '後移一位',
+  moveToStart: '移到最前',
+  moveToEnd: '移到最後',
+  moveToGroup: (group) => `移到「${group}」`,
+  itemMoved: (name, position, total) => `已將「${name}」移到 ${total} 項中的第 ${position} 位`,
+  itemMovedToGroup: (name, group, position, total) => `已將「${name}」移到「${group}」，${total} 項中的第 ${position} 位`,
 };
 
 export default labels;

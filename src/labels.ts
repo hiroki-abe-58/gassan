@@ -317,6 +317,17 @@ export interface GassanLabels {
   /** 仕切りが読む面の大きさ（px）と、畳んでいるときの言い方。U-37。 */
   paneSize: (px: number) => string;
   paneCollapsed: string;
+  /** 並べ替えのつまみの名前と、つまみから開くメニューの項目。向き（縦・横）に依らない言い方にする。U-40。 */
+  reorderItem: (name: string) => string;
+  moveBackward: string;
+  moveForward: string;
+  moveToStart: string;
+  moveToEnd: string;
+  /** ほかの束（かんばんの列）へ移す項目。U-41。 */
+  moveToGroup: (group: string) => string;
+  /** 動かした後の読み上げ。position は 1 から数える。 */
+  itemMoved: (name: string, position: number, total: number) => string;
+  itemMovedToGroup: (name: string, group: string, position: number, total: number) => string;
 }
 
 export const japaneseLabels: GassanLabels = {
@@ -527,6 +538,14 @@ export const japaneseLabels: GassanLabels = {
   yuchoTransfer: (branch, type, number) => `振込用の店名・口座番号: ${branch}・${type}・${number}`,
   paneSize: (px) => `${px} ピクセル`,
   paneCollapsed: 'たたんでいます',
+  reorderItem: (name) => `「${name}」を並べ替える`,
+  moveBackward: '1 つ前へ移す',
+  moveForward: '1 つ後ろへ移す',
+  moveToStart: '先頭へ移す',
+  moveToEnd: '末尾へ移す',
+  moveToGroup: (group) => `「${group}」へ移す`,
+  itemMoved: (name, position, total) => `「${name}」を ${total} 個のうち ${position} 番目へ移しました`,
+  itemMovedToGroup: (name, group, position, total) => `「${name}」を「${group}」の ${total} 個のうち ${position} 番目へ移しました`,
 };
 
 export const englishLabels: GassanLabels = {
@@ -744,6 +763,14 @@ export const englishLabels: GassanLabels = {
   yuchoTransfer: (branch, type, number) => `For transfers: branch ${branch}, ${type}, account ${number}`,
   paneSize: (px) => `${px} pixels`,
   paneCollapsed: 'Collapsed',
+  reorderItem: (name) => `Reorder ${name}`,
+  moveBackward: 'Move back one',
+  moveForward: 'Move forward one',
+  moveToStart: 'Move to the start',
+  moveToEnd: 'Move to the end',
+  moveToGroup: (group) => `Move to ${group}`,
+  itemMoved: (name, position, total) => `Moved ${name} to position ${position} of ${total}`,
+  itemMovedToGroup: (name, group, position, total) => `Moved ${name} to ${group}, position ${position} of ${total}`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);
