@@ -254,6 +254,17 @@ const labels: GassanLabels = {
   schedulerRange: (start, end) => `${start} – ${end}`,
   schedulerChanged: (title, when) => `已將「${title}」改為 ${when}`,
   schedulerMoveHint: '可用 Alt 加方向鍵移動。同時按住 Shift 可改變長度',
+  fileName: '名稱',
+  fileType: '類型',
+  fileModified: '修改時間',
+  fileSize: '大小',
+  folder: '資料夾',
+  fileActions: (name) => `${name} 的操作`,
+  uploads: '上傳',
+  uploadSummary: (done, total, failed) => `已完成 ${String(done)} / ${String(total)} 個${failed > 0 ? `，${String(failed)} 個失敗` : ''}`,
+  uploadStatus: (status) => ({ queued: '等待中', uploading: '上傳中', done: '已完成', error: '失敗' })[status],
+  uploadCancel: (name) => `取消上傳 ${name}`,
+  uploadRetry: (name) => `重新上傳 ${name}`,
 };
 
 export default labels;

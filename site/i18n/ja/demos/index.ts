@@ -31,6 +31,7 @@ import commandMenu from './commandMenu';
 import contextFiles from './contextFiles';
 import dateForm from './dateForm';
 import fieldForm from './fieldForm';
+import fileBrowserBasic from './fileBrowserBasic';
 import fileForm from './fileForm';
 import filterToolbar from './filterToolbar';
 import floatingModal from './floatingModal';
@@ -85,6 +86,7 @@ import toastTones from './toastTones';
 import toastUndo from './toastUndo';
 import toolbarEditor from './toolbarEditor';
 import treeFiles from './treeFiles';
+import uploadListBasic from './uploadListBasic';
 import virtualOrders from './virtualOrders';
 
 export default {
@@ -117,6 +119,7 @@ export default {
   dashboardSample,
   dateForm,
   fieldForm,
+  fileBrowserBasic,
   fileForm,
   filterToolbar,
   floatingModal,
@@ -171,5 +174,6 @@ export default {
   toastUndo,
   toolbarEditor,
   treeFiles,
+  uploadListBasic,
   virtualOrders,
 };

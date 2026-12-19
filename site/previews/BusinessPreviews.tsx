@@ -130,7 +130,8 @@ function sorted(customers: Customer[], sort: ResourceQuery['sort'], lang: string
  * （待つ間は前のページのまま骨組みにする）。empty なら、まだ 1 件も無い画面。
  */
 function CustomerList({ empty = false }: { empty?: boolean }): ReactNode {
-  const s = useT().business.samples.customers;
+  const { business, files } = useT();
+  const s = business.samples.customers;
   const lang = useLang();
   const day = useDay();
   const customers = useCustomers();
@@ -165,7 +166,12 @@ function CustomerList({ empty = false }: { empty?: boolean }): ReactNode {
       title={s.title}
       description={s.description}
       label={s.label}
-      actions={add}
+      actions={
+        <>
+          <ButtonLink href={preview('app-import')}>{files.samples.import.entry}</ButtonLink>
+          {add}
+        </>
+      }
       query={query}
       onQueryChange={setQuery}
       rows={matched.slice((shown.page - 1) * PAGE_SIZE, shown.page * PAGE_SIZE)}

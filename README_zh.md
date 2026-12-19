@@ -18,17 +18,17 @@
 
 **文档站点：<https://hiroki-abe-58.github.io/gassan/#/zh-Hans>**
 — 以类似 Material Design 3 指南的形式，阅读设计理念（模态框存在的理由、四层模型、五种类型、无障碍）、
-样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 311 项行为规范。
+样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 315 项行为规范。
 站点提供简体中文、[English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 和 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用顶栏的地球图标切换）。
 站点还支持切换浅色 / 深色显示和主色。无论选择哪种颜色，文字与填充色都会被推导为满足 WCAG 对比度要求的颜色。
 站点上的表格、数量和 API 说明全部在构建时从规范文档和类型定义生成，没有任何手写的数字。
 
-完整设计见 [`modal.skill.md`](./modal.skill.md)（311 项行为表、决策矩阵、质量评分标准）。
+完整设计见 [`modal.skill.md`](./modal.skill.md)（315 项行为表、决策矩阵、质量评分标准）。
 使用 AI 编程时，请把这个文件放进上下文。
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 311 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 315 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 拆解原始需求，逐行标明“已实现 / 通过组合实现 / 在路线图中”的审计表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在模态框中放置 gassan 表单部件的最小示例，以及用其他库的组件补足 gassan 没有的部件时需要注意的地方 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>` / Base UI / React Aria / Radix 的比较（截至 2026-09-29，仅引用一手资料） |
@@ -123,7 +123,7 @@ export function SignIn() {
 }
 ```
 
-登录之后，`AppShell` 提供左侧的导航栏、顶部栏，以及窄屏时的导航面板，其中的内容用 `SettingsPage`、`MembersPage`、`BillingPage`、`OnboardingPage`、`InviteAcceptPage`、`ChatPage`、`AssistantPage`、`MailboxPage`、`ApiKeysPage`、`AuditLogPage`、`NotificationSettingsPage`、`ResourceListPage`、`ResourceDetailPage`、`ResourceFormPage`、`DashboardPage` 填充。
+登录之后，`AppShell` 提供左侧的导航栏、顶部栏，以及窄屏时的导航面板，其中的内容用 `SettingsPage`、`MembersPage`、`BillingPage`、`OnboardingPage`、`InviteAcceptPage`、`ChatPage`、`AssistantPage`、`MailboxPage`、`ApiKeysPage`、`AuditLogPage`、`NotificationSettingsPage`、`ResourceListPage`、`ResourceDetailPage`、`ResourceFormPage`、`DashboardPage`、`FileManagerPage`、`ImportPage` 填充。
 只需传入数据和处理函数。处理函数返回 `{ error }` 时会播报这段文字，也不会重复提交。
 日期和时间按 `SiteProvider` 的 `timeZone` 绘制。没有指定时按浏览者所在的时区绘制，在 hydration 完成之前按 UTC 绘制，因此服务端与浏览器的文字不会不一致。
 
@@ -277,13 +277,15 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | 应用界面的基础：用方向键移动的工具栏，可拖动分隔线、用键盘调整或折叠的拆分窗格，手机上的底部导航，以及无论有几千条都只绘制可见行的列表 |
 | `SortableList` `KanbanBoard` | 由用户决定顺序的界面：可通过拖动把手、把手的菜单或 Alt + 方向键调整顺序的列表，以及在各列之间移动卡片的看板。每次移动后都会播报新的位置 |
 | `Scheduler` | 把日程排在日期与时间上的界面：可切换月、周、日、列表 4 种视图。日程可通过拖动、拖动下边缘调整时长，或 Alt + 方向键移动；可选择空闲时段，每次移动后都会播报新的日期与时间 |
+| `FileBrowser` `UploadList` | 与文件有关的界面：把同一批文件和文件夹以表格或网格显示的文件列表（文件夹排在前面；点击名称打开，可选择，每项都有操作菜单；只在拖动文件期间叠加显示放置区），以及正在上传的文件列表（播报整体进度的摘要，显示每个文件的进度条，取消、重试、移除按钮的名称中带有文件名） |
+| `parseCsv` `toCsv` `decodeCsv` `readCsvFile` | CSV 的读写。读取时能处理引号内的分隔符与换行，并自动识别分隔符（逗号、制表符、分号）和字符编码（UTF-8、Shift_JIS、UTF-16）；写出时加上 BOM 与 CRLF，并防止看起来像公式的单元格被电子表格软件当作公式执行 |
 | `ChatWidget` | 网站右下角的聊天机器人。从圆形悬浮按钮打开非模态的小窗口，可展开为右侧面板；在手机宽度下变为全屏的底部面板 |
 | `SiteProvider` `SignInPage` `SignUpPage` `TwoFactorPage` `ForgotPasswordPage` `ResetPasswordPage` `VerifyEmailPage` `SignOutPage` | 登录与账号相关的页面（`templates.css`） |
 | `AuthDialog` `EmailFirstPage` `MagicLinkPage` `PhoneSignInPage` `QuickSignUpPage` `RegistrationWizardPage` `PasskeyPromptPage` `AccountChooserPage` `ReauthDialog` `GuestAccountCard` | 登录与注册入口的多种形式：从页头打开的对话框、先询问邮箱的登录、无需密码的邮件链接与短信验证码、只填邮箱的临时注册与边填边保存的分步正式注册、通行密钥、账号选择、重新验证与登录过期、游客购买后创建账号 |
 | `RegistrationPresetPage` `REGISTRATION_PRESETS` `OccupationField` `PurposeField` `PepsField` `TaxResidencyField` `UsPersonField` `DeclarationField` `MyNumberField` `CompanyFields` `IdentityMethodField` `GuardianFields` `MarketingConsentField` | 按行业的正式注册。在只填邮箱的临时注册之后，按 15 个行业（银行、证券、加密资产、汇款、信用卡、网购、酒类、企业服务、回收、在线问诊、婚恋交友、招聘、租房、票务、手机）组织日本法律在交易前要求的步骤与字段，并以法律依据说明为何询问。未成年人的监护人同意、年龄下限与身份验证方式（随施行日期切换）也按行业设置。为 2026 年 10 月时的参考，并非法律意见 |
 | `OrderReviewPage` `CookieConsent` `ExternalTransmissionList` `CancelSubscriptionPage` | 购买与同意：日本《特定商业交易法》第 12 条之 6 要求的订单最终确认页面（每个须显示的事项各占一个带标题的小节）；Cookie 与外部发送的同意横幅，“全部允许”与“仅允许必要项”分量相同，并可在窗口中按类别选择；《电气通信事业法》第 27 条之 12 要求公布的发送对象列表；以及按原因、挽留方案（仅一次）、确认的顺序进行、始终不隐藏出口的解约流程。为 2026 年 10 月时的参考，并非法律意见 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 错误、维护与公开页面 |
-| `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` | 应用外框及其中的页面 |
+| `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 应用外框及其中的页面 |
 | `GassanProvider` | 替换界面文案（默认日语，随附 `englishLabels`），并切换换行方式（`lineBreak`） |
 | `Phrase` `splitPhrases` | 让你自己的 UI 中的日语、中文和韩语文字也采用同样的换行方式（gassan 组件内部默认已启用） |
 

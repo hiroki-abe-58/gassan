@@ -840,6 +840,85 @@ export interface TemplateLabels {
     /** すべてのカードを隠しているときの文。 */
     allHidden: string;
   };
+  /** ファイルの管理（FileManagerPage）。P-45。 */
+  fileManager: {
+    title: string;
+    /** いまのフォルダまでの道筋（nav）の名前と、一番上の名前。 */
+    path: string;
+    root: string;
+    /** 探す欄・並べ替え・表示の切り替えの行（role="search"）の名前。 */
+    tools: string;
+    search: string;
+    view: string;
+    viewName: (view: 'list' | 'grid') => string;
+    /** 格子の表示の並べ替え（表の表示では、列の見出しで並べ替える）。 */
+    sort: string;
+    sortName: (key: 'name' | 'modified' | 'size') => string;
+    upload: string;
+    newFolder: string;
+    folderName: string;
+    create: string;
+    created: (name: string) => string;
+    rename: string;
+    renameTitle: (name: string) => string;
+    newName: string;
+    renamed: (name: string) => string;
+    save: string;
+    delete: string;
+    deleteTitle: (name: string) => string;
+    deleteManyTitle: (count: number) => string;
+    deleteDescription: string;
+    deleted: (count: number) => string;
+    /** 容量の線の名前と、値の書き方（「10 GB のうち 4.2 GB を使用中」）。 */
+    usage: string;
+    usageValue: (used: string, total: string) => string;
+    /** フォルダが空のときと、探した言葉に合うものが無いとき。 */
+    empty: string;
+    noMatch: string;
+  };
+  /** CSV の取り込み（ImportPage）。P-46。 */
+  dataImport: {
+    /** 段の並びの名前と、4 つの段の名前。 */
+    steps: string;
+    stepFile: string;
+    stepMap: string;
+    stepReview: string;
+    stepDone: string;
+    file: string;
+    fileHelp: string;
+    template: string;
+    /** 取り込める項目の一覧の見出し。 */
+    fields: string;
+    readFailed: string;
+    emptyFile: string;
+    tooManyRows: (max: number) => string;
+    /** 読み込んだファイルと行の数（2 段目の説明）。 */
+    loaded: (file: string, rows: number) => string;
+    hasHeader: string;
+    /** 見出しの無い列の名前（「列 3」）と、列の選択肢に添える値の例（「会社名（例: 山田商店）」）。 */
+    column: (index: number) => string;
+    sample: (name: string, sample: string) => string;
+    skip: string;
+    mapRequired: (field: string) => string;
+    /** 取り込める行の数（3 段目）。 */
+    summary: (valid: number, total: number) => string;
+    issues: (count: number) => string;
+    issuesNote: string;
+    /** 直す所の表の列の見出しと、行の書き方（「12 行目」）。 */
+    row: string;
+    field: string;
+    issue: string;
+    rowNumber: (row: number) => string;
+    more: (count: number) => string;
+    /** 必須の項目の値が空のとき。 */
+    requiredValue: string;
+    preview: (count: number) => string;
+    import: (count: number) => string;
+    nothing: string;
+    done: (count: number) => string;
+    failures: (count: number) => string;
+    again: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -2652,6 +2731,142 @@ export const dashboardLabels: TemplateLabelPair<'dashboard'> = {
   },
 };
 
+export const fileManagerLabels: TemplateLabelPair<'fileManager'> = {
+  ja: {
+    title: 'ファイル',
+    path: 'フォルダの場所',
+    root: 'すべてのファイル',
+    tools: '検索と表示',
+    search: 'ファイルを検索',
+    view: '表示',
+    viewName: (view) => (view === 'list' ? 'リスト' : 'グリッド'),
+    sort: '並べ替え',
+    sortName: (key) => ({ name: '名前順', modified: '新しい順', size: '大きい順' })[key],
+    upload: 'アップロード',
+    newFolder: '新しいフォルダ',
+    folderName: 'フォルダの名前',
+    create: '作成',
+    created: (name) => `フォルダ「${name}」を作成しました`,
+    rename: '名前を変更',
+    renameTitle: (name) => `「${name}」の名前を変更`,
+    newName: '新しい名前',
+    renamed: (name) => `名前を「${name}」に変更しました`,
+    save: '保存',
+    delete: '削除',
+    deleteTitle: (name) => `「${name}」を削除しますか`,
+    deleteManyTitle: (count) => `${count.toLocaleString('ja-JP')} 件を削除しますか`,
+    deleteDescription: 'フォルダを削除すると、中のファイルも削除されます。この操作は取り消せません。',
+    deleted: (count) => `${count.toLocaleString('ja-JP')} 件を削除しました`,
+    usage: '使用中の容量',
+    usageValue: (used, total) => `${total} のうち ${used} を使用中`,
+    empty: 'このフォルダは空です',
+    noMatch: '条件に合うファイルはありません',
+  },
+  en: {
+    title: 'Files',
+    path: 'Folder location',
+    root: 'All files',
+    tools: 'Search and view',
+    search: 'Search files',
+    view: 'View',
+    viewName: (view) => (view === 'list' ? 'List' : 'Grid'),
+    sort: 'Sort',
+    sortName: (key) => ({ name: 'By name', modified: 'Newest first', size: 'Largest first' })[key],
+    upload: 'Upload',
+    newFolder: 'New folder',
+    folderName: 'Folder name',
+    create: 'Create',
+    created: (name) => `Created the folder “${name}”`,
+    rename: 'Rename',
+    renameTitle: (name) => `Rename “${name}”`,
+    newName: 'New name',
+    renamed: (name) => `Renamed to “${name}”`,
+    save: 'Save',
+    delete: 'Delete',
+    deleteTitle: (name) => `Delete “${name}”?`,
+    deleteManyTitle: (count) => `Delete ${count.toLocaleString('en-US')} items?`,
+    deleteDescription: 'Deleting a folder also deletes the files inside it. This can’t be undone.',
+    deleted: (count) => (count === 1 ? 'Deleted 1 item' : `Deleted ${count.toLocaleString('en-US')} items`),
+    usage: 'Storage used',
+    usageValue: (used, total) => `${used} of ${total} used`,
+    empty: 'This folder is empty',
+    noMatch: 'No files match',
+  },
+};
+
+export const dataImportLabels: TemplateLabelPair<'dataImport'> = {
+  ja: {
+    steps: '取り込みの手順',
+    stepFile: 'ファイルを選ぶ',
+    stepMap: '列を対応づける',
+    stepReview: '内容を確かめる',
+    stepDone: '完了',
+    file: 'CSV ファイル',
+    fileHelp: 'CSV（カンマ区切り）か TSV（タブ区切り）のファイルを 1 つ選びます。',
+    template: '雛形をダウンロード',
+    fields: '取り込める項目',
+    readFailed: 'ファイルを読めませんでした。CSV か TSV のファイルを選んでください。',
+    emptyFile: 'ファイルに行がありません。',
+    tooManyRows: (max) => `一度に取り込めるのは ${max.toLocaleString('ja-JP')} 行までです。ファイルを分けてください。`,
+    loaded: (file, rows) => `「${file}」から ${rows.toLocaleString('ja-JP')} 行を読み込みました。項目ごとに、ファイルの列を選びます。`,
+    hasHeader: '1 行目は見出し',
+    column: (index) => `列 ${String(index)}`,
+    sample: (name, sample) => `${name}（例: ${sample}）`,
+    skip: '取り込まない',
+    mapRequired: (field) => `${field}に対応する列を選んでください`,
+    summary: (valid, total) => `${total.toLocaleString('ja-JP')} 行のうち ${valid.toLocaleString('ja-JP')} 行を取り込めます。`,
+    issues: (count) => `直す所のある行（${count.toLocaleString('ja-JP')} 行）`,
+    issuesNote: '直す所のある行は取り込みません。ファイルを直して、選び直すこともできます。',
+    row: '行',
+    field: '項目',
+    issue: '内容',
+    rowNumber: (row) => `${row.toLocaleString('ja-JP')} 行目`,
+    more: (count) => `ほか ${count.toLocaleString('ja-JP')} 件`,
+    requiredValue: '値がありません',
+    preview: (count) => `取り込む内容（はじめの ${String(count)} 行）`,
+    import: (count) => `${count.toLocaleString('ja-JP')} 行を取り込む`,
+    nothing: '取り込める行がありません。ファイルを直して、選び直してください。',
+    done: (count) => `${count.toLocaleString('ja-JP')} 行を取り込みました`,
+    failures: (count) => `${count.toLocaleString('ja-JP')} 行は取り込めませんでした`,
+    again: '別のファイルを取り込む',
+  },
+  en: {
+    steps: 'Import steps',
+    stepFile: 'Choose a file',
+    stepMap: 'Match columns',
+    stepReview: 'Review',
+    stepDone: 'Done',
+    file: 'CSV file',
+    fileHelp: 'Choose one CSV (comma-separated) or TSV (tab-separated) file.',
+    template: 'Download the template',
+    fields: 'Fields you can import',
+    readFailed: 'Couldn’t read the file. Choose a CSV or TSV file.',
+    emptyFile: 'The file has no rows.',
+    tooManyRows: (max) => `You can import up to ${max.toLocaleString('en-US')} rows at a time. Split the file and try again.`,
+    loaded: (file, rows) => `Read ${rows.toLocaleString('en-US')} ${rows === 1 ? 'row' : 'rows'} from “${file}”. Choose the file column for each field.`,
+    hasHeader: 'The first row is a header',
+    column: (index) => `Column ${String(index)}`,
+    sample: (name, sample) => `${name} (e.g. ${sample})`,
+    skip: 'Don’t import',
+    mapRequired: (field) => `Choose the column for ${field}`,
+    summary: (valid, total) => `${valid.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} rows can be imported.`,
+    issues: (count) => `Rows that need fixing (${count.toLocaleString('en-US')})`,
+    issuesNote: 'Rows that need fixing are not imported. You can also fix the file and choose it again.',
+    row: 'Row',
+    field: 'Field',
+    issue: 'Problem',
+    rowNumber: (row) => `Row ${row.toLocaleString('en-US')}`,
+    more: (count) => `${count.toLocaleString('en-US')} more`,
+    requiredValue: 'No value',
+    preview: (count) => `What will be imported (first ${String(count)} rows)`,
+    import: (count) => (count === 1 ? 'Import 1 row' : `Import ${count.toLocaleString('en-US')} rows`),
+    nothing: 'No rows can be imported. Fix the file and choose it again.',
+    done: (count) => (count === 1 ? 'Imported 1 row' : `Imported ${count.toLocaleString('en-US')} rows`),
+    failures: (count) => (count === 1 ? '1 row couldn’t be imported' : `${count.toLocaleString('en-US')} rows couldn’t be imported`),
+    again: 'Import another file',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -2704,6 +2919,8 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     resourceDetail: resourceDetailLabels[lang],
     resourceForm: resourceFormLabels[lang],
     dashboard: dashboardLabels[lang],
+    fileManager: fileManagerLabels[lang],
+    dataImport: dataImportLabels[lang],
   };
 }
 

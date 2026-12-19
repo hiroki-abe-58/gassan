@@ -295,6 +295,15 @@ const EXTRA_INTERFACES = new Set([
   'DashboardStat',
   'DashboardWidget',
   'DashboardLayout',
+  // ファイルと CSV の取り込み（U-44・U-45・P-45・P-46）。
+  'FileEntry',
+  'UploadItem',
+  'FileFolder',
+  'ImportField',
+  'ImportFailure',
+  'ParseCsvOptions',
+  'ToCsvOptions',
+  'ReadCsvOptions',
   // 日本の入力（I-25〜I-31）。
   'JapaneseAddress',
   'PostalAddress',

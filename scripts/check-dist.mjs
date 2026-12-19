@@ -130,12 +130,22 @@ import { gzipSync } from 'node:zlib';
  * 記録の一覧と共有にした（AuditLogPage だけの束は 27,816 → 27,919 B）。新しいテンプレートだけの束は ResourceListPage 27,841 B、
  * ResourceDetailPage 25,517 B、ResourceFormPage 25,191 B（設定の節を使うが、SettingsPage 29,357 B は載らない）、
  * DashboardPage 36,119 B（「表示を変える」の並べ替えと、期間の選択のカレンダーを含む）。
+ *
+ * 同日、JS を 234 → 246 KB、styles.css を 32 → 33 KB、templates.css を 9 → 10 KB に引き上げた。ファイルの一覧とアップロードの
+ * 一覧（U-44・U-45）、ファイルの管理と CSV の取り込み（P-45・P-46）、CSV の読み書き（parseCsv・toCsv・decodeCsv・
+ * readCsvFile）と、その日本語・英語の文言を足したため（JS 約 11.8 KB・styles.css 約 0.8 KB・templates.css 約 0.2 KB）。
+ * 大きさの書き方は FileDrop と、選んだ行の帯は DataTable と共有にした（internal/bytes・bulk-bar）。名前つき import でだけ
+ * 使うので、ほかの束に載るのは一覧とアップロードの文言 11 個だけ（minify した束で Modal だけ 44,527 → 44,751 B、Button だけ
+ * 11,365 → 11,573 B、AuditLogPage だけ 27,919 → 28,159 B）。新しい部品だけの束は FileBrowser 21,864 B（表の DataTable と
+ * 項目の Menu を含む）、UploadList 13,808 B、FileManagerPage 38,111 B（名前を聞く窓と確かめる窓を含む）、ImportPage 27,574 B。
+ * CSV の読み書きだけの束は parseCsv 7,426 B・toCsv 7,277 B・readCsvFile 7,683 B で、どの束にも載る土台（約 7.1 KB）を除くと
+ * 0.2〜0.6 KB。styles.css の残りは約 730 B なので、次に部品を足すときは引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 234 * 1024,
-  'dist/index.cjs': 234 * 1024,
-  'dist/styles.css': 32 * 1024,
-  'dist/templates.css': 9 * 1024,
+  'dist/index.js': 246 * 1024,
+  'dist/index.cjs': 246 * 1024,
+  'dist/styles.css': 33 * 1024,
+  'dist/templates.css': 10 * 1024,
 };
 
 const REQUIRED_EXPORTS = [
@@ -448,6 +458,14 @@ const REQUIRED_EXPORTS = [
   'ResourceDetailPage',
   'ResourceFormPage',
   'DashboardPage',
+  'FileBrowser',
+  'UploadList',
+  'parseCsv',
+  'toCsv',
+  'decodeCsv',
+  'readCsvFile',
+  'FileManagerPage',
+  'ImportPage',
 ];
 
 let failed = false;

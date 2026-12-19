@@ -682,13 +682,13 @@
   /* --- T11〜T13 アプリの中のページ（P-13〜P-15） -------------------------------------
    * 設定・メンバー・請求は AppShell の main に置く中身。自分を器にして、置いた所の幅で形を決める。
    * 見出しの帯の下は、知らせの帯・数・表・節を同じ間隔で積む。 */
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard) {
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import) {
     container-type: inline-size;
     display: grid;
     gap: 16px;
     min-inline-size: 0;
   }
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard) > .g-page-header { margin-block-end: 8px; }
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import) > .g-page-header { margin-block-end: 8px; }
   .g-app-subtitle { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
 
   /* T11 settings（P-13）。節ごとに見出しと説明を左、中身を右に置く（器が狭いときは縦に積む）。節の間は 1px の線、
@@ -1244,6 +1244,32 @@
     .g-resource-layout[data-aside] { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); }
     .g-dashboard-cell[data-size="third"] { grid-column: span 2; }
   }
+
+  /* --- T25 ファイルの管理（P-45）・CSV の取り込み（P-46） ----------------------------------
+   * 道筋はパンくず（U-22）の形のまま、フォルダをボタンにする。探す欄と表示の切り替えは、一覧の絞り込みの行
+   * （.g-list-filters）に並べ、表示の切り替えは行の端へ寄せる。取り込みは、段ごとの面を 1 つ積む。 */
+  .g-file-manager-crumb { padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
+  .g-file-manager .g-breadcrumbs-text:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; border-radius: 4px; }
+  .g-file-manager-view { margin-inline-start: auto; }
+  .g-import-step {
+    display: grid;
+    gap: 16px;
+    min-inline-size: 0;
+    padding: 20px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    background: var(--g-surface);
+  }
+  .g-import-heading { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+  .g-import-heading:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 4px; border-radius: 4px; }
+  .g-import-subheading { margin: 0 0 8px; font-size: 0.875rem; font-weight: 650; }
+  :is(.g-import-note, .g-import-more) { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-import-field-list { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+  .g-import-field-list > li { display: inline-flex; align-items: center; gap: 6px; }
+  .g-import-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: start; gap: 12px 16px; }
+  .g-import-issues { display: grid; gap: 6px; min-inline-size: 0; }
+  .g-import-preview { min-inline-size: 0; }
+  .g-import-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
 }
 
 @layer gassan.theme {

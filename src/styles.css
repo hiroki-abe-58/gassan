@@ -901,7 +901,14 @@
     .g-bottomnav-label,
     .g-sched-holiday,
     .g-sched-event-time,
-    .g-sched-event-title
+    .g-sched-event-title,
+    .g-files-open,
+    .g-files-label,
+    .g-files-tile-name,
+    .g-files-meta,
+    .g-uploads-name,
+    .g-uploads-size,
+    .g-uploads-state
   ) wbr { display: none; }
 
   /* --- 3.9 focus ---------------------------------------------------------
@@ -4530,6 +4537,113 @@
     .g-sched-now,
     .g-sched-now::before { background: Highlight; }
     .g-sched-preview { border-color: Highlight; }
+  }
+
+  /* --- 9.38 file browser（U-44） ------------------------------------------------------------------
+   * 表の表示は DataTable（9.23）のまま。名前は印とボタンを 1 行に並べ、長い名前は「…」で切る（ファイルの名前は
+   * 文節で折らない）。格子は、器の幅に入るだけの升を並べる。升は、選ぶ印（左上に重ねる）・顔（サムネイルと名前。
+   * 押すと開く）・足元（大きさとメニュー）。落とす受け皿は、ファイルを引いている間だけ一覧に重ねる。 */
+  .g-files { position: relative; display: grid; gap: 8px; min-inline-size: 0; }
+  .g-files-name { display: inline-flex; align-items: center; gap: 8px; max-inline-size: min(28rem, 62vw); vertical-align: middle; }
+  .g-files-icon { display: inline-flex; flex: none; color: var(--g-fg-muted); }
+  .g-files-icon > svg { inline-size: 20px; block-size: 20px; }
+  .g-files-name[data-kind="folder"] > .g-files-icon,
+  .g-files-thumb[data-kind="folder"] { color: var(--g-accent); }
+  .g-files-open,
+  .g-files-label,
+  .g-files-tile-name { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :is(.g-files-open, .g-files-face) { padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; }
+  button:is(.g-files-open, .g-files-face) { cursor: pointer; }
+  .g-files-open { border-radius: 4px; font-weight: 600; }
+  button.g-files-open:hover,
+  button.g-files-face:hover > .g-files-tile-name { text-decoration: underline; text-underline-offset: 3px; }
+  :is(.g-files-open, .g-files-face):focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-files-all { justify-self: start; }
+  .g-files-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .g-files-tile {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: 8px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+  }
+  .g-files-tile[data-selected] { border-color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 6%, var(--g-surface)); }
+  .g-files-face { display: grid; gap: 6px; min-inline-size: 0; border-radius: 6px; }
+  .g-files-thumb {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--g-hover);
+    color: var(--g-fg-muted);
+  }
+  .g-files-thumb > svg { inline-size: 36px; block-size: 36px; }
+  .g-files-thumb > img { inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-files-tile-name { font-size: 0.875rem; font-weight: 600; }
+  /* 選ぶ印は位置を持つ要素なので、位置を持たない顔より上に描かれる（重なりの順を番号で決めない） */
+  .g-files-check { position: absolute; inset-block-start: 12px; inset-inline-start: 12px; display: inline-flex; border-radius: 6px; background: var(--g-surface); }
+  .g-files-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-block-size: 36px; }
+  .g-files-meta { min-inline-size: 0; overflow: hidden; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+  .g-files-empty { padding: 32px 16px; border: 1px solid var(--g-border); border-radius: var(--g-radius-control); color: var(--g-fg-muted); text-align: center; }
+  /* 受け皿は一覧の最後の子なので、選ぶ印や表の見出しより上に描かれる（重なりの順を番号で決めない） */
+  .g-files-drop {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    border: 2px dashed var(--g-accent);
+    border-radius: var(--g-radius-control);
+    background: color-mix(in srgb, var(--g-accent) 10%, var(--g-surface));
+    color: var(--g-fg);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .g-files[data-dragging] > .g-files-drop { display: grid; }
+  .g-files-drop > svg { inline-size: 28px; block-size: 28px; color: var(--g-accent); }
+
+  /* --- 9.39 upload list（U-45） --------------------------------------------------------------------
+   * 1 行は、印・名前と段階（下に進捗の線か、失敗の理由）・操作。名前は「…」で切り、大きさと段階は切らない。 */
+  .g-uploads { display: grid; gap: 8px; min-inline-size: 0; }
+  .g-uploads:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-uploads-summary { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-uploads-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .g-uploads-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-block-size: var(--g-tap);
+    padding-block: 6px;
+    padding-inline: 10px 4px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+  }
+  .g-uploads-icon { flex: none; inline-size: 18px; block-size: 18px; color: var(--g-fg-muted); }
+  .g-uploads-main { display: grid; flex: 1; gap: 4px; min-inline-size: 0; }
+  .g-uploads-line { display: flex; align-items: baseline; gap: 8px; min-inline-size: 0; font-size: 0.875rem; }
+  .g-uploads-name { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .g-uploads-size,
+  .g-uploads-state { flex: none; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .g-uploads-state { margin-inline-start: auto; }
+  .g-uploads-item[data-status="error"] .g-uploads-state { color: var(--g-danger); font-weight: 600; }
+  .g-uploads-item[data-status="done"] .g-uploads-state { color: var(--g-success); }
+  .g-uploads-error { margin: 0; color: var(--g-danger); font-size: 0.8125rem; }
+  .g-uploads-actions { display: flex; flex: none; }
+  @media (forced-colors: active) {
+    .g-files-tile[data-selected] { border-color: Highlight; outline: 1px solid Highlight; }
+    .g-files-drop { border-color: Highlight; }
   }
 }
 

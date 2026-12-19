@@ -18,17 +18,17 @@
 
 **문서 사이트: <https://hiroki-abe-58.github.io/gassan/#/ko>**
 — 설계 원칙(모달이 존재하는 이유, 4층 모델, 5가지 유형, 접근성), 스타일(스크림, 색과 대비, 테마, 크기, 줄바꿈, 모션),
-모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 311개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
+모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 315개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
 사이트는 한국어, [English](https://hiroki-abe-58.github.io/gassan/#/en), [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [ไทย](https://hiroki-abe-58.github.io/gassan/#/th)로 읽을 수 있다(상단 바의 지구본 버튼으로 전환한다).
 라이트 / 다크 테마와 기본 색상(primary color)을 고를 수 있고, 어떤 색을 고르든 글자와 채움 색이 WCAG 대비율을 충족하도록 도출된다.
 사이트의 모든 표, 개수, API 설명은 빌드 시 사양서와 타입 정의에서 생성되며, 손으로 쓴 숫자는 하나도 없다.
 
-전체 설계는 [`modal.skill.md`](./modal.skill.md)(311개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
+전체 설계는 [`modal.skill.md`](./modal.skill.md)(315개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
 AI 어시스턴트와 함께 코딩할 때는 이 파일을 컨텍스트에 넣는다.
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 311개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 315개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 원래 요구 사항을 분해해 한 줄씩 정리한 표: 구현됨 / 조합으로 달성 / 로드맵에 있음 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan의 폼 요소를 모달 안에 넣는 최소 예제와, gassan에 없는 컴포넌트를 다른 라이브러리에서 가져와 감쌀 때의 주의점 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 네이티브 `<dialog>` vs Base UI vs React Aria vs Radix(2026-09-29 기준, 1차 자료만 사용) |
@@ -123,7 +123,7 @@ export function SignIn() {
 }
 ```
 
-로그인한 뒤에는 `AppShell`이 왼쪽 내비게이션 바, 상단 바, 좁은 화면의 내비게이션 패널을 맡고, 그 안을 `SettingsPage`, `MembersPage`, `BillingPage`, `OnboardingPage`, `InviteAcceptPage`, `ChatPage`, `AssistantPage`, `MailboxPage`, `ApiKeysPage`, `AuditLogPage`, `NotificationSettingsPage`, `ResourceListPage`, `ResourceDetailPage`, `ResourceFormPage`, `DashboardPage`로 채운다.
+로그인한 뒤에는 `AppShell`이 왼쪽 내비게이션 바, 상단 바, 좁은 화면의 내비게이션 패널을 맡고, 그 안을 `SettingsPage`, `MembersPage`, `BillingPage`, `OnboardingPage`, `InviteAcceptPage`, `ChatPage`, `AssistantPage`, `MailboxPage`, `ApiKeysPage`, `AuditLogPage`, `NotificationSettingsPage`, `ResourceListPage`, `ResourceDetailPage`, `ResourceFormPage`, `DashboardPage`, `FileManagerPage`, `ImportPage`로 채운다.
 넘기는 것은 데이터와 처리 함수뿐이다. 처리 함수가 `{ error }`를 돌려주면 그 문장을 읽어 주고, 중복 제출은 일어나지 않는다.
 날짜와 시간은 `SiteProvider`의 `timeZone`으로 그린다. 지정하지 않으면 보는 사람의 시간대로 그리고, hydration이 끝날 때까지는 UTC로 그리므로, 서버와 브라우저의 글자가 어긋나지 않는다.
 
@@ -277,13 +277,15 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | 앱 화면의 토대. 화살표 키로 이동하는 툴바, 구분선을 끌거나 키로 움직이고 접을 수 있는 패널 분할, 스마트폰용 하단 내비게이션, 수천 건이어도 보이는 행만 그리는 목록 |
 | `SortableList` `KanbanBoard` | 사용자가 순서를 정하는 화면. 손잡이를 끌거나, 손잡이의 메뉴에서 고르거나, Alt + 화살표 키로 옮길 수 있는 순서 바꾸기 목록과, 카드를 열 사이에서 옮기는 칸반. 옮긴 뒤의 위치를 읽어 준다 |
 | `Scheduler` | 일정을 날짜와 시간 위에 늘어놓는 화면. 월·주·일·목록의 네 가지 보기를 전환하고, 일정을 끌거나, 아래쪽 끝을 끌어 길이를 바꾸거나, Alt + 화살표 키로 옮길 수 있다. 비어 있는 시간대를 고를 수 있고, 옮긴 뒤의 일시를 읽어 준다 |
+| `FileBrowser` `UploadList` | 파일을 다루는 화면. 같은 파일과 폴더를 표나 격자로 보여 주는 파일 목록(폴더가 먼저 오고, 이름을 눌러 열고, 항목을 선택하고, 항목마다 작업 메뉴를 열 수 있다. 파일을 끄는 동안에만 드롭 영역을 겹쳐 보여 준다)과, 업로드 중인 파일의 목록(전체 진행 상황의 요약을 읽어 주고, 파일마다 진행 표시줄을 보여 주며, 취소·다시 시도·제거 버튼의 이름에 파일 이름이 들어간다) |
+| `parseCsv` `toCsv` `decodeCsv` `readCsvFile` | CSV 읽기와 쓰기. 읽을 때는 따옴표 안의 구분자와 줄바꿈을 처리하고, 구분자(쉼표, 탭, 세미콜론)와 문자 인코딩(UTF-8, Shift_JIS, UTF-16)을 알아낸다. 쓸 때는 BOM과 CRLF를 붙이고, 수식처럼 보이는 셀이 스프레드시트에서 수식으로 실행되지 않게 한다 |
 | `ChatWidget` | 사이트 오른쪽 아래의 챗봇. 둥근 플로팅 버튼에서 모달이 아닌 작은 창을 열고, 오른쪽 패널로 넓힐 수 있다. 스마트폰 폭에서는 화면을 가득 채우는 시트가 된다 |
 | `SiteProvider` `SignInPage` `SignUpPage` `TwoFactorPage` `ForgotPasswordPage` `ResetPasswordPage` `VerifyEmailPage` `SignOutPage` | 로그인과 계정 페이지(`templates.css`) |
 | `AuthDialog` `EmailFirstPage` `MagicLinkPage` `PhoneSignInPage` `QuickSignUpPage` `RegistrationWizardPage` `PasskeyPromptPage` `AccountChooserPage` `ReauthDialog` `GuestAccountCard` | 로그인과 가입 입구의 여러 형태. 헤더에서 여는 대화상자, 이메일을 먼저 묻는 로그인, 비밀번호 없는 이메일 링크와 SMS 코드, 이메일만으로 하는 임시 가입과 저장하며 진행하는 단계별 본가입, 패스키, 계정 선택, 재인증과 로그인 만료, 비회원 구매 후 계정 만들기 |
 | `RegistrationPresetPage` `REGISTRATION_PRESETS` `OccupationField` `PurposeField` `PepsField` `TaxResidencyField` `UsPersonField` `DeclarationField` `MyNumberField` `CompanyFields` `IdentityMethodField` `GuardianFields` `MarketingConsentField` | 업종별 본가입. 이메일만으로 하는 임시 가입 뒤에, 일본 법령이 거래 전까지 요구하는 단계와 항목을 15개 업종(은행·증권·암호자산·송금·카드·온라인 쇼핑·주류·법인용·매입·온라인 진료·매칭·구인·임대·티켓·휴대전화)별로 구성하고, 왜 묻는지를 근거 법령으로 보여 준다. 미성년자의 보호자 동의, 연령 하한, 본인 확인 방법(시행일에 따라 바뀜)도 업종에 맞춘다. 2026년 10월 기준의 참고이며 법률 자문이 아니다 |
 | `OrderReviewPage` `CookieConsent` `ExternalTransmissionList` `CancelSubscriptionPage` | 구매와 동의. 일본 특정상거래법 제12조의6이 요구하는 주문 최종 확인 화면(표시 사항마다 제목이 있는 절로 나눈다), '모두 허용'과 '필수 항목만 허용'을 같은 무게로 두는 쿠키·외부 전송 동의 배너(종류별로 고르는 창 포함), 전기통신사업법 제27조의12가 공표를 요구하는 전송처 목록, 이유·제안(한 번만)·확인 순서로 진행하며 출구를 숨기지 않는 해지 절차. 2026년 10월 기준의 참고이며 법률 자문이 아니다 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 오류, 점검, 공개 페이지 |
-| `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` | 앱 셸과 그 안의 페이지 |
+| `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 앱 셸과 그 안의 페이지 |
 | `GassanProvider` | UI 문자열 교체(기본은 일본어, `englishLabels` 동봉)와 줄바꿈 전환(`lineBreak`) |
 | `Phrase` `splitPhrases` | 직접 만든 UI의 일본어·중국어·한국어 텍스트에도 같은 줄바꿈을 적용(gassan 컴포넌트 안에서는 기본으로 켜져 있다) |
 

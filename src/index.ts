@@ -152,6 +152,11 @@ export { VirtualList } from './virtual-list';
 export { SortableList } from './sortable';
 export { KanbanBoard } from './kanban';
 export { Scheduler } from './scheduler';
+// ファイル（U-44・U-45）。ファイルとフォルダの一覧と、アップロードの進み具合。
+export { FileBrowser } from './file-browser';
+export { UploadList } from './upload-list';
+// CSV の読み書き（P-46 の取り込みが使う。表の書き出しにも使える）。
+export { parseCsv, toCsv, decodeCsv, readCsvFile } from './csv';
 
 /* ------------------------------------------------------------------ templates */
 
@@ -199,6 +204,9 @@ export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';
 export { ResourceFormPage } from './templates/resource-form';
 export { DashboardPage } from './templates/dashboard';
+// ファイルの管理（P-45）と、CSV の取り込み（P-46）。
+export { FileManagerPage } from './templates/file-manager';
+export { ImportPage } from './templates/import';
 export { ErrorPage, MaintenancePage } from './templates/status';
 export { SiteLayout } from './templates/site-layout';
 export { DocumentPage, FaqPage, PricingPage, ContactPage, ChangelogPage } from './templates/public';
@@ -406,6 +414,9 @@ export type { VirtualListProps, VirtualListHandle } from './virtual-list';
 export type { SortableListProps, SortableMove } from './sortable';
 export type { KanbanBoardProps, KanbanColumn, KanbanMove } from './kanban';
 export type { SchedulerProps, SchedulerEvent, SchedulerView, SchedulerSlot, SchedulerChange } from './scheduler';
+export type { FileBrowserProps, FileBrowserView, FileEntry } from './file-browser';
+export type { UploadListProps, UploadItem, UploadStatus } from './upload-list';
+export type { ParseCsvOptions, ToCsvOptions, ReadCsvOptions, CsvValue } from './csv';
 export type { AccordionItem, AccordionProps } from './disclosure';
 export type { TooltipProps, PopoverProps, MenuItem, MenuSeparator, MenuGroup, MenuEntry, MenuProps, ContextMenuProps } from './overlay';
 export type { BreadcrumbItem, BreadcrumbsProps, PaginationProps, StepItem, StepsProps } from './navigation';
@@ -531,6 +542,8 @@ export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter
 export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
 export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';
 export type { DashboardPageProps, DashboardStat, DashboardWidget, DashboardLayout } from './templates/dashboard';
+export type { FileManagerPageProps, FileFolder } from './templates/file-manager';
+export type { ImportPageProps, ImportField, ImportRow, ImportFailure, ImportResult } from './templates/import';
 export type { ErrorPageProps, MaintenancePageProps, MaintenanceUpdate } from './templates/status';
 export type { ErrorStatus, TemplateLabels } from './templates/labels';
 export type { SubmitResult } from './templates/form';

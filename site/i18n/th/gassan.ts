@@ -262,6 +262,18 @@ const labels: GassanLabels = {
   schedulerRange: (start, end) => `${start} – ${end}`,
   schedulerChanged: (title, when) => `เปลี่ยน "${title}" เป็น ${when} แล้ว`,
   schedulerMoveHint: 'ใช้ Alt กับปุ่มลูกศรเพื่อย้าย กด Shift ร่วมด้วยเพื่อเปลี่ยนความยาว',
+  fileName: 'ชื่อ',
+  fileType: 'ชนิด',
+  fileModified: 'แก้ไขล่าสุด',
+  fileSize: 'ขนาด',
+  folder: 'โฟลเดอร์',
+  fileActions: (name) => `การดำเนินการกับ ${name}`,
+  uploads: 'การอัปโหลด',
+  uploadSummary: (done, total, failed) =>
+    `อัปโหลดแล้ว ${String(done)} จาก ${String(total)} รายการ${failed > 0 ? ` ไม่สำเร็จ ${String(failed)} รายการ` : ''}`,
+  uploadStatus: (status) => ({ queued: 'รอคิว', uploading: 'กำลังอัปโหลด', done: 'เสร็จแล้ว', error: 'ไม่สำเร็จ' })[status],
+  uploadCancel: (name) => `ยกเลิกการอัปโหลด ${name}`,
+  uploadRetry: (name) => `อัปโหลด ${name} อีกครั้ง`,
 };
 
 export default labels;

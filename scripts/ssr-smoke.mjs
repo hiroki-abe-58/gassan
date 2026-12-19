@@ -108,6 +108,12 @@ import {
   SortableList,
   KanbanBoard,
   Scheduler,
+  FileBrowser,
+  UploadList,
+  FileManagerPage,
+  ImportPage,
+  parseCsv,
+  toCsv,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1155,6 +1161,93 @@ for (const [label, passed] of [
       textOf(businessHtml).includes('新しい注文') &&
       /data-size="third"/.test(dashboardGrid) &&
       textOf(dashboardGrid).includes('このカードを読み込めませんでした'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// ファイルと取り込み（U-44・U-45・P-45・P-46）。受け皿と名前を聞く窓・確かめる窓は閉じたまま描き、読み上げの領域は空で置いておく。
+// 更新日時は、timeZone が無ければ UTC で描く。CSV の読み書きは DOM を使わないので、サーバーでもそのまま動く。
+const fileItems = [
+  { id: 'f1', name: '見積書.pdf', size: 1_200_000, modified: '2026-10-20T00:12:00Z', type: 'PDF' },
+  { id: 'd1', name: '資料', kind: 'folder' },
+];
+const fileBrowserHtml = render(h(FileBrowser, { label: '資料のファイル', view: 'grid', selectable: true, items: fileItems, onOpen: noop, onDropFiles: noop }));
+const uploadListHtml = render(
+  h(UploadList, {
+    items: [
+      { id: 'u1', name: '動画.mp4', status: 'uploading', progress: 0.45 },
+      { id: 'u2', name: '見積書.pdf', status: 'done', size: 1_200_000 },
+    ],
+  }),
+);
+const fileManagerHtml = render(
+  h(FileManagerPage, {
+    path: [{ id: 'd1', name: '資料' }],
+    onNavigate: noop,
+    items: fileItems,
+    onUpload: noop,
+    onCreateFolder: noop,
+    onDelete: noop,
+    usage: { used: 4_200_000_000, total: 10_000_000_000 },
+  }),
+);
+const importHtml = render(
+  h(ImportPage, {
+    title: '顧客を取り込む',
+    fields: [
+      { key: 'company', label: '会社名', required: true },
+      { key: 'email', label: 'メール' },
+    ],
+    onImport: noop,
+  }),
+);
+const csvText = toCsv([
+  ['会社名', 'メモ'],
+  ['高橋, 工業', '=1+1'],
+]);
+for (const [label, passed] of [
+  [
+    'FileBrowser renders the grid as a named list with folders first, a hidden drop target and an empty status on the server',
+    /<ul class="g-files-grid" aria-label="資料のファイル"/.test(fileBrowserHtml) &&
+      fileBrowserHtml.indexOf('data-kind="folder"') >= 0 &&
+      fileBrowserHtml.indexOf('data-kind="folder"') < fileBrowserHtml.indexOf('data-kind="file"') &&
+      /class="g-files-drop" aria-hidden="true"/.test(fileBrowserHtml) &&
+      !/data-dragging/.test(fileBrowserHtml) &&
+      /<p class="g-sr-only" role="status"><\/p>/.test(fileBrowserHtml) &&
+      textOf(fileBrowserHtml).includes('1.2 MB'),
+  ],
+  [
+    'UploadList renders the summary in a status region and a named progress bar only for the uploading row on the server',
+    /class="g-uploads" role="group" aria-label="アップロード"/.test(uploadListHtml) &&
+      /class="g-uploads-summary" role="status"/.test(uploadListHtml) &&
+      textOf(uploadListHtml).includes('2 件中 1 件が完了') &&
+      (uploadListHtml.match(/role="progressbar"/g) ?? []).length === 1 &&
+      /aria-valuenow="45"/.test(uploadListHtml),
+  ],
+  [
+    'FileManagerPage renders the path, the tools landmark, the list with the modified time in UTC, the usage and no open dialog on the server',
+    /<nav class="g-breadcrumbs" aria-label="フォルダの場所"/.test(fileManagerHtml) &&
+      /aria-current="page" tabindex="-1">資料</.test(fileManagerHtml) &&
+      /role="search" aria-label="検索と表示"/.test(fileManagerHtml) &&
+      /<time dateTime="2026-10-20T00:12:00.000Z">2026\/10\/20 0:12<\/time>/.test(fileManagerHtml) &&
+      /aria-valuetext="10 GB のうち 4.2 GB を使用中"/.test(fileManagerHtml) &&
+      /<input type="file" class="g-sr-only" tabindex="-1" aria-hidden="true" multiple=""/.test(fileManagerHtml) &&
+      !/<dialog[^>]*\sopen/.test(fileManagerHtml),
+  ],
+  [
+    'ImportPage renders the four steps with the first one current, the file field and the importable fields on the server',
+    /<ol aria-label="取り込みの手順"/.test(importHtml) &&
+      (importHtml.match(/class="g-step"/g) ?? []).length === 4 &&
+      (importHtml.match(/aria-current="step"/g) ?? []).length === 1 &&
+      /class="g-import-step" data-step="0"/.test(importHtml) &&
+      /accept="\.csv,\.tsv,\.txt,text\/csv,text\/tab-separated-values,text\/plain"/.test(importHtml) &&
+      textOf(importHtml).includes('取り込める項目会社名必須メール'),
+  ],
+  [
+    'toCsv and parseCsv round-trip quoted fields and neutralise formulas without the DOM',
+    csvText === '\ufeff会社名,メモ\r\n"高橋, 工業",\'=1+1' && JSON.stringify(parseCsv(csvText)) === JSON.stringify([['会社名', 'メモ'], ['高橋, 工業', "'=1+1"]]),
   ],
 ]) {
   if (passed) ok(label);

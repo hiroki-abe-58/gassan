@@ -350,7 +350,26 @@ export interface GassanLabels {
   schedulerChanged: (title: string, when: string) => string;
   /** 動かせる予定に添える、キーの使い方（説明として読まれる）。 */
   schedulerMoveHint: string;
+  /** ファイルの一覧の列の見出し。U-44。 */
+  fileName: string;
+  fileType: string;
+  fileModified: string;
+  fileSize: string;
+  /** フォルダの名前の前に、読み上げだけで添える語。 */
+  folder: string;
+  /** 項目ごとのメニューの起点（「…」）の名前。 */
+  fileActions: (name: string) => string;
+  /** アップロードの一覧の名前と、進み具合のまとめ（「3 件中 2 件が完了、1 件が失敗」）。U-45。 */
+  uploads: string;
+  uploadSummary: (done: number, total: number, failed: number) => string;
+  uploadStatus: (status: UploadStatus) => string;
+  /** やめる・やり直すボタンの名前。 */
+  uploadCancel: (name: string) => string;
+  uploadRetry: (name: string) => string;
 }
+
+/** アップロードの段階。待機中・送っている途中・完了・失敗。 */
+export type UploadStatus = 'queued' | 'uploading' | 'done' | 'error';
 
 export const japaneseLabels: GassanLabels = {
   close: '閉じる',
@@ -580,6 +599,17 @@ export const japaneseLabels: GassanLabels = {
   schedulerRange: (start, end) => `${start}〜${end}`,
   schedulerChanged: (title, when) => `「${title}」を ${when} に変えました`,
   schedulerMoveHint: 'Alt と矢印キーで動かせます。Shift を足すと長さが変わります',
+  fileName: '名前',
+  fileType: '種類',
+  fileModified: '更新日時',
+  fileSize: 'サイズ',
+  folder: 'フォルダ',
+  fileActions: (name) => `${name} の操作`,
+  uploads: 'アップロード',
+  uploadSummary: (done, total, failed) => `${String(total)} 件中 ${String(done)} 件が完了${failed > 0 ? `、${String(failed)} 件が失敗` : ''}`,
+  uploadStatus: (status) => ({ queued: '待機中', uploading: 'アップロード中', done: '完了', error: '失敗' })[status],
+  uploadCancel: (name) => `${name} のアップロードをやめる`,
+  uploadRetry: (name) => `${name} をもう一度アップロード`,
 };
 
 export const englishLabels: GassanLabels = {
@@ -817,6 +847,17 @@ export const englishLabels: GassanLabels = {
   schedulerRange: (start, end) => `${start} – ${end}`,
   schedulerChanged: (title, when) => `Changed ${title} to ${when}`,
   schedulerMoveHint: 'Use Alt and the arrow keys to move. Add Shift to change the length.',
+  fileName: 'Name',
+  fileType: 'Type',
+  fileModified: 'Modified',
+  fileSize: 'Size',
+  folder: 'Folder',
+  fileActions: (name) => `Actions for ${name}`,
+  uploads: 'Uploads',
+  uploadSummary: (done, total, failed) => `${String(done)} of ${String(total)} uploaded${failed > 0 ? `, ${String(failed)} failed` : ''}`,
+  uploadStatus: (status) => ({ queued: 'Waiting', uploading: 'Uploading', done: 'Done', error: 'Failed' })[status],
+  uploadCancel: (name) => `Cancel upload of ${name}`,
+  uploadRetry: (name) => `Retry upload of ${name}`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

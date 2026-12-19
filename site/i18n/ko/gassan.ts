@@ -257,6 +257,17 @@ const labels: GassanLabels = {
   schedulerRange: (start, end) => `${start} ~ ${end}`,
   schedulerChanged: (title, when) => `"${title}"을(를) ${when}(으)로 변경했습니다`,
   schedulerMoveHint: 'Alt와 화살표 키로 옮길 수 있습니다. Shift를 함께 누르면 길이가 바뀝니다',
+  fileName: '이름',
+  fileType: '종류',
+  fileModified: '수정한 날짜',
+  fileSize: '크기',
+  folder: '폴더',
+  fileActions: (name) => `${name} 작업`,
+  uploads: '업로드',
+  uploadSummary: (done, total, failed) => `${String(total)}개 중 ${String(done)}개 완료${failed > 0 ? `, ${String(failed)}개 실패` : ''}`,
+  uploadStatus: (status) => ({ queued: '대기 중', uploading: '업로드 중', done: '완료', error: '실패' })[status],
+  uploadCancel: (name) => `${name} 업로드 취소`,
+  uploadRetry: (name) => `${name} 다시 업로드`,
 };
 
 export default labels;

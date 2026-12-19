@@ -38,6 +38,7 @@ import { UiChatPage } from './pages/ui/ChatPage';
 import { UiPanesPage } from './pages/ui/PanesPage';
 import { UiSortablePage } from './pages/ui/SortablePage';
 import { UiSchedulerPage } from './pages/ui/SchedulerPage';
+import { UiFilesPage } from './pages/ui/FilesPage';
 import { UiScrollPage } from './pages/ui/ScrollPage';
 import { UiDataPage } from './pages/ui/DataPage';
 import { UiFeedbackPage } from './pages/ui/FeedbackPage';
@@ -63,6 +64,7 @@ import { AuthPatternsTemplatesPage } from './pages/templates/AuthPatternsTemplat
 import { RegistrationPresetsTemplatesPage } from './pages/templates/RegistrationPresetsTemplatesPage';
 import { CommerceTemplatesPage } from './pages/templates/CommerceTemplatesPage';
 import { BusinessTemplatesPage } from './pages/templates/BusinessTemplatesPage';
+import { FilesTemplatesPage } from './pages/templates/FilesTemplatesPage';
 import { WorkspaceTemplatesPage } from './pages/templates/WorkspaceTemplatesPage';
 import { PublicTemplatesPage } from './pages/templates/PublicTemplatesPage';
 import { StatusTemplatesPage } from './pages/templates/StatusTemplatesPage';
@@ -133,6 +135,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/ui/panes', key: 'uiPanes', section: 'ui', Component: UiPanesPage },
   { path: '/ui/sortable', key: 'uiSortable', section: 'ui', Component: UiSortablePage },
   { path: '/ui/scheduler', key: 'uiScheduler', section: 'ui', Component: UiSchedulerPage },
+  { path: '/ui/files', key: 'uiFiles', section: 'ui', Component: UiFilesPage },
   { path: '/components/provider', key: 'provider', section: 'components', Component: ProviderPage },
 
   // 公開済みのリンクを壊さないよう、パスは /components の下のまま。ナビの節だけを分ける。
@@ -155,6 +158,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/templates/app-pages', key: 'templatesAppPages', section: 'templates', Component: AppPagesTemplatesPage },
   { path: '/templates/workspace', key: 'templatesWorkspace', section: 'templates', Component: WorkspaceTemplatesPage },
   { path: '/templates/business', key: 'templatesBusiness', section: 'templates', Component: BusinessTemplatesPage },
+  { path: '/templates/files', key: 'templatesFiles', section: 'templates', Component: FilesTemplatesPage },
   { path: '/templates/conversations', key: 'templatesConversations', section: 'templates', Component: ConversationTemplatesPage },
   { path: '/templates/mail', key: 'templatesMail', section: 'templates', Component: MailTemplatesPage },
 

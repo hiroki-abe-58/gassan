@@ -36,6 +36,7 @@ import DashboardSample from '../demos/DashboardSample';
 import { fmt, useDemoText, useT } from '../i18n';
 import { USER_EMAIL, go, minutesAgo, preview, wait } from './shared';
 import { AnalyticsContent, CustomerContent, CustomerEditContent, CustomerNewContent, CustomersContent, CustomersEmptyContent } from './BusinessPreviews';
+import { FilesContent, ImportContent } from './FilesPreviews';
 import { ApiKeysContent, AuditLogContent, NotificationsContent } from './WorkspacePreviews';
 
 /** アプリの枠の見本の案内の印（飾り）。 */
@@ -52,6 +53,7 @@ const ICON_PATHS = {
   assistant: 'M10 3.5l1.6 4.9 4.9 1.6-4.9 1.6L10 16.5l-1.6-4.9L3.5 10l4.9-1.6L10 3.5Z',
   customers: 'M4.5 16.5v-11a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v11M11.5 8.5h3a1 1 0 0 1 1 1v7M3 16.5h14M7 7.5h2M7 10.5h2M7 13.5h2',
   analytics: 'M3.5 16.5h13M6 16.5v-5M10 16.5v-9M14 16.5v-12',
+  files: 'M3.5 6a1 1 0 0 1 1-1h3.4l1.6 1.75h6a1 1 0 0 1 1 1V14.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V6Z',
   billing: 'M3 6.5A1.5 1.5 0 0 1 4.5 5h11A1.5 1.5 0 0 1 17 6.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 13.5v-7ZM3 8.5h14M6 12h3',
   settings: 'M3.5 6.5h6M13.5 6.5h3M11.5 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3.5 13.5h2M9.5 13.5h7M7.5 15.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   key: 'M13 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM10.5 9.5l-7 7M5.5 14.5l1.75 1.75M7.75 12.25l1.5 1.5',
@@ -543,16 +545,19 @@ const APP_PAGES = {
   'app-customer-edit': CustomerEditContent,
   'app-customer-new': CustomerNewContent,
   'app-analytics': AnalyticsContent,
+  'app-files': FilesContent,
+  'app-import': ImportContent,
 } as const;
 
 export type AppPreviewName = keyof typeof APP_PAGES;
 
-/** 案内に項目の無い見本が、案内のどこにいることにするか（顧客の詳細と編集は「顧客」）。 */
+/** 案内に項目の無い見本が、案内のどこにいることにするか（顧客の詳細と編集・取り込みは「顧客」）。 */
 const NAV_HOME: Partial<Record<AppPreviewName, AppPreviewName>> = {
   'app-customers-empty': 'app-customers',
   'app-customer': 'app-customers',
   'app-customer-edit': 'app-customers',
   'app-customer-new': 'app-customers',
+  'app-import': 'app-customers',
 };
 
 /**
@@ -560,7 +565,7 @@ const NAV_HOME: Partial<Record<AppPreviewName, AppPreviewName>> = {
  * children を渡すと、page の中身の代わりに置く（案内で今いる所は page のまま。ログインし直す窓の見本が使う）。
  */
 export function AtlasApp({ page, children }: { page: AppPreviewName; children?: ReactNode }): ReactNode {
-  const { templateSamples: s, business } = useT();
+  const { templateSamples: s, business, files } = useT();
   const app = s.app;
   const sales = business.samples.nav;
   const Content = APP_PAGES[page];
@@ -573,6 +578,7 @@ export function AtlasApp({ page, children }: { page: AppPreviewName; children?: 
         { target: 'app-members', label: app.members, icon: ICON_PATHS.members, badge: <Badge>6</Badge> },
         { target: 'app-chat', label: app.chat, icon: ICON_PATHS.chat },
         { target: 'app-mail', label: app.mail, icon: ICON_PATHS.mail },
+        { target: 'app-files', label: files.samples.nav.files, icon: ICON_PATHS.files },
         { target: 'app-assistant', label: app.assistant, icon: ICON_PATHS.assistant },
       ],
     },
