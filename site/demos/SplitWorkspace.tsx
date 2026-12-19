@@ -20,59 +20,61 @@ export default function SplitWorkspace(): ReactNode {
           <Phrase>{collapsed ? t.collapsed : fmt(t.width, String(size))}</Phrase>
         </span>
       </div>
-      {/* t:height */}
-      <div className="s-split-frame">
-        <SplitPane
-          label={t.sidebar}
-          size={size}
-          onSizeChange={setSize}
-          min={120}
-          max={280}
-          collapsible
-          collapsed={collapsed}
-          onCollapsedChange={setCollapsed}
-          start={
-            <ScrollArea label={t.sidebar}>
-              <ul className="s-split-folders">
-                {folders.map((name, index) => (
-                  <li key={name}>
-                    <button type="button" aria-current={index === folder ? 'true' : undefined} onClick={() => setFolder(index)}>
-                      {name}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </ScrollArea>
-          }
-          end={
-            // t:nested
-            <SplitPane
-              label={t.details}
-              orientation="vertical"
-              primary="end"
-              defaultSize={96}
-              min={64}
-              max={160}
-              start={
-                <div className="s-split-body">
-                  <strong>{folders[folder]}</strong>
-                  <p>
-                    <Phrase>{t.body}</Phrase>
-                  </p>
-                </div>
-              }
-              end={
-                <div className="s-split-body">
-                  <strong>{t.details}</strong>
-                  <p>
-                    <Phrase>{t.detailsBody}</Phrase>
-                  </p>
-                </div>
-              }
-            />
-          }
-        />
-      </div>
+      <ScrollArea orientation="horizontal" visibility="always" className="s-split-scroll">
+        {/* t:height */}
+        <div className="s-split-frame">
+          <SplitPane
+            label={t.sidebar}
+            size={size}
+            onSizeChange={setSize}
+            min={120}
+            max={280}
+            collapsible
+            collapsed={collapsed}
+            onCollapsedChange={setCollapsed}
+            start={
+              <ScrollArea label={t.sidebar}>
+                <ul className="s-split-folders">
+                  {folders.map((name, index) => (
+                    <li key={name}>
+                      <button type="button" aria-current={index === folder ? 'true' : undefined} onClick={() => setFolder(index)}>
+                        {name}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </ScrollArea>
+            }
+            end={
+              // t:nested
+              <SplitPane
+                label={t.details}
+                orientation="vertical"
+                primary="end"
+                defaultSize={96}
+                min={64}
+                max={160}
+                start={
+                  <div className="s-split-body">
+                    <strong>{folders[folder]}</strong>
+                    <p>
+                      <Phrase>{t.body}</Phrase>
+                    </p>
+                  </div>
+                }
+                end={
+                  <div className="s-split-body">
+                    <strong>{t.details}</strong>
+                    <p>
+                      <Phrase>{t.detailsBody}</Phrase>
+                    </p>
+                  </div>
+                }
+              />
+            }
+          />
+        </div>
+      </ScrollArea>
     </div>
   );
 }

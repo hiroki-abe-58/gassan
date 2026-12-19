@@ -3893,8 +3893,15 @@
   align-items: center;
   justify-content: flex-start;
 }
+/* 3 つの面は、狭い画面には入りきらない（フォルダの面だけで幅のほとんどを取り、本文が 1 字ずつに折れる）。
+ * 枠に幅の下限を持たせて、見本の中を横に送る。下は、重ねて描くバーのぶんを空ける */
+.s-split-scroll > .g-scroll-viewport {
+  padding-block-end: 12px;
+}
 /* 面は器の高さいっぱいに広がるので、高さは器に付ける */
 .s-split-frame {
+  box-sizing: border-box;
+  min-inline-size: 28rem;
   block-size: 18rem;
   overflow: hidden;
   border: 1px solid var(--s-line);
