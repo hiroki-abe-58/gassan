@@ -8,8 +8,7 @@ import { useControllable } from './internal/controllable';
 import {
   addDays,
   addMonths,
-  dateFormatter,
-  parseISO,
+  formatDateRange,
   startOfMonth,
   todayISO,
   DATE_RANGE_PRESETS,
@@ -203,16 +202,6 @@ export function commonDateRanges(labels: Pick<GassanLabels, 'rangePreset'>, toda
   return DATE_RANGE_PRESETS.map((key) => ({ label: labels.rangePreset(key), value: values[key] }));
 }
 
-/** 期間を「10月22日〜29日」のように書く。formatRange の無い環境では「〜」でつなぐ。 */
-function formatRange(locale: string, range: DateRange): string {
-  const format = dateFormatter(locale, { year: 'numeric', month: 'short', day: 'numeric' });
-  const start = parseISO(range.start);
-  const end = parseISO(range.end);
-  return typeof format.formatRange === 'function'
-    ? format.formatRange(start, end)
-    : `${format.format(start)} – ${format.format(end)}`;
-}
-
 export interface ModalDateRangePickerProps extends ControlAria, DataAttributes, CalendarOptions {
   /** 期間。null は未選択。渡すと制御になる。 */
   value?: DateRange | null;
@@ -312,7 +301,7 @@ export function ModalDateRangePicker({
       >
         {/* ラベルで名前を付けるとボタンの中の文字は名前にならないので、値は説明として読ませる */}
         <span id={valueId} className="g-select-value" data-placeholder={range ? undefined : ''}>
-          {range ? formatRange(labels.locale, range) : (placeholder ?? labels.chooseRange)}
+          {range ? formatDateRange(labels.locale, range) : (placeholder ?? labels.chooseRange)}
         </span>
         <Icon name="calendar" className="g-select-icon" />
       </button>

@@ -15,6 +15,7 @@ import {
   addMonths,
   clampISO,
   dateFormatter,
+  listSeparator,
   monthGrid,
   orderRange,
   parseISO,
@@ -62,13 +63,6 @@ export interface CalendarViewProps {
    * 2 か月並べるときは左の月の見出し。
    */
   titleId?: string;
-}
-
-/** その言語での読み上げ名の区切り。 */
-function separator(locale: string): string {
-  if (locale.startsWith('ja')) return '、';
-  if (locale.startsWith('zh')) return '，';
-  return ', ';
 }
 
 /**
@@ -216,7 +210,7 @@ export function CalendarView({
   const monthTitle = dateFormatter(locale, { year: 'numeric', month: 'long' });
   const yearTitle = dateFormatter(locale, { year: 'numeric' });
   const full = dateFormatter(locale, { dateStyle: 'full' });
-  const sep = separator(locale);
+  const sep = listSeparator(locale);
   const preview = mode === 'range' && anchor !== null ? orderRange(anchor, hovered ?? focused) : null;
   const shown = preview ?? range;
   const info = hovered ?? focused;

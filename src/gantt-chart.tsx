@@ -3,7 +3,7 @@ import { useRef, type CSSProperties, type ReactNode } from 'react';
 import type { HolidayResolver } from './holidays';
 import { Description, colorStyle, cx, usePercent, useShell } from './internal/chart-parts';
 import { estimateTextWidth } from './internal/chart-scale';
-import { addDays, dateFormatter, daysBetween, orderRange, parseISO, startOfMonth, todayISO, weekdayOf } from './internal/dates';
+import { addDays, dateFormatter, daysBetween, orderRange, parseISO, startOfMonth, startOfWeek, todayISO, weekdayOf } from './internal/dates';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { useWidth } from './internal/use-width';
 import { useLabels } from './labels';
@@ -47,9 +47,6 @@ export interface GanttChartProps extends DataAttributes {
   taskLabel?: string;
   className?: string;
 }
-
-/** その日を含む週の始まり。 */
-const weekStart = (iso: string, first: number): string => addDays(iso, -((weekdayOf(iso) - first + 7) % 7));
 
 interface Row {
   task: GanttTask;
@@ -100,8 +97,8 @@ export function GanttChart({
   const rows: Row[] = tasks.map((task) => ({ task, ...orderRange(task.start, task.end ?? task.start) }));
   const earliest = rows.reduce<string | undefined>((min, row) => (min === undefined || row.start < min ? row.start : min), undefined);
   const latest = rows.reduce<string | undefined>((max, row) => (max === undefined || row.end > max ? row.end : max), undefined);
-  const first = from ?? weekStart(earliest ?? today ?? todayISO(), firstDayOfWeek);
-  const last = to ?? addDays(weekStart(latest ?? first, firstDayOfWeek), 6);
+  const first = from ?? startOfWeek(earliest ?? today ?? todayISO(), firstDayOfWeek);
+  const last = to ?? addDays(startOfWeek(latest ?? first, firstDayOfWeek), 6);
   const days = Math.max(1, daysBetween(first, last) + 1);
   const dayWidth = 100 / days;
   /** その日の左端（描く期間に対する %）。期間の外は端に寄せる。 */
