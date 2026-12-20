@@ -399,6 +399,40 @@ describe('画像のビューア / U-49', () => {
     expect(scrollTo).not.toHaveBeenCalled();
   });
 
+  it('U-49 絵の数が減って位置が詰まるのと、利用側が index を変えるのが重なっても、頼まれた絵へ送るだけで、知らせ合いにならない', () => {
+    const onIndexChange = vi.fn();
+    function Harness({ images, asked }: { images: readonly ViewerImage[]; asked: number }): ReactNode {
+      // 知らせを受けたら、その位置を渡し返す利用側（写真の組を替える商品のページと同じ持ち方）
+      const [state, setState] = useState({ asked, index: asked });
+      return (
+        <ImageViewer
+          open
+          onOpenChange={() => {}}
+          label="商品の写真"
+          images={images}
+          index={state.asked === asked ? state.index : asked}
+          onIndexChange={(next) => {
+            onIndexChange(next);
+            // 直す前は、詰まった位置の知らせと、頼まれた位置への送りが、互いを起こし続けた。固まらせずに落とすために、回数で打ち切る
+            if (onIndexChange.mock.calls.length < 20) setState({ asked, index: next });
+          }}
+        />
+      );
+    }
+    const { rerender } = render(<Harness images={PHOTOS} asked={3} />);
+    expect(count()).toBe('4 / 4');
+    rerender(<Harness images={PHOTOS.slice(0, 2)} asked={0} />);
+    expect(count()).toBe('1 / 2');
+    expect(onIndexChange).not.toHaveBeenCalled();
+
+    // 絵だけが減って位置が詰まったときは、詰まった位置を知らせる（利用側の知らない位置になった）
+    rerender(<Harness images={PHOTOS.slice(0, 2)} asked={1} />);
+    expect(count()).toBe('2 / 2');
+    expect(onIndexChange).not.toHaveBeenCalled();
+    rerender(<Harness images={PHOTOS.slice(0, 1)} asked={1} />);
+    expect(onIndexChange.mock.calls).toEqual([[0]]);
+  });
+
   it('U-49 開いたときのフォーカスは絵の列に置く。拡大している間の窓の上の矢印は、絵を送らない', () => {
     render(<ImageViewer open onOpenChange={() => {}} label="商品の写真" images={PHOTOS} />);
     expect(track()).toHaveFocus();

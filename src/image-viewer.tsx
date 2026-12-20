@@ -71,29 +71,31 @@ function ViewerStage({ open, label, images, index, onIndexChange, maxScale, focu
   const asked = useRef(index);
   /** 利用側が知っている位置（渡された値か、知らせた値）。同じ値を知らせ直さない。 */
   const known = useRef(clampIndex(index, total - 1));
-  useEffect(() => {
-    if (asked.current === index) return;
-    asked.current = index;
-    const next = clampIndex(index, total - 1);
-    known.current = next;
-    // 知らせた位置をそのまま渡し返された分は、送らない（指で送った位置へ scrollTo を返すと、スクロールと綱引きになる）
-    if (next !== current) go(next);
-  }, [index, total, current, go]);
-
-  // 絵が変わったら、拡大を解く。利用側が知らない位置なら、知らせる
   const notify = useRef(onIndexChange);
   notify.current = onIndexChange;
   const scaled = useRef(current);
   useEffect(() => {
+    // 絵が変わったら、拡大を解く
     if (scaled.current !== current) {
       scaled.current = current;
       setScale(1);
     }
+    if (asked.current !== index) {
+      asked.current = index;
+      const next = clampIndex(index, total - 1);
+      known.current = next;
+      // 知らせた位置をそのまま渡し返された分は、送らない（指で送った位置へ scrollTo を返すと、スクロールと綱引きになる）
+      if (next !== current) go(next);
+      // いまの位置は、頼まれる前の位置なので知らせない。絵の数が減って位置が詰まるのと重なったときに、詰まった位置を
+      // 知らせると、利用側がその位置を渡し返し、こちらは頼まれた位置へ送り…と、知らせ合いが止まらなくなる
+      return;
+    }
+    // 利用側が知らない位置（見ている人が送った・絵の数が減って詰まった）なら、知らせる
     if (known.current !== current) {
       known.current = current;
       notify.current?.(current);
     }
-  }, [current]);
+  }, [index, total, current, go]);
 
   // 拡大している間の矢印は、絵を送るのに使う（ImageZoom が、ここまで上げない）
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>): void => {
