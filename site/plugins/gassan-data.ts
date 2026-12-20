@@ -292,6 +292,13 @@ const EXTRA_INTERFACES = new Set([
   'SearchFacet',
   'SearchFacetOption',
   'SearchQuery',
+  // 商品を見せる（I-44・P-47・P-48）。
+  'RadioCardOption',
+  'ShopProduct',
+  'ProductRating',
+  'ProductListQuery',
+  'ProductOptionGroup',
+  'ProductReview',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

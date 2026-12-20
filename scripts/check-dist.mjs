@@ -173,11 +173,21 @@ import { gzipSync } from 'node:zlib';
  * 新しい部品だけの束は ImageZoom 13,914 B・ImageViewer 24,799 B・ImageCompare 9,368 B（ImageZoom はスクロールする領域とボタンを、
  * ImageViewer はモーダルと ImageZoom を含む。ScrollArea だけの束は 10,833 B）。
  * 残りは JS が約 1.8 KB（CJS）、styles.css が約 500 B。次に部品を足すときは引き上げる。
+ *
+ * 同じ 2026-12-20、JS を 272 → 277 KB、styles.css を 35 → 36 KB に引き上げた。商品を見せる部品とページ（U-51〜U-53・I-44・
+ * P-47・P-48）と、日本語・英語の文言（部品 3 個・テンプレート 2 組）を足したため（JS 約 5.0 KB・styles.css 約 0.8 KB・
+ * templates.css 約 0.5 KB）。絞り込みの束（検索結果のページと共有）を別のファイルへ出したのも、ここに入る。
+ * Modal 名前空間には入れず、名前つき import でだけ使う。ほかの束に載るのは部品の文言だけ
+ * （minify した束で Modal だけ 46,758 → 46,831 B・Button だけ 12,370 → 12,444 B）。
+ * 新しい部品だけの束は Price 12,250 B・RatingStars 10,385 B・ProductCard 12,360 B・ProductGrid 8,949 B・RadioCards 14,049 B、
+ * ページだけの束は ProductListPage 28,405 B・ProductDetailPage 32,647 B（一覧は絞り込み・シート・ページ送りを、詳細は
+ * ビューア・数の欄・選択肢のカードを含む。SearchPage だけの束は 29,910 B）。
+ * 残りは JS が約 1.8 KB（CJS）、styles.css が約 800 B、templates.css が約 410 B。次に部品を足すときは引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 272 * 1024,
-  'dist/index.cjs': 272 * 1024,
-  'dist/styles.css': 35 * 1024,
+  'dist/index.js': 277 * 1024,
+  'dist/index.cjs': 277 * 1024,
+  'dist/styles.css': 36 * 1024,
   'dist/templates.css': 10 * 1024,
 };
 
@@ -522,6 +532,13 @@ const REQUIRED_EXPORTS = [
   'ImageZoom',
   'ImageViewer',
   'ImageCompare',
+  'Price',
+  'RatingStars',
+  'ProductCard',
+  'ProductGrid',
+  'RadioCards',
+  'ProductListPage',
+  'ProductDetailPage',
 ];
 
 let failed = false;

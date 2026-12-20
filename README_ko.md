@@ -18,17 +18,17 @@
 
 **문서 사이트: <https://hiroki-abe-58.github.io/gassan/#/ko>**
 — 설계 원칙(모달이 존재하는 이유, 4층 모델, 5가지 유형, 접근성), 스타일(스크림, 색과 대비, 테마, 크기, 줄바꿈, 모션),
-모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 326개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
+모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 332개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
 사이트는 한국어, [English](https://hiroki-abe-58.github.io/gassan/#/en), [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [ไทย](https://hiroki-abe-58.github.io/gassan/#/th)로 읽을 수 있다(상단 바의 지구본 버튼으로 전환한다).
 라이트 / 다크 테마와 기본 색상(primary color)을 고를 수 있고, 어떤 색을 고르든 글자와 채움 색이 WCAG 대비율을 충족하도록 도출된다.
 사이트의 모든 표, 개수, API 설명은 빌드 시 사양서와 타입 정의에서 생성되며, 손으로 쓴 숫자는 하나도 없다.
 
-전체 설계는 [`modal.skill.md`](./modal.skill.md)(326개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
+전체 설계는 [`modal.skill.md`](./modal.skill.md)(332개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
 AI 어시스턴트와 함께 코딩할 때는 이 파일을 컨텍스트에 넣는다.
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 326개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 332개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 원래 요구 사항을 분해해 한 줄씩 정리한 표: 구현됨 / 조합으로 달성 / 로드맵에 있음 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan의 폼 요소를 모달 안에 넣는 최소 예제와, gassan에 없는 컴포넌트를 다른 라이브러리에서 가져와 감쌀 때의 주의점 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 네이티브 `<dialog>` vs Base UI vs React Aria vs Radix(2026-09-29 기준, 1차 자료만 사용) |
@@ -267,6 +267,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `RichTextEditor` `RichTextContent` `sanitizeRichText` | 리치 텍스트. 굵게·제목·글머리 기호 목록·인용·코드·링크를 넣어 쓸 수 있는 입력란으로, 값은 정해진 요소만으로 된 HTML이다. 붙여 넣은 HTML은 무해화한 뒤에 넣고, 실행 취소는 입력란이 스스로 기억한다. `RichTextContent`는 저장한 HTML을 그대로 흘려 넣지 않고 React 요소로 그리며, `sanitizeRichText`는 DOM을 쓰지 않으므로 서버에서도 저장하기 전에 같은 검사를 할 수 있다 |
 | `VideoPlayer` `AudioPlayer` | 동영상과 오디오 플레이어. 브라우저의 controls를 쓰지 않고, 재생·재생 위치·음소거·음량·재생 속도·자막·전체 화면을 gassan의 버튼·슬라이더·메뉴로 그린다. 이름과 키(`k` / Space, 화살표, `m`, `f`. 플레이어 안에 포커스가 있을 때만 동작한다)는 브라우저와 언어에 관계없이 같다. 조작 막대는 화면 위에 겹쳐 숨기지 않고 항상 아래에 둔다. 재생 위치 슬라이더는 위치를 말로 읽어 준다("4분 56초 중 1분 23초"). 자동 재생과 반복 재생은 없다 |
 | `ImageZoom` `ImageViewer` `ImageCompare` | 확대할 수 있는 이미지, 이미지 뷰어, 전후 비교. 확대는 이미지의 크기만 바꾸고, 움직이는 것은 브라우저의 스크롤에 맡긴다(손가락, 휠, 키, 스크롤바가 그대로 동작한다). 버튼, `+` / `-` / `0`, Ctrl(⌘)과 휠, 두 손가락, 두 번 누르기로 확대하며, 어느 방법이든 포인터 아래의 이미지는 움직이지 않는다. 뷰어는 화면을 가득 채우는 모달로, "이전·다음", 화살표 키, 손가락으로 넘긴다. 불러오는 것은 지금 보는 한 장과 그 양옆뿐이고, 열기 전에는 불러오지 않는다. 전후 비교의 구분선은 이미지 위에 겹친 슬라이더로, 위치를 말로 읽어 준다("전 40%, 후 60%") |
+| `Price` `RatingStars` `ProductCard` `ProductGrid` `RadioCards` | 물건을 파는 화면을 위한 컴포넌트. 가격(할인은 취소선에만 기대지 않고 "현재 가격", "정가"라는 말로도 전한다), 평점의 별(읽어 주는 말은 한 문장), 상품 카드와 그 목록(이름 링크의 누를 수 있는 범위를 카드 전체로 넓힌다. 링크는 하나 그대로), 카드 모양의 선택지(radio 그대로, 설명·가격·색 견본을 넣을 수 있다) |
 | `toast` `ToastHost` | 남은 시간 미터가 달린 토스트 |
 | `Button` `ButtonLink` `IconButton` `CopyButton` `Badge` `Avatar` `AvatarGroup` `Kbd` `Divider` | 페이지 위(모달 밖)에서 쓰는 버튼과 표시 |
 | `Card` `Stat` `EmptyState` `DescriptionList` `Timeline` `Progress` `Spinner` `Skeleton` `Banner` | 컨테이너, 숫자, 진행 상황, 알림 |
@@ -288,6 +289,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `AuthDialog` `EmailFirstPage` `MagicLinkPage` `PhoneSignInPage` `QuickSignUpPage` `RegistrationWizardPage` `PasskeyPromptPage` `AccountChooserPage` `ReauthDialog` `GuestAccountCard` | 로그인과 가입 입구의 여러 형태. 헤더에서 여는 대화상자, 이메일을 먼저 묻는 로그인, 비밀번호 없는 이메일 링크와 SMS 코드, 이메일만으로 하는 임시 가입과 저장하며 진행하는 단계별 본가입, 패스키, 계정 선택, 재인증과 로그인 만료, 비회원 구매 후 계정 만들기 |
 | `RegistrationPresetPage` `REGISTRATION_PRESETS` `OccupationField` `PurposeField` `PepsField` `TaxResidencyField` `UsPersonField` `DeclarationField` `MyNumberField` `CompanyFields` `IdentityMethodField` `GuardianFields` `MarketingConsentField` | 업종별 본가입. 이메일만으로 하는 임시 가입 뒤에, 일본 법령이 거래 전까지 요구하는 단계와 항목을 15개 업종(은행·증권·암호자산·송금·카드·온라인 쇼핑·주류·법인용·매입·온라인 진료·매칭·구인·임대·티켓·휴대전화)별로 구성하고, 왜 묻는지를 근거 법령으로 보여 준다. 미성년자의 보호자 동의, 연령 하한, 본인 확인 방법(시행일에 따라 바뀜)도 업종에 맞춘다. 2026년 10월 기준의 참고이며 법률 자문이 아니다 |
 | `OrderReviewPage` `CookieConsent` `ExternalTransmissionList` `CancelSubscriptionPage` | 구매와 동의. 일본 특정상거래법 제12조의6이 요구하는 주문 최종 확인 화면(표시 사항마다 제목이 있는 절로 나눈다), '모두 허용'과 '필수 항목만 허용'을 같은 무게로 두는 쿠키·외부 전송 동의 배너(종류별로 고르는 창 포함), 전기통신사업법 제27조의12가 공표를 요구하는 전송처 목록, 이유·제안(한 번만)·확인 순서로 진행하며 출구를 숨기지 않는 해지 절차. 2026년 10월 기준의 참고이며 법률 자문이 아니다 |
+| `ProductListPage` `ProductDetailPage` | 상품 목록과 상세. 목록은 필터(좁은 폭에서는 "필터" 버튼으로 여는 패널), 건수, 정렬, 상품 목록, 페이지 넘김. 상세는 사진(누르면 뷰어), 선택지, 수량, 재고, 장바구니에 담기, 상품 설명, 사양, 리뷰, 관련 상품. 상품 데이터, 필터링과 정렬 계산, 장바구니는 사용하는 쪽에 남겨 둔다 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 오류, 점검, 공개 페이지 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 앱 셸과 그 안의 페이지 |
 | `GassanProvider` | UI 문자열 교체(기본은 일본어, `englishLabels` 동봉)와 줄바꿈 전환(`lineBreak`) |

@@ -4972,6 +4972,97 @@
   .g-image-compare-range::-webkit-slider-thumb { appearance: none; inline-size: var(--g-tap); block-size: 100cqb; }
   .g-image-compare-range::-moz-range-thumb { inline-size: var(--g-tap); block-size: 100cqb; border: 0; }
   .g-image-compare:has(> .g-image-compare-range:focus-visible) > .g-image-compare-grip > svg { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+
+  /* --- 9.49 price（U-51）・rating stars（U-52） ----------------------------------------------------
+   * 価格は、いまの金額 → 添える語 → 値引きの前の金額の順に 1 行へ並べ、入らなければ金額ごと次の行へ送る。
+   * 値引きは、色ではなく、太さと取り消し線で示す。
+   * 星は、空の星の列に、塗った星の列を割合の幅だけ重ねる（重ねる列は始めの端から。右から左では右から塗る）。 */
+  .g-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+  .g-price-now { font-weight: 700; }
+  .g-price-note { color: var(--g-fg-muted); font-size: 0.75rem; }
+  .g-price-was { color: var(--g-fg-muted); font-size: 0.8125em; }
+  .g-price[data-size="sm"] { font-size: 0.875rem; }
+  .g-price[data-size="lg"] { font-size: 1.5rem; }
+  .g-price[data-size="lg"] > .g-price-was { font-size: 0.625em; }
+  .g-stars { display: inline-flex; align-items: center; gap: 4px; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; line-height: 1; }
+  .g-stars-track { position: relative; display: inline-flex; flex: none; color: var(--g-border-strong); }
+  .g-stars-track svg { flex: none; inline-size: 18px; block-size: 18px; }
+  .g-stars[data-size="sm"] .g-stars-track svg { inline-size: 14px; block-size: 14px; }
+  .g-stars-fill { position: absolute; inset-block: 0; inset-inline-start: 0; display: flex; overflow: hidden; color: var(--g-accent); }
+  .g-stars-fill path { fill: currentColor; }
+  .g-stars-value { color: var(--g-fg); font-weight: 650; }
+
+  /* --- 9.50 radio cards（I-44） --------------------------------------------------------------------
+   * 見えない radio を面いっぱいに重ね、面のどこを押しても選べるようにする（フォーカスの輪は面に出す）。
+   * 選んでいることは、card では枠の太さと印で、chip では地の反転で示す（色だけに頼らない）。
+   * 印の場所は、選んでいない面にも取っておく（選んだときに中身が動かない）。 */
+  .g-tiles { display: grid; gap: 8px; min-inline-size: 0; }
+  .g-tile {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-block-size: var(--g-tap);
+    padding: 10px 14px;
+    border: 1px solid var(--g-border-strong);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+    color: var(--g-fg);
+    transition:
+      background-color var(--g-dur-fast) linear,
+      border-color var(--g-dur-fast) linear,
+      box-shadow var(--g-dur-fast) linear;
+  }
+  .g-tile-input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .g-tile-text { display: grid; flex: 1 1 auto; gap: 2px; min-inline-size: 0; }
+  .g-tile-label { font-size: 0.9375rem; font-weight: 650; line-height: 1.4; }
+  .g-tile-desc { color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.5; }
+  .g-tile-end { flex: none; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+  .g-tile-check { flex: none; inline-size: 20px; block-size: 20px; color: var(--g-accent); visibility: hidden; }
+  .g-tile-swatch { flex: none; inline-size: 20px; block-size: 20px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); border-radius: 50%; forced-color-adjust: none; }
+  .g-tile:not([data-disabled]):hover { background: var(--g-hover); }
+  .g-tile:has(> .g-tile-input:checked) { border-color: var(--g-accent); box-shadow: inset 0 0 0 1px var(--g-accent); }
+  .g-tile:has(> .g-tile-input:checked) > .g-tile-check { visibility: visible; }
+  .g-tile:has(> .g-tile-input:focus-visible) { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-tile[data-disabled] { color: var(--g-fg-muted); }
+  .g-tile[data-disabled] > .g-tile-input { cursor: not-allowed; }
+  .g-tile[data-disabled] > :not(.g-tile-input) { opacity: 0.6; }
+  .g-fieldset[data-invalid] .g-tile:not(:has(> .g-tile-input:checked)) { border-color: var(--g-danger); }
+  .g-tiles[data-variant="chip"] { display: flex; flex-wrap: wrap; }
+  .g-tiles[data-variant="chip"] > .g-tile { justify-content: center; gap: 6px; min-inline-size: var(--g-tap); padding: 6px 14px; }
+  .g-tiles[data-variant="chip"] .g-tile-text { flex: none; }
+  .g-tiles[data-variant="chip"] .g-tile-label { font-weight: 500; }
+  .g-tiles[data-variant="chip"] .g-tile-check { display: none; }
+  .g-tiles[data-variant="chip"] > .g-tile:has(> .g-tile-input:checked) { background: var(--g-accent); box-shadow: none; color: var(--g-on-accent); }
+  .g-tiles[data-variant="chip"] > .g-tile[data-disabled] .g-tile-label { text-decoration: line-through; }
+
+  /* --- 9.51 product card / grid（U-53） ------------------------------------------------------------
+   * カードは枠を持たない（絵が面になる）。名前のリンクの当たりをカードいっぱいに広げ、操作はその上で押せるようにする。
+   * 印は、絵の始めの角に重ねる（印の有無で、名前の高さがカードごとにずれない。DOM の順は絵の次のままで、当たりを広げた
+   * リンクの下になる）。並びの列は、器の 22% と 8rem の大きい方から（320px の画面で 2 列、広い器で 4 列まで）。 */
+  .g-product { position: relative; display: grid; gap: 6px; align-content: start; min-inline-size: 0; }
+  .g-product-media { aspect-ratio: var(--g-ratio, 1 / 1); margin-block-end: 4px; border-radius: var(--g-radius-control); background: var(--g-hover); overflow: hidden; }
+  .g-product-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-product-badges { position: absolute; inset-block-start: 8px; inset-inline: 8px; display: flex; flex-wrap: wrap; gap: 4px; }
+  .g-product-meta { margin: 0; color: var(--g-fg-muted); font-size: 0.75rem; line-height: 1.4; }
+  .g-product-name { margin: 0; font-size: 0.9375rem; font-weight: 500; line-height: 1.5; }
+  .g-product-link { color: inherit; text-decoration: none; }
+  .g-product-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--g-radius-control); }
+  .g-product:hover .g-product-link { text-decoration: underline; }
+  /* フォーカスの輪は、当たりを広げたカードの方に出す */
+  .g-product-link:focus-visible { outline: none; }
+  .g-product:has(.g-product-link:focus-visible) { outline: 2px solid var(--g-focus); outline-offset: 4px; }
+  :is(.g-product-rating, .g-product-price) { display: flex; }
+  .g-product-actions { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-block-start: 4px; }
+  .g-products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(8rem, 22%)), 1fr));
+    gap: 24px 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .g-products > li { display: grid; min-inline-size: 0; }
 }
 
 /* ===========================================================================
@@ -6221,6 +6312,15 @@
       color: HighlightText;
       border-color: Highlight;
     }
+    /* 選んだ面は、card では枠の色と印で、chip では地で示す（影は消えるので、太さには頼れない） */
+    .g-tile:has(> .g-tile-input:checked) { border-color: Highlight; }
+    .g-tile-check { color: Highlight; }
+    .g-tiles[data-variant="chip"] > .g-tile:has(> .g-tile-input:checked) {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
+    }
+    .g-stars-fill { color: Highlight; }
     .g-switch[aria-checked="true"] .g-switch-track {
       forced-color-adjust: none;
       background: Highlight;

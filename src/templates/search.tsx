@@ -1,26 +1,21 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 
-import { ModalBody } from '../body';
 import { Button } from '../button';
-import { ModalCheckboxGroup } from '../choices';
 import { EmptyState } from '../display';
-import { ModalButton, ModalFooter } from '../footer';
-import { ModalClose, ModalControls, ModalHeader, ModalTitle } from '../header';
 import { allRanges, fold, highlight } from '../internal/match';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { Pagination } from '../navigation';
 import { PageHeader } from '../page-header';
 import { usePhrase } from '../phrase';
-import { ModalRoot } from '../root';
 import { normalizeForMatch } from '../select';
+import { FACETS_WIDE, FacetSheet, Facets, countFacets, useResultsFocus, type FacetValue, type SearchFacet } from './facets';
 import { commonLabels, searchResultsLabels } from './labels';
 import { SearchForm, useCloseWhenWide } from './page-parts';
 import { SiteLink, useTemplateLabels } from './site';
 
-const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
+export type { SearchFacet, SearchFacetOption } from './facets';
 
-/** 絞り込みをページの中（左の列）に出す器の幅。templates.css の T23 の @container と同じ値にする。 */
-const WIDE = 760;
+const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
 export interface SearchResult {
   id: string;
@@ -32,24 +27,11 @@ export interface SearchResult {
   meta?: ReactNode;
 }
 
-export interface SearchFacetOption {
-  value: string;
-  label: string;
-  /** 当てはまる数。渡すと選択肢に添える。 */
-  count?: number;
-}
-
-export interface SearchFacet {
-  id: string;
-  label: string;
-  options: readonly SearchFacetOption[];
-}
-
 export interface SearchQuery {
   /** 探す言葉。送ったとき（Enter か「検索」）に変わる。 */
   text: string;
   /** 絞り込み（facet の id ごとの、選んだ value）。 */
-  facets: Readonly<Record<string, readonly string[]>>;
+  facets: FacetValue;
   /** ページ（1 から）。言葉か絞り込みを変えると 1 に戻す。 */
   page: number;
 }
@@ -73,37 +55,6 @@ export interface SearchPageProps extends DataAttributes {
 }
 
 const SEARCH_LABELS = { common: commonLabels, searchResults: searchResultsLabels } as const;
-
-type FacetValue = SearchQuery['facets'];
-
-/** 絞り込みの束。送らずにすぐ効くので、必須・任意の印は付けない（名前は legend）。 */
-function Facets({ facets, value, onChange }: { facets: readonly SearchFacet[]; value: FacetValue; onChange: (next: FacetValue) => void }): ReactNode {
-  const phrase = usePhrase();
-  return (
-    <div className="g-results-facet-list">
-      {facets.map((facet) => (
-        <fieldset key={facet.id} className="g-results-facet">
-          <legend className="g-results-facet-title">{phrase(facet.label)}</legend>
-          <ModalCheckboxGroup
-            options={facet.options.map((option) => ({
-              value: option.value,
-              label:
-                option.count === undefined ? (
-                  option.label
-                ) : (
-                  <>
-                    {option.label} <span className="g-results-facet-count">{option.count.toLocaleString()}</span>
-                  </>
-                ),
-            }))}
-            value={value[facet.id] ?? []}
-            onValueChange={(selected) => onChange({ ...value, [facet.id]: selected })}
-          />
-        </fieldset>
-      ))}
-    </div>
-  );
-}
 
 /**
  * 検索結果。P-40。中身だけを描く（公開のヘルプでもアプリの中でも使うので、外枠は利用側が包む）。
@@ -131,18 +82,10 @@ export function SearchPage({
   const phrase = usePhrase();
   const base = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  useCloseWhenWide(rootRef, sheetOpen, setSheetOpen, WIDE);
-  // ボタンでページを送ったら、新しいページの頭（結果の見出し）から読む。ページが変わって描き終えてから移す
-  // （ページ送りは端に着くと今のページへフォーカスを移すので、その後に移す。子の effect が先に走る）
-  const focusResults = useRef(false);
-  useEffect(() => {
-    if (!focusResults.current) return;
-    focusResults.current = false;
-    headingRef.current?.focus();
-  }, [query.page]);
-  const selected = Object.values(query.facets).reduce((sum, values) => sum + values.length, 0);
+  useCloseWhenWide(rootRef, sheetOpen, setSheetOpen, FACETS_WIDE);
+  const { headingRef, focusNext } = useResultsFocus(query.page);
+  const selected = countFacets(query.facets);
   const searched = query.text !== '' || selected > 0;
   const terms = normalizeForMatch(query.text).split(/\s+/).filter(Boolean);
   const marked = (text: string): ReactNode => {
@@ -150,7 +93,7 @@ export function SearchPage({
     return phrase(highlight(folded, allRanges(folded, terms), 'g-result-mark'));
   };
   const change = (patch: Partial<Omit<SearchQuery, 'page'>>): void => onQueryChange({ ...query, ...patch, page: 1 });
-  const clearFacets = (): void => change({ facets: {} });
+  const changeFacets = (next: FacetValue): void => change({ facets: next });
   const hasFacets = facets !== undefined && facets.length > 0;
   const count = r.count(total, query.text);
 
@@ -167,7 +110,7 @@ export function SearchPage({
           selected > 0 ? (
             <Button
               onClick={() => {
-                clearFacets();
+                changeFacets({});
                 // 押したボタンは消えるので、結果の見出しへ移す
                 headingRef.current?.focus();
               }}
@@ -211,7 +154,7 @@ export function SearchPage({
             <h2 id={`${base}-facets`} className="g-results-heading">
               {phrase(r.filters)}
             </h2>
-            <Facets facets={facets} value={query.facets} onChange={(next) => change({ facets: next })} />
+            <Facets facets={facets} value={query.facets} onChange={changeFacets} />
           </section>
         ) : null}
         <section className="g-results-main" aria-labelledby={`${base}-results`}>
@@ -229,7 +172,7 @@ export function SearchPage({
               getHref={getPageHref}
               onPageChange={(page) => {
                 // リンクで送るなら、フォーカスはアプリ（ルーター）に任せる
-                focusResults.current = !getPageHref;
+                if (!getPageHref) focusNext();
                 onQueryChange({ ...query, page });
               }}
             />
@@ -237,29 +180,17 @@ export function SearchPage({
         </section>
       </div>
       {hasFacets ? (
-        <ModalRoot open={sheetOpen} onOpenChange={setSheetOpen} kind="view" placement="sheet" label={r.filters}>
-          <ModalHeader>
-            <ModalControls end={<ModalClose />} />
-            <ModalTitle>{r.filters}</ModalTitle>
-          </ModalHeader>
-          <ModalBody>
-            <Facets facets={facets} value={query.facets} onChange={(next) => change({ facets: next })} />
-            {/* 面の外は開いている間は読めないので、件数を面の中でも読み上げる */}
-            <p className="g-sr-only" role="status">
-              {loading ? null : count}
-            </p>
-          </ModalBody>
-          <ModalFooter>
-            {selected > 0 ? (
-              <ModalButton variant="tertiary" onClick={clearFacets}>
-                {r.clearFilters}
-              </ModalButton>
-            ) : null}
-            <ModalButton variant="primary" onClick={() => setSheetOpen(false)}>
-              {r.showResults(total)}
-            </ModalButton>
-          </ModalFooter>
-        </ModalRoot>
+        <FacetSheet
+          open={sheetOpen}
+          onOpenChange={setSheetOpen}
+          title={r.filters}
+          status={loading ? null : count}
+          clearLabel={r.clearFilters}
+          showLabel={r.showResults(total)}
+          facets={facets}
+          value={query.facets}
+          onChange={changeFacets}
+        />
       ) : null}
     </div>
   );

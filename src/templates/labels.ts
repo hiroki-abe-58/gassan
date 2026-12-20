@@ -919,6 +919,54 @@ export interface TemplateLabels {
     failures: (count: number) => string;
     again: string;
   };
+  /** 商品の一覧（ProductListPage）。P-47。絞り込みの文言は searchResults を使う。 */
+  productList: {
+    /** 商品の並びの見出し。 */
+    products: string;
+    /** 件数（「128 件の商品」）。 */
+    count: (count: number) => string;
+    /** 並び順の欄の名前。 */
+    sort: string;
+    /** 在庫が無い商品に付ける印。 */
+    soldOut: string;
+    /** 商品が 1 つも無いとき（絞り込んでいない）。 */
+    emptyTitle: string;
+    /** 絞り込みに当てはまる商品が無いとき。 */
+    noMatchTitle: string;
+    noMatchDescription: string;
+  };
+  /** 商品の詳細（ProductDetailPage）。P-48。 */
+  productDetail: {
+    /** 写真のまとまりの名前（ビューアの題にも使う）。 */
+    images: string;
+    /** 大きい写真のボタンの説明（「拡大して見る」）。写真の alt の後ろに続く。 */
+    enlarge: string;
+    /** サムネイルの並びの名前と、サムネイルのボタンの名前（「写真 2」）。 */
+    thumbnails: string;
+    thumbnail: (index: number) => string;
+    /** 評価の横の、レビューの節へ飛ぶリンク。 */
+    toReviews: string;
+    /** 選んでいない束のエラー（「色を選んでください」）。 */
+    chooseOption: (label: string) => string;
+    quantity: string;
+    /** 在庫の状態。 */
+    inStock: string;
+    lowStock: string;
+    outOfStock: string;
+    addToCart: string;
+    /** カートに入れた知らせ（「リネンのシャツ をカートに入れました」）と、カートへのリンク。 */
+    added: (name: string) => string;
+    viewCart: string;
+    /** 節の見出し。 */
+    description: string;
+    specs: string;
+    reviews: string;
+    related: string;
+    /** レビューの数（「128 件のレビュー」）。 */
+    reviewsCount: (count: number) => string;
+    noReviews: string;
+    allReviews: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -2867,6 +2915,74 @@ export const dataImportLabels: TemplateLabelPair<'dataImport'> = {
   },
 };
 
+export const productListLabels: TemplateLabelPair<'productList'> = {
+  ja: {
+    products: '商品',
+    count: (count) => `${count.toLocaleString('ja-JP')} 件の商品`,
+    sort: '並び順',
+    soldOut: '在庫なし',
+    emptyTitle: 'まだ商品がありません',
+    noMatchTitle: '条件に当てはまる商品はありません',
+    noMatchDescription: '絞り込みを減らすと、見つかるかもしれません。',
+  },
+  en: {
+    products: 'Products',
+    count: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'product' : 'products'}`,
+    sort: 'Sort by',
+    soldOut: 'Sold out',
+    emptyTitle: 'No products yet',
+    noMatchTitle: 'No products match these filters',
+    noMatchDescription: 'Try removing some filters.',
+  },
+};
+
+export const productDetailLabels: TemplateLabelPair<'productDetail'> = {
+  ja: {
+    images: '商品の写真',
+    enlarge: '拡大して見る',
+    thumbnails: '写真の一覧',
+    thumbnail: (index) => `写真 ${String(index)}`,
+    toReviews: 'レビューを見る',
+    chooseOption: (label) => `${label}を選んでください`,
+    quantity: '数量',
+    inStock: '在庫あり',
+    lowStock: '残りわずか',
+    outOfStock: '在庫なし',
+    addToCart: 'カートに入れる',
+    added: (name) => `${name} をカートに入れました`,
+    viewCart: 'カートを見る',
+    description: '商品の説明',
+    specs: '仕様',
+    reviews: 'レビュー',
+    related: '関連する商品',
+    reviewsCount: (count) => `${count.toLocaleString('ja-JP')} 件のレビュー`,
+    noReviews: 'まだレビューはありません。',
+    allReviews: 'すべてのレビューを見る',
+  },
+  en: {
+    images: 'Product photos',
+    enlarge: 'View larger',
+    thumbnails: 'Photo list',
+    thumbnail: (index) => `Photo ${String(index)}`,
+    toReviews: 'See reviews',
+    chooseOption: (label) => `Choose a ${label.toLowerCase()}`,
+    quantity: 'Quantity',
+    inStock: 'In stock',
+    lowStock: 'Only a few left',
+    outOfStock: 'Out of stock',
+    addToCart: 'Add to cart',
+    added: (name) => `${name} was added to your cart`,
+    viewCart: 'View cart',
+    description: 'Description',
+    specs: 'Details',
+    reviews: 'Reviews',
+    related: 'Related products',
+    reviewsCount: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'review' : 'reviews'}`,
+    noReviews: 'No reviews yet.',
+    allReviews: 'See all reviews',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -2921,6 +3037,8 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     dashboard: dashboardLabels[lang],
     fileManager: fileManagerLabels[lang],
     dataImport: dataImportLabels[lang],
+    productList: productListLabels[lang],
+    productDetail: productDetailLabels[lang],
   };
 }
 

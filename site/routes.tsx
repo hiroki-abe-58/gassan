@@ -44,6 +44,7 @@ import { UiSchedulerPage } from './pages/ui/SchedulerPage';
 import { UiFilesPage } from './pages/ui/FilesPage';
 import { UiPlayerPage } from './pages/ui/PlayerPage';
 import { UiImagePage } from './pages/ui/ImagePage';
+import { UiProductPage } from './pages/ui/ProductPage';
 import { UiScrollPage } from './pages/ui/ScrollPage';
 import { UiDataPage } from './pages/ui/DataPage';
 import { UiFeedbackPage } from './pages/ui/FeedbackPage';
@@ -70,6 +71,7 @@ import { RegistrationPresetsTemplatesPage } from './pages/templates/Registration
 import { CommerceTemplatesPage } from './pages/templates/CommerceTemplatesPage';
 import { BusinessTemplatesPage } from './pages/templates/BusinessTemplatesPage';
 import { FilesTemplatesPage } from './pages/templates/FilesTemplatesPage';
+import { ShopTemplatesPage } from './pages/templates/ShopTemplatesPage';
 import { WorkspaceTemplatesPage } from './pages/templates/WorkspaceTemplatesPage';
 import { PublicTemplatesPage } from './pages/templates/PublicTemplatesPage';
 import { StatusTemplatesPage } from './pages/templates/StatusTemplatesPage';
@@ -143,6 +145,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/ui/files', key: 'uiFiles', section: 'ui', Component: UiFilesPage },
   { path: '/ui/player', key: 'uiPlayer', section: 'ui', Component: UiPlayerPage },
   { path: '/ui/image', key: 'uiImage', section: 'ui', Component: UiImagePage },
+  { path: '/ui/product', key: 'uiProduct', section: 'ui', Component: UiProductPage },
   { path: '/components/provider', key: 'provider', section: 'components', Component: ProviderPage },
 
   // 公開済みのリンクを壊さないよう、パスは /components の下のまま。ナビの節だけを分ける。
@@ -162,6 +165,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/templates/auth-patterns', key: 'templatesAuthPatterns', section: 'templates', Component: AuthPatternsTemplatesPage },
   { path: '/templates/registration-presets', key: 'templatesRegistrationPresets', section: 'templates', Component: RegistrationPresetsTemplatesPage },
   { path: '/templates/commerce', key: 'templatesCommerce', section: 'templates', Component: CommerceTemplatesPage },
+  { path: '/templates/shop', key: 'templatesShop', section: 'templates', Component: ShopTemplatesPage },
   { path: '/templates/status', key: 'templatesStatus', section: 'templates', Component: StatusTemplatesPage },
   { path: '/templates/public', key: 'templatesPublic', section: 'templates', Component: PublicTemplatesPage },
   { path: '/templates/app', key: 'templatesApp', section: 'templates', Component: AppTemplatesPage },

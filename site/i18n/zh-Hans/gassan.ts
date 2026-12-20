@@ -325,6 +325,9 @@ const labels: GassanLabels = {
   compareAfter: '后',
   comparePosition: '分隔线位置',
   compareValue: (before, after, percent) => `${before} ${String(percent)}%，${after} ${String(100 - percent)}%`,
+  priceNow: '现价',
+  priceWas: '原价',
+  ratingOf: (value, max, count) => `${String(max)} 分中的 ${value} 分${count === undefined ? '' : `（${count.toLocaleString('zh-CN')} 个评分）`}`,
 };
 
 export default labels;

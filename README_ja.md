@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、326項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、332項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（326項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（332項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の326項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の332項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -266,6 +266,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `RichTextEditor` `RichTextContent` `sanitizeRichText` | リッチテキスト。太字・見出し・箇条書き・引用・コード・リンクを付けて書ける欄で、値は決まった要素だけの HTML。貼り付けた HTML は無害化してから入れ、「元に戻す」は欄が自分で覚える。`RichTextContent` は保存した HTML を流し込まずに React の要素として描き、`sanitizeRichText` は DOM を使わないので、サーバーでも保存の前に同じ検査ができる |
 | `VideoPlayer` `AudioPlayer` | 動画と音声のプレーヤー。ブラウザの controls を使わず、再生・再生位置・ミュート・音量・再生速度・字幕・全画面を gassan のボタン・スライダー・メニューで描く。名前とキー（`k` / Space・矢印・`m`・`f`。プレーヤーの中にフォーカスがある間だけ効く）は、ブラウザと言語に依らず同じ。操作の帯は絵に重ねて隠さず、下にいつも出す。再生位置のつまみは、位置を言葉で読み上げる（「4 分 56 秒のうち 1 分 23 秒」）。自動再生とループは持たない |
 | `ImageZoom` `ImageViewer` `ImageCompare` | 拡大できる画像・画像のビューア・前後の比較。拡大は絵の大きさを変えるだけで、動かすのはブラウザのスクロール（指・ホイール・キー・スクロールバーが、そのまま効く）。ボタン・`+` / `-` / `0`・Ctrl（⌘）とホイール・2 本指・2 度押しで拡大でき、どれでもポインタの下の絵は動かない。ビューアは窓いっぱいのモーダルで、「前へ・次へ」・矢印・指で送る。読み込むのは、いまの 1 枚と両隣だけ（開くまでは読み込まない）。前後の比較の仕切りは、絵に重ねたスライダーで、位置を言葉で読み上げる（「前 40%・後 60%」） |
+| `Price` `RatingStars` `ProductCard` `ProductGrid` `RadioCards` | ものを売る画面の部品。価格（値引きは、打ち消し線だけに頼らず、「現在の価格」「通常価格」と言葉でも伝える）、評価の星（読み上げは 1 文）、商品のカードとその並び（名前のリンクの当たりを面いっぱいに広げる。リンクは 1 つのまま）、カードの形の選択肢（radio のまま、説明・値段・色の見本を持てる） |
 | `toast` `ToastHost` | 残り時間のメーターつきのトースト |
 | `Button` `ButtonLink` `IconButton` `CopyButton` `Badge` `Avatar` `AvatarGroup` `Kbd` `Divider` | ページの上（モーダルの外）で使うボタンと印 |
 | `Card` `Stat` `EmptyState` `DescriptionList` `Timeline` `Progress` `Spinner` `Skeleton` `Banner` | 器・数・進み具合・知らせ |
@@ -287,6 +288,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `AuthDialog` `EmailFirstPage` `MagicLinkPage` `PhoneSignInPage` `QuickSignUpPage` `RegistrationWizardPage` `PasskeyPromptPage` `AccountChooserPage` `ReauthDialog` `GuestAccountCard` | ログインと登録の入口の形。ヘッダから開く窓、メールアドレスを先に聞くログイン、パスワードを使わないメールのリンクと SMS、メールアドレスだけの仮登録と保存しながら進む本登録の手順、パスキー、アカウントの選択、本人確認とログインの期限切れ、ゲストで買った後のアカウント作成 |
 | `RegistrationPresetPage` `REGISTRATION_PRESETS` `OccupationField` `PurposeField` `PepsField` `TaxResidencyField` `UsPersonField` `DeclarationField` `MyNumberField` `CompanyFields` `IdentityMethodField` `GuardianFields` `MarketingConsentField` | 業種ごとの本登録。メールアドレスだけの仮登録の後、取引の前までに法令が求める手順と欄を、15 の業種（銀行・証券・暗号資産・送金・カード・通販・酒類・法人向け・買取・オンライン診療・マッチング・求人・賃貸・チケット・携帯電話）ごとに組み、なぜ聞くかを根拠の法令で示す。未成年の保護者の同意・年齢の下限・本人確認の方法（施行日で切り替わる）も業種に合わせる。2026 年 10 月時点の目安で、法的な助言ではない |
 | `OrderReviewPage` `CookieConsent` `ExternalTransmissionList` `CancelSubscriptionPage` | 購入と同意。特定商取引法 12 条の 6 の最終確認画面（表示事項を見出しのある節に並べる）、「すべて許可する」と「必要なものだけ」を同じ重さで並べる Cookie と外部送信の同意の帯（種類ごとに選べる窓つき）、電気通信事業法 27 条の 12 が公表を求める送信先の一覧、理由・提案（1 度だけ）・確認の順に進み、出口を隠さない解約の手続き。2026 年 10 月時点の目安で、法的な助言ではない |
+| `ProductListPage` `ProductDetailPage` | 商品の一覧と詳細。一覧は、絞り込み（狭い幅では「絞り込み」のボタンから開く面）・件数・並べ替え・商品の並び・ページ送り。詳細は、写真（押すとビューア）・選ぶもの・数量・在庫・カートに入れる・説明・仕様・レビュー・関連する商品。商品のデータ、絞り込みと並べ替えの計算、カートは利用側に残す |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | エラー・メンテナンス・公開ページ |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | アプリの枠と、その中のページ |
 | `GassanProvider` | 文言の差し替え（既定は日本語、`englishLabels` も同梱）と、折り返しの切り替え（`lineBreak`） |

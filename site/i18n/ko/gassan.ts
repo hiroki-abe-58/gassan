@@ -324,6 +324,9 @@ const labels: GassanLabels = {
   compareAfter: '후',
   comparePosition: '구분선 위치',
   compareValue: (before, after, percent) => `${before} ${String(percent)}%, ${after} ${String(100 - percent)}%`,
+  priceNow: '현재 가격',
+  priceWas: '정가',
+  ratingOf: (value, max, count) => `${String(max)}점 중 ${value}점${count === undefined ? '' : ` (평가 ${count.toLocaleString('ko-KR')}개)`}`,
 };
 
 export default labels;

@@ -28,6 +28,7 @@ import { AtlasApp, InviteSample, OnboardingSample } from './AppPreviews';
 import { AuthPatternPreview } from './AuthPreviews';
 import { CommercePreview } from './CommercePreviews';
 import { RegistrationPresetPreview } from './RegistrationPreviews';
+import { ShopPreview } from './ShopPreviews';
 import { StatusSearchPreview } from './StatusSearchPreviews';
 import { go, preview, wait } from './shared';
 
@@ -154,6 +155,8 @@ export const PREVIEWS = [
   'app-analytics',
   'app-files',
   'app-import',
+  'shop-list',
+  'shop-product',
   'onboarding',
   'invite',
   'invite-signed-out',
@@ -474,6 +477,9 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'service-status':
       case 'search':
         return <StatusSearchPreview name={name} />;
+      case 'shop-list':
+      case 'shop-product':
+        return <ShopPreview name={name} />;
       case 'invite':
         return <InviteSample variant="pending" />;
       case 'invite-signed-out':

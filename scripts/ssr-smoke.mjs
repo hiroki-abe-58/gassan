@@ -134,6 +134,13 @@ import {
   ImageZoom,
   ImageViewer,
   ImageCompare,
+  Price,
+  RatingStars,
+  ProductCard,
+  ProductGrid,
+  RadioCards,
+  ProductListPage,
+  ProductDetailPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1507,6 +1514,107 @@ for (const [label, passed] of [
     compareHtml.includes(
       '<div class="g-image-compare" role="group" aria-label="色の補正" style="--g-compare-at:40%"><img class="g-image-compare-image" src="/before.jpg" alt="補正する前の写真" draggable="false"/><span class="g-image-compare-tag" aria-hidden="true">補正前</span><div class="g-image-compare-after"><img class="g-image-compare-image" src="/after.jpg" alt="補正した後の写真" draggable="false"/><span class="g-image-compare-tag" aria-hidden="true">後</span></div><span class="g-image-compare-grip" aria-hidden="true">',
     ) && compareHtml.includes('<input type="range" class="g-image-compare-range" min="0" max="100" step="1" aria-label="仕切りの位置" aria-valuetext="補正前 40%・後 60%" value="40"/>'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 商品を見せる部品とページ（U-51〜U-53・I-44・P-47・P-48）。
+const priceHtml = render(h(Price, { amount: 2480, compareAt: 3200, note: '税込' }));
+const starsHtml = render(h(RatingStars, { value: 4.2, count: 1280 }));
+const SHOP_PRODUCTS = [
+  { id: 'shirt', name: 'リネンのシャツ', href: '/products/shirt', image: { src: '/shirt.jpg', alt: '' }, price: 8800, rating: { value: 4.2, count: 128 } },
+  { id: 'cap', name: 'コットンの帽子', href: '/products/cap', image: { src: '/cap.jpg', alt: '' }, price: 3300, soldOut: true },
+];
+const productGridHtml = render(
+  h(
+    ProductGrid,
+    { 'aria-label': 'おすすめ' },
+    h(ProductCard, { name: 'リネンのシャツ', href: '/products/shirt', image: { src: '/shirt.jpg', alt: '' }, price: h(Price, { amount: 8800 }) }),
+    null,
+    h(ProductCard, { name: 'コットンの帽子', href: '/products/cap', image: { src: '/cap.jpg', alt: '' } }),
+  ),
+);
+const tilesHtml = render(
+  h(RadioCards, {
+    'aria-label': '配送の方法',
+    name: 'shipping',
+    defaultValue: 'standard',
+    options: [
+      { value: 'standard', label: '標準配送', description: '3〜5 日でお届け', end: '¥500' },
+      { value: 'pickup', label: '店舗で受け取る', disabled: true },
+    ],
+  }),
+);
+const productListHtml = render(
+  h(ProductListPage, {
+    title: 'シャツ',
+    products: SHOP_PRODUCTS,
+    total: 2,
+    query: { facets: {}, sort: 'new', page: 1 },
+    onQueryChange: noop,
+    sortOptions: [
+      { value: 'recommended', label: 'おすすめ順' },
+      { value: 'new', label: '新しい順' },
+    ],
+  }),
+);
+const productDetailHtml = render(
+  h(ProductDetailPage, {
+    name: 'リネンのシャツ',
+    images: [
+      { src: '/shirt-front.jpg', alt: '白いシャツの正面' },
+      { src: '/shirt-back.jpg', alt: '白いシャツの背中' },
+    ],
+    price: 8800,
+    options: [{ id: 'size', label: 'サイズ', options: [{ value: 'm', label: 'M' }, { value: 'l', label: 'L', disabled: true }] }],
+    stock: 'out',
+    onAddToCart: noop,
+    reviews: [{ id: 'r1', author: 'さとう', rating: 5, date: '2026-11-03', body: '軽くて涼しい。' }],
+  }),
+);
+for (const [label, passed] of [
+  [
+    'Price renders the current price first, then the regular price struck through, each named for screen readers on the server',
+    /^現在の価格 \D*2,480税込 通常価格 \D*3,200$/.test(textOf(priceHtml)) &&
+      priceHtml.indexOf('class="g-sr-only"') < priceHtml.indexOf('class="g-price-now"') &&
+      /<s class="g-price-was">\D*3,200<\/s><\/span>$/.test(priceHtml),
+  ],
+  [
+    'RatingStars renders one image named with the scale, the rating and the count, and fills the stars to the ratio on the server',
+    starsHtml.includes('role="img" aria-label="5段階中4.2（1,280件の評価）"') && starsHtml.includes('<span class="g-stars-fill" style="inline-size:84%">'),
+  ],
+  [
+    'ProductGrid renders a named list with one item per card, each card an article whose heading holds the only link and whose image loads lazily, on the server',
+    productGridHtml.startsWith('<ul class="g-products" role="list" aria-label="おすすめ"><li><article class="g-product" aria-labelledby="') &&
+      (productGridHtml.match(/<li>/g) ?? []).length === 2 &&
+      (productGridHtml.match(/<a /g) ?? []).length === 2 &&
+      /<h3 id="[^"]+" class="g-product-name"><a class="g-product-link" href="\/products\/shirt">/.test(productGridHtml) &&
+      (productGridHtml.match(/loading="lazy"/g) ?? []).length === 2 &&
+      !/rel="preload"/.test(productGridHtml),
+  ],
+  [
+    'RadioCards renders native radios in a named radiogroup, the chosen one checked, the description wired to the radio and the unavailable one disabled, on the server',
+    tilesHtml.startsWith('<div role="radiogroup" aria-label="配送の方法" class="g-tiles" data-variant="card">') &&
+      /<input type="radio" class="g-tile-input" id="([^"]+)" aria-describedby="\1-desc \1-end" name="shipping" checked="" value="standard"\/>/.test(tilesHtml) &&
+      /<div class="g-tile" data-disabled=""><input type="radio"[^>]* disabled=""[^>]* value="pickup"\/>/.test(tilesHtml),
+  ],
+  [
+    'ProductListPage renders the count as a status, the sort as a native select with the current order chosen, and the products as a list named by its heading, on the server',
+    textOf(productListHtml.match(/<p class="g-results-count" role="status">.*?<\/p>/)?.[0] ?? '') === '2 件の商品' &&
+      /<select[^>]* aria-label="並び順"[^>]*>/.test(productListHtml) &&
+      /<option value="new" selected="">新しい順<\/option>/.test(productListHtml) &&
+      /<ul class="g-products" role="list" aria-labelledby="[^"]+">/.test(productListHtml) &&
+      textOf(productListHtml).includes('在庫なし'),
+  ],
+  [
+    'ProductDetailPage renders the name as h1 after the gallery, loads only the main photo and the thumbnails while the viewer is closed, and keeps the sold-out button focusable with its reason, on the server',
+    productDetailHtml.indexOf('class="g-shop-gallery"') < productDetailHtml.indexOf('<h1 class="g-shop-name">') &&
+      (productDetailHtml.match(/<img /g) ?? []).length === 3 &&
+      (productDetailHtml.match(/aria-current="true"/g) ?? []).length === 1 &&
+      /^<button aria-disabled="true" aria-describedby="[^"]+-stock" type="submit" class="g-btn"(?![^>]* disabled="")/.test(productDetailHtml.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? '') &&
+      productDetailHtml.includes('<time dateTime="2026-11-03">2026年11月3日</time>'),
   ],
 ]) {
   if (passed) ok(label);

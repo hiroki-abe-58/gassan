@@ -33,6 +33,7 @@ import uiScheduler from './uiScheduler';
 import uiFiles from './uiFiles';
 import uiPlayer from './uiPlayer';
 import uiImage from './uiImage';
+import uiProduct from './uiProduct';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -70,6 +71,7 @@ import title from './title';
 import verification from './verification';
 import business from './business';
 import files from './files';
+import shop from './shop';
 import workspace from './workspace';
 
 export default {
@@ -131,6 +133,7 @@ export default {
   uiFiles,
   uiPlayer,
   uiImage,
+  uiProduct,
   templates,
   templateDocs,
   templateSamples,
@@ -141,6 +144,7 @@ export default {
   workspace,
   business,
   files,
+  shop,
   provider,
   spec,
   verification,

@@ -94,6 +94,9 @@ export { VideoPlayer, AudioPlayer } from './media-player';
 export { ImageZoom } from './image-zoom';
 export { ImageViewer } from './image-viewer';
 export { ImageCompare } from './image-compare';
+// 価格・評価の表示・商品のカード（U-51〜U-53）と、カードの形の選択肢（I-44）。
+export { Price, RatingStars, ProductCard, ProductGrid } from './product';
+export { RadioCards } from './choices';
 export {
   toHalfWidth,
   toFullWidth,
@@ -214,6 +217,8 @@ export { AuditLogPage } from './templates/audit-log';
 export { NotificationSettingsPage } from './templates/notification-settings';
 export { ServiceStatusPage } from './templates/service-status';
 export { SearchPage } from './templates/search';
+// 商品を見せる（P-47・P-48）。商品の一覧と詳細。
+export { ProductListPage, ProductDetailPage } from './templates/shop';
 // 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
 export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';
@@ -362,6 +367,8 @@ export type { PlayerBaseProps, VideoPlayerProps, AudioPlayerProps, PlayerSource,
 export type { ImageZoomProps } from './image-zoom';
 export type { ImageViewerProps, ViewerImage } from './image-viewer';
 export type { ImageCompareProps, CompareImage } from './image-compare';
+export type { PriceProps, RatingStarsProps, ProductCardProps, ProductGridProps } from './product';
+export type { RadioCardsProps, RadioCardOption } from './choices';
 export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {
@@ -565,6 +572,17 @@ export type {
   IncidentStage,
 } from './templates/service-status';
 export type { SearchPageProps, SearchResult, SearchFacet, SearchFacetOption, SearchQuery } from './templates/search';
+export type {
+  ProductListPageProps,
+  ProductListQuery,
+  ProductDetailPageProps,
+  ShopProduct,
+  ProductRating,
+  ProductOptionGroup,
+  ProductOptionValues,
+  ProductReview,
+  ProductStock,
+} from './templates/shop';
 export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter, ResourceFilterValue } from './templates/resource-list';
 export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
 export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';

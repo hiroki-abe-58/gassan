@@ -443,6 +443,11 @@ export interface GassanLabels {
   /** 仕切りのつまみの名前と、位置の読み上げ（「前 40%・後 60%」）。渡るのは、札の文と、前の絵が見えている割合。 */
   comparePosition: string;
   compareValue: (before: string, after: string, percent: number) => string;
+  /** 価格の表示（U-51）で、値引きの前の金額を添えるときに、2 つの金額を言い分ける見えない文。 */
+  priceNow: string;
+  priceWas: string;
+  /** 評価の表示（U-52）の名前（「5段階中4.2（128件の評価）」）。value は書式を整えた数。count は渡されたときだけ。 */
+  ratingOf: (value: string, max: number, count: number | undefined) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -743,6 +748,9 @@ export const japaneseLabels: GassanLabels = {
   compareAfter: '後',
   comparePosition: '仕切りの位置',
   compareValue: (before, after, percent) => `${before} ${String(percent)}%・${after} ${String(100 - percent)}%`,
+  priceNow: '現在の価格',
+  priceWas: '通常価格',
+  ratingOf: (value, max, count) => `${String(max)}段階中${value}${count === undefined ? '' : `（${count.toLocaleString('ja-JP')}件の評価）`}`,
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1052,6 +1060,9 @@ export const englishLabels: GassanLabels = {
   compareAfter: 'After',
   comparePosition: 'Divider position',
   compareValue: (before, after, percent) => `${before} ${String(percent)}%, ${after} ${String(100 - percent)}%`,
+  priceNow: 'Current price',
+  priceWas: 'Regular price',
+  ratingOf: (value, max, count) => `${value} out of ${String(max)}${count === undefined ? '' : ` (${count.toLocaleString('en-US')} ${count === 1 ? 'rating' : 'ratings'})`}`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

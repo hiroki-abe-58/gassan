@@ -63,6 +63,9 @@ import imageZoomPhoto from './imageZoomPhoto';
 import playerAudio from './playerAudio';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
+import priceAndRating from './priceAndRating';
+import productGridBasic from './productGridBasic';
+import radioCardsBasic from './radioCardsBasic';
 import playground from './playground';
 import projectSettings from './projectSettings';
 import providerEnglish from './providerEnglish';
@@ -162,6 +165,9 @@ export default {
   playerAudio,
   playerChapters,
   playerVideo,
+  priceAndRating,
+  productGridBasic,
+  radioCardsBasic,
   playground,
   projectSettings,
   providerEnglish,

@@ -682,7 +682,7 @@
   /* --- T11〜T13 アプリの中のページ（P-13〜P-15） -------------------------------------
    * 設定・メンバー・請求は AppShell の main に置く中身。自分を器にして、置いた所の幅で形を決める。
    * 見出しの帯の下は、知らせの帯・数・表・節を同じ間隔で積む。 */
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import) {
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item) {
     container-type: inline-size;
     display: grid;
     gap: 16px;
@@ -1141,7 +1141,7 @@
   .g-service-section { display: grid; gap: 16px; }
   :is(.g-service-heading, .g-results-heading) { margin: 0; font-weight: 700; line-height: 1.4; }
   .g-service-heading { font-size: 1.25rem; }
-  :is(.g-service-heading, .g-results-heading):focus-visible { border-radius: 4px; outline: 2px solid var(--g-focus); outline-offset: 4px; }
+  :is(.g-service-heading, .g-results-heading, .g-shop-heading):focus-visible { border-radius: 4px; outline: 2px solid var(--g-focus); outline-offset: 4px; }
   .g-service-components { display: grid; margin: 0; padding: 0; border: 1px solid var(--g-border); border-radius: var(--g-radius); list-style: none; }
   .g-service-component { display: grid; gap: 10px; padding: 16px 20px; }
   .g-service-component + .g-service-component { border-block-start: 1px solid var(--g-border); }
@@ -1270,6 +1270,65 @@
   .g-import-issues { display: grid; gap: 6px; min-inline-size: 0; }
   .g-import-preview { min-inline-size: 0; }
   .g-import-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+  /* --- T26 商品の一覧（P-47）・商品の詳細（P-48） ------------------------------------------
+   * 一覧は検索結果（T23）の形に、件数と並び順の帯を足す（件数を始めの端、並び順を終わりの端へ）。詳細は、器が
+   * 760px 以上なら写真を左、買うための欄を右に並べる（狭ければ縦に積む。どちらでも DOM の順のまま）。 */
+  .g-shop-bar > .g-results-count { margin-inline-end: auto; }
+  .g-shop-sort { flex: 0 1 13rem; min-inline-size: 0; }
+  .g-shop-item { gap: 40px; }
+  .g-shop-layout { display: grid; gap: 24px; min-inline-size: 0; }
+  .g-shop-gallery { display: grid; gap: 8px; align-content: start; min-inline-size: 0; }
+  .g-shop-photo {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: var(--g-ratio, 1 / 1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--g-radius);
+    background: var(--g-hover);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .g-shop-photo-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-shop-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  /* いまの写真は枠で示す（枠の場所は、選んでいないサムネイルにも取っておく） */
+  .g-shop-thumb {
+    display: block;
+    inline-size: 64px;
+    aspect-ratio: var(--g-ratio, 1 / 1);
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--g-radius-control);
+    background: var(--g-hover);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .g-shop-thumb > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-shop-thumb[aria-current="true"] { border-color: var(--g-accent); }
+  :is(.g-shop-photo, .g-shop-thumb):focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-shop-info { display: grid; gap: 12px; align-content: start; min-inline-size: 0; }
+  .g-shop-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  :is(.g-shop-meta, .g-shop-empty, .g-shop-review-meta, .g-shop-note) { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-shop-name { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .g-shop-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 0.875rem; }
+  :is(.g-shop-price, .g-shop-stock, .g-shop-more) { margin: 0; }
+  .g-shop-buy { display: grid; gap: 16px; margin-block-start: 8px; }
+  .g-shop-quantity { max-inline-size: 10rem; }
+  .g-shop-section { display: grid; gap: 12px; min-inline-size: 0; }
+  .g-shop-heading { scroll-margin-block-start: 24px; }
+  .g-shop-description { max-inline-size: 44rem; line-height: 1.8; }
+  .g-shop-description > p { margin: 0; }
+  .g-shop-reviews { display: grid; margin: 0; padding: 0; list-style: none; }
+  .g-shop-review { display: grid; gap: 6px; padding-block: 16px; border-block-start: 1px solid var(--g-border); }
+  .g-shop-review-title { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+  .g-shop-review-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  /* 書いた人の改行を残す。切れ目の無い長い文字（URL など）は折る */
+  .g-shop-review-body { max-inline-size: 44rem; margin: 0; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+  @container (min-width: 760px) {
+    .g-shop-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 40px; }
+    .g-shop-name { font-size: 1.75rem; }
+  }
 }
 
 @layer gassan.theme {
@@ -1300,5 +1359,8 @@
     .g-uptime-day[data-status="maintenance"] { background: Highlight; }
     .g-uptime-day[data-status="none"] { background: Canvas; box-shadow: inset 0 0 0 1px GrayText; }
     .g-result-mark { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    /* 透明の枠は系統色になって見えてしまうので、地の色に沈めて、いまの写真だけ選んだ色の枠にする */
+    .g-shop-thumb { border-color: Canvas; }
+    .g-shop-thumb[aria-current="true"] { border-color: Highlight; }
   }
 }

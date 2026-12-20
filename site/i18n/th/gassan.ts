@@ -330,6 +330,9 @@ const labels: GassanLabels = {
   compareAfter: 'หลัง',
   comparePosition: 'ตำแหน่งเส้นแบ่ง',
   compareValue: (before, after, percent) => `${before} ${String(percent)}% ${after} ${String(100 - percent)}%`,
+  priceNow: 'ราคาปัจจุบัน',
+  priceWas: 'ราคาปกติ',
+  ratingOf: (value, max, count) => `${value} จาก ${String(max)}${count === undefined ? '' : ` (${count.toLocaleString('th-TH')} คะแนนรีวิว)`}`,
 };
 
 export default labels;
