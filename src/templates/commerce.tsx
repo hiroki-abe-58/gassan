@@ -12,6 +12,7 @@ import { usePhrase } from '../phrase';
 import { useFocusOnChange } from './auth-parts';
 import { ConsentField, ErrorSummary, FormError, formatDate, runAction, useTemplateForm, type SubmitResult } from './form';
 import { cancelSubscriptionLabels, commonLabels, orderReviewLabels } from './labels';
+import { OrderAddress, OrderAmounts, OrderItems, OrderSection, methodAndTiming, orderMoney, orderSubtotal, type OrderAmount, type OrderItem } from './order-parts';
 import { useTemplateLabels } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -20,25 +21,7 @@ const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}`
 /* OrderReviewPage                                                            */
 /* -------------------------------------------------------------------------- */
 
-export interface OrderItem {
-  /** 行を見分けるキー。既定は name。 */
-  key?: string;
-  name: string;
-  /** 選んだもの（「ブラック・M サイズ」）。 */
-  options?: string;
-  /** 数量（分量）。 */
-  quantity: number;
-  /** 数量の単位（「個」「冊」「か月」）。既定は labels.orderReview.unit。 */
-  unit?: string;
-  /** 単価（税込）。 */
-  price: number;
-}
-
-export interface OrderAmount {
-  label: string;
-  /** 金額（税込）。割引も正の値で書く（引く向きは置き場所で決まる）。 */
-  amount: number;
-}
+export type { OrderAmount, OrderItem };
 
 export interface OrderSubscription {
   /** お届けの間隔（「毎月」「2 か月ごと」）。 */
@@ -123,10 +106,7 @@ export function OrderReviewPage({
   const phrase = usePhrase();
   const { common, orderReview: o } = labels;
   const ids = useId();
-  const money = new Intl.NumberFormat(labels.locale, { style: 'currency', currency });
-  const sum = (list: readonly OrderAmount[]): number => list.reduce((total, entry) => total + entry.amount, 0);
-  const subtotal = items.reduce((total, item) => total + item.price * item.quantity, 0);
-  const total = subtotal + shippingFee + sum(fees) - sum(discounts);
+  const money = orderMoney(labels.locale, currency);
   const form = useTemplateForm<{ agree: boolean }>({
     initial: { agree: false },
     validate: ({ agree }) => (consent && !agree ? { agree: o.consentRequired } : {}),
@@ -135,25 +115,19 @@ export function OrderReviewPage({
   });
 
   const section = (key: string, heading: string, body: ReactNode, editable?: OrderReviewSection): ReactNode => (
-    <section className="g-order-section" aria-labelledby={`${ids}-${key}`}>
-      <div className="g-order-section-head">
-        <h2 id={`${ids}-${key}`} className="g-app-subtitle">
-          {phrase(heading)}
-        </h2>
-        {editable && onEdit ? (
+    <OrderSection
+      id={`${ids}-${key}`}
+      heading={heading}
+      action={
+        editable && onEdit ? (
           <Button size="sm" variant="tertiary" aria-label={o.editFor(heading)} onClick={() => onEdit(editable)}>
             {o.edit}
           </Button>
-        ) : null}
-      </div>
+        ) : null
+      }
+    >
       {body}
-    </section>
-  );
-  const pair = (term: ReactNode, detail: ReactNode, key: string): ReactNode => (
-    <div key={key}>
-      <dt>{phrase(term)}</dt>
-      <dd>{phrase(detail)}</dd>
-    </div>
+    </OrderSection>
   );
 
   return (
@@ -161,65 +135,10 @@ export function OrderReviewPage({
       <PageHeader title={title ?? o.title} description={description ?? o.description} />
       <div className="g-order-review-layout">
         <div className="g-order-review-main">
-          {section(
-            'items',
-            o.items,
-            <table className="g-order-items">
-              <thead>
-                <tr>
-                  <th scope="col">{o.product}</th>
-                  <th scope="col">{o.quantity}</th>
-                  <th scope="col">{o.lineTotal}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {items.map((item) => (
-                  <tr key={item.key ?? item.name}>
-                    <th scope="row">
-                      <span className="g-order-item-name">{phrase(item.name)}</span>
-                      {item.options ? <span className="g-order-item-note">{phrase(item.options)}</span> : null}
-                      <span className="g-order-item-note">{o.unitPrice(money.format(item.price))}</span>
-                    </th>
-                    <td className="g-order-number">{o.quantityOf(item.quantity, item.unit ?? o.unit)}</td>
-                    <td className="g-order-number">{money.format(item.price * item.quantity)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>,
-            'items',
-          )}
-          {section(
-            'address',
-            o.address,
-            <address className="g-order-address">
-              {shippingAddress.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </address>,
-            'address',
-          )}
-          {section(
-            'delivery',
-            o.delivery,
-            <DescriptionList
-              items={[
-                { term: o.method, details: delivery.method },
-                { term: o.timing, details: delivery.timing },
-              ]}
-            />,
-            'delivery',
-          )}
-          {section(
-            'payment',
-            o.payment,
-            <DescriptionList
-              items={[
-                { term: o.method, details: payment.method },
-                { term: o.timing, details: payment.timing },
-              ]}
-            />,
-            'payment',
-          )}
+          {section('items', o.items, <OrderItems items={items} money={money} labels={o} />, 'items')}
+          {section('address', o.address, <OrderAddress lines={shippingAddress} />, 'address')}
+          {section('delivery', o.delivery, <DescriptionList items={methodAndTiming(o, delivery)} />, 'delivery')}
+          {section('payment', o.payment, <DescriptionList items={methodAndTiming(o, payment)} />, 'payment')}
           {offerPeriod ? section('offer', o.offerPeriod, <p className="g-order-text">{phrase(offerPeriod)}</p>) : null}
           {subscription
             ? section(
@@ -251,16 +170,7 @@ export function OrderReviewPage({
           <h2 id={`${ids}-summary`} className="g-app-subtitle">
             {o.summary}
           </h2>
-          <dl className="g-order-amounts">
-            {pair(o.subtotal, money.format(subtotal), 'subtotal')}
-            {pair(o.shipping, shippingFee === 0 ? o.free : money.format(shippingFee), 'shipping')}
-            {fees.map((fee) => pair(fee.label, money.format(fee.amount), `fee-${fee.label}`))}
-            {discounts.map((discount) => pair(discount.label, money.format(-discount.amount), `discount-${discount.label}`))}
-            <div className="g-order-total">
-              <dt>{o.total}</dt>
-              <dd>{money.format(total)}</dd>
-            </div>
-          </dl>
+          <OrderAmounts subtotal={orderSubtotal(items)} shippingFee={shippingFee} fees={fees} discounts={discounts} money={money} labels={o} />
           <form className="g-order-submit" noValidate onSubmit={form.handleSubmit}>
             <ErrorSummary title={common.errorSummary} items={form.summary} summaryRef={form.summaryRef} />
             <FormError>{form.formError}</FormError>

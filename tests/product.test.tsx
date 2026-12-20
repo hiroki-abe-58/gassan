@@ -825,7 +825,7 @@ describe('商品を見せるページ / P-47・P-48', () => {
   });
 
   it('P-47・P-48 CSS: 詳細は器が 760px 以上で写真と買うための欄を横に並べる。いまの写真は枠で示し、強制カラーでも見分けられる', () => {
-    expect(templatesCss).toMatch(/\.g-import, \.g-shop-item\) \{\s*container-type: inline-size;/);
+    expect(templatesCss).toMatch(/\.g-import, \.g-shop-item[^)]*\) \{\s*container-type: inline-size;/);
     expect(templatesCss).toContain('.g-shop-layout { display: grid; gap: 24px; min-inline-size: 0; }');
     expect(templatesCss).toMatch(/@container \(min-width: 760px\) \{\s*\.g-shop-layout \{ grid-template-columns: minmax\(0, 1\.1fr\) minmax\(0, 1fr\); align-items: start; gap: 40px; \}/);
     expect(templatesCss).toContain('.g-shop-thumb[aria-current="true"] { border-color: var(--g-accent); }');

@@ -73,6 +73,7 @@ export default {
     templatesRegistrationPresets: '各產業的註冊',
     templatesCommerce: '購買與同意',
     templatesShop: '商品清單與詳細資料',
+    templatesCheckout: '購物車與訂單',
     templatesStatus: '錯誤、維護與服務狀態',
     templatesPublic: '價格、常見問題、條款與搜尋',
     templatesApp: '應用程式外框',

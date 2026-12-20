@@ -183,10 +183,18 @@ import { gzipSync } from 'node:zlib';
  * ページだけの束は ProductListPage 28,405 B・ProductDetailPage 32,647 B（一覧は絞り込み・シート・ページ送りを、詳細は
  * ビューア・数の欄・選択肢のカードを含む。SearchPage だけの束は 29,910 B）。
  * 残りは JS が約 1.8 KB（CJS）、styles.css が約 800 B、templates.css が約 410 B。次に部品を足すときは引き上げる。
+ *
+ * 同じ 2026-12-20、JS を 277 → 282 KB に引き上げた。買うためのページ（P-49〜P-51: カート・注文の手続き・注文の詳細）と、
+ * 日本語・英語の文言（テンプレート 3 組）を足したため（JS 約 5.5 KB・templates.css 約 0.3 KB。styles.css は変わらない）。
+ * 商品の表・金額の一覧・お届け先の書き方は、注文の最終確認（P-32）と共有する形で別のファイルへ出した。
+ * 部品は足していないので、ほかの束は変わらない（minify した束で Modal だけ 46,831 B・Button だけ 12,444 B のまま）。
+ * ページだけの束は CartPage 20,334 B・CheckoutPage 25,671 B・OrderDetailPage 16,635 B（カートは数の欄を、注文の手続きは
+ * 姓名と住所の束・選択肢のカード・直す所のまとめを、注文の詳細は手順を含む。OrderReviewPage だけの束は 18,978 B）。
+ * 残りは JS が約 1.2 KB（CJS）、styles.css が約 780 B、templates.css が約 100 B。次にテンプレートを足すときは引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 277 * 1024,
-  'dist/index.cjs': 277 * 1024,
+  'dist/index.js': 282 * 1024,
+  'dist/index.cjs': 282 * 1024,
   'dist/styles.css': 36 * 1024,
   'dist/templates.css': 10 * 1024,
 };
@@ -539,6 +547,9 @@ const REQUIRED_EXPORTS = [
   'RadioCards',
   'ProductListPage',
   'ProductDetailPage',
+  'CartPage',
+  'CheckoutPage',
+  'OrderDetailPage',
 ];
 
 let failed = false;

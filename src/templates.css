@@ -682,13 +682,15 @@
   /* --- T11〜T13 アプリの中のページ（P-13〜P-15） -------------------------------------
    * 設定・メンバー・請求は AppShell の main に置く中身。自分を器にして、置いた所の幅で形を決める。
    * 見出しの帯の下は、知らせの帯・数・表・節を同じ間隔で積む。 */
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item) {
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item, .g-cart, .g-checkout, .g-order-detail) {
     container-type: inline-size;
     display: grid;
+    /* 列は器の幅まで。中身の最小幅（折れない 1 文節の題・1 行の金額）で列が広がると、ページごと横にはみ出す */
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     min-inline-size: 0;
   }
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import) > .g-page-header { margin-block-end: 8px; }
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-cart, .g-checkout, .g-order-detail) > .g-page-header { margin-block-end: 8px; }
   .g-app-subtitle { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
 
   /* T11 settings（P-13）。節ごとに見出しと説明を左、中身を右に置く（器が狭いときは縦に積む）。節の間は 1px の線、
@@ -1044,10 +1046,10 @@
   .g-order-item-name { display: block; font-weight: 600; }
   .g-order-item-note { display: block; color: var(--g-fg-muted); font-size: 0.8125rem; font-weight: 400; }
   .g-order-number,
-  .g-order-amounts dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .g-order-amounts dd:not(.g-order-amount-note) { font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* Chrome は nowrap の中でも <wbr> で折るので消す（§10-35） */
   .g-order-number wbr,
-  .g-order-amounts dd wbr { display: none; }
+  .g-order-amounts dd:not(.g-order-amount-note) wbr { display: none; }
   .g-order-address { display: grid; gap: 2px; font-style: normal; line-height: 1.6; }
   .g-order-text { margin: 0; line-height: 1.7; }
   .g-order-summary { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
@@ -1141,7 +1143,7 @@
   .g-service-section { display: grid; gap: 16px; }
   :is(.g-service-heading, .g-results-heading) { margin: 0; font-weight: 700; line-height: 1.4; }
   .g-service-heading { font-size: 1.25rem; }
-  :is(.g-service-heading, .g-results-heading, .g-shop-heading):focus-visible { border-radius: 4px; outline: 2px solid var(--g-focus); outline-offset: 4px; }
+  :is(.g-service-heading, .g-results-heading, .g-shop-heading, .g-cart-heading, .g-cart-empty):focus-visible { border-radius: 4px; outline: 2px solid var(--g-focus); outline-offset: 4px; }
   .g-service-components { display: grid; margin: 0; padding: 0; border: 1px solid var(--g-border); border-radius: var(--g-radius); list-style: none; }
   .g-service-component { display: grid; gap: 10px; padding: 16px 20px; }
   .g-service-component + .g-service-component { border-block-start: 1px solid var(--g-border); }
@@ -1329,6 +1331,37 @@
     .g-shop-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 40px; }
     .g-shop-name { font-size: 1.75rem; }
   }
+
+  /* --- T27 カート（P-49）・注文の手続き（P-50）・注文の詳細（P-51） --------------------------
+   * どれも最終確認（T20）の形を使う（主な列と金額の面。器が 760px 以上なら、金額の面を右の列に置く）。
+   * カートの行は、絵の横に、名前・数量と削除・金額を置く。一覧が 520px 以上なら 1 行に並べ、狭ければ縦に積む
+   * （スマートフォンの幅では、数量と削除で 1 行が埋まる。金額を横に置くと、削除が折れて金額が宙に浮く）。
+   * 一覧を器にするのは、右の列がある間は、ページより一覧のほうが狭いため。 */
+  .g-cart-items { gap: 12px; align-content: start; }
+  .g-cart-lines { container-type: inline-size; display: grid; margin: 0; padding: 0; list-style: none; }
+  .g-cart-line { display: flex; gap: 12px; padding-block: 16px; border-block-start: 1px solid var(--g-border); }
+  .g-cart-image { flex: none; inline-size: 72px; block-size: 72px; border-radius: var(--g-radius-control); background: var(--g-hover); object-fit: cover; }
+  .g-cart-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 8px 12px; min-inline-size: 0; }
+  .g-cart-body { display: grid; gap: 2px; min-inline-size: 0; }
+  .g-cart-name { margin: 0; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+  .g-cart-meta { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; }
+  .g-cart-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-inline-size: 0; }
+  .g-cart-quantity { inline-size: 8.5rem; }
+  .g-cart-amount { margin: 0; font-weight: 600; text-align: end; }
+  :is(.g-cart-continue, .g-checkout-back) { margin: 0; font-size: 0.875rem; }
+  .g-cart-coupon { display: grid; gap: 8px; padding-block-start: 14px; border-block-start: 1px solid var(--g-border); }
+  .g-cart-coupon-row { display: flex; gap: 8px; }
+  .g-cart-coupon-row > .g-input { flex: 1; min-inline-size: 0; }
+  .g-cart-coupon-applied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0; font-size: 0.875rem; }
+  @container (min-width: 520px) {
+    .g-cart-main { grid-template-columns: minmax(0, 1fr) auto minmax(5.5rem, auto); }
+    .g-cart-main > .g-alert { grid-column: 1 / -1; }
+  }
+  .g-checkout-fields { display: grid; gap: 16px; }
+  /* 束の名前は節の見出しと同じことを言うので、読み上げにだけ残す（中身は .g-sr-only）。空の legend に、行の隙間を取らせない。
+   * 幅は中身（0）に合わせる。legend の 100%（styles.css）のままだと、置いた位置から画面の幅だけ伸びて、ページが横に伸びる */
+  .g-checkout-choice > legend { position: absolute; inline-size: auto; }
+  .g-order-progress { display: grid; gap: 14px; min-inline-size: 0; }
 }
 
 @layer gassan.theme {

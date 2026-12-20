@@ -299,6 +299,14 @@ const EXTRA_INTERFACES = new Set([
   'ProductListQuery',
   'ProductOptionGroup',
   'ProductReview',
+  // 買う（P-49〜P-51）。
+  'CartLine',
+  'CartCoupon',
+  'CheckoutMethod',
+  'CheckoutSavedAddress',
+  'CheckoutValues',
+  'OrderProgress',
+  'OrderShipment',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

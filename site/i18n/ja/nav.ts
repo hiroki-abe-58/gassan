@@ -72,6 +72,7 @@ export default {
     templatesRegistrationPresets: '業種ごとの登録',
     templatesCommerce: '購入と同意',
     templatesShop: '商品の一覧と詳細',
+    templatesCheckout: 'カートと注文',
     templatesStatus: 'エラー・メンテナンス・稼働状況',
     templatesPublic: '料金・FAQ・規約・検索',
     templatesApp: 'アプリの枠',

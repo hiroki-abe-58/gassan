@@ -73,6 +73,7 @@ export default {
     templatesRegistrationPresets: '按行业注册',
     templatesCommerce: '购买与同意',
     templatesShop: '商品列表与详情',
+    templatesCheckout: '购物车与订单',
     templatesStatus: '错误、维护与运行状态',
     templatesPublic: '价格、常见问题、条款与搜索',
     templatesApp: '应用外框',

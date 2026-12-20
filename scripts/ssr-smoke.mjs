@@ -141,6 +141,9 @@ import {
   RadioCards,
   ProductListPage,
   ProductDetailPage,
+  CartPage,
+  CheckoutPage,
+  OrderDetailPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1615,6 +1618,86 @@ for (const [label, passed] of [
       (productDetailHtml.match(/aria-current="true"/g) ?? []).length === 1 &&
       /^<button aria-disabled="true" aria-describedby="[^"]+-stock" type="submit" class="g-btn"(?![^>]* disabled="")/.test(productDetailHtml.match(/<button[^>]*type="submit"[^>]*>/)?.[0] ?? '') &&
       productDetailHtml.includes('<time dateTime="2026-11-03">2026年11月3日</time>'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 買うためのページ（P-49〜P-51）。金額はサーバーでも同じ文字で出る（通貨の記号は ICU の版で変わるので、数字で見る）。
+const amountsOf = (markup) => textOf(markup.match(/<dl class="g-order-amounts">.*?<\/dl>/)?.[0] ?? '');
+const cartHtml = render(
+  h(CartPage, {
+    lines: [
+      { id: 'shirt', name: 'リネンのシャツ', href: '/products/shirt', options: 'ネイビー・M', price: 8800, quantity: 1 },
+      { id: 'mug', name: '磁器のマグカップ', price: 1980, quantity: 2, maxQuantity: 5 },
+    ],
+    onQuantityChange: noop,
+    onRemove: noop,
+    checkoutHref: '/checkout',
+  }),
+);
+const checkoutHtml = render(
+  h(CheckoutPage, {
+    items: [{ name: 'リネンのシャツ', quantity: 1, price: 8800 }],
+    shippingMethods: [
+      { value: 'standard', label: '通常配送', end: '無料' },
+      { value: 'express', label: 'お急ぎ便', end: '¥990' },
+    ],
+    paymentMethods: [{ value: 'card', label: 'クレジットカード' }],
+    onSubmit: noop,
+  }),
+);
+const orderDetailHtml = render(
+  h(OrderDetailPage, {
+    orderNumber: 'A-1218-0042',
+    placedAt: '2026-12-18T03:00:00Z',
+    status: { label: '発送済み', tone: 'info' },
+    progress: { steps: [{ label: 'ご注文の受付' }, { label: '発送' }, { label: 'お届け' }], current: 1 },
+    shipment: { carrier: 'Atlas 運輸', trackingNumber: '1234-5678-9012', trackingHref: '/track' },
+    items: [{ name: 'リネンのシャツ', href: '/products/shirt', quantity: 1, price: 8800 }],
+    shippingFee: 0,
+    shippingAddress: ['〒060-0001', '北海道 札幌市中央区 北一条西 1-1'],
+    delivery: { method: '通常配送', timing: '3〜5 日でお届け' },
+    payment: { method: 'クレジットカード', timing: 'ご注文の確定時' },
+  }),
+);
+for (const [label, passed] of [
+  [
+    'CartPage renders the items as a list under a heading that counts them, names each quantity field and remove button with its product, and writes the undecided shipping as a note left out of the total, on the server',
+    cartHtml.startsWith('<div class="g-cart">') &&
+      textOf(cartHtml.match(/<h2 id="[^"]+" tabindex="-1" class="g-app-subtitle g-cart-heading">.*?<\/h2>/)?.[0] ?? '') === 'カートの商品（3 点）' &&
+      cartHtml.includes('<ul class="g-cart-lines" role="list">') &&
+      cartHtml.includes('aria-label="リネンのシャツ の数量"') &&
+      cartHtml.includes('aria-label="磁器のマグカップ の数量"') &&
+      cartHtml.includes('aria-label="リネンのシャツ をカートから削除"') &&
+      cartHtml.includes('<dd class="g-order-amount-note">') &&
+      /^小計\D*12,760送料注文の手続きで決まります合計（税込）\D*12,760$/.test(amountsOf(cartHtml)) &&
+      /<a href="\/checkout" class="g-btn" data-variant="primary"/.test(cartHtml) &&
+      cartHtml.includes('<p class="g-sr-only" role="status">'),
+  ],
+  [
+    'CheckoutPage renders one form with the delivery fields in the shipping autofill section, the methods as unchecked radios in fieldsets whose legends are kept for screen readers only, and a submit button that goes on to the review, on the server',
+    checkoutHtml.startsWith('<div class="g-checkout">') &&
+      (checkoutHtml.match(/<form /g) ?? []).length === 1 &&
+      checkoutHtml.includes('<form class="g-order-review-layout" noValidate="">') &&
+      ['shipping family-name', 'shipping given-name', 'shipping postal-code', 'shipping address-level1', 'shipping tel'].every((name) => checkoutHtml.includes(`autoComplete="${name}"`)) &&
+      /<fieldset id="[^"]+-shipping" class="g-field g-fieldset g-checkout-choice"><legend class="g-label"><span class="g-label-text"><span class="g-sr-only">/.test(checkoutHtml) &&
+      (checkoutHtml.match(/<input type="radio"/g) ?? []).length === 3 &&
+      !/<input type="radio"[^>]* checked=""/.test(checkoutHtml) &&
+      /^小計\D*8,800送料配送の方法を選ぶと決まります合計（税込）\D*8,800$/.test(amountsOf(checkoutHtml)) &&
+      textOf(checkoutHtml.match(/<button type="submit"[^>]*>.*?<\/button>/)?.[0] ?? '') === '注文内容の確認へ進む',
+  ],
+  [
+    'OrderDetailPage renders the order date as a time, the progress as steps with only the current one marked, the tracking and product links, and no submit button, on the server',
+    orderDetailHtml.startsWith('<div class="g-order-detail">') &&
+      textOf(orderDetailHtml.match(/<time dateTime="2026-12-18T03:00:00\.000Z">.*?<\/time>/)?.[0] ?? '') === '2026年12月18日' &&
+      orderDetailHtml.includes('<ol aria-label="お届けの状況" class="g-steps"') &&
+      (orderDetailHtml.match(/aria-current="step"/g) ?? []).length === 1 &&
+      orderDetailHtml.includes('<a href="/track">') &&
+      orderDetailHtml.includes('<a href="/products/shirt">') &&
+      /^小計\D*8,800送料無料合計（税込）\D*8,800$/.test(amountsOf(orderDetailHtml)) &&
+      !/type="submit"/.test(orderDetailHtml),
   ],
 ]) {
   if (passed) ok(label);

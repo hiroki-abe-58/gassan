@@ -967,6 +967,76 @@ export interface TemplateLabels {
     noReviews: string;
     allReviews: string;
   };
+  cart: {
+    title: string;
+    /** 商品の節の見出し（「カートの商品（3 点）」）。数は、数量の合計。 */
+    items: (count: number) => string;
+    /** 数量の欄の名前（「リネンのシャツ の数量」）。 */
+    quantityOf: (name: string) => string;
+    /** 行を消すボタンの見える文と、名前（「リネンのシャツ をカートから削除」）。 */
+    remove: string;
+    removeOf: (name: string) => string;
+    /** 結果の知らせ。 */
+    removed: (name: string) => string;
+    quantityChanged: (name: string, quantity: number) => string;
+    /** 送料がまだ決まらないときに、金額の代わりに書く文。 */
+    shippingLater: string;
+    /** クーポンの欄と、送るボタン。 */
+    couponCode: string;
+    applyCoupon: string;
+    /** 使っているクーポン（「クーポン SPRING10 を適用しています」）と、外すボタンの見える文と名前。 */
+    couponApplied: (code: string) => string;
+    removeCoupon: string;
+    removeCouponOf: (code: string) => string;
+    /** クーポンの結果の知らせ。 */
+    couponAdded: string;
+    couponRemoved: string;
+    /** 注文の手続きへのボタンと、商品の一覧へ戻るリンク。 */
+    checkout: string;
+    continueShopping: string;
+    /** 商品が無いとき。 */
+    empty: string;
+    emptyDescription: string;
+  };
+  checkout: {
+    title: string;
+    /** 節の見出し。お届け先・商品・金額の見出しは orderReview のものを使う。 */
+    contact: string;
+    shipping: string;
+    payment: string;
+    /** 商品と金額の節の見出し。 */
+    summary: string;
+    emailHelp: string;
+    /** 登録済みのお届け先の束の名前と、新しく入力する選択肢。 */
+    savedAddresses: string;
+    newAddress: string;
+    /** 住所の束の名前。 */
+    address: string;
+    phone: string;
+    phoneHelp: string;
+    /** 選んでいない束のエラー（「配送の方法を選んでください」）。 */
+    chooseRequired: (label: string) => string;
+    invalidPostalCode: string;
+    /** 送料がまだ決まらないときに、金額の代わりに書く文。 */
+    shippingLater: string;
+    /** 送るボタンと、その下の注記（まだ注文は確定しない）。 */
+    submit: string;
+    submitNote: string;
+    backToCart: string;
+  };
+  orderDetail: {
+    title: string;
+    /** 注文の番号・日・状態の項目の名前。 */
+    number: string;
+    placedAt: string;
+    status: string;
+    /** 進み具合の節の見出し（手順の一覧の名前にも使う）。 */
+    progress: string;
+    carrier: string;
+    trackingNumber: string;
+    /** 配送業者の追跡のページへのリンク。 */
+    track: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -2983,6 +3053,115 @@ export const productDetailLabels: TemplateLabelPair<'productDetail'> = {
   },
 };
 
+export const cartLabels: TemplateLabelPair<'cart'> = {
+  ja: {
+    title: 'カート',
+    items: (count) => `カートの商品（${String(count)} 点）`,
+    quantityOf: (name) => `${name} の数量`,
+    remove: '削除',
+    removeOf: (name) => `${name} をカートから削除`,
+    removed: (name) => `${name} をカートから削除しました`,
+    quantityChanged: (name, quantity) => `${name} の数量を ${String(quantity)} にしました`,
+    shippingLater: '注文の手続きで決まります',
+    couponCode: 'クーポンコード',
+    applyCoupon: '適用する',
+    couponApplied: (code) => `クーポン ${code} を適用しています`,
+    removeCoupon: '外す',
+    removeCouponOf: (code) => `クーポン ${code} を外す`,
+    couponAdded: 'クーポンを適用しました',
+    couponRemoved: 'クーポンを外しました',
+    checkout: '注文の手続きへ進む',
+    continueShopping: '買い物を続ける',
+    empty: 'カートに商品はありません',
+    emptyDescription: '気になる商品を、カートに入れてみてください。',
+  },
+  en: {
+    title: 'Cart',
+    items: (count) => `Items in your cart (${String(count)})`,
+    quantityOf: (name) => `Quantity of ${name}`,
+    remove: 'Remove',
+    removeOf: (name) => `Remove ${name} from your cart`,
+    removed: (name) => `${name} was removed from your cart`,
+    quantityChanged: (name, quantity) => `Quantity of ${name} changed to ${String(quantity)}`,
+    shippingLater: 'Calculated at checkout',
+    couponCode: 'Coupon code',
+    applyCoupon: 'Apply',
+    couponApplied: (code) => `Coupon ${code} is applied`,
+    removeCoupon: 'Remove',
+    removeCouponOf: (code) => `Remove coupon ${code}`,
+    couponAdded: 'Coupon applied',
+    couponRemoved: 'Coupon removed',
+    checkout: 'Proceed to checkout',
+    continueShopping: 'Continue shopping',
+    empty: 'Your cart is empty',
+    emptyDescription: 'Add something you like to your cart.',
+  },
+};
+
+export const checkoutLabels: TemplateLabelPair<'checkout'> = {
+  ja: {
+    title: 'ご注文の手続き',
+    contact: '連絡先',
+    shipping: '配送の方法',
+    payment: 'お支払いの方法',
+    summary: 'ご注文の内容',
+    emailHelp: 'ご注文の確認のメールを、このアドレスへお送りします。',
+    savedAddresses: '登録済みのお届け先',
+    newAddress: '新しいお届け先を入力する',
+    address: '住所',
+    phone: '電話番号',
+    phoneHelp: '配送についてご連絡することがあります。',
+    chooseRequired: (label) => `${label}を選んでください`,
+    invalidPostalCode: '郵便番号は 7 桁の数字で入力してください',
+    shippingLater: '配送の方法を選ぶと決まります',
+    submit: '注文内容の確認へ進む',
+    submitNote: 'まだ注文は確定しません。次の画面で内容を確かめられます。',
+    backToCart: 'カートに戻る',
+  },
+  en: {
+    title: 'Checkout',
+    contact: 'Contact',
+    shipping: 'Shipping method',
+    payment: 'Payment method',
+    summary: 'Your order',
+    emailHelp: 'We will send the order confirmation to this address.',
+    savedAddresses: 'Saved addresses',
+    newAddress: 'Enter a new address',
+    address: 'Address',
+    phone: 'Phone number',
+    phoneHelp: 'We may contact you about the delivery.',
+    chooseRequired: (label) => `Choose a ${label.toLowerCase()}`,
+    invalidPostalCode: 'Enter the postal code as 7 digits',
+    shippingLater: 'Depends on the shipping method',
+    submit: 'Continue to review',
+    submitNote: 'Your order is not placed yet. You can check everything on the next screen.',
+    backToCart: 'Back to cart',
+  },
+};
+
+export const orderDetailLabels: TemplateLabelPair<'orderDetail'> = {
+  ja: {
+    title: 'ご注文の詳細',
+    number: '注文番号',
+    placedAt: '注文日',
+    status: '状態',
+    progress: 'お届けの状況',
+    carrier: '配送業者',
+    trackingNumber: '追跡番号',
+    track: '配送の状況を見る',
+  },
+  en: {
+    title: 'Order details',
+    number: 'Order number',
+    placedAt: 'Order date',
+    status: 'Status',
+    progress: 'Delivery status',
+    carrier: 'Carrier',
+    trackingNumber: 'Tracking number',
+    track: 'Track the delivery',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3039,6 +3218,9 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     dataImport: dataImportLabels[lang],
     productList: productListLabels[lang],
     productDetail: productDetailLabels[lang],
+    cart: cartLabels[lang],
+    checkout: checkoutLabels[lang],
+    orderDetail: orderDetailLabels[lang],
   };
 }
 

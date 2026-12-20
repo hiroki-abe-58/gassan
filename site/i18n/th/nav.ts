@@ -73,6 +73,7 @@ export default {
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',
     templatesCommerce: 'การซื้อและความยินยอม',
     templatesShop: 'รายการสินค้าและรายละเอียดสินค้า',
+    templatesCheckout: 'ตะกร้าสินค้าและคำสั่งซื้อ',
     templatesStatus: 'ข้อผิดพลาด การปิดปรับปรุง และสถานะระบบ',
     templatesPublic: 'ราคา คำถามที่พบบ่อย ข้อกำหนด และการค้นหา',
     templatesApp: 'โครงแอป',

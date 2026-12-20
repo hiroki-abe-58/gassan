@@ -219,6 +219,10 @@ export { ServiceStatusPage } from './templates/service-status';
 export { SearchPage } from './templates/search';
 // 商品を見せる（P-47・P-48）。商品の一覧と詳細。
 export { ProductListPage, ProductDetailPage } from './templates/shop';
+// 買う（P-49〜P-51）。カート・注文の手続き・注文の詳細。
+export { CartPage } from './templates/cart';
+export { CheckoutPage } from './templates/checkout';
+export { OrderDetailPage } from './templates/order-detail';
 // 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
 export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';
@@ -583,6 +587,9 @@ export type {
   ProductReview,
   ProductStock,
 } from './templates/shop';
+export type { CartPageProps, CartLine, CartCoupon } from './templates/cart';
+export type { CheckoutPageProps, CheckoutMethod, CheckoutSavedAddress, CheckoutValues } from './templates/checkout';
+export type { OrderDetailPageProps, OrderProgress, OrderShipment } from './templates/order-detail';
 export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter, ResourceFilterValue } from './templates/resource-list';
 export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
 export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';

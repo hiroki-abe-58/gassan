@@ -143,6 +143,7 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
  *
  * 器にフォーカスを移し、中の role="alert" で読み上げる。各行は欄へのリンクで、押すと欄へフォーカスを移す
  * （ページ内リンクの既定の動きは、スクロールするだけで入力欄にフォーカスを渡さないブラウザがある）。
+ * 行き先が欄そのものではなく、欄の束（住所・選択肢のカード）なら、その中の最初の直す所（無ければ最初の欄）へ移す。
  */
 export function ErrorSummary({
   title,
@@ -169,6 +170,8 @@ export function ErrorSummary({
                   if (!target) return;
                   event.preventDefault();
                   target.focus();
+                  // 束はフォーカスを受け取らないので、中の欄へ
+                  if (document.activeElement !== target) (target.querySelector<HTMLElement>('[aria-invalid="true"]') ?? target.querySelector<HTMLElement>('input:not(:disabled)'))?.focus();
                 }}
               >
                 {phrase(message)}

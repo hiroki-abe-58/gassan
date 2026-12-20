@@ -73,6 +73,7 @@ export default {
     templatesRegistrationPresets: 'Registration by industry',
     templatesCommerce: 'Commerce and consent',
     templatesShop: 'Product list and detail',
+    templatesCheckout: 'Cart and orders',
     templatesStatus: 'Errors, maintenance and status',
     templatesPublic: 'Pricing, FAQ, legal and search',
     templatesApp: 'App shell',

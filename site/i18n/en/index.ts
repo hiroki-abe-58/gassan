@@ -75,6 +75,7 @@ import verification from './verification';
 import business from './business';
 import files from './files';
 import shop from './shop';
+import checkout from './checkout';
 import workspace from './workspace';
 
 export default {
@@ -148,6 +149,7 @@ export default {
   business,
   files,
   shop,
+  checkout,
   provider,
   spec,
   verification,
