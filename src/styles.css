@@ -5223,6 +5223,27 @@
   @container (max-width: 28rem) {
     :is(.g-comment-replies, .g-comment-more):not(.g-comment-replies-flat) { margin-inline-start: 6px; padding-inline-start: 10px; }
   }
+
+  /* --- 9.58 「役に立ちましたか」（U-59）・勧める可能性のアンケート（I-46） -------------------------------
+   * どちらも、答えた後は同じ器がお礼に替わる。点数の chip は、広い器では 11 個を 1 行に、狭い器では
+   * 当たりの大きさ（44px）を保ったまま折り返す。点数に色は付けない（赤から緑の帯は、答えを誘う）。 */
+  .g-helpful { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; justify-items: start; }
+  .g-helpful-question { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+  .g-helpful-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .g-helpful-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; inline-size: min(100%, 32rem); }
+  :is(.g-helpful-thanks, .g-nps-thanks) { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+  :is(.g-helpful-check, .g-nps-check) { flex: none; inline-size: 20px; block-size: 20px; color: var(--g-success); }
+  .g-nps { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .g-tiles.g-nps-scale { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--g-tap), 1fr)); gap: 4px; }
+  .g-tiles.g-nps-scale > .g-tile { padding-inline: 0; }
+  .g-nps-scale .g-tile-label { font-variant-numeric: tabular-nums; }
+  @container (min-width: 34rem) {
+    .g-tiles.g-nps-scale { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; }
+  }
+  .g-nps-ends { display: flex; justify-content: space-between; gap: 16px; }
+  .g-nps-ends > :last-child { text-align: end; }
+  .g-nps-end-score { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .g-nps-actions { display: flex; }
 }
 
 /* ===========================================================================

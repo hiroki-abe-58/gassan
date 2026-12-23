@@ -1615,6 +1615,53 @@
   .g-waitlist-position { font-weight: 650; font-variant-numeric: tabular-nums; }
   .g-waitlist-page { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .g-waitlist-page > .g-public-header { margin-block-end: 0; }
+
+  /* --- T33 ヘルプセンター（P-65）・問い合わせの一覧（P-66）・問い合わせの詳細（P-67） ------------
+   * ヘルプセンターは、節を 48px ずつ空けて積む。カテゴリーは、幅に入るだけ並べる。
+   * 問い合わせは 1 列で、やりとりは読む幅（48rem）まで。1 通ずつを 1px の線の面に載せ、書いた人は色で分けない。 */
+  .g-helpcenter { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .g-helpcenter > .g-public-header { margin-block-end: 0; }
+  .g-helpcenter > .g-public-header > .g-search-form { max-inline-size: 36rem; margin-block-start: 8px; }
+  .g-helpcenter-heading { margin: 0 0 16px; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+  .g-helpcenter-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .g-helpcenter-category { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; min-inline-size: 0; padding: 20px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
+  .g-helpcenter-category-title { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.5; }
+  .g-helpcenter-category-description { margin: 0; color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.7; }
+  .g-helpcenter-category-count { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .g-helpcenter-links { margin: 0; padding: 0; list-style: none; }
+  .g-helpcenter-links > li { padding-block: 12px; border-block-end: 1px solid var(--g-border); line-height: 1.6; }
+  .g-helpcenter-links > li:first-child { border-block-start: 1px solid var(--g-border); }
+  :is(.g-helpcenter-category-title, .g-helpcenter-links, .g-ticket-row-subject) a { border-radius: 4px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  :is(.g-helpcenter-category-title, .g-helpcenter-links, .g-ticket-row-subject, .g-ticket-attachments) a:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  :is(.g-tickets, .g-ticket-detail) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; max-inline-size: 48rem; }
+  .g-ticket-loading { display: grid; gap: 28px; padding-block: 16px; }
+  .g-ticket-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+  .g-ticket-row { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 16px; min-inline-size: 0; padding-block: 16px; border-block-start: 1px solid var(--g-border); }
+  .g-ticket-row:last-child { border-block-end: 1px solid var(--g-border); }
+  .g-ticket-row-main { display: grid; flex: 1 1 16rem; grid-template-columns: minmax(0, 1fr); gap: 4px; min-inline-size: 0; }
+  /* 狭い器では、状態の印をいつも件名の下に置く（印の長さで、右に出る行と下に落ちる行が混ざらないように）。 */
+  @container (max-width: 36rem) {
+    .g-ticket-row-main { flex-basis: 100%; }
+  }
+  .g-ticket-row-subject { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+  .g-ticket-row-excerpt { display: -webkit-box; overflow: hidden; margin: 0; color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .g-ticket-row-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.6; }
+  .g-ticket-number { font-variant-numeric: tabular-nums; }
+  :is(.g-ticket-row-status, .g-ticket-state) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+  .g-ticket-state { color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-ticket-back { margin: 0; font-size: 0.875rem; }
+  .g-ticket-messages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .g-ticket-message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
+  .g-ticket-message-avatar { display: flex; }
+  .g-ticket-message-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-inline-size: 0; }
+  .g-ticket-message-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 0.875rem; line-height: 1.5; }
+  .g-ticket-message-name { font-weight: 700; overflow-wrap: anywhere; }
+  .g-ticket-message-time { color: var(--g-fg-muted); }
+  .g-ticket-message-body { margin: 0; font-size: 0.9375rem; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+  .g-ticket-attachments { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.6; }
+  .g-ticket-attachments a { border-radius: 4px; color: var(--g-accent); text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .g-ticket-attachment-size { margin-inline-start: 6px; color: var(--g-fg-muted); font-variant-numeric: tabular-nums; }
+  .g-ticket-note { margin: 0; padding: 16px; border-radius: var(--g-radius); background: var(--g-hover); color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.7; }
 }
 
 @layer gassan.theme {

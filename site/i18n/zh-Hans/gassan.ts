@@ -341,6 +341,19 @@ const labels: GassanLabels = {
   moreReplies: (count) => `查看另外 ${String(count)} 条回复`,
   deletedComment: '该评论已删除',
   replySent: '回复已发送',
+  helpfulQuestion: '这个页面对你有帮助吗？',
+  helpfulYes: '有',
+  helpfulNo: '没有',
+  helpfulThanks: '感谢你的回答',
+  helpfulCommentYes: '如果有做得好的地方，请告诉我们',
+  helpfulCommentNo: '请告诉我们哪里不够或不容易理解',
+  helpfulSent: '意见已发送，谢谢',
+  npsQuestion: '你向朋友或同事推荐本产品的可能性有多大？',
+  npsLow: '完全不会推荐',
+  npsHigh: '非常愿意推荐',
+  npsRequired: '请从 0 到 10 中选择一个',
+  npsComment: '请告诉我们打这个分数的理由',
+  npsThanks: '感谢你的回答',
 };
 
 export default labels;

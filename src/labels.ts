@@ -471,6 +471,26 @@ export interface GassanLabels {
   deletedComment: string;
   /** 返信を送った後に読み上げる文。 */
   replySent: string;
+  /** 「役に立ちましたか」の問い（U-59）と、その答えのボタン。 */
+  helpfulQuestion: string;
+  helpfulYes: string;
+  helpfulNo: string;
+  /** 答えた後のお礼。 */
+  helpfulThanks: string;
+  /** ひとことの欄の名前。「はい」の後と、「いいえ」の後。 */
+  helpfulCommentYes: string;
+  helpfulCommentNo: string;
+  /** ひとことを送った後の文。 */
+  helpfulSent: string;
+  /** 勧める可能性のアンケート（I-46）の問い、0 の側と 10 の側の言葉。 */
+  npsQuestion: string;
+  npsLow: string;
+  npsHigh: string;
+  /** 点数を選ばずに送ったときの文。 */
+  npsRequired: string;
+  /** 理由の欄の名前。 */
+  npsComment: string;
+  npsThanks: string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -787,6 +807,19 @@ export const japaneseLabels: GassanLabels = {
   moreReplies: (count) => `ほかの返信を表示（${String(count)}件）`,
   deletedComment: 'このコメントは削除されました',
   replySent: '返信を送信しました',
+  helpfulQuestion: 'このページは役に立ちましたか？',
+  helpfulYes: 'はい',
+  helpfulNo: 'いいえ',
+  helpfulThanks: 'ご回答ありがとうございます',
+  helpfulCommentYes: 'よかった点があれば、教えてください',
+  helpfulCommentNo: '足りなかった点や、分かりにくかった点を教えてください',
+  helpfulSent: 'ご意見を送信しました。ありがとうございます',
+  npsQuestion: 'この製品を、友人や同僚に勧める可能性はどのくらいありますか？',
+  npsLow: 'まったく勧めない',
+  npsHigh: '強く勧める',
+  npsRequired: '0 から 10 のどれかを選んでください',
+  npsComment: 'その点数にした理由を教えてください',
+  npsThanks: 'ご回答ありがとうございました',
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1112,6 +1145,19 @@ export const englishLabels: GassanLabels = {
   moreReplies: (count) => (count === 1 ? 'Show 1 more reply' : `Show ${String(count)} more replies`),
   deletedComment: 'This comment was deleted',
   replySent: 'Reply sent',
+  helpfulQuestion: 'Was this page helpful?',
+  helpfulYes: 'Yes',
+  helpfulNo: 'No',
+  helpfulThanks: 'Thanks for your answer',
+  helpfulCommentYes: 'Tell us what worked well',
+  helpfulCommentNo: 'Tell us what was missing or unclear',
+  helpfulSent: 'Your feedback was sent. Thank you',
+  npsQuestion: 'How likely are you to recommend this product to a friend or colleague?',
+  npsLow: 'Not at all likely',
+  npsHigh: 'Extremely likely',
+  npsRequired: 'Choose a score from 0 to 10',
+  npsComment: 'Tell us why you chose that score',
+  npsThanks: 'Thank you for your answer',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

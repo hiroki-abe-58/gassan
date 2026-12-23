@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 354 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 359 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（354 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（359 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 354 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 359 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -295,6 +295,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `TableOfContents` `ArticleCard` `ArticleGrid` `ArticleListPage` `ArticlePage` `DocsPage` `richTextOutline` | 閱讀用的元件與頁面。目錄是把通往頁面內各標題的連結排在一起的導覽，以 `aria-current="location"` 標示目前閱讀的章節，按下連結後會把焦點移到標題（內文在容器中捲動時也會追蹤）。文章卡片把圖片、分類、標題、摘要、作者、發布日期與閱讀時間整合在一張卡片中，並把標題連結的可點按範圍擴大到整張卡片。文章清單顯示分類導覽、置頂的 1 篇、卡片的排列與分頁。文章在易讀行長的內文之外，附上目錄、標籤、作者介紹、上一篇與下一篇文章、相關文章。文件並排顯示側邊導覽、內文與目錄，依導覽的順序產生麵包屑與上一頁、下一頁，容器較窄時把導覽收進側邊面板。`richTextOutline` 會從富文字的內文取出標題，並以可作為目錄的形式回傳。文章資料、內文、分頁、搜尋都留給使用端自行處理 |
 | `ReactionButton` `Post` `CommentThread` `FeedPage` `PostDetailPage` `ProfilePage` | 社群用的元件與頁面。附數字的切換按鈕用於讚、轉發與收藏，以 `aria-pressed` 傳達狀態，並以顏色、圖示的填滿與數字的粗細表示按下的狀態。貼文把作者、時間（「5 分鐘前」）、內文、圖片，以及只有你傳入的操作按鈕整合在一起。留言串把回覆做成巢狀清單，在回覆欄開啟、送出、關閉的過程中交接焦點。動態不會擅自插入新貼文，後續內容以按鈕載入。貼文詳細頁顯示貼文與留言。在個人檔案頁，追蹤按鈕會用文字說明按下後會發生的事。貼文資料、儲存、通知都留給使用端自行處理 |
 | `HeroSection` `FeatureSection` `TestimonialSection` `CtaSection` `WaitlistForm` `WaitlistPage` | 到達頁面的區塊與候補名單。主視覺依閱讀順序放置短語、頁面的 `h1`、說明、一個主要按鈕、註記與圖片，在寬的容器裡圖片會移到文字旁邊。功能區塊是清單，標題本身就是連結（不重複「瞭解更多」）。案例區塊以 `figure` 與 `blockquote` 書寫客戶的話，並把標誌做成以公司名稱為替代文字的清單。只有行動呼籲區塊有底色。候補名單只詢問電子郵件地址，登記成功後，表單會換成結果（若有回傳，還有順位）並接收焦點。沒有會動的東西、自動切換的東西或往上跳的數字。文案、圖片、登記的儲存都留給使用端自行處理 |
+| `ArticleFeedback` `NpsSurvey` `HelpCenterPage` `TicketListPage` `TicketDetailPage` | 支援用的元件與頁面。「有幫助嗎」的提問是一個以問題為名稱的群組，裡面是「有」和「沒有」；回答後會換成感謝的話並接收焦點（只有在回答「沒有」之後，才可以顯示前往詢問的連結）。問卷是 0〜10 的 11 個單選按鈕，一開始不選取任何一個，也不依分數上色。說明中心由搜尋、分類清單、熱門文章和前往詢問的引導組成。詢問清單不只用顏色，還用文字寫出狀態，並以標記提示未讀的回覆。詳細頁把往來內容做成 `article` 的清單，回覆送出失敗時保留寫好的內容。「標示為已解決」和「重新開啟詢問」是同一位置上會變化的一個按鈕。回答與詢問的儲存、統計都留給使用端自行處理 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 錯誤、維護與公開頁面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 應用程式外框及其中的頁面 |
 | `GassanProvider` | 替換 UI 字串（預設為日文，內附 `englishLabels`），並切換換行方式（`lineBreak`） |

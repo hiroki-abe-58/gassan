@@ -39,6 +39,7 @@ import uiImage from './uiImage';
 import uiProduct from './uiProduct';
 import uiReading from './uiReading';
 import uiCommunity from './uiCommunity';
+import uiSupport from './uiSupport';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -82,6 +83,7 @@ import booking from './booking';
 import reading from './reading';
 import community from './community';
 import landing from './landing';
+import support from './support';
 import workspace from './workspace';
 
 const messages = {
@@ -146,6 +148,7 @@ const messages = {
   uiProduct,
   uiReading,
   uiCommunity,
+  uiSupport,
   templates,
   templateDocs,
   templateSamples,
@@ -162,6 +165,7 @@ const messages = {
   reading,
   community,
   landing,
+  support,
   provider,
   spec,
   verification,

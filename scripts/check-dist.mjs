@@ -230,12 +230,18 @@ import { gzipSync } from 'node:zlib';
  * TestimonialSection 14,010 B・CtaSection 13,460 B・WaitlistForm 20,378 B・WaitlistPage 21,392 B
  * （節は、文節の折り返しとリンクのほかに何も連れてこない。順番待ちは、メールアドレスのフォームを含む）。
  * 残りは JS が約 3.5 KB（CJS）、styles.css が約 600 B、templates.css が約 300 B。次にページを足すときは templates.css を引き上げる。
+ *
+ * 同日、JS を 302 → 307 KB、templates.css を 13 → 14 KB に引き上げた。「役に立ちましたか」の問い（U-59 ArticleFeedback）、
+ * 勧める可能性のアンケート（I-46 NpsSurvey）、ヘルプセンター（P-65 HelpCenterPage）、問い合わせの一覧と詳細（P-66 TicketListPage・
+ * P-67 TicketDetailPage）、日本語・英語の文言（部品 13 語・テンプレート 3 組）を足したため（数字は VERIFICATION.md の同じ日の行）。
+ * styles.css は 37 KB のまま収まった。
+ * ページはどれも名前つき import でだけ使う。ほかの束は、既定の文言に足した 13 語のぶんだけ増える（Modal だけ・Button だけの束で約 330 B）。
  */
 const BUDGETS = {
-  'dist/index.js': 302 * 1024,
-  'dist/index.cjs': 302 * 1024,
+  'dist/index.js': 307 * 1024,
+  'dist/index.cjs': 307 * 1024,
   'dist/styles.css': 37 * 1024,
-  'dist/templates.css': 13 * 1024,
+  'dist/templates.css': 14 * 1024,
 };
 
 const REQUIRED_EXPORTS = [
@@ -612,6 +618,11 @@ const REQUIRED_EXPORTS = [
   'CtaSection',
   'WaitlistForm',
   'WaitlistPage',
+  'ArticleFeedback',
+  'NpsSurvey',
+  'HelpCenterPage',
+  'TicketListPage',
+  'TicketDetailPage',
 ];
 
 let failed = false;

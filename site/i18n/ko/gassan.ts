@@ -340,6 +340,19 @@ const labels: GassanLabels = {
   moreReplies: (count) => `답글 ${String(count)}개 더 보기`,
   deletedComment: '삭제된 댓글입니다',
   replySent: '답글을 보냈습니다',
+  helpfulQuestion: '이 페이지가 도움이 되었나요?',
+  helpfulYes: '예',
+  helpfulNo: '아니요',
+  helpfulThanks: '답변해 주셔서 감사합니다',
+  helpfulCommentYes: '좋았던 점이 있다면 알려 주세요',
+  helpfulCommentNo: '부족했던 점이나 이해하기 어려웠던 점을 알려 주세요',
+  helpfulSent: '의견을 보냈습니다. 감사합니다',
+  npsQuestion: '이 제품을 친구나 동료에게 추천할 가능성은 어느 정도인가요?',
+  npsLow: '전혀 추천하지 않음',
+  npsHigh: '적극 추천함',
+  npsRequired: '0에서 10 중 하나를 선택해 주세요',
+  npsComment: '그 점수를 준 이유를 알려 주세요',
+  npsThanks: '답변해 주셔서 감사합니다',
 };
 
 export default labels;

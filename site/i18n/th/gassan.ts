@@ -346,6 +346,19 @@ const labels: GassanLabels = {
   moreReplies: (count) => `ดูการตอบกลับอีก ${String(count)} รายการ`,
   deletedComment: 'ความคิดเห็นนี้ถูกลบแล้ว',
   replySent: 'ส่งการตอบกลับแล้ว',
+  helpfulQuestion: 'หน้านี้มีประโยชน์หรือไม่',
+  helpfulYes: 'ใช่',
+  helpfulNo: 'ไม่',
+  helpfulThanks: 'ขอบคุณสำหรับคำตอบ',
+  helpfulCommentYes: 'หากมีสิ่งที่ดี โปรดบอกเรา',
+  helpfulCommentNo: 'โปรดบอกเราว่าส่วนใดยังขาดหรือเข้าใจยาก',
+  helpfulSent: 'ส่งความคิดเห็นแล้ว ขอบคุณ',
+  npsQuestion: 'คุณมีแนวโน้มจะแนะนำผลิตภัณฑ์นี้ให้เพื่อนหรือเพื่อนร่วมงานมากน้อยเพียงใด',
+  npsLow: 'ไม่แนะนำเลย',
+  npsHigh: 'แนะนำอย่างยิ่ง',
+  npsRequired: 'โปรดเลือกคะแนนตั้งแต่ 0 ถึง 10',
+  npsComment: 'โปรดบอกเหตุผลที่ให้คะแนนนั้น',
+  npsThanks: 'ขอบคุณสำหรับคำตอบ',
 };
 
 export default labels;

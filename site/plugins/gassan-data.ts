@@ -340,6 +340,13 @@ const EXTRA_INTERFACES = new Set([
   'LandingFeature',
   'LandingLogo',
   'Testimonial',
+  // 答えを聞く部品（I-46）と、ヘルプセンター・問い合わせ（P-65〜P-67）。
+  'NpsValues',
+  'HelpCategory',
+  'HelpArticleLink',
+  'TicketSummary',
+  'TicketMessage',
+  'TicketAttachment',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

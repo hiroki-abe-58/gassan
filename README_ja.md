@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、354項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、359項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（354項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（359項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の354項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の359項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -294,6 +294,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `TableOfContents` `ArticleCard` `ArticleGrid` `ArticleListPage` `ArticlePage` `DocsPage` `richTextOutline` | 読むための部品とページ。目次は、ページの中の見出しへのリンクを並べた案内で、いま読んでいる節を `aria-current="location"` で示し、リンクを押すと見出しへフォーカスを移す（本文が器の中で送られるときも追う）。記事のカードは、絵・カテゴリー・題・抜き出し・書いた人・公開日・読む時間を 1 枚にまとめ、題のリンクの当たりをカードいっぱいに広げる。記事の一覧は、カテゴリーの案内・先頭の 1 本・カードの並び・ページ送りを出す。記事は、読みやすい行の長さの本文に、目次・タグ・書いた人の紹介・前後の記事・関連する記事を添える。ドキュメントは、横の案内・本文・目次を並べ、パンくずと前後のページを案内の並びから作り、狭い器では案内を横の面に畳む。`richTextOutline` は、リッチテキストの本文から見出しを取り出し、目次にできる形で返す。記事のデータ、本文、ページ分け、検索は利用側に残す |
 | `ReactionButton` `Post` `CommentThread` `FeedPage` `PostDetailPage` `ProfilePage` | コミュニティの部品とページ。数つきの切り替えボタンは、いいね・リポスト・ブックマークを `aria-pressed` で伝え、押した状態を色・印の塗り・数の太さで示す。投稿は、書いた人・日時（「5 分前」）・本文・絵と、渡した操作だけのボタンを 1 つにまとめる。コメントのスレッドは、返信を入れ子の一覧にし、返信の欄を開く・送る・閉じるの間、フォーカスを受け渡す。フィードは、新しい投稿を勝手に差し込まず、続きをボタンで読み込む。投稿の詳細は、投稿とコメントを出す。プロフィールは、フォローのボタンが、押すと起きることを言葉で伝える。投稿のデータ、保存、通知は利用側に残す |
 | `HeroSection` `FeatureSection` `TestimonialSection` `CtaSection` `WaitlistForm` `WaitlistPage` | ランディングの節と順番待ち。ヒーローは、短い言葉・ページの `h1`・説明・強いボタン 1 つ・注記・絵を読む順に置き、広い器では絵が文の横へ回る。機能の節は一覧で、題そのものがリンクになる（「詳しく見る」を繰り返さない）。事例の節は、声を `figure` と `blockquote` で書き、ロゴは会社の名前を代わりの文にした一覧にする。行動を促す節だけ、地に色がある。順番待ちはメールアドレスだけを聞き、登録できたらフォームが結果（返せば順番も）に替わって、フォーカスを受け取る。動く物・勝手に切り替わる物・数え上がる数字は無い。文言、絵、登録の保存は利用側に残す |
+| `ArticleFeedback` `NpsSurvey` `HelpCenterPage` `TicketListPage` `TicketDetailPage` | サポートの部品とページ。「役に立ちましたか」の問いは、問いを名前にした束の「はい」「いいえ」で、答えるとお礼に替わってフォーカスを受け取る（「いいえ」の後にだけ、問い合わせへのリンクを出せる）。アンケートは 0〜10 の 11 個のラジオで、初めは選ばず、点数に色を付けない。ヘルプセンターは、検索・カテゴリーの一覧・よく読まれている記事・問い合わせへの誘い。問い合わせの一覧は、状態を色だけでなく言葉で書き、読んでいない返信を印で示す。詳細は、やりとりを `article` の一覧で出し、返信が送れなかったら書いた文を残す。「解決済みにする」と「再開する」は、同じ場所の 1 つのボタンが替わる。答えや問い合わせの保存、集計は利用側に残す |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | エラー・メンテナンス・公開ページ |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | アプリの枠と、その中のページ |
 | `GassanProvider` | 文言の差し替え（既定は日本語、`englishLabels` も同梱）と、折り返しの切り替え（`lineBreak`） |

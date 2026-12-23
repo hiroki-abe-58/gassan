@@ -1191,6 +1191,54 @@ export interface TemplateLabels {
     /** いま登録している人の数。 */
     joined: (count: string) => string;
   };
+  helpCenter: {
+    title: string;
+    description: string;
+    /** 検索の欄の名前（目印の名前にもなる）。 */
+    search: string;
+    categories: string;
+    articleCount: (count: number) => string;
+    popular: string;
+    contactTitle: string;
+    contactDescription: string;
+    contact: string;
+  };
+  tickets: {
+    title: string;
+    create: string;
+    /** 表示の切り替え（タブ）の名前。 */
+    views: string;
+    /** 一覧の名前。 */
+    list: string;
+    status: { open: string; pending: string; solved: string; closed: string };
+    /** 読んでいない返信がある印。 */
+    unread: string;
+    /** 最後に動いた日時の前に置く語（「更新」）。 */
+    updated: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    loading: string;
+    loadMore: string;
+  };
+  ticketDetail: {
+    back: string;
+    /** やりとりの一覧の名前。 */
+    messages: string;
+    /** サポートの担当者の印。 */
+    staff: string;
+    /** 添付の一覧の名前。 */
+    attachments: string;
+    /** 返信の欄の名前。 */
+    reply: string;
+    send: string;
+    sent: string;
+    solve: string;
+    solved: string;
+    reopen: string;
+    reopened: string;
+    solvedNote: string;
+    closedNote: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3577,6 +3625,93 @@ export const waitlistLabels: TemplateLabelPair<'waitlist'> = {
   },
 };
 
+export const helpCenterLabels: TemplateLabelPair<'helpCenter'> = {
+  ja: {
+    title: 'ヘルプセンター',
+    description: '知りたいことを言葉で探すか、カテゴリーから選んでください。',
+    search: 'ヘルプを検索',
+    categories: 'カテゴリー',
+    articleCount: (count) => `${String(count)} 件の記事`,
+    popular: 'よく読まれている記事',
+    contactTitle: '解決しませんでしたか？',
+    contactDescription: 'サポートの担当者が、メールでお答えします。',
+    contact: '問い合わせる',
+  },
+  en: {
+    title: 'Help center',
+    description: 'Search for what you want to know, or pick a category.',
+    search: 'Search help',
+    categories: 'Categories',
+    articleCount: (count) => (count === 1 ? '1 article' : `${String(count)} articles`),
+    popular: 'Popular articles',
+    contactTitle: 'Still need help?',
+    contactDescription: 'Our support team will answer by email.',
+    contact: 'Contact support',
+  },
+};
+
+export const ticketsLabels: TemplateLabelPair<'tickets'> = {
+  ja: {
+    title: 'お問い合わせ',
+    create: '新しい問い合わせ',
+    views: '表示する問い合わせ',
+    list: '問い合わせの一覧',
+    status: { open: '対応中', pending: '返信をお待ちしています', solved: '解決済み', closed: '終了' },
+    unread: '新しい返信',
+    updated: '更新',
+    emptyTitle: '問い合わせはありません',
+    emptyDescription: '困ったときは、新しい問い合わせを作成してください。',
+    loading: '問い合わせを読み込んでいます',
+    loadMore: 'さらに読み込む',
+  },
+  en: {
+    title: 'Support requests',
+    create: 'New request',
+    views: 'Requests to show',
+    list: 'Support requests',
+    status: { open: 'In progress', pending: 'Waiting for your reply', solved: 'Solved', closed: 'Closed' },
+    unread: 'New reply',
+    updated: 'Updated',
+    emptyTitle: 'No requests',
+    emptyDescription: 'When you need help, create a new request.',
+    loading: 'Loading requests',
+    loadMore: 'Load more',
+  },
+};
+
+export const ticketDetailLabels: TemplateLabelPair<'ticketDetail'> = {
+  ja: {
+    back: '問い合わせの一覧へ戻る',
+    messages: 'やりとり',
+    staff: 'サポート',
+    attachments: '添付ファイル',
+    reply: '返信を書く',
+    send: '返信する',
+    sent: '返信を送信しました',
+    solve: '解決済みにする',
+    solved: '解決済みにしました',
+    reopen: '問い合わせを再開する',
+    reopened: '問い合わせを再開しました',
+    solvedNote: 'この問い合わせは解決済みです。まだ解決していなければ、再開できます。',
+    closedNote: 'この問い合わせは終了しました。続きは、新しい問い合わせで受け付けます。',
+  },
+  en: {
+    back: 'Back to support requests',
+    messages: 'Conversation',
+    staff: 'Support',
+    attachments: 'Attachments',
+    reply: 'Write a reply',
+    send: 'Reply',
+    sent: 'Reply sent',
+    solve: 'Mark as solved',
+    solved: 'Marked as solved',
+    reopen: 'Reopen request',
+    reopened: 'Request reopened',
+    solvedNote: 'This request is solved. If it is not, you can reopen it.',
+    closedNote: 'This request is closed. To continue, create a new request.',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3647,6 +3782,9 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     profile: profileLabels[lang],
     landing: landingLabels[lang],
     waitlist: waitlistLabels[lang],
+    helpCenter: helpCenterLabels[lang],
+    tickets: ticketsLabels[lang],
+    ticketDetail: ticketDetailLabels[lang],
   };
 }
 

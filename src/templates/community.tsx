@@ -1,19 +1,17 @@
-import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 
 import { Button } from '../button';
 import { CommentThread, Post, type CommentThreadProps, type PostAuthor, type PostImage, type ThreadComment } from '../community';
 import { Avatar, EmptyState } from '../display';
 import { Skeleton } from '../feedback';
-import { ModalTextarea } from '../inputs';
-import { submitOnModEnter } from '../internal/dom';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import type { MenuEntry } from '../overlay';
 import { PageHeader } from '../page-header';
 import { usePhrase } from '../phrase';
 import { Tabs } from '../tabs';
-import { FormError, runAction, type SubmitResult } from './form';
+import { runAction, type SubmitResult } from './form';
 import { commonLabels, feedLabels, postDetailLabels, postsLabels, profileLabels } from './labels';
-import { useNotice } from './page-parts';
+import { Composer, useNotice } from './page-parts';
 import { SiteButtonLink, SiteLink, useTemplateLabels } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -132,81 +130,6 @@ function PostList({ posts, loading = false, hasMore = false, onLoadMore, ...hand
         </div>
       ) : null}
     </>
-  );
-}
-
-const COMMON_LABELS = { common: commonLabels } as const;
-
-/**
- * 投稿・コメントを書く欄。アバター（飾り）・欄・送るボタン。空のまま送ったら、欄へフォーカスを戻す。
- * 送れたら欄を空にし、送れなかったら、書いた文を残して理由を出す。⌘ / Ctrl + Enter でも送れる。
- */
-function Composer({
-  user,
-  label,
-  placeholder,
-  submitLabel,
-  maxLength,
-  onSubmit,
-  onDone,
-}: {
-  user?: PostAuthor;
-  label: string;
-  placeholder?: string;
-  submitLabel: string;
-  maxLength?: number;
-  onSubmit: (text: string) => SubmitResult | Promise<SubmitResult>;
-  onDone: () => void;
-}): ReactNode {
-  const { common } = useTemplateLabels(COMMON_LABELS);
-  const [text, setText] = useState('');
-  const [failure, setFailure] = useState<ReactNode>(null);
-  const [pending, setPending] = useState(false);
-  const field = useRef<HTMLTextAreaElement>(null);
-  const submit = (event: FormEvent<HTMLFormElement>): void => {
-    event.preventDefault();
-    const value = text.trim();
-    if (pending) return;
-    if (value === '') {
-      field.current?.focus();
-      return;
-    }
-    setPending(true);
-    setFailure(null);
-    void runAction(() => onSubmit(value), common.submitFailed).then((error) => {
-      setPending(false);
-      setFailure(error);
-      if (error) return;
-      setText('');
-      onDone();
-    });
-  };
-  return (
-    <form className="g-feed-composer" onSubmit={submit}>
-      {user ? (
-        <span className="g-feed-composer-avatar" aria-hidden="true">
-          <Avatar name={user.name} src={user.avatar} />
-        </span>
-      ) : null}
-      <div className="g-feed-composer-main">
-        <ModalTextarea
-          ref={field}
-          aria-label={label}
-          placeholder={placeholder}
-          rows={2}
-          maxLength={maxLength}
-          value={text}
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={submitOnModEnter}
-        />
-        <FormError>{failure}</FormError>
-        <div className="g-feed-composer-actions">
-          <Button variant="primary" type="submit" loading={pending}>
-            {submitLabel}
-          </Button>
-        </div>
-      </div>
-    </form>
   );
 }
 

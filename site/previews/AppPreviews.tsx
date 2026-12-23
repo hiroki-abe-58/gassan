@@ -38,6 +38,7 @@ import { USER_EMAIL, go, minutesAgo, preview, wait } from './shared';
 import { AnalyticsContent, CustomerContent, CustomerEditContent, CustomerNewContent, CustomersContent, CustomersEmptyContent } from './BusinessPreviews';
 import { FeedContent, PostContent, ProfileContent } from './CommunityPreviews';
 import { FilesContent, ImportContent } from './FilesPreviews';
+import { TicketContent, TicketsContent } from './SupportPreviews';
 import { ApiKeysContent, AuditLogContent, NotificationsContent } from './WorkspacePreviews';
 
 /** アプリの枠の見本の案内の印（飾り）。ランディングの見本の、機能の印にも使う。 */
@@ -65,6 +66,7 @@ export const ICON_PATHS = {
   help: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM8 8a2 2 0 1 1 2.8 1.8c-.5.2-.8.7-.8 1.2v.5M10 14h.01',
   search: 'M8.75 14.5a5.75 5.75 0 1 0 0-11.5 5.75 5.75 0 0 0 0 11.5ZM17 17l-4.1-4.1',
   bell: 'M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.5h-13L5 13.5ZM8.5 17h3',
+  ticket: 'M3.5 6h13v2.5a1.5 1.5 0 0 0 0 3V14h-13v-2.5a1.5 1.5 0 0 0 0-3V6ZM8 6v8',
 } as const;
 
 export function NavIcon({ d }: { d: string }): ReactNode {
@@ -553,11 +555,13 @@ const APP_PAGES = {
   'app-feed': FeedContent,
   'app-post': PostContent,
   'app-profile': ProfileContent,
+  'app-tickets': TicketsContent,
+  'app-ticket': TicketContent,
 } as const;
 
 export type AppPreviewName = keyof typeof APP_PAGES;
 
-/** 案内に項目の無い見本が、案内のどこにいることにするか（顧客の詳細と編集・取り込みは「顧客」、投稿とプロフィールは「コミュニティ」）。 */
+/** 案内に項目の無い見本が、案内のどこにいることにするか（顧客の詳細と編集・取り込みは「顧客」、投稿とプロフィールは「コミュニティ」、問い合わせの詳細は「問い合わせ」）。 */
 const NAV_HOME: Partial<Record<AppPreviewName, AppPreviewName>> = {
   'app-customers-empty': 'app-customers',
   'app-customer': 'app-customers',
@@ -566,6 +570,7 @@ const NAV_HOME: Partial<Record<AppPreviewName, AppPreviewName>> = {
   'app-import': 'app-customers',
   'app-post': 'app-feed',
   'app-profile': 'app-feed',
+  'app-ticket': 'app-tickets',
 };
 
 /**
@@ -573,7 +578,7 @@ const NAV_HOME: Partial<Record<AppPreviewName, AppPreviewName>> = {
  * children を渡すと、page の中身の代わりに置く（案内で今いる所は page のまま。ログインし直す窓の見本が使う）。
  */
 export function AtlasApp({ page, children }: { page: AppPreviewName; children?: ReactNode }): ReactNode {
-  const { templateSamples: s, business, files, community } = useT();
+  const { templateSamples: s, business, files, community, support } = useT();
   const app = s.app;
   const sales = business.samples.nav;
   const Content = APP_PAGES[page];
@@ -611,7 +616,8 @@ export function AtlasApp({ page, children }: { page: AppPreviewName; children?: 
       title: s.footer.support,
       items: [
         { target: 'changelog', label: app.changelog, icon: ICON_PATHS.changelog },
-        { target: 'faq', label: app.help, icon: ICON_PATHS.help },
+        { target: 'help-center', label: app.help, icon: ICON_PATHS.help },
+        { target: 'app-tickets', label: support.samples.nav, icon: ICON_PATHS.ticket },
       ],
     },
   ];

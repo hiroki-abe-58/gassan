@@ -166,6 +166,11 @@ import {
   TestimonialSection,
   CtaSection,
   WaitlistPage,
+  ArticleFeedback,
+  NpsSurvey,
+  HelpCenterPage,
+  TicketListPage,
+  TicketDetailPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2244,6 +2249,101 @@ for (const [label, passed] of [
       textOf(waitlistHtml.match(/<button [^>]*type="submit"[\s\S]*?<\/button>/)?.[0] ?? '') === '順番待ちに登録する' &&
       textOf(waitlistHtml.match(/<p class="g-waitlist-count">[\s\S]*?<\/p>/)?.[0] ?? '') === '12,840 人が登録しています' &&
       !waitlistHtml.includes('g-waitlist-done'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 「役に立ちましたか」（U-59）・勧める可能性のアンケート（I-46）と、ヘルプセンター・問い合わせ（P-65〜P-67）。
+const helpfulHtml = render(h(ArticleFeedback, { onVote: noop, onComment: noop }));
+const npsHtml = render(h(NpsSurvey, { onSubmit: noop }));
+const helpCenterHtml = render(
+  h(
+    SiteProvider,
+    { name: 'Atlas', links: { contact: '/contact' } },
+    h(HelpCenterPage, {
+      layout: false,
+      onSearch: noop,
+      categories: [
+        { title: 'はじめに', description: '最初の設定。', href: '/help/start', count: 12, icon: h('svg') },
+        { title: '請求', href: '/help/billing' },
+      ],
+      popular: [{ title: 'パスワードを忘れたとき', href: '/help/password' }],
+    }),
+  ),
+);
+const ticketListHtml = render(
+  h(TicketListPage, {
+    newHref: '/tickets/new',
+    tickets: [
+      { id: 't1', subject: '請求書の宛名を変えたい', href: '/tickets/t1', status: 'pending', updatedAt: '2026-10-23T00:12:00Z', number: '#1042', unread: true },
+      { id: 't2', subject: 'メンバーを招待できない', href: '/tickets/t2', status: 'solved', updatedAt: '2026-10-20T00:12:00Z' },
+    ],
+  }),
+);
+const ticketDetailHtml = render(
+  h(TicketDetailPage, {
+    backHref: '/tickets',
+    subject: '請求書の宛名を変えたい',
+    status: 'open',
+    number: '#1042',
+    messages: [
+      { id: 'm1', author: { name: '佐藤 あおい' }, at: '2026-10-22T00:12:00Z', body: '宛名を変えたいです。', attachments: [{ name: 'invoice.pdf', href: '/files/invoice.pdf', size: '120 KB' }] },
+      { id: 'm2', author: { name: '森 はると', staff: true }, at: '2026-10-23T00:12:00Z', body: '設定の「請求」から変えられます。' },
+    ],
+    onReply: noop,
+    onSolve: noop,
+  }),
+);
+for (const [label, passed] of [
+  [
+    'ArticleFeedback renders the question as the name of a group with the two answers, and no comment field before an answer on the server',
+    /<div class="g-helpful" role="group" aria-labelledby="([^"]+)"><p id="\1" class="g-helpful-question">/.test(helpfulHtml) &&
+      (helpfulHtml.match(/<button /g) ?? []).length === 2 &&
+      !helpfulHtml.includes('<textarea') &&
+      !helpfulHtml.includes('data-state="done"'),
+  ],
+  [
+    'NpsSurvey renders a fieldset named by the question, eleven unchecked radios, the end labels as its description and the optional reason on the server',
+    npsHtml.startsWith('<form class="g-nps" noValidate="">') &&
+      /<fieldset [^>]*aria-describedby="[^"]+"/.test(npsHtml) &&
+      (npsHtml.match(/<input type="radio"/g) ?? []).length === 11 &&
+      !/<input type="radio"[^>]* checked/.test(npsHtml) &&
+      textOf(npsHtml.match(/<p class="g-help" [^>]*><span class="g-nps-ends">[\s\S]*?<\/p>/)?.[0] ?? '') === '0 まったく勧めない 10 強く勧める' &&
+      npsHtml.includes('<textarea'),
+  ],
+  [
+    'HelpCenterPage renders the h1, the search landmark, the categories as h3 links with counts, the popular articles and the contact section on the server',
+    textOf(helpCenterHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '') === 'ヘルプセンター' &&
+      helpCenterHtml.includes('<form class="g-search-form" role="search" aria-label="ヘルプを検索">') &&
+      /<h3 class="g-helpcenter-category-title"><a href="\/help\/start">/.test(helpCenterHtml) &&
+      helpCenterHtml.includes('<span class="g-feature-icon" aria-hidden="true"><svg></svg></span>') &&
+      helpCenterHtml.includes('<p class="g-helpcenter-category-count">12 件の記事</p>') &&
+      /<ul class="g-helpcenter-links"><li><a href="\/help\/password">/.test(helpCenterHtml) &&
+      /<section class="g-cta" aria-labelledby="[^"]+">/.test(helpCenterHtml) &&
+      /<a href="\/contact" class="g-btn" data-variant="primary">/.test(helpCenterHtml),
+  ],
+  [
+    'TicketListPage renders the h1, the link to a new request, a named list, the subject links and the status in words on the server',
+    textOf(ticketListHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '') === 'お問い合わせ' &&
+      /<a href="\/tickets\/new" class="g-btn" data-variant="primary">/.test(ticketListHtml) &&
+      ticketListHtml.includes('<ul class="g-ticket-list" role="list" aria-label="問い合わせの一覧">') &&
+      /<p class="g-ticket-row-subject"><a href="\/tickets\/t1">/.test(ticketListHtml) &&
+      ['新しい返信', '返信をお待ちしています', '解決済み'].every((word) => textOf(ticketListHtml).includes(word)) &&
+      /<time dateTime="2026-10-23T00:12:00.000Z" title="[^"]+">/.test(ticketListHtml),
+  ],
+  [
+    'TicketDetailPage renders the back link, the subject as h1, the status, each message as an article named by its author and time, the staff mark, the attachments and the reply field on the server',
+    /<p class="g-ticket-back"><a href="\/tickets" class="g-auth-link">/.test(ticketDetailHtml) &&
+      textOf(ticketDetailHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '') === '請求書の宛名を変えたい' &&
+      textOf(ticketDetailHtml.match(/<p class="g-ticket-state">[\s\S]*?<\/p>/)?.[0] ?? '').replace(/\s/g, '') === '対応中#1042' &&
+      ticketDetailHtml.includes('<ol class="g-ticket-messages" aria-label="やりとり">') &&
+      (ticketDetailHtml.match(/<article class="g-ticket-message" aria-labelledby="[^" ]+-name [^" ]+-time">/g) ?? []).length === 2 &&
+      (ticketDetailHtml.match(/>サポート</g) ?? []).length === 1 &&
+      /<ul class="g-ticket-attachments" aria-label="添付ファイル"><li><a href="\/files\/invoice\.pdf">invoice\.pdf<\/a><span class="g-ticket-attachment-size">120 KB<\/span><\/li><\/ul>/.test(ticketDetailHtml) &&
+      /<textarea [^>]*aria-label="返信を書く"/.test(ticketDetailHtml) &&
+      textOf(ticketDetailHtml).includes('解決済みにする'),
   ],
 ]) {
   if (passed) ok(label);

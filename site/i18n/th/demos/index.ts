@@ -70,6 +70,8 @@ import timeSlotsBasic from './timeSlotsBasic';
 import articleCardsBasic from './articleCardsBasic';
 import tableOfContentsBasic from './tableOfContentsBasic';
 import commentThreadBasic from './commentThreadBasic';
+import articleFeedbackBasic from './articleFeedbackBasic';
+import npsSurveyBasic from './npsSurveyBasic';
 import postBasic from './postBasic';
 import reactionButtonsBasic from './reactionButtonsBasic';
 import playground from './playground';
@@ -178,6 +180,8 @@ export default {
   articleCardsBasic,
   tableOfContentsBasic,
   commentThreadBasic,
+  articleFeedbackBasic,
+  npsSurveyBasic,
   postBasic,
   reactionButtonsBasic,
   playground,

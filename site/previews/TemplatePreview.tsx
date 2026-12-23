@@ -29,6 +29,7 @@ import { AuthPatternPreview } from './AuthPreviews';
 import { BookingPreview } from './BookingPreviews';
 import { LandingPreview } from './LandingPreviews';
 import { ReadingPreview } from './ReadingPreviews';
+import { HelpCenterPreview } from './HelpCenterPreview';
 import { CheckoutPreview } from './CheckoutPreviews';
 import { CommercePreview } from './CommercePreviews';
 import { RegistrationPresetPreview } from './RegistrationPreviews';
@@ -162,6 +163,8 @@ export const PREVIEWS = [
   'app-feed',
   'app-post',
   'app-profile',
+  'app-tickets',
+  'app-ticket',
   'shop-list',
   'shop-product',
   'shop-cart',
@@ -182,6 +185,7 @@ export const PREVIEWS = [
   'landing',
   'landing-soon',
   'waitlist',
+  'help-center',
   'onboarding',
   'invite',
   'invite-signed-out',
@@ -210,7 +214,7 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
     forgotPassword: preview('forgot-password'),
     terms: preview('terms'),
     privacy: preview('privacy'),
-    help: preview('faq'),
+    help: preview('help-center'),
     contact: preview('contact'),
     pricing: preview('pricing'),
     faq: preview('faq'),
@@ -466,6 +470,8 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'app-feed':
       case 'app-post':
       case 'app-profile':
+      case 'app-tickets':
+      case 'app-ticket':
         return <AtlasApp page={name} />;
       case 'onboarding':
         return <OnboardingSample />;
@@ -530,6 +536,8 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'landing-soon':
       case 'waitlist':
         return <LandingPreview name={name} />;
+      case 'help-center':
+        return <HelpCenterPreview />;
       case 'invite':
         return <InviteSample variant="pending" />;
       case 'invite-signed-out':

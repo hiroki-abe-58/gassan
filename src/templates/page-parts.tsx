@@ -1,11 +1,13 @@
-import { useEffect, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react';
 
 import { ModalBody } from '../body';
 import { Button } from '../button';
+import { Avatar } from '../display';
 import { Banner } from '../feedback';
 import { ModalButton, ModalFooter } from '../footer';
 import { ModalDescription, ModalHeader, ModalTitle } from '../header';
-import { ModalSearchInput } from '../inputs';
+import { ModalSearchInput, ModalTextarea } from '../inputs';
+import { submitOnModEnter } from '../internal/dom';
 import { useLabels } from '../labels';
 import { ModalRoot } from '../root';
 import { FormError, runAction, type SubmitResult } from './form';
@@ -172,6 +174,81 @@ export function SearchForm({ value, onSubmit, label, landmark }: SearchFormProps
     >
       <ModalSearchInput aria-label={label} placeholder={label} value={draft} onChange={(event) => setDraft(event.target.value)} />
       <Button type="submit">{common.search}</Button>
+    </form>
+  );
+}
+
+/**
+ * 投稿・コメント・返信を書く欄。アバター（飾り）・欄・送るボタン。空のまま送ったら、欄へフォーカスを戻す。
+ * 送れたら欄を空にし、送れなかったら、書いた文を残して理由を出す。⌘ / Ctrl + Enter でも送れる。
+ */
+export function Composer({
+  user,
+  label,
+  placeholder,
+  submitLabel,
+  rows = 2,
+  maxLength,
+  onSubmit,
+  onDone,
+}: {
+  user?: { name: string; avatar?: string };
+  label: string;
+  placeholder?: string;
+  submitLabel: string;
+  rows?: number;
+  maxLength?: number;
+  onSubmit: (text: string) => SubmitResult | Promise<SubmitResult>;
+  onDone: () => void;
+}): ReactNode {
+  const { common } = useTemplateLabels(COMMON_LABELS);
+  const [text, setText] = useState('');
+  const [failure, setFailure] = useState<ReactNode>(null);
+  const [pending, setPending] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const submit = (event: FormEvent<HTMLFormElement>): void => {
+    event.preventDefault();
+    const value = text.trim();
+    if (pending) return;
+    if (value === '') {
+      field.current?.focus();
+      return;
+    }
+    setPending(true);
+    setFailure(null);
+    void runAction(() => onSubmit(value), common.submitFailed).then((error) => {
+      setPending(false);
+      setFailure(error);
+      if (error) return;
+      setText('');
+      onDone();
+    });
+  };
+  return (
+    <form className="g-feed-composer" onSubmit={submit}>
+      {user ? (
+        <span className="g-feed-composer-avatar" aria-hidden="true">
+          <Avatar name={user.name} src={user.avatar} />
+        </span>
+      ) : null}
+      <div className="g-feed-composer-main">
+        <ModalTextarea
+          ref={field}
+          aria-label={label}
+          placeholder={placeholder}
+          rows={rows}
+          maxLength={maxLength}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={submitOnModEnter}
+        />
+        <FormError>{failure}</FormError>
+        <div className="g-feed-composer-actions">
+          <Button variant="primary" type="submit" loading={pending}>
+            {submitLabel}
+          </Button>
+        </div>
+      </div>
     </form>
   );
 }

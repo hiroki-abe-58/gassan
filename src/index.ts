@@ -251,6 +251,21 @@ export type {
   Testimonial,
   WaitlistResult,
 } from './templates/landing';
+// 「役に立ちましたか」（U-59）・勧める可能性のアンケート（I-46）と、ヘルプセンター・問い合わせのページ（P-65〜P-67）。
+export { ArticleFeedback, NpsSurvey } from './survey';
+export type { ArticleFeedbackProps, NpsSurveyProps, NpsValues } from './survey';
+export { HelpCenterPage, TicketListPage, TicketDetailPage } from './templates/support';
+export type {
+  HelpCenterPageProps,
+  HelpCategory,
+  HelpArticleLink,
+  TicketListPageProps,
+  TicketSummary,
+  TicketStatus,
+  TicketDetailPageProps,
+  TicketMessage,
+  TicketAttachment,
+} from './templates/support';
 // 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
 export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';
