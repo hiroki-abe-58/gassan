@@ -148,6 +148,13 @@ import {
   toICalendar,
   BookingPage,
   BookingDetailPage,
+  TableOfContents,
+  ArticleCard,
+  ArticleGrid,
+  richTextOutline,
+  ArticleListPage,
+  ArticlePage,
+  DocsPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1892,6 +1899,168 @@ for (const [label, passed] of [
   [
     'MailboxPage renders the folders, the unread row with its time in UTC and the empty reader on the server',
     textOf(mailboxHtml).includes('未読 2件') && textOf(mailboxHtml).includes('0:30') && textOf(mailboxHtml).includes('メールを選んでください') && /data-view="list"/.test(mailboxHtml),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 読む（U-54・U-55・I-43・P-54〜P-56）。目次のいまの節はスクロールで決まるので、サーバーでは、どれも示さない。
+// 本文の見出しの id は、出てくる順の番号で作るので、サーバーで描いた本文と目次で揃う。
+const READING_TOC = [
+  { id: 'install', title: 'インストール' },
+  { id: 'package', title: 'パッケージで入れる', level: 3 },
+  { id: 'usage', title: '使い方' },
+];
+const READING_HTML = '<p>前書き</p><h2>枠を消さない</h2><p>本文</p><h3>取り消し線で伝える</h3><p>本文</p><h2>まとめ</h2><p>本文</p>';
+const READING_TITLE = '埋まった予約の枠を、消さずに見せる';
+const tocHtml = renderToString(h(TableOfContents, { items: READING_TOC }));
+const articleCardsHtml = render(
+  h(
+    ArticleGrid,
+    { 'aria-label': '新しい記事' },
+    h(ArticleCard, {
+      title: READING_TITLE,
+      href: '/blog/slots',
+      image: { src: '/cover.png', alt: '' },
+      category: '設計',
+      excerpt: '埋まっている枠を消すと、ほかの枠の位置が動く。',
+      author: '佐藤 あおい',
+      date: '2026-12-01',
+      readingMinutes: 5,
+    }),
+  ),
+);
+const readingOutline = richTextOutline(READING_HTML, { idPrefix: 'sec' });
+const articleHtml = render(
+  h(
+    ArticlePage,
+    {
+      title: READING_TITLE,
+      description: '押そうとした枠が、指の下で別の時刻に変わる。',
+      category: { label: '設計', href: '/blog/category/design' },
+      author: { name: '佐藤 あおい', bio: 'デザインエンジニア。' },
+      published: '2026-12-01',
+      updated: '2026-12-10',
+      readingMinutes: 5,
+      toc: readingOutline,
+      tags: [{ label: '予約', href: '/blog/tag/booking' }],
+      previous: { title: '前の記事の題', href: '/blog/previous' },
+      next: { title: '次の記事の題', href: '/blog/next' },
+    },
+    h(RichTextContent, { html: READING_HTML, headingIdPrefix: 'sec' }),
+  ),
+);
+const articleListHtml = render(
+  h(ArticleListPage, {
+    articles: [{ id: '1', title: '生年月日の欄を、3 つに分ける理由', href: '/blog/birth-date', date: '2026-11-20' }],
+    featured: { id: '0', title: READING_TITLE, href: '/blog/slots' },
+    categories: [
+      { label: 'すべて', href: '/blog' },
+      { label: '設計', href: '/blog/category/design' },
+    ],
+    currentCategory: '/blog',
+    page: 2,
+    pageCount: 3,
+    getPageHref: (page) => `/blog?page=${String(page)}`,
+    feedHref: '/blog/feed.xml',
+  }),
+);
+const articleListEmptyHtml = render(h(ArticleListPage, { articles: [], page: 1, pageCount: 1, getPageHref: () => '/blog' }));
+const docsHtml = render(
+  h(
+    DocsPage,
+    {
+      title: 'インストール',
+      description: 'パッケージを入れて、最初の部品を画面に出すまで。',
+      nav: [
+        {
+          title: 'はじめに',
+          items: [
+            { label: '概要', href: '/docs' },
+            { label: 'インストール', href: '/docs/install' },
+          ],
+        },
+        { title: 'ガイド', items: [{ label: 'フォーム', href: '/docs/forms', items: [{ label: '検証', href: '/docs/forms/validation' }] }] },
+      ],
+      href: '/docs/install',
+      toc: READING_TOC,
+      updated: '2026-12-10',
+      editHref: 'https://example.com/edit/install',
+    },
+    h('p', null, '本文'),
+  ),
+);
+/** 横の案内（面の中の同じ案内を除く）。 */
+const docsSidebar = docsHtml.match(/<div class="g-scroll g-docs-sidebar">[\s\S]*?<\/nav>/)?.[0] ?? '';
+for (const [label, passed] of [
+  [
+    'TableOfContents renders a nav named by its heading with the links in order, the level 3 item nested in the item before it, and no current section on the server',
+    /^<nav class="g-toc" aria-labelledby="([^"]+)"><h2 id="\1" class="g-toc-title">/.test(tocHtml) &&
+      textOf(tocHtml.match(/<h2 [^>]*>.*?<\/h2>/)?.[0] ?? '') === 'このページの内容' &&
+      [...tocHtml.matchAll(/<a href="#([^"]+)" class="g-toc-link">/g)].map((m) => m[1]).join() === 'install,package,usage' &&
+      /<a href="#install" class="g-toc-link">.*?<\/a><ol class="g-toc-list"><li><a href="#package"/.test(tocHtml) &&
+      !tocHtml.includes('aria-current'),
+  ],
+  [
+    'ArticleCard renders a named article in a list item with one link, in its heading, a lazy image, the date in a time element and the reading time, on the server',
+    articleCardsHtml.startsWith('<ul class="g-article-cards" role="list" aria-label="新しい記事"><li><article class="g-article-card" data-orientation="vertical" aria-labelledby="') &&
+      (articleCardsHtml.match(/<a /g) ?? []).length === 1 &&
+      /<h3 id="[^"]+" class="g-article-card-title"><a class="g-article-card-link" href="\/blog\/slots">/.test(articleCardsHtml) &&
+      articleCardsHtml.includes('<img class="g-article-card-image" src="/cover.png" alt="" loading="lazy" decoding="async"/>') &&
+      articleCardsHtml.includes('<li>佐藤 あおい</li><li><time dateTime="2026-12-01">2026年12月1日</time></li><li>5分で読めます</li>'),
+  ],
+  [
+    'richTextOutline returns the headings in order with numbered ids, and RichTextContent puts the same ids on the headings, without a DOM',
+    JSON.stringify(readingOutline) ===
+      JSON.stringify([
+        { id: 'sec-1', title: '枠を消さない', level: 2 },
+        { id: 'sec-2', title: '取り消し線で伝える', level: 3 },
+        { id: 'sec-3', title: 'まとめ', level: 2 },
+      ]) && [...articleHtml.matchAll(/<h([23]) id="(sec-\d)" tabindex="-1">/g)].map((m) => `${m[1]}:${m[2]}`).join() === '2:sec-1,3:sec-2,2:sec-3',
+  ],
+  [
+    'ArticlePage renders the header, the table of contents before the body, the dates in time elements and the tags inside one article, and the previous and next links after it, on the server',
+    textOf(articleHtml.match(/<h1 class="g-article-title">.*?<\/h1>/)?.[0] ?? '') === READING_TITLE &&
+      [...articleHtml.matchAll(/<a href="#(sec-\d)" class="g-toc-link">/g)].map((m) => m[1]).join() === 'sec-1,sec-2,sec-3' &&
+      articleHtml.indexOf('class="g-toc g-article-toc"') > 0 &&
+      articleHtml.indexOf('class="g-toc g-article-toc"') < articleHtml.indexOf('class="g-article-body g-prose"') &&
+      articleHtml.includes('<time dateTime="2026-12-01">2026年12月1日</time>') &&
+      articleHtml.includes('<time dateTime="2026-12-10">2026年12月10日</time>') &&
+      /<article class="g-article" data-toc="">[\s\S]*<ul class="g-article-tags" role="list" aria-label="タグ">[\s\S]*<\/article><div class="g-article-after"><nav class="g-pager" aria-label="前後の記事"><a href="\/blog\/previous" class="g-pager-link g-pager-previous">/.test(
+        articleHtml,
+      ) &&
+      textOf(articleHtml.match(/<a href="\/blog\/next" class="g-pager-link g-pager-next">.*?<\/a>/)?.[0] ?? '') === '次の記事次の記事の題',
+  ],
+  [
+    'ArticleListPage renders the default title, the category links with one current, the featured card laid sideways, the cards with h2 titles and the pagination as links, on the server',
+    textOf(articleListHtml.match(/<h1 class="g-public-title">.*?<\/h1>/)?.[0] ?? '') === 'ブログ' &&
+      articleListHtml.includes('<nav class="g-articles-categories" aria-label="カテゴリー"><ul role="list"><li><a href="/blog" class="g-articles-category" aria-current="page">') &&
+      (articleListHtml.match(/class="g-articles-category" aria-current="page"/g) ?? []).length === 1 &&
+      articleListHtml.includes('<div class="g-articles-featured"><article class="g-article-card" data-orientation="horizontal"') &&
+      (articleListHtml.match(/<h2 id="[^"]+" class="g-article-card-title">/g) ?? []).length === 2 &&
+      articleListHtml.includes('<a class="g-pagination-link" aria-label="2ページ目" aria-current="page" href="/blog?page=2">2</a>') &&
+      articleListHtml.includes('aria-label="次のページ" href="/blog?page=3"') &&
+      articleListHtml.includes('<a href="/blog/feed.xml" class="g-auth-link">'),
+  ],
+  [
+    'ArticleListPage renders the empty state, and no list, categories or pagination, when there is no article, on the server',
+    textOf(articleListEmptyHtml).includes('まだ記事がありません') &&
+      !articleListEmptyHtml.includes('g-article-cards') &&
+      !articleListEmptyHtml.includes('g-articles-categories') &&
+      !articleListEmptyHtml.includes('g-pagination'),
+  ],
+  [
+    'DocsPage renders the side navigation with the current page, the breadcrumbs and the previous and next pages worked out from the navigation, the menu button collapsed and the sheet closed, on the server',
+    (docsSidebar.match(/aria-current="page"/g) ?? []).length === 1 &&
+      docsSidebar.includes('<a href="/docs/install" class="g-docs-nav-link" aria-current="page">') &&
+      /<a href="\/docs\/forms" class="g-docs-nav-link">.*?<\/a><ul class="g-docs-nav-list" role="list"><li><a href="\/docs\/forms\/validation"/.test(docsSidebar) &&
+      textOf(docsHtml.match(/<nav aria-label="パンくずリスト" class="g-breadcrumbs">.*?<\/nav>/)?.[0] ?? '') === 'はじめにインストール' &&
+      /<nav class="g-pager" aria-label="前後のページ"><a href="\/docs" class="g-pager-link g-pager-previous">.*?<\/a><a href="\/docs\/forms" class="g-pager-link g-pager-next">/.test(docsHtml) &&
+      docsHtml.includes('<button aria-haspopup="dialog" aria-expanded="false" type="button" class="g-btn"') &&
+      /<dialog [^>]*data-placement="start" aria-label="ページの一覧">/.test(docsHtml) &&
+      !/<dialog [^>]* open(=|>| )/.test(docsHtml) &&
+      docsHtml.includes('<time dateTime="2026-12-10">2026年12月10日</time>'),
   ],
 ]) {
   if (passed) ok(label);

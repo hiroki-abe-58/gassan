@@ -315,6 +315,16 @@ const EXTRA_INTERFACES = new Set([
   'BookingPlace',
   'BookingCalendarEvent',
   'ICalendarEvent',
+  // 読む（U-54・U-55・I-43・P-54〜P-56）。
+  'TocItem',
+  'RichTextHeading',
+  'ArticleSummary',
+  'ArticleTopic',
+  'ArticleAuthor',
+  'ArticleCover',
+  'PagerLink',
+  'DocsNavSection',
+  'DocsNavItem',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

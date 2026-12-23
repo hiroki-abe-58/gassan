@@ -87,7 +87,7 @@ export { PaymentCardFields } from './payment-card-fields';
 export { cardBrand, cardCodeLength, formatCardNumber, isCardNumber, formatCardExpiry, isCardExpiry, CARD_BRAND_NAMES } from './payment';
 export { RichTextEditor } from './rich-text-editor';
 export { RichTextContent } from './rich-text-content';
-export { sanitizeRichText, parseRichText, linkHref } from './rich-text';
+export { sanitizeRichText, parseRichText, richTextOutline, linkHref } from './rich-text';
 // 動画と音声のプレーヤー（U-46 / U-47）。
 export { VideoPlayer, AudioPlayer } from './media-player';
 // 拡大できる画像・画像のビューア・前後の比較（U-48〜U-50）。
@@ -100,6 +100,9 @@ export { RadioCards } from './choices';
 // 時刻の枠（I-45）と、予定表のファイル（iCalendar）。
 export { TimeSlots } from './time-slots';
 export { toICalendar } from './icalendar';
+// 目次（U-54）と、記事のカード（U-55）。
+export { TableOfContents } from './table-of-contents';
+export { ArticleCard, ArticleGrid } from './article';
 export {
   toHalfWidth,
   toFullWidth,
@@ -227,6 +230,8 @@ export { CartPage } from './templates/cart';
 export { CheckoutPage } from './templates/checkout';
 export { OrderDetailPage } from './templates/order-detail';
 export { BookingPage, BookingDetailPage } from './templates/booking';
+export { ArticleListPage, ArticlePage } from './templates/articles';
+export { DocsPage } from './templates/docs';
 // 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
 export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';
@@ -370,7 +375,7 @@ export type { InlineEditProps } from './inline-edit';
 export type { PaymentCardFieldsProps, PaymentCard } from './payment-card-fields';
 export type { RichTextEditorProps } from './rich-text-editor';
 export type { RichTextContentProps } from './rich-text-content';
-export type { RichTextTool, RichTextTag, RichTextNode, RichTextElement, RichTextOptions } from './rich-text';
+export type { RichTextTool, RichTextTag, RichTextNode, RichTextElement, RichTextOptions, RichTextHeading } from './rich-text';
 export type { PlayerBaseProps, VideoPlayerProps, AudioPlayerProps, PlayerSource, PlayerTrack } from './media-player';
 export type { ImageZoomProps } from './image-zoom';
 export type { ImageViewerProps, ViewerImage } from './image-viewer';
@@ -379,6 +384,8 @@ export type { PriceProps, RatingStarsProps, ProductCardProps, ProductGridProps }
 export type { RadioCardsProps, RadioCardOption } from './choices';
 export type { TimeSlotsProps, TimeSlot } from './time-slots';
 export type { ICalendarEvent } from './icalendar';
+export type { TableOfContentsProps, TocItem } from './table-of-contents';
+export type { ArticleCardProps, ArticleGridProps } from './article';
 export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {
@@ -605,6 +612,9 @@ export type {
   BookingPlace,
   BookingCalendarEvent,
 } from './templates/booking';
+export type { ArticleListPageProps, ArticlePageProps, ArticleAuthor, ArticleSummary, ArticleTopic, ArticleCover } from './templates/articles';
+export type { DocsPageProps, DocsNavItem, DocsNavSection } from './templates/docs';
+export type { PagerLink } from './templates/reading-parts';
 export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter, ResourceFilterValue } from './templates/resource-list';
 export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
 export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';

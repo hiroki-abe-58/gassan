@@ -1,4 +1,4 @@
-import { useId, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 
 import { Icon } from '../internal/icons';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
@@ -138,18 +138,7 @@ export interface PublicPage extends DataAttributes {
   className?: string;
 }
 
-/**
- * ページの中の見出しへ移る。スクロールして、見出しにフォーカスを渡す。
- * アドレスの # は、ハッシュでページを切り替えるアプリ（#/…）では書き換えない（ページが変わってしまう）。
- */
-export function jumpTo(event: ReactMouseEvent<HTMLAnchorElement>, id: string): void {
-  const target = document.getElementById(id);
-  if (!target) return;
-  event.preventDefault();
-  target.scrollIntoView({ block: 'start' });
-  target.focus({ preventScroll: true });
-  if (!window.location.hash.startsWith('#/')) window.history.replaceState(null, '', `#${id}`);
-}
+export { jumpTo } from '../internal/dom';
 
 /**
  * 公開ページの中身を、layout が true なら SiteLayout で包む。false なら中身だけ（自分の外枠の中に置く）。

@@ -521,6 +521,39 @@ export function sanitizeRichText(html: string, options?: RichTextOptions): strin
   return serialize(parseRichText(html, options));
 }
 
+/** 本文の見出し（目次の 1 行）。 */
+export interface RichTextHeading {
+  /** 見出しの id。RichTextContent の headingIdPrefix に同じ prefix を渡すと、この id が見出しに付く。 */
+  id: string;
+  /** 見出しの文字（飾りを外したもの）。 */
+  title: string;
+  level: 2 | 3;
+}
+
+/** 見出しの id。本文に出てくる順の番号で作る（文字からは作らない。同じ文の見出しが 2 つあっても重ならず、文字の種類によらない）。 */
+export function richTextHeadingId(prefix: string, index: number): string {
+  return `${prefix}-${String(index + 1)}`;
+}
+
+/**
+ * HTML の見出し（h2・h3）を、本文に出てくる順に返す。目次（TableOfContents）の items にそのまま渡せる。
+ * 読み方は RichTextContent と同じ（parseRichText）なので、同じ tools と prefix を渡せば、id は表示と一致する。
+ */
+export function richTextOutline(html: string, options: RichTextOptions & { idPrefix: string }): RichTextHeading[] {
+  const headings: RichTextHeading[] = [];
+  const textOf = (nodes: readonly RichTextNode[]): string => nodes.map((node) => (typeof node === 'string' ? decodeRichText(node) : textOf(node.children))).join('');
+  const walk = (nodes: readonly RichTextNode[]): void => {
+    for (const node of nodes) {
+      if (typeof node === 'string') continue;
+      if (node.tag === 'h2' || node.tag === 'h3') {
+        headings.push({ id: richTextHeadingId(options.idPrefix, headings.length), title: textOf(node.children).trim(), level: node.tag === 'h2' ? 2 : 3 });
+      } else walk(node.children);
+    }
+  };
+  walk(parseRichText(html, options));
+  return headings;
+}
+
 /**
  * 名前つきの実体参照（HTML 4 の 252 個と &apos;）。「始まりの符号位置:その位置から順に並ぶ名前」を ; で区切って持つ。
  * 表示は HTML をブラウザに読ませないので、自分で文字に戻す（外から来た HTML の &mdash; や &copy; を、そのまま字で出さない）。

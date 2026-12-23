@@ -333,6 +333,8 @@ const labels: GassanLabels = {
   priceNow: 'ราคาปัจจุบัน',
   priceWas: 'ราคาปกติ',
   ratingOf: (value, max, count) => `${value} จาก ${String(max)}${count === undefined ? '' : ` (${count.toLocaleString('th-TH')} คะแนนรีวิว)`}`,
+  tableOfContents: 'ในหน้านี้',
+  readingTime: (minutes) => `อ่าน ${String(minutes)} นาที`,
 };
 
 export default labels;

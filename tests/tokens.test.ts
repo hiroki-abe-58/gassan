@@ -525,6 +525,8 @@ describe('tokens / focus ring (K-07)', () => {
       '.g-card-link:focus-visible': '.g-card:has(.g-card-link:focus-visible)',
       // 商品のカードも同じ（U-53）。
       '.g-product-link:focus-visible': '.g-product:has(.g-product-link:focus-visible)',
+      // 記事のカードも同じ（U-55）。
+      '.g-article-card-link:focus-visible': '.g-article-card:has(.g-article-card-link:focus-visible)',
       // チャットの入力欄は、添付と送信のボタンを含む枠にリングを描く（E-05）。
       '.g-composer-input': '.g-composer-field:focus-within',
       // ツリーの項目は子の枝まで包むので、リングは行に描く（U-31）。

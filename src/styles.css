@@ -5075,6 +5075,55 @@
   .g-slots .g-tile-text { justify-items: center; text-align: center; }
   .g-slots .g-tile-label { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .g-slots .g-tile-label wbr { display: none; }
+
+  /* --- 9.53 table of contents（U-54） --------------------------------------------------------------
+   * いまの節は、地の色と太さで示す（左の太い線では示さない。§5 の 21）。段 3 の項目は字下げする。 */
+  .g-toc { display: grid; gap: 8px; min-inline-size: 0; }
+  .g-toc-title { margin: 0; padding-inline: 10px; color: var(--g-fg-muted); font-size: 0.8125rem; font-weight: 650; line-height: 1.5; }
+  .g-toc-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .g-toc-list .g-toc-list { margin-block-start: 2px; padding-inline-start: 12px; }
+  .g-toc-link { display: block; padding: 6px 10px; border-radius: 6px; color: var(--g-fg-muted); font-size: 0.875rem; line-height: 1.5; text-decoration: none; }
+  .g-toc-link:hover { background: var(--g-hover); color: var(--g-fg); }
+  .g-toc-link[aria-current] { background: color-mix(in srgb, var(--g-accent) 9%, var(--g-surface)); color: var(--g-fg); font-weight: 650; }
+  .g-toc-link:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+
+  /* --- 9.54 article card / grid（U-55） ------------------------------------------------------------
+   * カードは枠を持たない。題のリンクの当たりをカードいっぱいに広げる。横向きは、カード自身を器にして、広ければ
+   * 絵を横に置く。抜き出しは 3 行までで切る。並びの列は 16rem から（320px の画面で 1 列）。 */
+  .g-article-card { position: relative; min-inline-size: 0; }
+  .g-article-card[data-orientation="horizontal"] { container-type: inline-size; }
+  .g-article-card-body { display: grid; gap: 12px; align-content: start; }
+  .g-article-card-media { aspect-ratio: var(--g-ratio, 16 / 9); border-radius: var(--g-radius-control); background: var(--g-hover); overflow: hidden; }
+  .g-article-card-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-article-card-text { display: grid; gap: 6px; align-content: start; min-inline-size: 0; }
+  .g-article-card-category { margin: 0; color: var(--g-fg-muted); font-size: 0.75rem; font-weight: 650; line-height: 1.4; }
+  .g-article-card-title { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.45; }
+  .g-article-card-link { color: inherit; text-decoration: none; }
+  .g-article-card-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--g-radius-control); }
+  .g-article-card:hover .g-article-card-link { text-decoration: underline; text-underline-offset: 3px; }
+  /* フォーカスの輪は、当たりを広げたカードの方に出す */
+  .g-article-card-link:focus-visible { outline: none; }
+  .g-article-card:has(.g-article-card-link:focus-visible) { outline: 2px solid var(--g-focus); outline-offset: 4px; }
+  .g-article-card-excerpt {
+    display: -webkit-box;
+    margin: 0;
+    color: var(--g-fg-muted);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .g-article-card-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; padding: 0; list-style: none; color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.5; }
+  .g-article-card-meta time { font-variant-numeric: tabular-nums; }
+  @container (min-width: 36rem) {
+    .g-article-card[data-orientation="horizontal"] > .g-article-card-body:has(> .g-article-card-media) { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; align-items: center; }
+    .g-article-card[data-orientation="horizontal"] .g-article-card-title { font-size: 1.5rem; line-height: 1.35; }
+    .g-article-card[data-orientation="horizontal"] .g-article-card-excerpt { font-size: 0.9375rem; }
+  }
+  .g-article-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 36px 24px; margin: 0; padding: 0; list-style: none; }
+  .g-article-cards > li { display: grid; min-inline-size: 0; }
 }
 
 /* ===========================================================================

@@ -448,6 +448,10 @@ export interface GassanLabels {
   priceWas: string;
   /** 評価の表示（U-52）の名前（「5段階中4.2（128件の評価）」）。value は書式を整えた数。count は渡されたときだけ。 */
   ratingOf: (value: string, max: number, count: number | undefined) => string;
+  /** 目次（U-54）の見出しで、nav の名前。 */
+  tableOfContents: string;
+  /** 記事のカード（U-55）の、読むのにかかる時間（「5分で読めます」）。 */
+  readingTime: (minutes: number) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -751,6 +755,8 @@ export const japaneseLabels: GassanLabels = {
   priceNow: '現在の価格',
   priceWas: '通常価格',
   ratingOf: (value, max, count) => `${String(max)}段階中${value}${count === undefined ? '' : `（${count.toLocaleString('ja-JP')}件の評価）`}`,
+  tableOfContents: 'このページの内容',
+  readingTime: (minutes) => `${String(minutes)}分で読めます`,
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1063,6 +1069,8 @@ export const englishLabels: GassanLabels = {
   priceNow: 'Current price',
   priceWas: 'Regular price',
   ratingOf: (value, max, count) => `${value} out of ${String(max)}${count === undefined ? '' : ` (${count.toLocaleString('en-US')} ${count === 1 ? 'rating' : 'ratings'})`}`,
+  tableOfContents: 'On this page',
+  readingTime: (minutes) => `${String(minutes)} min read`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

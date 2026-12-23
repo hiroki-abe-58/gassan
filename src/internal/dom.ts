@@ -175,6 +175,20 @@ export function focusInputOnFrame(event: ReactMouseEvent<HTMLElement>): void {
   event.currentTarget.querySelector('input')?.focus();
 }
 
+/**
+ * ページの中の見出しへ移る。スクロールして、見出しにフォーカスを渡す（フォーカスを受け取れない見出しには、tabindex="-1" を付ける）。
+ * アドレスの # は、ハッシュでページを切り替えるアプリ（#/…）では書き換えない（ページが変わってしまう）。
+ */
+export function jumpTo(event: ReactMouseEvent<HTMLAnchorElement>, id: string): void {
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.scrollIntoView({ block: 'start' });
+  target.focus({ preventScroll: true });
+  if (!window.location.hash.startsWith('#/')) window.history.replaceState(null, '', `#${id}`);
+}
+
 /** 実際に focus() を受け取れる見込みがあるか。ざっくりで良い。 */
 export function isFocusable(el: Element | null | undefined): el is HTMLElement {
   if (!el || !(el instanceof HTMLElement)) return false;

@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 338 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 343 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（338 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（343 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 338 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 343 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -292,6 +292,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ProductListPage` `ProductDetailPage` | 商品清單與商品詳細資料。清單依序是篩選（寬度不足時放在由「篩選」按鈕開啟的面板裡）、筆數、排序、商品的排列與分頁。詳細資料包含圖片（點按即開啟檢視器）、選項、數量、庫存、加入購物車、商品說明、規格、評價與相關商品。商品資料、篩選與排序的計算、購物車都留給使用端自行處理 |
 | `CartPage` `CheckoutPage` `OrderDetailPage` | 購買用的頁面。購物車包含商品清單（數量、刪除）、金額、優惠券與前往結帳的按鈕。結帳頁在同一頁詢問聯絡方式、收件地址（可由郵遞區號查詢，也可從已儲存的地址中選擇）、配送方式與付款方式，持續顯示訂單內容，接著進入最終確認（`OrderReviewPage`）。訂單詳細資料以與最終確認相同的形式顯示訂單編號、狀態、配送進度（步驟與貨態追蹤）、商品與金額。購物車的內容、運費與折扣的計算、付款（頁面不接收卡號）、訂單的儲存都留給使用端自行處理 |
 | `TimeSlots` `BookingPage` `BookingDetailPage` `toICalendar` | 預約用的元件與頁面。時段是從固定的時間選項中選一個的 radio 群組（值為 24 小時制的 `HH:mm`，顯示方式依語言的慣例；已額滿的時段不移除，保留為不可選）。預約頁在同一頁詢問服務項目、服務人員、日期（行事曆）、時間（時段）與顧客資料，並持續顯示預約內容。每次變更都會通知，由使用端重新傳入當天的時段。預約詳細資料顯示預約編號、狀態、日期與時間（附上時區名稱）、地點、變更與取消的規定，並可取得行事曆檔案（.ics）。`toICalendar` 會回傳其內容（RFC 5545）。可預約的時段、預約的儲存、確認信、付款都留給使用端自行處理 |
+| `TableOfContents` `ArticleCard` `ArticleGrid` `ArticleListPage` `ArticlePage` `DocsPage` `richTextOutline` | 閱讀用的元件與頁面。目錄是把通往頁面內各標題的連結排在一起的導覽，以 `aria-current="location"` 標示目前閱讀的章節，按下連結後會把焦點移到標題（內文在容器中捲動時也會追蹤）。文章卡片把圖片、分類、標題、摘要、作者、發布日期與閱讀時間整合在一張卡片中，並把標題連結的可點按範圍擴大到整張卡片。文章清單顯示分類導覽、置頂的 1 篇、卡片的排列與分頁。文章在易讀行長的內文之外，附上目錄、標籤、作者介紹、上一篇與下一篇文章、相關文章。文件並排顯示側邊導覽、內文與目錄，依導覽的順序產生麵包屑與上一頁、下一頁，容器較窄時把導覽收進側邊面板。`richTextOutline` 會從富文字的內文取出標題，並以可作為目錄的形式回傳。文章資料、內文、分頁、搜尋都留給使用端自行處理 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 錯誤、維護與公開頁面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 應用程式外框及其中的頁面 |
 | `GassanProvider` | 替換 UI 字串（預設為日文，內附 `englishLabels`），並切換換行方式（`lineBreak`） |

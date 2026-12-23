@@ -37,6 +37,7 @@ import uiFiles from './uiFiles';
 import uiPlayer from './uiPlayer';
 import uiImage from './uiImage';
 import uiProduct from './uiProduct';
+import uiReading from './uiReading';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -77,6 +78,7 @@ import files from './files';
 import shop from './shop';
 import checkout from './checkout';
 import booking from './booking';
+import reading from './reading';
 import workspace from './workspace';
 
 const messages = {
@@ -139,6 +141,7 @@ const messages = {
   uiPlayer,
   uiImage,
   uiProduct,
+  uiReading,
   templates,
   templateDocs,
   templateSamples,
@@ -152,6 +155,7 @@ const messages = {
   shop,
   checkout,
   booking,
+  reading,
   provider,
   spec,
   verification,

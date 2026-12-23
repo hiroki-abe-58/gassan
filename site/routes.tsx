@@ -45,6 +45,7 @@ import { UiFilesPage } from './pages/ui/FilesPage';
 import { UiPlayerPage } from './pages/ui/PlayerPage';
 import { UiImagePage } from './pages/ui/ImagePage';
 import { UiProductPage } from './pages/ui/ProductPage';
+import { UiReadingPage } from './pages/ui/ReadingPage';
 import { UiScrollPage } from './pages/ui/ScrollPage';
 import { UiDataPage } from './pages/ui/DataPage';
 import { UiFeedbackPage } from './pages/ui/FeedbackPage';
@@ -73,6 +74,7 @@ import { BusinessTemplatesPage } from './pages/templates/BusinessTemplatesPage';
 import { FilesTemplatesPage } from './pages/templates/FilesTemplatesPage';
 import { ShopTemplatesPage } from './pages/templates/ShopTemplatesPage';
 import { BookingTemplatesPage } from './pages/templates/BookingTemplatesPage';
+import { ReadingTemplatesPage } from './pages/templates/ReadingTemplatesPage';
 import { CheckoutTemplatesPage } from './pages/templates/CheckoutTemplatesPage';
 import { WorkspaceTemplatesPage } from './pages/templates/WorkspaceTemplatesPage';
 import { PublicTemplatesPage } from './pages/templates/PublicTemplatesPage';
@@ -148,6 +150,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/ui/player', key: 'uiPlayer', section: 'ui', Component: UiPlayerPage },
   { path: '/ui/image', key: 'uiImage', section: 'ui', Component: UiImagePage },
   { path: '/ui/product', key: 'uiProduct', section: 'ui', Component: UiProductPage },
+  { path: '/ui/reading', key: 'uiReading', section: 'ui', Component: UiReadingPage },
   { path: '/components/provider', key: 'provider', section: 'components', Component: ProviderPage },
 
   // 公開済みのリンクを壊さないよう、パスは /components の下のまま。ナビの節だけを分ける。
@@ -170,6 +173,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/templates/shop', key: 'templatesShop', section: 'templates', Component: ShopTemplatesPage },
   { path: '/templates/checkout', key: 'templatesCheckout', section: 'templates', Component: CheckoutTemplatesPage },
   { path: '/templates/booking', key: 'templatesBooking', section: 'templates', Component: BookingTemplatesPage },
+  { path: '/templates/reading', key: 'templatesReading', section: 'templates', Component: ReadingTemplatesPage },
   { path: '/templates/status', key: 'templatesStatus', section: 'templates', Component: StatusTemplatesPage },
   { path: '/templates/public', key: 'templatesPublic', section: 'templates', Component: PublicTemplatesPage },
   { path: '/templates/app', key: 'templatesApp', section: 'templates', Component: AppTemplatesPage },

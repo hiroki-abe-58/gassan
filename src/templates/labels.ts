@@ -1088,6 +1088,42 @@ export interface TemplateLabels {
     /** 予定表のファイル（.ics）を受け取るリンク。 */
     addToCalendar: string;
   };
+  /** 記事の一覧（ArticleListPage）。P-54。 */
+  articleList: {
+    title: string;
+    /** カテゴリーの案内（nav）の名前。 */
+    categories: string;
+    /** フィード（RSS / Atom）へのリンク。 */
+    subscribe: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  };
+  /** 記事（ArticlePage）。P-55。 */
+  article: {
+    published: string;
+    updated: string;
+    /** タグの一覧の名前。 */
+    tags: string;
+    /** 書いた人の紹介の見出し。 */
+    author: string;
+    /** 前後の記事の案内（nav）の名前と、向きの語。 */
+    pager: string;
+    previous: string;
+    next: string;
+    related: string;
+  };
+  /** ドキュメント（DocsPage）。P-56。 */
+  docs: {
+    /** ページの一覧の案内（nav）の名前と、狭い器でそれを開くボタン。 */
+    nav: string;
+    menu: string;
+    updated: string;
+    edit: string;
+    /** 前後のページの案内（nav）の名前と、向きの語。 */
+    pager: string;
+    previous: string;
+    next: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3297,6 +3333,67 @@ export const bookingDetailLabels: TemplateLabelPair<'bookingDetail'> = {
   },
 };
 
+export const articleListLabels: TemplateLabelPair<'articleList'> = {
+  ja: {
+    title: 'ブログ',
+    categories: 'カテゴリー',
+    subscribe: 'RSS で購読する',
+    emptyTitle: 'まだ記事がありません',
+    emptyDescription: '記事が公開されると、ここに並びます。',
+  },
+  en: {
+    title: 'Blog',
+    categories: 'Categories',
+    subscribe: 'Subscribe via RSS',
+    emptyTitle: 'No articles yet',
+    emptyDescription: 'Articles will appear here once they are published.',
+  },
+};
+
+export const articleLabels: TemplateLabelPair<'article'> = {
+  ja: {
+    published: '公開日',
+    updated: '更新日',
+    tags: 'タグ',
+    author: 'この記事を書いた人',
+    pager: '前後の記事',
+    previous: '前の記事',
+    next: '次の記事',
+    related: '関連する記事',
+  },
+  en: {
+    published: 'Published',
+    updated: 'Updated',
+    tags: 'Tags',
+    author: 'About the author',
+    pager: 'Previous and next articles',
+    previous: 'Previous article',
+    next: 'Next article',
+    related: 'Related articles',
+  },
+};
+
+export const docsLabels: TemplateLabelPair<'docs'> = {
+  ja: {
+    nav: 'ドキュメントのページ',
+    menu: 'ページの一覧',
+    updated: '最終更新日',
+    edit: 'このページを編集する',
+    pager: '前後のページ',
+    previous: '前のページ',
+    next: '次のページ',
+  },
+  en: {
+    nav: 'Documentation pages',
+    menu: 'All pages',
+    updated: 'Last updated',
+    edit: 'Edit this page',
+    pager: 'Previous and next pages',
+    previous: 'Previous',
+    next: 'Next',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3358,6 +3455,9 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     orderDetail: orderDetailLabels[lang],
     booking: bookingLabels[lang],
     bookingDetail: bookingDetailLabels[lang],
+    articleList: articleListLabels[lang],
+    article: articleLabels[lang],
+    docs: docsLabels[lang],
   };
 }
 

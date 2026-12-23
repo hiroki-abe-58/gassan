@@ -327,6 +327,8 @@ const labels: GassanLabels = {
   priceNow: '현재 가격',
   priceWas: '정가',
   ratingOf: (value, max, count) => `${String(max)}점 중 ${value}점${count === undefined ? '' : ` (평가 ${count.toLocaleString('ko-KR')}개)`}`,
+  tableOfContents: '이 페이지의 내용',
+  readingTime: (minutes) => `읽는 데 ${String(minutes)}분`,
 };
 
 export default labels;

@@ -202,12 +202,22 @@ import { gzipSync } from 'node:zlib';
  * 新しい束は TimeSlots 15,056 B・toICalendar 9,440 B・BookingPage 27,595 B・BookingDetailPage 17,343 B
  * （申し込みは、カレンダー・枠・姓名の束・選択肢のカード・直す所のまとめを含む）。
  * 残りは JS が約 1.8 KB（CJS）、styles.css が約 690 B、templates.css が約 1.0 KB。次に部品を足すときは styles.css を引き上げる。
+ *
+ * 同日、JS を 287 → 293 KB、styles.css を 36 → 37 KB、templates.css を 11 → 12 KB に引き上げた。読むための部品とページ
+ * （U-54 TableOfContents・U-55 ArticleCard / ArticleGrid・I-43 の richTextOutline と見出しの id・P-54 ArticleListPage・
+ * P-55 ArticlePage・P-56 DocsPage）と、日本語・英語の文言（部品 2 語、テンプレート 3 組）を足したため
+ * （JS 約 5.4 KB・styles.css 約 0.4 KB・templates.css 約 1.4 KB。templates.css は、本文の器 .g-prose と、
+ * 記事・ドキュメントの列の形）。どれも名前つき import でだけ使うので、ほかの束は、既定の文言に足した 2 語のぶんだけ増える:
+ * Modal だけ 46,571 → 46,600 B・Button だけ 13,117 → 13,151 B。新しい束は TableOfContents 13,831 B・ArticleCard 13,444 B・
+ * ArticleListPage 18,234 B・ArticlePage 19,205 B・DocsPage 27,834 B（ドキュメントは、横から出る面・パンくず・
+ * 自前のスクロールバーを含む）。RichTextContent だけは 16,627 B。
+ * 残りは JS が約 2.5 KB（CJS）、styles.css が約 1.3 KB、templates.css が約 660 B。次にページを足すときは templates.css を引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 287 * 1024,
-  'dist/index.cjs': 287 * 1024,
-  'dist/styles.css': 36 * 1024,
-  'dist/templates.css': 11 * 1024,
+  'dist/index.js': 293 * 1024,
+  'dist/index.cjs': 293 * 1024,
+  'dist/styles.css': 37 * 1024,
+  'dist/templates.css': 12 * 1024,
 };
 
 const REQUIRED_EXPORTS = [
@@ -565,6 +575,13 @@ const REQUIRED_EXPORTS = [
   'toICalendar',
   'BookingPage',
   'BookingDetailPage',
+  'TableOfContents',
+  'ArticleCard',
+  'ArticleGrid',
+  'richTextOutline',
+  'ArticleListPage',
+  'ArticlePage',
+  'DocsPage',
 ];
 
 let failed = false;

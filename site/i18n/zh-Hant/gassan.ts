@@ -324,6 +324,8 @@ const labels: GassanLabels = {
   priceNow: '現在價格',
   priceWas: '原價',
   ratingOf: (value, max, count) => `${String(max)} 分中的 ${value} 分${count === undefined ? '' : `（${count.toLocaleString('zh-TW')} 則評分）`}`,
+  tableOfContents: '本頁內容',
+  readingTime: (minutes) => `閱讀約 ${String(minutes)} 分鐘`,
 };
 
 export default labels;

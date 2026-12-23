@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、338項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、343項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（338項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（343項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の338項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の343項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -291,6 +291,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ProductListPage` `ProductDetailPage` | 商品の一覧と詳細。一覧は、絞り込み（狭い幅では「絞り込み」のボタンから開く面）・件数・並べ替え・商品の並び・ページ送り。詳細は、写真（押すとビューア）・選ぶもの・数量・在庫・カートに入れる・説明・仕様・レビュー・関連する商品。商品のデータ、絞り込みと並べ替えの計算、カートは利用側に残す |
 | `CartPage` `CheckoutPage` `OrderDetailPage` | 買うためのページ。カートは、商品の一覧（数量・削除）・金額・クーポン・注文の手続きへのボタン。注文の手続きは、連絡先・お届け先（郵便番号から引ける。登録済みのお届け先から選べる）・配送の方法・お支払いの方法を 1 枚で聞き、注文の内容を出し続けて、最終確認（`OrderReviewPage`）へ進む。注文の詳細は、注文番号・状態・お届けの状況（手順と追跡）・商品・金額を、最終確認と同じ形で見返せる。カートの中身、送料と割引の計算、決済（カードの番号は受け取らない）、注文の保存は利用側に残す |
 | `TimeSlots` `BookingPage` `BookingDetailPage` `toICalendar` | 予約のための部品とページ。時刻の枠は、決まった時刻の候補から 1 つを選ぶ radio の束（値は 24 時間の `HH:mm`。見せ方は言語の慣習。埋まっている枠は消さずに残す）。予約の申し込みは、メニュー・担当・日付（カレンダー）・時刻（枠）・お客様の情報を 1 枚で聞き、予約の内容を出し続ける。値が変わるたびに知らせるので、その日の枠を渡し直す。予約の詳細は、予約番号・状態・日時（時間帯の名前を添える）・場所・変更とキャンセルの決まりを並べ、予定表のファイル（.ics）を受け取れる。`toICalendar` は、その中身（RFC 5545）を返す。空きの枠、予約の保存、確認のメール、支払いは利用側に残す |
+| `TableOfContents` `ArticleCard` `ArticleGrid` `ArticleListPage` `ArticlePage` `DocsPage` `richTextOutline` | 読むための部品とページ。目次は、ページの中の見出しへのリンクを並べた案内で、いま読んでいる節を `aria-current="location"` で示し、リンクを押すと見出しへフォーカスを移す（本文が器の中で送られるときも追う）。記事のカードは、絵・カテゴリー・題・抜き出し・書いた人・公開日・読む時間を 1 枚にまとめ、題のリンクの当たりをカードいっぱいに広げる。記事の一覧は、カテゴリーの案内・先頭の 1 本・カードの並び・ページ送りを出す。記事は、読みやすい行の長さの本文に、目次・タグ・書いた人の紹介・前後の記事・関連する記事を添える。ドキュメントは、横の案内・本文・目次を並べ、パンくずと前後のページを案内の並びから作り、狭い器では案内を横の面に畳む。`richTextOutline` は、リッチテキストの本文から見出しを取り出し、目次にできる形で返す。記事のデータ、本文、ページ分け、検索は利用側に残す |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | エラー・メンテナンス・公開ページ |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | アプリの枠と、その中のページ |
 | `GassanProvider` | 文言の差し替え（既定は日本語、`englishLabels` も同梱）と、折り返しの切り替え（`lineBreak`） |
