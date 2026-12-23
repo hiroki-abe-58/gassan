@@ -4,6 +4,7 @@ import { Button, IconButton } from './button';
 import { warnDuplicateKeys } from './internal/dom';
 import { PathIcon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
+import { relativeTime } from './internal/relative-time';
 import { useScrollbars } from './internal/scrollbars';
 import { useLabels } from './labels';
 import { Popover } from './overlay';
@@ -40,19 +41,6 @@ export interface NotificationCenterProps extends DataAttributes {
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   className?: string;
-}
-
-/** 「たった今」「5 分前」「3 時間前」「昨日」「2 日前」、7 日より前は日付。 */
-function relative(value: Date | string, locale: string): string {
-  const date = value instanceof Date ? value : new Date(value);
-  const seconds = Math.round((date.getTime() - Date.now()) / 1000);
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-  const abs = Math.abs(seconds);
-  if (abs < 60) return format.format(0, 'second');
-  if (abs < 3600) return format.format(Math.round(seconds / 60), 'minute');
-  if (abs < 86_400) return format.format(Math.round(seconds / 3600), 'hour');
-  if (abs < 7 * 86_400) return format.format(Math.round(seconds / 86_400), 'day');
-  return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date);
 }
 
 /**
@@ -140,7 +128,7 @@ export function NotificationCenter({
                     ) : null}
                     {/* 相対の時刻は、サーバーとブラウザで分単位がずれうる */}
                     <time id={`${itemId}-time`} className="g-notify-time" dateTime={new Date(item.time).toISOString()} suppressHydrationWarning>
-                      {relative(item.time, labels.locale)}
+                      {relativeTime(item.time, labels.locale)}
                     </time>
                   </span>
                 </>

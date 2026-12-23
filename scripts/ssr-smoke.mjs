@@ -155,6 +155,12 @@ import {
   ArticleListPage,
   ArticlePage,
   DocsPage,
+  ReactionButton,
+  Post,
+  CommentThread,
+  FeedPage,
+  PostDetailPage,
+  ProfilePage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2061,6 +2067,102 @@ for (const [label, passed] of [
       /<dialog [^>]*data-placement="start" aria-label="ページの一覧">/.test(docsHtml) &&
       !/<dialog [^>]* open(=|>| )/.test(docsHtml) &&
       docsHtml.includes('<time dateTime="2026-12-10">2026年12月10日</time>'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// コミュニティ（U-56〜U-58・P-57〜P-59）。相対の時刻は「いま」で変わるので、日付になる古い日時で見る。
+const COMMUNITY_AUTHOR = { name: '佐藤 あおい', handle: 'aoi', href: '/u/aoi' };
+const COMMUNITY_POST = { id: 'p1', author: COMMUNITY_AUTHOR, date: '2025-06-10T03:00:00Z', content: '予約の枠を、消さずに残す。', href: '/p/p1', replyCount: 3, likeCount: 12_300, liked: true };
+const COMMUNITY_COMMENTS = [
+  {
+    id: 'c1',
+    author: { name: '森 はると' },
+    date: '2025-06-11T03:00:00Z',
+    content: '色だけに頼らないためですか。',
+    replyCount: 3,
+    replies: [{ id: 'c1-1', author: COMMUNITY_AUTHOR, date: '2025-06-12T03:00:00Z', content: 'そうです。' }],
+  },
+  { id: 'c2', author: { name: '林 みお' }, date: '2025-06-13T03:00:00Z', content: '消した。', deleted: true },
+];
+const reactionHtml = renderToString(h(ReactionButton, { label: 'いいね', pressed: true, count: 12_300, onPressedChange: noop }));
+const postHtml = render(h(Post, { author: COMMUNITY_AUTHOR, date: COMMUNITY_POST.date, href: '/p/p1', replyHref: '/p/p1', replyCount: 3, onLikeChange: noop, likeCount: 12 }, '本文'));
+const threadHtml = render(h(CommentThread, { label: 'コメント', comments: COMMUNITY_COMMENTS, onReply: noop, onLikeChange: noop, onLoadReplies: noop }));
+const feedHtml = render(h(FeedPage, { posts: [COMMUNITY_POST], onPost: noop, currentUser: COMMUNITY_AUTHOR, newCount: 2, onShowNew: noop, hasMore: true, onLoadMore: noop, onLikeChange: noop }));
+const feedLoadingHtml = render(h(FeedPage, { posts: [], loading: true }));
+const postDetailHtml = render(h(PostDetailPage, { backHref: '/feed', post: COMMUNITY_POST, comments: COMMUNITY_COMMENTS, commentCount: 5, onComment: noop, onLikeChange: noop }));
+const profileHtml = render(
+  h(ProfilePage, {
+    user: { ...COMMUNITY_AUTHOR, cover: '/cover.png', bio: 'デザインエンジニア。' },
+    stats: [{ label: 'フォロワー', value: 12_300, href: '/u/aoi/followers' }],
+    following: true,
+    onFollowChange: noop,
+    posts: [COMMUNITY_POST],
+  }),
+);
+for (const [label, passed] of [
+  [
+    'ReactionButton renders a toggle button with aria-pressed, a hidden icon, its name for screen readers and the compact count, on the server',
+    reactionHtml.startsWith('<button type="button" class="g-reaction" data-kind="like" aria-pressed="true">') &&
+      reactionHtml.includes('aria-hidden="true"') &&
+      reactionHtml.includes('<span class="g-sr-only">いいね</span> <span class="g-reaction-count">1.2万</span>'),
+  ],
+  [
+    'Post renders an article named by the author and the time, a decorative avatar, the date in a time element with the absolute time in its title, the reply link and only the buttons it was given, on the server',
+    /^<article class="g-post" aria-labelledby="[^"]+-name [^"]+-time">/.test(postHtml) &&
+      postHtml.includes('<span class="g-post-avatar" aria-hidden="true">') &&
+      postHtml.includes('<a href="/u/aoi">佐藤 あおい</a>') &&
+      /<a href="\/p\/p1"><time id="[^"]+" dateTime="2025-06-10T03:00:00.000Z" title="2025\/06\/10 3:00">2025年6月10日<\/time><\/a>/.test(postHtml) &&
+      /<a class="g-reaction" href="\/p\/p1">.*?<span class="g-sr-only">返信<\/span> <span class="g-reaction-count">3<\/span><\/a>/.test(postHtml) &&
+      (postHtml.match(/<button /g) ?? []).length === 1 &&
+      postHtml.includes('data-kind="like" aria-pressed="false"'),
+  ],
+  [
+    'CommentThread renders a named list with the replies nested in their item, the reply buttons collapsed and no form, the replaced text of a deleted comment and the button for the remaining replies, on the server',
+    threadHtml.includes('<ul class="g-comment-list" role="list" aria-label="コメント">') &&
+      /<li class="g-comment-item"><article class="g-comment"[\s\S]*?<\/article><ul id="[^"]+" class="g-comment-replies" role="list"><li class="g-comment-item">/.test(threadHtml) &&
+      (threadHtml.match(/<button type="button" class="g-comment-action" aria-expanded="false">返信<\/button>/g) ?? []).length === 2 &&
+      /<button type="button" class="g-comment-action" aria-expanded="true" aria-controls="[^"]+">返信 3件/.test(threadHtml) &&
+      !threadHtml.includes('<form') &&
+      textOf(threadHtml).includes('このコメントは削除されました') &&
+      !threadHtml.includes('消した。') &&
+      textOf(threadHtml).includes('ほかの返信を表示（2件）') &&
+      threadHtml.includes('<p class="g-sr-only" role="status"></p>'),
+  ],
+  [
+    'FeedPage renders the heading, the composer, the button for new posts, the named list of posts and the load-more button, and the skeleton while loading, on the server',
+    textOf(feedHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '') === 'ホーム' &&
+      /<form class="g-feed-composer"><span class="g-feed-composer-avatar" aria-hidden="true">/.test(feedHtml) &&
+      feedHtml.includes('aria-label="投稿の内容"') &&
+      textOf(feedHtml).includes('新しい投稿を表示（2件）') &&
+      feedHtml.includes('<ul class="g-feed-list" role="list" aria-label="投稿"><li><article class="g-post"') &&
+      feedHtml.includes('data-kind="like" aria-pressed="true"') &&
+      textOf(feedHtml).includes('さらに読み込む') &&
+      feedLoadingHtml.includes('<div class="g-feed-loading" aria-busy="true"><p class="g-sr-only" role="status">') &&
+      !feedLoadingHtml.includes('g-feed-list'),
+  ],
+  [
+    'PostDetailPage renders the back link, the post without a link on its time, and the comments region named by its heading with the count, the composer and the thread, on the server',
+    /<p class="g-post-detail-back"><a href="\/feed" class="g-auth-link">/.test(postDetailHtml) &&
+      /<span class="g-post-time"><time /.test(postDetailHtml.match(/<article class="g-post"[\s\S]*?<\/article>/)?.[0] ?? '') &&
+      !(postDetailHtml.match(/<article class="g-post"[\s\S]*?<\/article>/)?.[0] ?? '').includes('href="/p/p1"') &&
+      /<section class="g-post-detail-comments" aria-labelledby="([^"]+)"><h2 id="\1" class="g-post-detail-heading">/.test(postDetailHtml) &&
+      textOf(postDetailHtml.match(/<h2 [^>]*class="g-post-detail-heading">[\s\S]*?<\/h2>/)?.[0] ?? '') === 'コメント5件' &&
+      postDetailHtml.includes('aria-label="コメントを書く"') &&
+      postDetailHtml.includes('<ul class="g-comment-list" role="list" aria-label="コメント">'),
+  ],
+  [
+    'ProfilePage renders the name as the h1, a decorative cover and avatar, the follow button named by its state with the hint as its description, the compact stats and the posts, on the server',
+    profileHtml.includes('<h1 class="g-profile-name">佐藤 あおい</h1>') &&
+      profileHtml.includes('<div class="g-profile-cover"><img src="/cover.png" alt=""/></div>') &&
+      profileHtml.includes('<span class="g-profile-avatar" aria-hidden="true">') &&
+      /<button [^>]*aria-describedby="([^"]+)"[^>]*>.*?フォロー中.*?<\/button><span id="\1" hidden="">押すと、フォローをやめます<\/span>/.test(profileHtml) &&
+      !profileHtml.includes('aria-pressed="true" data-variant') &&
+      profileHtml.includes('<ul class="g-profile-stats" role="list" aria-label="投稿とフォローの数"><li><a href="/u/aoi/followers"><strong>1.2万</strong> ') &&
+      textOf(profileHtml.match(/<ul class="g-profile-stats"[\s\S]*?<\/ul>/)?.[0] ?? '') === '1.2万 フォロワー' &&
+      profileHtml.includes('<ul class="g-feed-list" role="list" aria-label="投稿">'),
   ],
 ]) {
   if (passed) ok(label);

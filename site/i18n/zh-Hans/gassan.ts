@@ -330,6 +330,17 @@ const labels: GassanLabels = {
   ratingOf: (value, max, count) => `${String(max)} 分中的 ${value} 分${count === undefined ? '' : `（${count.toLocaleString('zh-CN')} 个评分）`}`,
   tableOfContents: '本页内容',
   readingTime: (minutes) => `阅读约 ${String(minutes)} 分钟`,
+  like: '赞',
+  repost: '转发',
+  bookmark: '收藏',
+  reply: '回复',
+  moreActionsFor: (name) => `更多操作：${name}`,
+  replyTo: (name) => `回复 ${name}`,
+  sendReply: '回复',
+  replyCount: (count) => `${String(count)} 条回复`,
+  moreReplies: (count) => `查看另外 ${String(count)} 条回复`,
+  deletedComment: '该评论已删除',
+  replySent: '回复已发送',
 };
 
 export default labels;

@@ -69,6 +69,9 @@ import radioCardsBasic from './radioCardsBasic';
 import timeSlotsBasic from './timeSlotsBasic';
 import articleCardsBasic from './articleCardsBasic';
 import tableOfContentsBasic from './tableOfContentsBasic';
+import commentThreadBasic from './commentThreadBasic';
+import postBasic from './postBasic';
+import reactionButtonsBasic from './reactionButtonsBasic';
 import playground from './playground';
 import projectSettings from './projectSettings';
 import providerEnglish from './providerEnglish';
@@ -174,6 +177,9 @@ export default {
   timeSlotsBasic,
   articleCardsBasic,
   tableOfContentsBasic,
+  commentThreadBasic,
+  postBasic,
+  reactionButtonsBasic,
   playground,
   projectSettings,
   providerEnglish,

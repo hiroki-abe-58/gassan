@@ -335,6 +335,17 @@ const labels: GassanLabels = {
   ratingOf: (value, max, count) => `${value} จาก ${String(max)}${count === undefined ? '' : ` (${count.toLocaleString('th-TH')} คะแนนรีวิว)`}`,
   tableOfContents: 'ในหน้านี้',
   readingTime: (minutes) => `อ่าน ${String(minutes)} นาที`,
+  like: 'ถูกใจ',
+  repost: 'รีโพสต์',
+  bookmark: 'บุ๊กมาร์ก',
+  reply: 'ตอบกลับ',
+  moreActionsFor: (name) => `การดำเนินการเพิ่มเติม: ${name}`,
+  replyTo: (name) => `ตอบกลับ ${name}`,
+  sendReply: 'ตอบกลับ',
+  replyCount: (count) => `การตอบกลับ ${String(count)} รายการ`,
+  moreReplies: (count) => `ดูการตอบกลับอีก ${String(count)} รายการ`,
+  deletedComment: 'ความคิดเห็นนี้ถูกลบแล้ว',
+  replySent: 'ส่งการตอบกลับแล้ว',
 };
 
 export default labels;

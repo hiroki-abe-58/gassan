@@ -35,6 +35,7 @@ import uiPlayer from './uiPlayer';
 import uiImage from './uiImage';
 import uiProduct from './uiProduct';
 import uiReading from './uiReading';
+import uiCommunity from './uiCommunity';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -76,6 +77,7 @@ import shop from './shop';
 import checkout from './checkout';
 import booking from './booking';
 import reading from './reading';
+import community from './community';
 import workspace from './workspace';
 
 export default {
@@ -139,6 +141,7 @@ export default {
   uiImage,
   uiProduct,
   uiReading,
+  uiCommunity,
   templates,
   templateDocs,
   templateSamples,
@@ -153,6 +156,7 @@ export default {
   checkout,
   booking,
   reading,
+  community,
   provider,
   spec,
   verification,

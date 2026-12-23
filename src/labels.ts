@@ -452,6 +452,25 @@ export interface GassanLabels {
   tableOfContents: string;
   /** 記事のカード（U-55）の、読むのにかかる時間（「5分で読めます」）。 */
   readingTime: (minutes: number) => string;
+  /** 投稿（U-57）とコメント（U-58）の、押して切り替えるボタンの名前。 */
+  like: string;
+  repost: string;
+  bookmark: string;
+  /** 返信のリンクとボタンの名前。 */
+  reply: string;
+  /** 投稿・コメントのメニューを開くボタンの名前（「その他の操作: 佐藤 あおい」）。 */
+  moreActionsFor: (name: string) => string;
+  /** 返信の欄の名前（「佐藤 あおいさんへの返信」）。 */
+  replyTo: (name: string) => string;
+  /** 返信を送るボタン。 */
+  sendReply: string;
+  /** 返信を畳むボタンの名前（「返信 3件」）。開閉は aria-expanded で伝えるので、名前は変えない。 */
+  replyCount: (count: number) => string;
+  /** まだ読み込んでいない返信を出すボタン（「ほかの返信を表示（5件）」）。 */
+  moreReplies: (count: number) => string;
+  deletedComment: string;
+  /** 返信を送った後に読み上げる文。 */
+  replySent: string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -757,6 +776,17 @@ export const japaneseLabels: GassanLabels = {
   ratingOf: (value, max, count) => `${String(max)}段階中${value}${count === undefined ? '' : `（${count.toLocaleString('ja-JP')}件の評価）`}`,
   tableOfContents: 'このページの内容',
   readingTime: (minutes) => `${String(minutes)}分で読めます`,
+  like: 'いいね',
+  repost: 'リポスト',
+  bookmark: 'ブックマーク',
+  reply: '返信',
+  moreActionsFor: (name) => `その他の操作: ${name}`,
+  replyTo: (name) => `${name}さんへの返信`,
+  sendReply: '返信する',
+  replyCount: (count) => `返信 ${String(count)}件`,
+  moreReplies: (count) => `ほかの返信を表示（${String(count)}件）`,
+  deletedComment: 'このコメントは削除されました',
+  replySent: '返信を送信しました',
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1071,6 +1101,17 @@ export const englishLabels: GassanLabels = {
   ratingOf: (value, max, count) => `${value} out of ${String(max)}${count === undefined ? '' : ` (${count.toLocaleString('en-US')} ${count === 1 ? 'rating' : 'ratings'})`}`,
   tableOfContents: 'On this page',
   readingTime: (minutes) => `${String(minutes)} min read`,
+  like: 'Like',
+  repost: 'Repost',
+  bookmark: 'Bookmark',
+  reply: 'Reply',
+  moreActionsFor: (name) => `More actions: ${name}`,
+  replyTo: (name) => `Reply to ${name}`,
+  sendReply: 'Reply',
+  replyCount: (count) => (count === 1 ? '1 reply' : `${String(count)} replies`),
+  moreReplies: (count) => (count === 1 ? 'Show 1 more reply' : `Show ${String(count)} more replies`),
+  deletedComment: 'This comment was deleted',
+  replySent: 'Reply sent',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

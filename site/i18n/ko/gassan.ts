@@ -329,6 +329,17 @@ const labels: GassanLabels = {
   ratingOf: (value, max, count) => `${String(max)}점 중 ${value}점${count === undefined ? '' : ` (평가 ${count.toLocaleString('ko-KR')}개)`}`,
   tableOfContents: '이 페이지의 내용',
   readingTime: (minutes) => `읽는 데 ${String(minutes)}분`,
+  like: '좋아요',
+  repost: '리포스트',
+  bookmark: '북마크',
+  reply: '답글',
+  moreActionsFor: (name) => `기타 작업: ${name}`,
+  replyTo: (name) => `${name} 님에게 답글`,
+  sendReply: '답글 달기',
+  replyCount: (count) => `답글 ${String(count)}개`,
+  moreReplies: (count) => `답글 ${String(count)}개 더 보기`,
+  deletedComment: '삭제된 댓글입니다',
+  replySent: '답글을 보냈습니다',
 };
 
 export default labels;

@@ -326,6 +326,17 @@ const labels: GassanLabels = {
   ratingOf: (value, max, count) => `${String(max)} 分中的 ${value} 分${count === undefined ? '' : `（${count.toLocaleString('zh-TW')} 則評分）`}`,
   tableOfContents: '本頁內容',
   readingTime: (minutes) => `閱讀約 ${String(minutes)} 分鐘`,
+  like: '讚',
+  repost: '轉發',
+  bookmark: '收藏',
+  reply: '回覆',
+  moreActionsFor: (name) => `更多操作：${name}`,
+  replyTo: (name) => `回覆 ${name}`,
+  sendReply: '回覆',
+  replyCount: (count) => `${String(count)} 則回覆`,
+  moreReplies: (count) => `查看另外 ${String(count)} 則回覆`,
+  deletedComment: '此留言已刪除',
+  replySent: '回覆已送出',
 };
 
 export default labels;

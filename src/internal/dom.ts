@@ -167,6 +167,16 @@ export function isComposing(event: ReactKeyboardEvent): boolean {
   return event.nativeEvent.isComposing || event.keyCode === 229;
 }
 
+/**
+ * 複数行の欄で、⌘ / Ctrl + Enter を押したら、その欄のフォームを送る（変換中は送らない）。
+ * 既定の動きは止める。送った後にフォーカスが動くと、同じ Enter の続き（keypress）が、移った先のボタンを押してしまう。
+ */
+export function submitOnModEnter(event: ReactKeyboardEvent<HTMLTextAreaElement>): void {
+  if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || isComposing(event)) return;
+  event.preventDefault();
+  event.currentTarget.form?.requestSubmit();
+}
+
 /** 入力欄の枠の余白を押しても、中の入力欄にフォーカスを移す。中のボタンやリンクはそのまま。 */
 export function focusInputOnFrame(event: ReactMouseEvent<HTMLElement>): void {
   const target = event.target as Element;

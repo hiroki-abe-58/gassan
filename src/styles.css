@@ -5124,6 +5124,105 @@
   }
   .g-article-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 36px 24px; margin: 0; padding: 0; list-style: none; }
   .g-article-cards > li { display: grid; min-inline-size: 0; }
+
+  /* --- 9.55 reaction button（U-56） -----------------------------------------------------------------
+   * 見える大きさは 36px で、当たりは --g-tap まで縦に広げる（U-02 の小さいボタンと同じ）。押した状態は、色・印の塗り
+   * （リポストは線の太さ）・数の太さで示す。数は等幅の数字にして、桁が変わらない限り隣を動かさない。 */
+  .g-reaction {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-inline-size: 36px;
+    block-size: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--g-radius-control);
+    background: none;
+    color: var(--g-fg-muted);
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--g-dur-fast) linear, scale var(--g-dur-fast) var(--g-ease-move);
+  }
+  :is(.g-reaction, .g-comment-action)::before { content: ""; position: absolute; inset: calc((36px - var(--g-tap)) / 2) 0; }
+  :is(.g-reaction, .g-comment-action):hover { background: var(--g-hover); color: var(--g-fg); }
+  :is(.g-reaction, .g-comment-action):focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  :is(.g-reaction, .g-comment-action):active { scale: var(--g-press-scale); }
+  .g-reaction > svg { flex: none; inline-size: 18px; block-size: 18px; }
+  .g-reaction-count { font-variant-numeric: tabular-nums; }
+  .g-reaction[aria-pressed="true"] { color: var(--g-accent); }
+  .g-reaction[aria-pressed="true"] > .g-reaction-count { font-weight: 650; }
+  .g-reaction[aria-pressed="true"]:is([data-kind="like"], [data-kind="bookmark"]) path { fill: currentColor; }
+  .g-reaction[aria-pressed="true"][data-kind="repost"] path { stroke-width: 2.6; }
+
+  /* --- 9.56 post（U-57） ----------------------------------------------------------------------------
+   * アバターの列と、中身の列。中身は、名前の行 → 本文 → 絵 → ボタンの順に積む。本文は書かれた改行のまま出し、長い語や URL は
+   * 途中で折る。カードの枠や地は持たない（一覧の区切りは、置く側の線）。絵は 1 枚なら横長、2 枚からは 2 列の正方形。 */
+  .g-post { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
+  :is(.g-post-avatar, .g-comment-avatar) { display: flex; }
+  .g-post-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-inline-size: 0; }
+  .g-post-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  :is(.g-post-byline, .g-comment-byline) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-inline-size: 0; margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; line-height: 1.5; }
+  .g-post-byline { padding-block-start: 8px; }
+  :is(.g-post-name, .g-comment-name) { color: var(--g-fg); font-weight: 650; overflow-wrap: anywhere; }
+  :is(.g-post-handle, .g-comment-handle) { overflow-wrap: anywhere; }
+  :is(.g-post-time, .g-comment-time) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  :is(.g-post-time, .g-comment-time) wbr { display: none; }
+  :is(.g-post-byline, .g-comment-byline) a { border-radius: 4px; color: inherit; text-decoration: none; }
+  :is(.g-post-byline, .g-comment-byline) a:hover { text-decoration: underline; }
+  :is(.g-post-byline, .g-comment-byline) a:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  :is(.g-post-body, .g-comment-body) { color: var(--g-fg); font-size: 0.9375rem; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+  .g-post-images { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 4px 0 0; padding: 0; overflow: hidden; border-radius: 12px; list-style: none; }
+  .g-post-images:has(> :nth-child(2)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-post-images > li { display: grid; min-inline-size: 0; }
+  .g-post-images a { display: grid; }
+  .g-post-images a:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-post-images img { display: block; inline-size: 100%; block-size: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .g-post-images:has(> :nth-child(2)) img { aspect-ratio: 1; }
+  .g-post-images > li:nth-child(3):last-child { grid-column: 1 / -1; }
+  .g-post-images > li:nth-child(3):last-child img { aspect-ratio: 2 / 1; }
+  .g-post-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; margin-inline-start: -8px; }
+  .g-post-actions > [data-kind="bookmark"] { margin-inline-start: auto; }
+
+  /* --- 9.57 comment thread（U-58） ------------------------------------------------------------------
+   * 返信は、項目の中の一覧。始めの側に 1px の線を引いて字下げし、どのコメントへの返信かを位置で示す（深さの上限を越えたら、
+   * 同じ位置に並べる）。器が狭いときは、字下げを浅くする。 */
+  .g-comments { container-type: inline-size; min-inline-size: 0; }
+  :is(.g-comment-list, .g-comment-replies) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .g-comment-item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
+  .g-comment { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; min-inline-size: 0; }
+  .g-comment-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-inline-size: 0; }
+  .g-comment-byline { padding-block-start: 5px; }
+  .g-comment-deleted { margin: 0; color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.75; }
+  .g-comment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; margin-inline-start: -8px; }
+  .g-comment-action {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    block-size: 36px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--g-radius-control);
+    background: none;
+    color: var(--g-fg-muted);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background-color var(--g-dur-fast) linear, scale var(--g-dur-fast) var(--g-ease-move);
+  }
+  .g-comment-chevron { inline-size: 16px; block-size: 16px; }
+  .g-comment-action[aria-expanded="true"] > .g-comment-chevron { rotate: 180deg; }
+  .g-comment-reply { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-block: 4px; }
+  .g-comment-reply-actions { display: flex; justify-content: flex-end; gap: 8px; }
+  :is(.g-comment-replies, .g-comment-more):not(.g-comment-replies-flat) { margin-inline-start: 15px; padding-inline-start: 16px; border-inline-start: 1px solid var(--g-border); }
+  @container (max-width: 28rem) {
+    :is(.g-comment-replies, .g-comment-more):not(.g-comment-replies-flat) { margin-inline-start: 6px; padding-inline-start: 10px; }
+  }
 }
 
 /* ===========================================================================

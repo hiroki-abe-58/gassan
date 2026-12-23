@@ -212,10 +212,19 @@ import { gzipSync } from 'node:zlib';
  * ArticleListPage 18,234 B・ArticlePage 19,205 B・DocsPage 27,834 B（ドキュメントは、横から出る面・パンくず・
  * 自前のスクロールバーを含む）。RichTextContent だけは 16,627 B。
  * 残りは JS が約 2.5 KB（CJS）、styles.css が約 1.3 KB、templates.css が約 660 B。次にページを足すときは templates.css を引き上げる。
+ *
+ * 同日、JS を 293 → 299 KB に引き上げた。コミュニティの部品とページ（U-56 ReactionButton・U-57 Post・U-58 CommentThread・
+ * P-57 FeedPage・P-58 PostDetailPage・P-59 ProfilePage）と、日本語・英語の文言（部品 11 語、テンプレート 4 組）を足したため
+ * （JS 約 6.3 KB・styles.css 約 0.7 KB・templates.css 約 0.5 KB）。CSS は、どちらも予算の中に収まったので据え置いた。
+ * どれも名前つき import でだけ使うので、ほかの束は、既定の文言に足した 11 語のぶんだけ増える:
+ * Modal だけ 46,600 → 46,786 B・Button だけ 13,151 → 13,330 B。新しい束は ReactionButton 10,571 B・Post 20,301 B・
+ * CommentThread 21,781 B・FeedPage 25,150 B・PostDetailPage 25,198 B・ProfilePage 24,647 B（投稿は、メニューとアバターを含む）。
+ * 相対の時刻（「5 分前」）は NotificationCenter と共有にした（NotificationCenter だけは 18,164 B）。
+ * 残りは JS が約 2.4 KB（CJS）、styles.css が約 600 B、templates.css が約 190 B。次に部品やページを足すときは、CSS を両方とも引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 293 * 1024,
-  'dist/index.cjs': 293 * 1024,
+  'dist/index.js': 299 * 1024,
+  'dist/index.cjs': 299 * 1024,
   'dist/styles.css': 37 * 1024,
   'dist/templates.css': 12 * 1024,
 };
@@ -582,6 +591,12 @@ const REQUIRED_EXPORTS = [
   'ArticleListPage',
   'ArticlePage',
   'DocsPage',
+  'ReactionButton',
+  'Post',
+  'CommentThread',
+  'FeedPage',
+  'PostDetailPage',
+  'ProfilePage',
 ];
 
 let failed = false;

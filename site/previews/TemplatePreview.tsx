@@ -158,6 +158,9 @@ export const PREVIEWS = [
   'app-analytics',
   'app-files',
   'app-import',
+  'app-feed',
+  'app-post',
+  'app-profile',
   'shop-list',
   'shop-product',
   'shop-cart',
@@ -456,6 +459,9 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'app-analytics':
       case 'app-files':
       case 'app-import':
+      case 'app-feed':
+      case 'app-post':
+      case 'app-profile':
         return <AtlasApp page={name} />;
       case 'onboarding':
         return <OnboardingSample />;

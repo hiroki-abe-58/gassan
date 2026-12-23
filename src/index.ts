@@ -232,6 +232,9 @@ export { OrderDetailPage } from './templates/order-detail';
 export { BookingPage, BookingDetailPage } from './templates/booking';
 export { ArticleListPage, ArticlePage } from './templates/articles';
 export { DocsPage } from './templates/docs';
+// 数つきの切り替えボタン（U-56）・投稿（U-57）・コメントのスレッド（U-58）と、そのページ（P-57〜P-59）。
+export { ReactionButton, Post, CommentThread } from './community';
+export { FeedPage, PostDetailPage, ProfilePage } from './templates/community';
 // 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
 export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';
@@ -615,6 +618,18 @@ export type {
 export type { ArticleListPageProps, ArticlePageProps, ArticleAuthor, ArticleSummary, ArticleTopic, ArticleCover } from './templates/articles';
 export type { DocsPageProps, DocsNavItem, DocsNavSection } from './templates/docs';
 export type { PagerLink } from './templates/reading-parts';
+export type { ReactionButtonProps, PostProps, PostAuthor, PostImage, CommentThreadProps, ThreadComment } from './community';
+export type {
+  FeedPageProps,
+  PostDetailPageProps,
+  ProfilePageProps,
+  CommunityPost,
+  CommunityView,
+  PostHandlers,
+  ProfileUser,
+  ProfileDetail,
+  ProfileStat,
+} from './templates/community';
 export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter, ResourceFilterValue } from './templates/resource-list';
 export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
 export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';

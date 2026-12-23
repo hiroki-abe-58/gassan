@@ -325,6 +325,16 @@ const EXTRA_INTERFACES = new Set([
   'PagerLink',
   'DocsNavSection',
   'DocsNavItem',
+  // コミュニティ（U-57・U-58・P-57〜P-59）。
+  'PostAuthor',
+  'PostImage',
+  'ThreadComment',
+  'CommunityPost',
+  'CommunityView',
+  'PostHandlers',
+  'ProfileUser',
+  'ProfileDetail',
+  'ProfileStat',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

@@ -1124,6 +1124,58 @@ export interface TemplateLabels {
     previous: string;
     next: string;
   };
+  /** 投稿の一覧（フィードとプロフィールで共有）。P-57・P-59。 */
+  posts: {
+    /** 一覧の名前。 */
+    list: string;
+    loadMore: string;
+    loading: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  };
+  /** フィード（FeedPage）。P-57。 */
+  feed: {
+    title: string;
+    /** 投稿の欄の名前と、プレースホルダ。 */
+    compose: string;
+    placeholder: string;
+    post: string;
+    posted: string;
+    /** 表示の切り替え（タブ）の名前。 */
+    views: string;
+    newPosts: (count: number) => string;
+  };
+  /** 投稿の詳細（PostDetailPage）。P-58。 */
+  postDetail: {
+    title: string;
+    back: string;
+    comments: string;
+    /** 見出しの横の数（「12件」）。 */
+    commentCount: (count: number) => string;
+    /** コメントの欄の名前。 */
+    compose: string;
+    send: string;
+    sent: string;
+    loadMore: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  };
+  /** プロフィール（ProfilePage）。P-59。 */
+  profile: {
+    follow: string;
+    following: string;
+    /** 「フォロー中」のボタンの名前に続けて読む、押すと起きること。 */
+    unfollowHint: string;
+    followed: (name: string) => string;
+    unfollowed: (name: string) => string;
+    edit: string;
+    /** 場所・Web サイトなどの一覧の名前。 */
+    details: string;
+    /** 投稿・フォローの数の一覧の名前。 */
+    stats: string;
+    /** 表示の切り替え（タブ）の名前。 */
+    views: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3394,6 +3446,96 @@ export const docsLabels: TemplateLabelPair<'docs'> = {
   },
 };
 
+export const postsLabels: TemplateLabelPair<'posts'> = {
+  ja: {
+    list: '投稿',
+    loadMore: 'さらに読み込む',
+    loading: '投稿を読み込んでいます',
+    emptyTitle: 'まだ投稿がありません',
+    emptyDescription: '投稿されると、ここに並びます。',
+  },
+  en: {
+    list: 'Posts',
+    loadMore: 'Load more',
+    loading: 'Loading posts',
+    emptyTitle: 'No posts yet',
+    emptyDescription: 'Posts will appear here.',
+  },
+};
+
+export const feedLabels: TemplateLabelPair<'feed'> = {
+  ja: {
+    title: 'ホーム',
+    compose: '投稿の内容',
+    placeholder: '気づいたことを書く',
+    post: '投稿する',
+    posted: '投稿しました',
+    views: '表示する投稿',
+    newPosts: (count) => `新しい投稿を表示（${String(count)}件）`,
+  },
+  en: {
+    title: 'Home',
+    compose: 'Post text',
+    placeholder: 'Share what you noticed',
+    post: 'Post',
+    posted: 'Posted',
+    views: 'Feed view',
+    newPosts: (count) => (count === 1 ? 'Show 1 new post' : `Show ${String(count)} new posts`),
+  },
+};
+
+export const postDetailLabels: TemplateLabelPair<'postDetail'> = {
+  ja: {
+    title: '投稿',
+    back: 'フィードへ戻る',
+    comments: 'コメント',
+    commentCount: (count) => `${String(count)}件`,
+    compose: 'コメントを書く',
+    send: 'コメントする',
+    sent: 'コメントを送信しました',
+    loadMore: 'コメントをさらに読み込む',
+    emptyTitle: 'まだコメントがありません',
+    emptyDescription: '最初のコメントを書いてみましょう。',
+  },
+  en: {
+    title: 'Post',
+    back: 'Back to feed',
+    comments: 'Comments',
+    commentCount: (count) => String(count),
+    compose: 'Write a comment',
+    send: 'Comment',
+    sent: 'Comment posted',
+    loadMore: 'Load more comments',
+    emptyTitle: 'No comments yet',
+    emptyDescription: 'Be the first to comment.',
+  },
+};
+
+export const profileLabels: TemplateLabelPair<'profile'> = {
+  ja: {
+    follow: 'フォローする',
+    following: 'フォロー中',
+    unfollowHint: '押すと、フォローをやめます',
+    followed: (name) => `${name}さんをフォローしました`,
+    unfollowed: (name) => `${name}さんのフォローをやめました`,
+    edit: 'プロフィールを編集',
+    details: 'プロフィールの情報',
+    stats: '投稿とフォローの数',
+    views: '表示する内容',
+  },
+  en: {
+    follow: 'Follow',
+    following: 'Following',
+    unfollowHint: 'Press to unfollow',
+    followed: (name) => `You are now following ${name}`,
+    unfollowed: (name) => `You unfollowed ${name}`,
+    edit: 'Edit profile',
+    details: 'Profile details',
+    stats: 'Post and follow counts',
+    views: 'Profile view',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3458,6 +3600,10 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     articleList: articleListLabels[lang],
     article: articleLabels[lang],
     docs: docsLabels[lang],
+    posts: postsLabels[lang],
+    feed: feedLabels[lang],
+    postDetail: postDetailLabels[lang],
+    profile: profileLabels[lang],
   };
 }
 
