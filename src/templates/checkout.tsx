@@ -11,9 +11,9 @@ import { isPhoneNumber, isPostalCode, normalizePhone } from '../japanese';
 import { NameFields, type NameFieldsProps, type PersonName } from '../name-fields';
 import { PageHeader } from '../page-header';
 import { usePhrase } from '../phrase';
-import { ErrorSummary, FormError, looksLikeEmail, runAction, useSummaryFocus, type SubmitResult } from './form';
+import { ErrorSummary, FormError, looksLikeEmail, partsOf, runAction, useSummaryFocus, type SubmitResult } from './form';
 import { checkoutLabels, commonLabels, orderReviewLabels, phoneSignInLabels } from './labels';
-import { OrderAmounts, OrderItems, OrderSection, orderMoney, orderSubtotal, type OrderAmount, type OrderItem } from './order-parts';
+import { OrderAmounts, OrderItems, OrderSection, hiddenLegend, orderMoney, orderSubtotal, type OrderAmount, type OrderItem } from './order-parts';
 import { SiteLink, useTemplateLabels } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -96,13 +96,6 @@ const CHECKOUT_LABELS = { common: commonLabels, phoneSignIn: phoneSignInLabels, 
 const NEW_ADDRESS = '';
 
 type Errors = Record<string, string>;
-
-/** 束（name・address）の中の、欄ごとの直す所。 */
-function partsOf(errors: Errors, prefix: string): Record<string, string> {
-  const parts: Record<string, string> = {};
-  for (const [key, message] of Object.entries(errors)) if (key.startsWith(`${prefix}.`)) parts[key.slice(prefix.length + 1)] = message;
-  return parts;
-}
 
 /**
  * 注文の手続き。P-50。中身だけを描く（外枠は利用側が包む）。
@@ -216,8 +209,6 @@ export function CheckoutPage({
     setFormError(failure);
   };
 
-  /** 見出しのすぐ下の選択肢の束の名前（legend）。見出しと同じことを言うので、読み上げにだけ残す（場所も取らせない。templates.css）。 */
-  const hiddenLegend = (text: string): ReactNode => <span className="g-sr-only">{text}</span>;
   const methods = (key: 'shipping' | 'payment', heading: string, options: readonly CheckoutMethod[], current: CheckoutMethod | undefined): ReactNode => (
     <OrderSection id={idOf(`${key}-title`)} heading={heading}>
       <ModalFieldset id={idOf(key)} className="g-checkout-choice" label={hiddenLegend(heading)} required requiredBadge={false} error={e[key]}>

@@ -26,6 +26,7 @@ import {
 import { useT } from '../i18n';
 import { AtlasApp, InviteSample, OnboardingSample } from './AppPreviews';
 import { AuthPatternPreview } from './AuthPreviews';
+import { BookingPreview } from './BookingPreviews';
 import { CheckoutPreview } from './CheckoutPreviews';
 import { CommercePreview } from './CommercePreviews';
 import { RegistrationPresetPreview } from './RegistrationPreviews';
@@ -164,6 +165,10 @@ export const PREVIEWS = [
   'shop-review',
   'shop-order',
   'shop-order-thanks',
+  'booking',
+  'booking-table',
+  'booking-detail',
+  'booking-thanks',
   'onboarding',
   'invite',
   'invite-signed-out',
@@ -494,6 +499,11 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'shop-order':
       case 'shop-order-thanks':
         return <CheckoutPreview name={name} />;
+      case 'booking':
+      case 'booking-table':
+      case 'booking-detail':
+      case 'booking-thanks':
+        return <BookingPreview name={name} />;
       case 'invite':
         return <InviteSample variant="pending" />;
       case 'invite-signed-out':

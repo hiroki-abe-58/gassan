@@ -191,12 +191,23 @@ import { gzipSync } from 'node:zlib';
  * ページだけの束は CartPage 20,334 B・CheckoutPage 25,671 B・OrderDetailPage 16,635 B（カートは数の欄を、注文の手続きは
  * 姓名と住所の束・選択肢のカード・直す所のまとめを、注文の詳細は手順を含む。OrderReviewPage だけの束は 18,978 B）。
  * 残りは JS が約 1.2 KB（CJS）、styles.css が約 780 B、templates.css が約 100 B。次にテンプレートを足すときは引き上げる。
+ *
+ * 2026-12-23、JS を 282 → 287 KB、templates.css を 10 → 11 KB に引き上げた。予約（I-45 TimeSlots・P-52 BookingPage・
+ * P-53 BookingDetailPage と toICalendar）と、日本語・英語の文言（テンプレート 2 組）を足したため
+ * （JS 約 4.4 KB・styles.css 約 0.1 KB・templates.css 約 0.1 KB）。TimeSlots は RadioCards（I-44）の薄い包みで、
+ * Modal 名前空間には入れない。名前つき import でだけ使うので、ほかの束は変わらない。
+ * 束を測るスクリプトを作り直したので、数字はこの日に測り直したもの（esbuild で minify して gzip。前のコミットも同じ手順で
+ * 測って比べた）: Modal だけ 46,571 B・Button だけ 13,117 B・RadioCards だけ 14,682 B は前と同じ。OrderReviewPage だけ
+ * 19,570 → 19,591 B・CheckoutPage だけ 26,270 → 26,287 B（直す所のまとめの行き先に、Tab で止まる所を足したぶん）。
+ * 新しい束は TimeSlots 15,056 B・toICalendar 9,440 B・BookingPage 27,595 B・BookingDetailPage 17,343 B
+ * （申し込みは、カレンダー・枠・姓名の束・選択肢のカード・直す所のまとめを含む）。
+ * 残りは JS が約 1.8 KB（CJS）、styles.css が約 690 B、templates.css が約 1.0 KB。次に部品を足すときは styles.css を引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 282 * 1024,
-  'dist/index.cjs': 282 * 1024,
+  'dist/index.js': 287 * 1024,
+  'dist/index.cjs': 287 * 1024,
   'dist/styles.css': 36 * 1024,
-  'dist/templates.css': 10 * 1024,
+  'dist/templates.css': 11 * 1024,
 };
 
 const REQUIRED_EXPORTS = [
@@ -550,6 +561,10 @@ const REQUIRED_EXPORTS = [
   'CartPage',
   'CheckoutPage',
   'OrderDetailPage',
+  'TimeSlots',
+  'toICalendar',
+  'BookingPage',
+  'BookingDetailPage',
 ];
 
 let failed = false;

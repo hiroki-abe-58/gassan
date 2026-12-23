@@ -13,6 +13,8 @@ import DateTimeEvent from '../../demos/DateTimeEvent';
 import dateTimeEventSource from '../../demos/DateTimeEvent.tsx?raw';
 import RangeReport from '../../demos/RangeReport';
 import rangeReportSource from '../../demos/RangeReport.tsx?raw';
+import TimeSlotsBasic from '../../demos/TimeSlotsBasic';
+import timeSlotsBasicSource from '../../demos/TimeSlotsBasic.tsx?raw';
 import { useT } from '../../i18n';
 import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
@@ -112,6 +114,12 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
             </Example>
           </Section>
 
+          <Section id="slots" title={t.slots.title} intro={t.slots.intro}>
+            <Example title={t.slots.exampleTitle} description={t.slots.exampleDescription} code={timeSlotsBasicSource} demo="timeSlotsBasic">
+              <TimeSlotsBasic />
+            </Example>
+          </Section>
+
           <Section id="range" title={t.range.title} intro={t.range.intro}>
             <Example title={t.range.exampleTitle} description={t.range.exampleDescription} code={rangeReportSource} demo="rangeReport">
               <RangeReport />
@@ -198,6 +206,8 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
           <ApiTable name="ModalTimePickerProps" title={t.apiCaption.timePicker} />
           <ApiTable name="ModalDateTimePickerProps" title={t.apiCaption.dateTimePicker} />
           <ApiTable name="ModalColorPickerProps" title={t.apiCaption.colorPicker} />
+          <ApiTable name="TimeSlotsProps" title="TimeSlots" />
+          <ApiTable name="TimeSlot" />
           <ApiTable name="CalendarOptions" />
           <ApiTable name="DateRange" />
           <ApiTable name="DateRangePreset" />
@@ -205,7 +215,7 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
         </>
       )}
       a11y={() => (
-        <SpecTable ids={['I-01', 'I-02', 'I-13', 'I-15', 'I-16', 'I-17', 'I-18', 'I-19', 'I-20', 'I-23', 'I-39', 'V-04']} caption={t.a11yCaption} />
+        <SpecTable ids={['I-01', 'I-02', 'I-13', 'I-15', 'I-16', 'I-17', 'I-18', 'I-19', 'I-20', 'I-23', 'I-39', 'I-45', 'V-04']} caption={t.a11yCaption} />
       )}
     />
   );

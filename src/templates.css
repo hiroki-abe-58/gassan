@@ -682,7 +682,7 @@
   /* --- T11〜T13 アプリの中のページ（P-13〜P-15） -------------------------------------
    * 設定・メンバー・請求は AppShell の main に置く中身。自分を器にして、置いた所の幅で形を決める。
    * 見出しの帯の下は、知らせの帯・数・表・節を同じ間隔で積む。 */
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item, .g-cart, .g-checkout, .g-order-detail) {
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item, .g-cart, .g-checkout, .g-order-detail, .g-booking, .g-booking-detail) {
     container-type: inline-size;
     display: grid;
     /* 列は器の幅まで。中身の最小幅（折れない 1 文節の題・1 行の金額）で列が広がると、ページごと横にはみ出す */
@@ -690,7 +690,7 @@
     gap: 16px;
     min-inline-size: 0;
   }
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-cart, .g-checkout, .g-order-detail) > .g-page-header { margin-block-end: 8px; }
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-cart, .g-checkout, .g-order-detail, .g-booking, .g-booking-detail) > .g-page-header { margin-block-end: 8px; }
   .g-app-subtitle { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
 
   /* T11 settings（P-13）。節ごとに見出しと説明を左、中身を右に置く（器が狭いときは縦に積む）。節の間は 1px の線、
@@ -1362,6 +1362,17 @@
    * 幅は中身（0）に合わせる。legend の 100%（styles.css）のままだと、置いた位置から画面の幅だけ伸びて、ページが横に伸びる */
   .g-checkout-choice > legend { position: absolute; inline-size: auto; }
   .g-order-progress { display: grid; gap: 14px; min-inline-size: 0; }
+
+  /* --- T28 予約の申し込み（P-52）・予約の詳細（P-53） ----------------------------------------
+   * 申し込みは最終確認（T20）の形を使う（主な列と、予約の内容の面）。節の中の束と欄は、注文の手続き（T27）と同じ間隔で積む。
+   * 日付・時刻の範囲・時間帯の名前は、それぞれの途中で折らない（「14:00〜」で行が終わると、終わりの時刻を読み落とす）。 */
+  .g-booking-state { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; line-height: 1.6; }
+  .g-booking-end { display: grid; justify-items: end; gap: 2px; }
+  .g-booking-duration { color: var(--g-fg-muted); font-size: 0.8125rem; }
+  .g-booking-keep { white-space: nowrap; }
+  .g-booking-keep wbr { display: none; }
+  .g-booking-link { margin: 0; font-size: 0.9375rem; }
+  .g-booking-policy { font-size: 0.9375rem; line-height: 1.7; }
 }
 
 @layer gassan.theme {

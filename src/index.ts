@@ -97,6 +97,9 @@ export { ImageCompare } from './image-compare';
 // 価格・評価の表示・商品のカード（U-51〜U-53）と、カードの形の選択肢（I-44）。
 export { Price, RatingStars, ProductCard, ProductGrid } from './product';
 export { RadioCards } from './choices';
+// 時刻の枠（I-45）と、予定表のファイル（iCalendar）。
+export { TimeSlots } from './time-slots';
+export { toICalendar } from './icalendar';
 export {
   toHalfWidth,
   toFullWidth,
@@ -223,6 +226,7 @@ export { ProductListPage, ProductDetailPage } from './templates/shop';
 export { CartPage } from './templates/cart';
 export { CheckoutPage } from './templates/checkout';
 export { OrderDetailPage } from './templates/order-detail';
+export { BookingPage, BookingDetailPage } from './templates/booking';
 // 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
 export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';
@@ -373,6 +377,8 @@ export type { ImageViewerProps, ViewerImage } from './image-viewer';
 export type { ImageCompareProps, CompareImage } from './image-compare';
 export type { PriceProps, RatingStarsProps, ProductCardProps, ProductGridProps } from './product';
 export type { RadioCardsProps, RadioCardOption } from './choices';
+export type { TimeSlotsProps, TimeSlot } from './time-slots';
+export type { ICalendarEvent } from './icalendar';
 export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {
@@ -590,6 +596,15 @@ export type {
 export type { CartPageProps, CartLine, CartCoupon } from './templates/cart';
 export type { CheckoutPageProps, CheckoutMethod, CheckoutSavedAddress, CheckoutValues } from './templates/checkout';
 export type { OrderDetailPageProps, OrderProgress, OrderShipment } from './templates/order-detail';
+export type {
+  BookingPageProps,
+  BookingService,
+  BookingStaff,
+  BookingValues,
+  BookingDetailPageProps,
+  BookingPlace,
+  BookingCalendarEvent,
+} from './templates/booking';
 export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter, ResourceFilterValue } from './templates/resource-list';
 export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
 export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';

@@ -74,6 +74,7 @@ export default {
     templatesCommerce: '구매와 동의',
     templatesShop: '상품 목록과 상세',
     templatesCheckout: '장바구니와 주문',
+    templatesBooking: '예약',
     templatesStatus: '오류·점검·서비스 상태',
     templatesPublic: '요금·FAQ·약관·검색',
     templatesApp: '앱 셸',

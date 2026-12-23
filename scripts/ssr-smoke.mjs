@@ -144,6 +144,10 @@ import {
   CartPage,
   CheckoutPage,
   OrderDetailPage,
+  TimeSlots,
+  toICalendar,
+  BookingPage,
+  BookingDetailPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -1698,6 +1702,111 @@ for (const [label, passed] of [
       orderDetailHtml.includes('<a href="/products/shirt">') &&
       /^小計\D*8,800送料無料合計（税込）\D*8,800$/.test(amountsOf(orderDetailHtml)) &&
       !/type="submit"/.test(orderDetailHtml),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 予約（I-45・P-52・P-53）。時刻の枠は、サーバーでも言語の慣習の時計で出る。予約の詳細の日時は、timeZone が無ければ
+// UTC で描き、時間帯の名前を添える（どの時計での時刻かが、サーバーで描いた文字だけで分かる）。
+const slotsHtml = renderToString(
+  h(TimeSlots, {
+    'aria-label': '来店の時刻',
+    name: 'time',
+    defaultValue: '14:00',
+    slots: [{ time: '10:00' }, { time: '11:30', disabled: true }, { time: '14:00', note: '残り 1' }],
+  }),
+);
+const bookingHtml = render(
+  h(BookingPage, {
+    services: [
+      { value: 'cut', label: 'カット', duration: 60, price: 6600 },
+      { value: 'consult', label: 'ご相談', duration: 15, price: 0 },
+    ],
+    calendar: { min: '2026-12-01', max: '2026-12-31' },
+    slots: [{ time: '14:00' }, { time: '14:30', disabled: true }],
+    defaultValues: { service: 'cut', date: '2026-12-24', time: '14:00' },
+    onSubmit: noop,
+  }),
+);
+const bookingDetailHtml = render(
+  h(BookingDetailPage, {
+    bookingNumber: 'B-1224-0017',
+    placedAt: '2026-12-20T03:00:00Z',
+    status: { label: '確定', tone: 'success' },
+    start: '2026-12-24T05:00:00Z',
+    end: '2026-12-24T06:00:00Z',
+    service: 'カット',
+    price: 6600,
+    place: { name: 'Atlas サロン', lines: ['東京都渋谷区神宮前 1-2-3'], mapHref: '/map' },
+    calendarEvent: { uid: 'B-1224-0017@example.com', title: 'Atlas サロン カット' },
+  }),
+);
+const bookingFile = decodeURIComponent(bookingDetailHtml.match(/href="data:text\/calendar;charset=utf-8,([^"]*)"/)?.[1] ?? '');
+const whenOf = (markup) => textOf(markup.match(/<time dateTime="2026-12-24T[^"]*">.*?<\/time>/)?.[0] ?? '');
+for (const [label, passed] of [
+  [
+    'TimeSlots renders native radios in a named radiogroup in the given order, the times in the 24-hour clock of the language, the taken slot kept as disabled and the note wired as a description, on the server',
+    slotsHtml.startsWith('<div role="radiogroup" aria-label="来店の時刻" class="g-tiles g-slots" data-variant="chip">') &&
+      [...slotsHtml.matchAll(/<input type="radio"[^>]* value="([^"]+)"\/>/g)].map((m) => m[1]).join() === '10:00,11:30,14:00' &&
+      [...slotsHtml.matchAll(/<label class="g-tile-label"[^>]*>(.*?)<\/label>/g)].map((m) => m[1]).join() === '10:00,11:30,14:00' &&
+      /<input type="radio"[^>]* disabled="" name="time" value="11:30"\/>/.test(slotsHtml) &&
+      /<input type="radio"[^>]* aria-describedby="([^"]+)" name="time" checked="" value="14:00"\/>.*?<span class="g-tile-desc" id="\1">/.test(slotsHtml),
+  ],
+  [
+    'BookingPage renders one form with the service radios, the inline calendar and the time slots in named fieldsets, a status line that counts the open slots, and the summary with the end time worked out from the duration, on the server',
+    bookingHtml.startsWith('<div class="g-booking">') &&
+      (bookingHtml.match(/<form /g) ?? []).length === 1 &&
+      bookingHtml.includes('<form class="g-order-review-layout" noValidate="">') &&
+      /<fieldset id="[^"]+-service" class="g-field g-fieldset g-checkout-choice"><legend class="g-label"><span class="g-label-text"><span class="g-sr-only">/.test(bookingHtml) &&
+      /<input type="radio"[^>]* name="service" checked="" value="cut"\/>/.test(bookingHtml) &&
+      /<fieldset id="[^"]+-date" class="g-field g-fieldset"><legend class="g-label">.*?<\/legend><div class="g-calendar-inline" role="group">/.test(bookingHtml) &&
+      /<td aria-selected="true"><button type="button" class="g-day" tabindex="0"[^>]* aria-label="2026年12月24日木曜日"/.test(bookingHtml) &&
+      textOf(bookingHtml.match(/<fieldset id="[^"]+-time" class="g-field g-fieldset"><legend class="g-label"><span class="g-label-text">.*?<\/span>(?=<span class="g-label-badge")/)?.[0] ?? '') === '12月24日(木)の時刻' &&
+      textOf(bookingHtml.match(/<p class="g-booking-state" role="status">.*?<\/p>/)?.[0] ?? '') === '空きが 1 枠あります。' &&
+      /<input type="radio"[^>]* name="time" checked="" value="14:00"\/>/.test(bookingHtml) &&
+      whenOf(bookingHtml) === '2026年12月24日(木) 14:00〜15:00' &&
+      bookingHtml.includes('<time dateTime="2026-12-24T14:00">') &&
+      textOf(bookingHtml.match(/<button type="submit"[^>]*>.*?<\/button>/)?.[0] ?? '') === '予約を確定する',
+  ],
+  [
+    'BookingDetailPage renders the date and time in UTC with the zone name when no timeZone is given, each part kept unbroken, a calendar link that carries one event with the place and the booking number, and no submit button, on the server',
+    bookingDetailHtml.startsWith('<div class="g-booking-detail">') &&
+      whenOf(bookingDetailHtml) === '2026年12月24日(木) 05:00〜06:00 (UTC)' &&
+      bookingDetailHtml.includes(
+        '<time dateTime="2026-12-24T05:00:00.000Z"><span class="g-booking-keep">2026年12月24日(木)</span> <span class="g-booking-keep">05:00〜06:00</span> <span class="g-booking-keep">(UTC)</span></time>',
+      ) &&
+      bookingDetailHtml.includes(' download="B-1224-0017.ics">予定表に追加</a>') &&
+      bookingFile ===
+        [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//gassan//toICalendar//EN',
+          'BEGIN:VEVENT',
+          'UID:B-1224-0017@example.com',
+          'DTSTAMP:20261220T030000Z',
+          'DTSTART:20261224T050000Z',
+          'DTEND:20261224T060000Z',
+          'SUMMARY:Atlas サロン カット',
+          'DESCRIPTION:予約番号: B-1224-0017',
+          'LOCATION:Atlas サロン 東京都渋谷区神宮前 1-2-3',
+          'END:VEVENT',
+          'END:VCALENDAR',
+          '',
+        ].join('\r\n') &&
+      bookingFile ===
+        toICalendar({
+          uid: 'B-1224-0017@example.com',
+          title: 'Atlas サロン カット',
+          start: '2026-12-24T05:00:00Z',
+          end: '2026-12-24T06:00:00Z',
+          updatedAt: '2026-12-20T03:00:00Z',
+          description: '予約番号: B-1224-0017',
+          location: 'Atlas サロン 東京都渋谷区神宮前 1-2-3',
+        }) &&
+      bookingDetailHtml.includes('<a href="/map">地図を見る</a>') &&
+      !/type="submit"/.test(bookingDetailHtml),
   ],
 ]) {
   if (passed) ok(label);

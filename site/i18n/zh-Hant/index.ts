@@ -73,6 +73,7 @@ import business from './business';
 import files from './files';
 import shop from './shop';
 import checkout from './checkout';
+import booking from './booking';
 import workspace from './workspace';
 
 export default {
@@ -147,6 +148,7 @@ export default {
   files,
   shop,
   checkout,
+  booking,
   provider,
   spec,
   verification,

@@ -74,6 +74,7 @@ export default {
     templatesCommerce: '购买与同意',
     templatesShop: '商品列表与详情',
     templatesCheckout: '购物车与订单',
+    templatesBooking: '预约',
     templatesStatus: '错误、维护与运行状态',
     templatesPublic: '价格、常见问题、条款与搜索',
     templatesApp: '应用外框',

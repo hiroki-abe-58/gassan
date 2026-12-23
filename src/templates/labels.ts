@@ -1037,6 +1037,57 @@ export interface TemplateLabels {
     /** 配送業者の追跡のページへのリンク。 */
     track: string;
   };
+  booking: {
+    title: string;
+    /** 節の見出し。メニュー・担当・日時は、予約の内容と、予約の詳細の項目の名前にも使う。 */
+    service: string;
+    staff: string;
+    when: string;
+    customer: string;
+    summary: string;
+    /** カレンダーの束の名前。 */
+    date: string;
+    /** 枠の束の名前。日を選ぶ前（time）と、選んだ後（timeOn。「12月24日(木)の時刻」）。 */
+    time: string;
+    timeOn: (date: string) => string;
+    /** 枠の上の知らせ。日を選ぶ前・確かめている間・空きが無い・空きの数。 */
+    pickDateFirst: string;
+    loadingSlots: string;
+    noSlots: string;
+    slotsFound: (count: number) => string;
+    emailHelp: string;
+    phone: string;
+    phoneHelp: string;
+    /** ご要望の欄。 */
+    note: string;
+    noteHelp: string;
+    duration: string;
+    minutes: (count: number) => string;
+    price: string;
+    free: string;
+    /** まだ選んでいない項目の値。 */
+    notChosen: string;
+    /** 時刻の範囲（「14:00〜15:00」）。 */
+    range: (start: string, end: string) => string;
+    /** 選んでいない束のエラー（「日付を選んでください」）。 */
+    chooseRequired: (label: string) => string;
+    submit: string;
+  };
+  bookingDetail: {
+    title: string;
+    /** 予約の番号・受け付けた日・状態の項目の名前。 */
+    number: string;
+    placedAt: string;
+    status: string;
+    payment: string;
+    /** 場所の節の見出しと、地図へのリンク。 */
+    place: string;
+    map: string;
+    /** 変更とキャンセルの決まりの節の見出し。 */
+    policy: string;
+    /** 予定表のファイル（.ics）を受け取るリンク。 */
+    addToCalendar: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3162,6 +3213,90 @@ export const orderDetailLabels: TemplateLabelPair<'orderDetail'> = {
   },
 };
 
+export const bookingLabels: TemplateLabelPair<'booking'> = {
+  ja: {
+    title: 'ご予約',
+    service: 'メニュー',
+    staff: '担当',
+    when: '日時',
+    customer: 'お客様の情報',
+    summary: 'ご予約の内容',
+    date: '日付',
+    time: '時刻',
+    timeOn: (date) => `${date}の時刻`,
+    pickDateFirst: '先に日付を選んでください。',
+    loadingSlots: '空きを確かめています…',
+    noSlots: 'この日に空きはありません。別の日を選んでください。',
+    slotsFound: (count) => `空きが ${count} 枠あります。`,
+    emailHelp: 'ご予約の確認のメールを、このアドレスへお送りします。',
+    phone: '電話番号',
+    phoneHelp: 'ご予約についてご連絡することがあります。',
+    note: 'ご要望',
+    noteHelp: '事前に伝えておきたいことがあれば、お書きください。',
+    duration: '所要時間',
+    minutes: (count) => `${count} 分`,
+    price: '料金（税込）',
+    free: '無料',
+    notChosen: '未選択',
+    range: (start, end) => `${start}〜${end}`,
+    chooseRequired: (label) => `${label}を選んでください`,
+    submit: '予約を確定する',
+  },
+  en: {
+    title: 'Book an appointment',
+    service: 'Service',
+    staff: 'Staff',
+    when: 'Date and time',
+    customer: 'Your details',
+    summary: 'Your booking',
+    date: 'Date',
+    time: 'Time',
+    timeOn: (date) => `Times on ${date}`,
+    pickDateFirst: 'Choose a date first.',
+    loadingSlots: 'Checking availability…',
+    noSlots: 'No times are available on this day. Choose another day.',
+    slotsFound: (count) => (count === 1 ? '1 time is available.' : `${count} times are available.`),
+    emailHelp: 'We will send the booking confirmation to this address.',
+    phone: 'Phone number',
+    phoneHelp: 'We may contact you about your booking.',
+    note: 'Requests',
+    noteHelp: 'Tell us anything we should know in advance.',
+    duration: 'Duration',
+    minutes: (count) => `${count} min`,
+    price: 'Price (tax included)',
+    free: 'Free',
+    notChosen: 'Not chosen',
+    range: (start, end) => `${start} – ${end}`,
+    chooseRequired: (label) => `Choose a ${label.toLowerCase()}`,
+    submit: 'Confirm booking',
+  },
+};
+
+export const bookingDetailLabels: TemplateLabelPair<'bookingDetail'> = {
+  ja: {
+    title: 'ご予約の詳細',
+    number: '予約番号',
+    placedAt: '受付日',
+    status: '状態',
+    payment: 'お支払い',
+    place: '場所',
+    map: '地図を見る',
+    policy: '変更とキャンセル',
+    addToCalendar: '予定表に追加',
+  },
+  en: {
+    title: 'Booking details',
+    number: 'Booking number',
+    placedAt: 'Booked on',
+    status: 'Status',
+    payment: 'Payment',
+    place: 'Location',
+    map: 'View map',
+    policy: 'Changes and cancellation',
+    addToCalendar: 'Add to calendar',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3221,6 +3356,8 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     cart: cartLabels[lang],
     checkout: checkoutLabels[lang],
     orderDetail: orderDetailLabels[lang],
+    booking: bookingLabels[lang],
+    bookingDetail: bookingDetailLabels[lang],
   };
 }
 

@@ -52,6 +52,9 @@ export const methodAndTiming = (labels: OrderLabels, value: { method: ReactNode;
   { term: labels.timing, details: value.timing },
 ];
 
+/** 見出しのすぐ下の選択肢の束の名前（legend）。見出しと同じことを言うので、読み上げにだけ残す（場所も取らせない。templates.css）。 */
+export const hiddenLegend = (text: string): ReactNode => <span className="g-sr-only">{text}</span>;
+
 /** 見出しのある節。操作（「変更」）は、見出しの横に置く。 */
 export function OrderSection({ id, heading, action, children }: { id: string; heading: string; action?: ReactNode; children: ReactNode }): ReactNode {
   const phrase = usePhrase();

@@ -74,6 +74,7 @@ export default {
     templatesCommerce: 'Commerce and consent',
     templatesShop: 'Product list and detail',
     templatesCheckout: 'Cart and orders',
+    templatesBooking: 'Booking',
     templatesStatus: 'Errors, maintenance and status',
     templatesPublic: 'Pricing, FAQ, legal and search',
     templatesApp: 'App shell',

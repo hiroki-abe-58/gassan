@@ -18,17 +18,17 @@
 
 **文档站点：<https://hiroki-abe-58.github.io/gassan/#/zh-Hans>**
 — 以类似 Material Design 3 指南的形式，阅读设计理念（模态框存在的理由、四层模型、五种类型、无障碍）、
-样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 335 项行为规范。
+样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 338 项行为规范。
 站点提供简体中文、[English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 和 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用顶栏的地球图标切换）。
 站点还支持切换浅色 / 深色显示和主色。无论选择哪种颜色，文字与填充色都会被推导为满足 WCAG 对比度要求的颜色。
 站点上的表格、数量和 API 说明全部在构建时从规范文档和类型定义生成，没有任何手写的数字。
 
-完整设计见 [`modal.skill.md`](./modal.skill.md)（335 项行为表、决策矩阵、质量评分标准）。
+完整设计见 [`modal.skill.md`](./modal.skill.md)（338 项行为表、决策矩阵、质量评分标准）。
 使用 AI 编程时，请把这个文件放进上下文。
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 335 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 338 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 拆解原始需求，逐行标明“已实现 / 通过组合实现 / 在路线图中”的审计表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在模态框中放置 gassan 表单部件的最小示例，以及用其他库的组件补足 gassan 没有的部件时需要注意的地方 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>` / Base UI / React Aria / Radix 的比较（截至 2026-09-29，仅引用一手资料） |
@@ -291,6 +291,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `OrderReviewPage` `CookieConsent` `ExternalTransmissionList` `CancelSubscriptionPage` | 购买与同意：日本《特定商业交易法》第 12 条之 6 要求的订单最终确认页面（每个须显示的事项各占一个带标题的小节）；Cookie 与外部发送的同意横幅，“全部允许”与“仅允许必要项”分量相同，并可在窗口中按类别选择；《电气通信事业法》第 27 条之 12 要求公布的发送对象列表；以及按原因、挽留方案（仅一次）、确认的顺序进行、始终不隐藏出口的解约流程。为 2026 年 10 月时的参考，并非法律意见 |
 | `ProductListPage` `ProductDetailPage` | 商品列表与商品详情。列表依次是筛选（窄屏时放在由“筛选”按钮打开的面板里）、件数、排序、商品列表和分页。详情包括图片（点击打开查看器）、选项、数量、库存、加入购物车、商品介绍、规格、评价和相关商品。商品的数据、筛选与排序的计算、购物车都留给应用自己处理 |
 | `CartPage` `CheckoutPage` `OrderDetailPage` | 购买用的页面。购物车包括商品列表（数量、删除）、金额、优惠券和前往结算的按钮。结算页在一页内询问联系方式、收货地址（可由邮政编码查询，也可从已保存的地址中选择）、配送方式和支付方式，始终显示订单内容，然后进入最终确认（`OrderReviewPage`）。订单详情以与最终确认相同的形式显示订单号、状态、配送进度（步骤与物流跟踪）、商品和金额。购物车的内容、运费与折扣的计算、支付（页面不接收卡号）、订单的保存都留给应用自己处理 |
+| `TimeSlots` `BookingPage` `BookingDetailPage` `toICalendar` | 预约用的组件和页面。时段是从固定的时间选项中选一个的 radio 组（值为 24 小时制的 `HH:mm`，显示方式遵循语言的习惯；已约满的时段不移除，保留为不可选）。预约页在一页内询问服务项目、服务人员、日期（日历）、时间（时段）和顾客信息，并始终显示预约内容。每次变更都会通知，由应用重新传入当天的时段。预约详情显示预约号、状态、日期和时间（附上时区名称）、地点、变更与取消的规定，并可获取日历文件（.ics）。`toICalendar` 返回其内容（RFC 5545）。可预约的时段、预约的保存、确认邮件、支付都留给应用自己处理 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 错误、维护与公开页面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 应用外框及其中的页面 |
 | `GassanProvider` | 替换界面文案（默认日语，随附 `englishLabels`），并切换换行方式（`lineBreak`） |

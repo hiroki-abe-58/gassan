@@ -307,6 +307,14 @@ const EXTRA_INTERFACES = new Set([
   'CheckoutValues',
   'OrderProgress',
   'OrderShipment',
+  // 予約（I-45・P-52・P-53）。
+  'TimeSlot',
+  'BookingService',
+  'BookingStaff',
+  'BookingValues',
+  'BookingPlace',
+  'BookingCalendarEvent',
+  'ICalendarEvent',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

@@ -5035,6 +5035,7 @@
   .g-tiles[data-variant="chip"] .g-tile-label { font-weight: 500; }
   .g-tiles[data-variant="chip"] .g-tile-check { display: none; }
   .g-tiles[data-variant="chip"] > .g-tile:has(> .g-tile-input:checked) { background: var(--g-accent); box-shadow: none; color: var(--g-on-accent); }
+  .g-tiles[data-variant="chip"] > .g-tile:has(> .g-tile-input:checked) .g-tile-desc { color: inherit; }
   .g-tiles[data-variant="chip"] > .g-tile[data-disabled] .g-tile-label { text-decoration: line-through; }
 
   /* --- 9.51 product card / grid（U-53） ------------------------------------------------------------
@@ -5064,6 +5065,16 @@
     list-style: none;
   }
   .g-products > li { display: grid; min-inline-size: 0; }
+
+  /* --- 9.52 time slots（I-45） ---------------------------------------------------------------------
+   * 枠は同じ幅の列に並べる（時刻の桁がそろい、空いている枠を縦にも横にも追える）。列の数は器の幅で決まる。
+   * 12 時間制は「午前」「AM」が付くぶん、列を広く取る。時刻は途中で折らない。 */
+  .g-tiles.g-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 5.5rem), 1fr)); }
+  .g-tiles.g-slots-h12 { grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.5rem), 1fr)); }
+  .g-tiles.g-slots > .g-tile { padding-inline: 8px; }
+  .g-slots .g-tile-text { justify-items: center; text-align: center; }
+  .g-slots .g-tile-label { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .g-slots .g-tile-label wbr { display: none; }
 }
 
 /* ===========================================================================

@@ -69,6 +69,7 @@ import playerVideo from './playerVideo';
 import priceAndRating from './priceAndRating';
 import productGridBasic from './productGridBasic';
 import radioCardsBasic from './radioCardsBasic';
+import timeSlotsBasic from './timeSlotsBasic';
 import playground from './playground';
 import projectSettings from './projectSettings';
 import providerEnglish from './providerEnglish';
@@ -171,6 +172,7 @@ export default {
   priceAndRating,
   productGridBasic,
   radioCardsBasic,
+  timeSlotsBasic,
   playground,
   projectSettings,
   providerEnglish,

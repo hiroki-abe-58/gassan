@@ -25,6 +25,13 @@ export default {
     exampleTitle: 'Book a visit',
     exampleDescription: 'Wednesdays are the regular closing day and cannot be chosen. Days with a dot have only a few slots left.',
   },
+  slots: {
+    title: 'Time slots',
+    intro:
+      'When users choose one of a fixed set of times, as with open booking slots, delivery windows or candidate times for a meeting, place a TimeSlots. Inside it is a group of radios, so the arrow keys move between them and it submits with a form. Times are written by the convention of the language (hourCycle can also decide it).',
+    exampleTitle: 'Visit time',
+    exampleDescription: 'Taken slots are kept and made unselectable. “Only 1 left” is read as the description of the time.',
+  },
   range: {
     title: 'Date ranges',
     intro: 'A range takes two picks: the start date, then the end date. Picking them in reverse order swaps them. Until the end date is picked, a provisional band shows the range up to the day you are pointing at.',

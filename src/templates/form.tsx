@@ -138,12 +138,20 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
   return { values, set, errors, pending, formError, handleSubmit, submitWith, reset, idOf, summary, summaryRef };
 }
 
+/** 束（name・address）の中の、欄ごとの直す所（'name.familyName' → familyName）。 */
+export function partsOf(errors: Record<string, string>, prefix: string): Record<string, string> {
+  const parts: Record<string, string> = {};
+  for (const [key, message] of Object.entries(errors)) if (key.startsWith(`${prefix}.`)) parts[key.slice(prefix.length + 1)] = message;
+  return parts;
+}
+
 /**
  * 送信したときの、直す所のまとめ。P-03。
  *
  * 器にフォーカスを移し、中の role="alert" で読み上げる。各行は欄へのリンクで、押すと欄へフォーカスを移す
  * （ページ内リンクの既定の動きは、スクロールするだけで入力欄にフォーカスを渡さないブラウザがある）。
  * 行き先が欄そのものではなく、欄の束（住所・選択肢のカード）なら、その中の最初の直す所（無ければ最初の欄）へ移す。
+ * 欄の無い束（カレンダー）では、Tab で止まる所（今の日）へ移す。
  */
 export function ErrorSummary({
   title,
@@ -171,7 +179,10 @@ export function ErrorSummary({
                   event.preventDefault();
                   target.focus();
                   // 束はフォーカスを受け取らないので、中の欄へ
-                  if (document.activeElement !== target) (target.querySelector<HTMLElement>('[aria-invalid="true"]') ?? target.querySelector<HTMLElement>('input:not(:disabled)'))?.focus();
+                  if (document.activeElement !== target) {
+                    const inside = (query: string): HTMLElement | null => target.querySelector<HTMLElement>(query);
+                    (inside('[aria-invalid="true"]') ?? inside('input:not(:disabled)') ?? inside('[tabindex="0"]'))?.focus();
+                  }
                 }}
               >
                 {phrase(message)}

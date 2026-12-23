@@ -76,6 +76,7 @@ import business from './business';
 import files from './files';
 import shop from './shop';
 import checkout from './checkout';
+import booking from './booking';
 import workspace from './workspace';
 
 const messages = {
@@ -150,6 +151,7 @@ const messages = {
   files,
   shop,
   checkout,
+  booking,
   provider,
   spec,
   verification,

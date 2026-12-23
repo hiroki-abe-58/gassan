@@ -755,7 +755,7 @@ describe('買うためのページの形と data-* / P-49 P-50 P-51 D-11', () =>
 
   it('W-02 CSS: ページのテンプレートの根と PageHeader の列は、器の幅まで（minmax(0, 1fr)）。折れない 1 文節の題で、ページを横に押し広げない', () => {
     // grid の列の既定（auto）は、中身の最小幅まで広がる。1 文節の長い題（「ご注文ありがとうございます」）で、320px の画面からはみ出した
-    expect(templatesCss).toMatch(/:is\([^)]*\.g-cart, \.g-checkout, \.g-order-detail\) \{\s*container-type: inline-size;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);/);
+    expect(templatesCss).toMatch(/:is\([^)]*\.g-cart, \.g-checkout, \.g-order-detail[^)]*\) \{\s*container-type: inline-size;\s*display: grid;\s*grid-template-columns: minmax\(0, 1fr\);/);
     expect(stylesCss).toContain('.g-page-header { display: grid; grid-template-columns: minmax(0, 1fr);');
     expect(stylesCss).toContain('.g-page-header-heading { display: grid; grid-template-columns: minmax(0, 1fr);');
   });
