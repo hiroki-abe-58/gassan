@@ -1077,4 +1077,14 @@ export default {
     stats: '게시물과 팔로우 수',
     views: '표시할 내용',
   },
+  landing: { logos: '이용 중인 기업' },
+  waitlist: {
+    title: '대기 명단 등록',
+    description: '준비가 되는 대로 등록한 순서대로 안내해 드립니다. 이메일 주소만으로 등록할 수 있습니다.',
+    submit: '대기 명단에 등록하기',
+    doneTitle: '등록했습니다',
+    doneDescription: (email) => `차례가 되면 ${email}(으)로 알려 드립니다.`,
+    position: (position) => `현재 순서는 ${position}번째입니다.`,
+    joined: (count) => `${count}명이 등록했습니다`,
+  },
 } satisfies typeof ja;

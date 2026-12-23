@@ -18,17 +18,17 @@
 
 **문서 사이트: <https://hiroki-abe-58.github.io/gassan/#/ko>**
 — 설계 원칙(모달이 존재하는 이유, 4층 모델, 5가지 유형, 접근성), 스타일(스크림, 색과 대비, 테마, 크기, 줄바꿈, 모션),
-모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 349개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
+모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 354개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
 사이트는 한국어, [English](https://hiroki-abe-58.github.io/gassan/#/en), [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [ไทย](https://hiroki-abe-58.github.io/gassan/#/th)로 읽을 수 있다(상단 바의 지구본 버튼으로 전환한다).
 라이트 / 다크 테마와 기본 색상(primary color)을 고를 수 있고, 어떤 색을 고르든 글자와 채움 색이 WCAG 대비율을 충족하도록 도출된다.
 사이트의 모든 표, 개수, API 설명은 빌드 시 사양서와 타입 정의에서 생성되며, 손으로 쓴 숫자는 하나도 없다.
 
-전체 설계는 [`modal.skill.md`](./modal.skill.md)(349개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
+전체 설계는 [`modal.skill.md`](./modal.skill.md)(354개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
 AI 어시스턴트와 함께 코딩할 때는 이 파일을 컨텍스트에 넣는다.
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 349개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 354개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 원래 요구 사항을 분해해 한 줄씩 정리한 표: 구현됨 / 조합으로 달성 / 로드맵에 있음 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan의 폼 요소를 모달 안에 넣는 최소 예제와, gassan에 없는 컴포넌트를 다른 라이브러리에서 가져와 감쌀 때의 주의점 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 네이티브 `<dialog>` vs Base UI vs React Aria vs Radix(2026-09-29 기준, 1차 자료만 사용) |
@@ -294,6 +294,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `TimeSlots` `BookingPage` `BookingDetailPage` `toICalendar` | 예약을 위한 부품과 페이지. 시간 슬롯은 정해진 시간 후보 중 하나를 고르는 radio 묶음(값은 24시간제 `HH:mm`. 표시는 언어의 관습을 따른다. 이미 찬 슬롯은 지우지 않고 남긴다). 예약 신청은 메뉴, 담당자, 날짜(캘린더), 시간(슬롯), 고객 정보를 한 화면에서 묻고, 예약 내용을 계속 보여 준다. 값이 바뀔 때마다 알려 주므로, 그날의 슬롯을 다시 넘긴다. 예약 상세는 예약 번호, 상태, 일시(시간대 이름을 덧붙인다), 장소, 변경과 취소 규정을 나열하고, 캘린더 파일(.ics)을 받을 수 있다. `toICalendar`는 그 내용(RFC 5545)을 돌려준다. 예약 가능한 시간, 예약 저장, 확인 메일, 결제는 사용하는 쪽에 남겨 둔다 |
 | `TableOfContents` `ArticleCard` `ArticleGrid` `ArticleListPage` `ArticlePage` `DocsPage` `richTextOutline` | 읽기 위한 부품과 페이지. 목차는 페이지 안의 제목으로 가는 링크를 늘어놓은 내비게이션으로, 지금 읽고 있는 절을 `aria-current="location"`으로 나타내고, 링크를 누르면 제목으로 포커스를 옮긴다(본문이 컨테이너 안에서 스크롤될 때도 따라간다). 글 카드는 이미지, 카테고리, 제목, 발췌문, 글쓴이, 게시일, 읽는 시간을 한 장에 담고, 제목 링크의 누를 수 있는 범위를 카드 전체로 넓힌다. 글 목록은 카테고리 내비게이션, 맨 앞의 한 편, 카드 목록, 페이지 이동을 보여 준다. 글은 읽기 편한 줄 길이의 본문에 목차, 태그, 글쓴이 소개, 이전 글과 다음 글, 관련 글을 곁들인다. 문서는 옆의 내비게이션, 본문, 목차를 늘어놓고, 브레드크럼과 이전·다음 페이지를 내비게이션의 순서로 만들며, 좁은 컨테이너에서는 내비게이션을 옆 패널로 접는다. `richTextOutline`은 리치 텍스트 본문에서 제목을 뽑아 목차로 쓸 수 있는 형태로 돌려준다. 글의 데이터, 본문, 페이지 나누기, 검색은 사용하는 쪽에 남겨 둔다 |
 | `ReactionButton` `Post` `CommentThread` `FeedPage` `PostDetailPage` `ProfilePage` | 커뮤니티를 위한 부품과 페이지. 개수가 붙은 토글 버튼은 좋아요·리포스트·북마크를 `aria-pressed`로 전하고, 누른 상태를 색·아이콘의 채움·개수의 굵기로 보여 준다. 게시물은 글쓴이·시각(“5분 전”)·본문·이미지와, 넘겨준 조작의 버튼만을 하나로 묶는다. 댓글 스레드는 답글을 중첩된 목록으로 만들고, 답글 입력란을 열고·보내고·닫는 동안 포커스를 주고받는다. 피드는 새 게시물을 멋대로 끼워 넣지 않고, 다음 내용은 버튼으로 불러온다. 게시물 상세는 게시물과 댓글을 보여 준다. 프로필에서는 팔로우 버튼이 누르면 일어나는 일을 말로 전한다. 게시물의 데이터, 저장, 알림은 사용하는 쪽에 남겨 둔다 |
+| `HeroSection` `FeatureSection` `TestimonialSection` `CtaSection` `WaitlistForm` `WaitlistPage` | 랜딩 페이지의 섹션과 대기 명단. 히어로는 짧은 문구·페이지의 `h1`·설명·강조 버튼 1개·주석·이미지를 읽는 순서대로 놓고, 넓은 컨테이너에서는 이미지가 글 옆으로 온다. 기능 섹션은 목록이며, 제목 자체가 링크가 된다(“자세히 보기”를 반복하지 않는다). 사례 섹션은 고객의 말을 `figure`와 `blockquote`로 쓰고, 로고는 회사 이름을 대체 텍스트로 한 목록으로 만든다. 행동을 유도하는 섹션만 바탕에 색이 있다. 대기 명단은 이메일 주소만 묻고, 등록되면 폼이 결과(돌려주면 순번도)로 바뀌어 포커스를 받는다. 움직이는 것, 저절로 넘어가는 것, 올라가는 숫자는 없다. 문구, 이미지, 등록의 저장은 사용하는 쪽에 남겨 둔다 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 오류, 점검, 공개 페이지 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 앱 셸과 그 안의 페이지 |
 | `GassanProvider` | UI 문자열 교체(기본은 일본어, `englishLabels` 동봉)와 줄바꿈 전환(`lineBreak`) |

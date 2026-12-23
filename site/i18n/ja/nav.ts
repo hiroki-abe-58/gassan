@@ -78,6 +78,7 @@ export default {
     templatesBooking: '予約',
     templatesReading: '記事とドキュメント',
     templatesCommunity: 'フィードとプロフィール',
+    templatesLanding: 'ランディングと順番待ち',
     templatesStatus: 'エラー・メンテナンス・稼働状況',
     templatesPublic: '料金・FAQ・規約・検索',
     templatesApp: 'アプリの枠',

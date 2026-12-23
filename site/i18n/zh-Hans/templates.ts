@@ -1071,4 +1071,14 @@ export default {
     stats: '帖子与关注数',
     views: '显示的内容',
   },
+  landing: { logos: '正在使用的企业' },
+  waitlist: {
+    title: '加入候补名单',
+    description: '准备就绪后，我们会按登记的先后顺序邀请你。只需邮箱地址即可登记。',
+    submit: '加入候补名单',
+    doneTitle: '已登记',
+    doneDescription: (email) => `轮到你时，我们会通知 ${email}。`,
+    position: (position) => `你目前排在第 ${position} 位。`,
+    joined: (count) => `已有 ${count} 人登记`,
+  },
 } satisfies typeof ja;

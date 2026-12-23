@@ -79,6 +79,7 @@ export default {
     templatesBooking: '예약',
     templatesReading: '글과 문서',
     templatesCommunity: '피드와 프로필',
+    templatesLanding: '랜딩 섹션과 대기 명단',
     templatesStatus: '오류·점검·서비스 상태',
     templatesPublic: '요금·FAQ·약관·검색',
     templatesApp: '앱 셸',

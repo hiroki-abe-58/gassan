@@ -1076,4 +1076,14 @@ export default {
     stats: 'จำนวนโพสต์และการติดตาม',
     views: 'เนื้อหาที่แสดง',
   },
+  landing: { logos: 'บริษัทที่ใช้งานอยู่' },
+  waitlist: {
+    title: 'ลงชื่อในรายชื่อรอ',
+    description: 'เมื่อพร้อมแล้ว เราจะเชิญตามลำดับที่ลงชื่อ ใช้เพียงอีเมลก็ลงชื่อได้',
+    submit: 'ลงชื่อในรายชื่อรอ',
+    doneTitle: 'ลงชื่อแล้ว',
+    doneDescription: (email) => `เมื่อถึงคิวของคุณ เราจะแจ้งไปที่ ${email}`,
+    position: (position) => `ตอนนี้คุณอยู่ลำดับที่ ${position}`,
+    joined: (count) => `มีผู้ลงชื่อแล้ว ${count} คน`,
+  },
 } satisfies typeof ja;

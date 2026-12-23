@@ -81,6 +81,7 @@ import checkout from './checkout';
 import booking from './booking';
 import reading from './reading';
 import community from './community';
+import landing from './landing';
 import workspace from './workspace';
 
 export default {
@@ -160,6 +161,7 @@ export default {
   booking,
   reading,
   community,
+  landing,
   provider,
   spec,
   verification,

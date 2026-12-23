@@ -116,6 +116,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-scrim',
   'data-scrolling',
   'data-side',
+  'data-single',
   'data-size',
   'data-slot',
   'data-status',

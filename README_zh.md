@@ -18,17 +18,17 @@
 
 **文档站点：<https://hiroki-abe-58.github.io/gassan/#/zh-Hans>**
 — 以类似 Material Design 3 指南的形式，阅读设计理念（模态框存在的理由、四层模型、五种类型、无障碍）、
-样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 349 项行为规范。
+样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 354 项行为规范。
 站点提供简体中文、[English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 和 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用顶栏的地球图标切换）。
 站点还支持切换浅色 / 深色显示和主色。无论选择哪种颜色，文字与填充色都会被推导为满足 WCAG 对比度要求的颜色。
 站点上的表格、数量和 API 说明全部在构建时从规范文档和类型定义生成，没有任何手写的数字。
 
-完整设计见 [`modal.skill.md`](./modal.skill.md)（349 项行为表、决策矩阵、质量评分标准）。
+完整设计见 [`modal.skill.md`](./modal.skill.md)（354 项行为表、决策矩阵、质量评分标准）。
 使用 AI 编程时，请把这个文件放进上下文。
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 349 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 354 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 拆解原始需求，逐行标明“已实现 / 通过组合实现 / 在路线图中”的审计表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在模态框中放置 gassan 表单部件的最小示例，以及用其他库的组件补足 gassan 没有的部件时需要注意的地方 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>` / Base UI / React Aria / Radix 的比较（截至 2026-09-29，仅引用一手资料） |
@@ -294,6 +294,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `TimeSlots` `BookingPage` `BookingDetailPage` `toICalendar` | 预约用的组件和页面。时段是从固定的时间选项中选一个的 radio 组（值为 24 小时制的 `HH:mm`，显示方式遵循语言的习惯；已约满的时段不移除，保留为不可选）。预约页在一页内询问服务项目、服务人员、日期（日历）、时间（时段）和顾客信息，并始终显示预约内容。每次变更都会通知，由应用重新传入当天的时段。预约详情显示预约号、状态、日期和时间（附上时区名称）、地点、变更与取消的规定，并可获取日历文件（.ics）。`toICalendar` 返回其内容（RFC 5545）。可预约的时段、预约的保存、确认邮件、支付都留给应用自己处理 |
 | `TableOfContents` `ArticleCard` `ArticleGrid` `ArticleListPage` `ArticlePage` `DocsPage` `richTextOutline` | 阅读用的组件和页面。目录是把指向页面内各个标题的链接排列起来的导航，用 `aria-current="location"` 标示当前正在阅读的章节，按下链接后把焦点移到标题上（正文在容器内滚动时也会跟踪）。文章卡片把图片、分类、标题、摘要、作者、发布日期和阅读时间归拢在一张卡片里，并把标题链接的可点击区域扩展到整张卡片。文章列表显示分类导航、置顶的一篇、卡片网格和分页。文章在行长易读的正文之外，附上目录、标签、作者介绍、上一篇与下一篇文章、相关文章。文档把侧边导航、正文和目录排在一起，面包屑和上一页、下一页根据导航的顺序生成，容器较窄时把导航收进侧边面板。`richTextOutline` 从富文本的正文中取出标题，以可以用作目录的形式返回。文章的数据、正文、分页、搜索都留给应用自己处理 |
 | `ReactionButton` `Post` `CommentThread` `FeedPage` `PostDetailPage` `ProfilePage` | 社区用的部件与页面。带数字的切换按钮用于点赞、转发和收藏，用 `aria-pressed` 传达状态，并用颜色、图标的填充和数字的粗细表示按下的状态。帖子把作者、时间（“5分钟前”）、正文、图片，以及只有你传入的操作按钮合在一起。评论串把回复做成嵌套的列表，在回复框打开、发送、关闭的过程中交接焦点。动态不会擅自插入新帖子，后续内容用按钮加载。帖子详情显示帖子及其评论。在个人资料页，关注按钮用文字说明按下后会发生什么。帖子的数据、保存、通知都留给应用自己处理 |
+| `HeroSection` `FeatureSection` `TestimonialSection` `CtaSection` `WaitlistForm` `WaitlistPage` | 落地页的区块与候补名单。首屏按阅读顺序放置短语、页面的 `h1`、说明、一个主要按钮、注记和图片，在宽的容器里图片会移到文字旁边。功能区块是列表，标题本身就是链接（不重复“了解更多”）。案例区块用 `figure` 和 `blockquote` 书写客户的话，并把标志做成以公司名称为替代文本的列表。只有行动号召区块有底色。候补名单只询问邮箱地址，登记成功后，表单会换成结果（如果返回了，还有排位）并接收焦点。没有会动的东西、自动切换的东西或向上跳的数字。文案、图片、登记的保存都留给应用自己处理 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 错误、维护与公开页面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 应用外框及其中的页面 |
 | `GassanProvider` | 替换界面文案（默认日语，随附 `englishLabels`），并切换换行方式（`lineBreak`） |

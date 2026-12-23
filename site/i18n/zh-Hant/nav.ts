@@ -79,6 +79,7 @@ export default {
     templatesBooking: '預約',
     templatesReading: '文章與文件',
     templatesCommunity: '動態與個人檔案',
+    templatesLanding: '到達頁面區塊與候補名單',
     templatesStatus: '錯誤、維護與服務狀態',
     templatesPublic: '價格、常見問題、條款與搜尋',
     templatesApp: '應用程式外框',

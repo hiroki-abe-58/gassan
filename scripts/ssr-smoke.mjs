@@ -161,6 +161,11 @@ import {
   FeedPage,
   PostDetailPage,
   ProfilePage,
+  HeroSection,
+  FeatureSection,
+  TestimonialSection,
+  CtaSection,
+  WaitlistPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2163,6 +2168,82 @@ for (const [label, passed] of [
       profileHtml.includes('<ul class="g-profile-stats" role="list" aria-label="投稿とフォローの数"><li><a href="/u/aoi/followers"><strong>1.2万</strong> ') &&
       textOf(profileHtml.match(/<ul class="g-profile-stats"[\s\S]*?<\/ul>/)?.[0] ?? '') === '1.2万 フォロワー' &&
       profileHtml.includes('<ul class="g-feed-list" role="list" aria-label="投稿">'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// ランディングの節（P-60〜P-63）と、順番待ち（P-64）。
+const heroHtml = render(
+  h(HeroSection, {
+    eyebrow: '新機能',
+    title: '予約を、取りこぼさない',
+    description: '空きの確認から確定までを、1 枚のページで。',
+    primary: { label: '無料で始める', href: '/sign-up' },
+    secondary: { label: 'デモを見る', href: '/demo' },
+    note: 'クレジットカードは要りません',
+    media: h('img', { src: '/shot.png', alt: '予約の画面' }),
+  }),
+);
+const featureHtml = render(
+  h(FeatureSection, {
+    title: '毎日の仕事を、軽くする',
+    features: [
+      { title: '予約の枠', description: '埋まった枠も残す。', icon: h('svg'), href: '/features/slots' },
+      { title: '通知', description: '読んだものを分ける。' },
+    ],
+  }),
+);
+const testimonialHtml = render(
+  h(TestimonialSection, {
+    title: 'お客様の声',
+    logos: [{ name: 'Atlas', src: '/atlas.svg' }, { name: 'Borealis' }],
+    testimonials: [{ quote: '離れる人が減りました。', name: '佐藤 あおい', role: 'デザイン責任者', link: { label: 'Atlas の事例を読む', href: '/cases/atlas' } }],
+  }),
+);
+const ctaHtml = render(h(CtaSection, { title: '今日から始める', description: '5 分で使い始められます。', primary: { label: '無料で始める', href: '/sign-up' } }));
+const waitlistHtml = render(h(WaitlistPage, { onSubmit: noop, count: 12_840, layout: false }));
+for (const [label, passed] of [
+  [
+    'HeroSection renders the eyebrow, the h1, the description, one primary link, the note and the media in reading order on the server',
+    heroHtml.includes('<div class="g-hero" data-variant="center">') &&
+      /<p class="g-landing-eyebrow">.*?<\/p><h1 class="g-hero-title">.*?<\/h1><p class="g-hero-description">.*?<\/p><div class="g-landing-actions">.*?<\/div><p class="g-landing-note">.*?<\/p><\/div><div class="g-hero-media"><img src="\/shot.png" alt="予約の画面"\/><\/div>/.test(
+        heroHtml,
+      ) &&
+      textOf(heroHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '') === '予約を、取りこぼさない' &&
+      (heroHtml.match(/data-variant="primary"/g) ?? []).length === 1 &&
+      /<a href="\/sign-up" class="g-btn" data-variant="primary">/.test(heroHtml),
+  ],
+  [
+    'FeatureSection renders a section named by its heading, the list, decorative icons, h3 titles and the title as the link on the server',
+    /<section class="g-features" aria-labelledby="([^"]+)"><div class="g-landing-header"><h2 id="\1" class="g-landing-title">/.test(featureHtml) &&
+      featureHtml.includes('<ul class="g-feature-list" data-cols="3">') &&
+      featureHtml.includes('<span class="g-feature-icon" aria-hidden="true"><svg></svg></span>') &&
+      /<h3 class="g-feature-title"><a href="\/features\/slots">.*?<\/a><\/h3>/.test(featureHtml) &&
+      (featureHtml.match(/<a /g) ?? []).length === 1,
+  ],
+  [
+    'TestimonialSection renders the named logo list with the company names as alt text, and each voice as figure / blockquote / figcaption with a decorative avatar on the server',
+    testimonialHtml.includes('<ul class="g-logos" aria-label="ご利用いただいている企業"><li><img src="/atlas.svg" alt="Atlas" loading="lazy"/></li><li><span class="g-logo-name">Borealis</span></li></ul>') &&
+      testimonialHtml.includes('<ul class="g-testimonial-list" data-single="">') &&
+      /<figure class="g-testimonial"><blockquote class="g-testimonial-quote"><p>.*?<\/p><\/blockquote><figcaption class="g-testimonial-by"><span class="g-testimonial-avatar" aria-hidden="true">/.test(testimonialHtml) &&
+      /<p class="g-testimonial-link"><a href="\/cases\/atlas">/.test(testimonialHtml),
+  ],
+  [
+    'CtaSection renders a section named by its heading with the description and the primary link on the server',
+    /<section class="g-cta" aria-labelledby="([^"]+)"><div class="g-cta-panel"><div class="g-landing-header"><h2 id="\1" class="g-landing-title">/.test(ctaHtml) &&
+      /<a href="\/sign-up" class="g-btn" data-variant="primary">/.test(ctaHtml) &&
+      !ctaHtml.includes('g-landing-note'),
+  ],
+  [
+    'WaitlistPage renders the default heading, the email field, the consent, the submit button and the formatted count on the server',
+    textOf(waitlistHtml.match(/<h1[^>]*>[\s\S]*?<\/h1>/)?.[0] ?? '') === '順番待ちに登録' &&
+      /<input [^>]*type="email"/.test(waitlistHtml) &&
+      /<input [^>]*type="checkbox"/.test(waitlistHtml) &&
+      textOf(waitlistHtml.match(/<button [^>]*type="submit"[\s\S]*?<\/button>/)?.[0] ?? '') === '順番待ちに登録する' &&
+      textOf(waitlistHtml.match(/<p class="g-waitlist-count">[\s\S]*?<\/p>/)?.[0] ?? '') === '12,840 人が登録しています' &&
+      !waitlistHtml.includes('g-waitlist-done'),
   ],
 ]) {
   if (passed) ok(label);

@@ -27,6 +27,7 @@ import { useT } from '../i18n';
 import { AtlasApp, InviteSample, OnboardingSample } from './AppPreviews';
 import { AuthPatternPreview } from './AuthPreviews';
 import { BookingPreview } from './BookingPreviews';
+import { LandingPreview } from './LandingPreviews';
 import { ReadingPreview } from './ReadingPreviews';
 import { CheckoutPreview } from './CheckoutPreviews';
 import { CommercePreview } from './CommercePreviews';
@@ -178,6 +179,9 @@ export const PREVIEWS = [
   'article',
   'article-short',
   'docs',
+  'landing',
+  'landing-soon',
+  'waitlist',
   'onboarding',
   'invite',
   'invite-signed-out',
@@ -200,7 +204,7 @@ function errorStatus(name: string): ErrorStatus | number {
 export function TemplatePreview({ name }: { name: string }): ReactNode {
   const { templates, registration, templateSamples: s, authPatterns } = useT();
   const links = {
-    home: preview('pricing'),
+    home: preview('landing'),
     signIn: preview('sign-in'),
     signUp: preview('sign-up'),
     forgotPassword: preview('forgot-password'),
@@ -522,6 +526,10 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'article-short':
       case 'docs':
         return <ReadingPreview name={name} />;
+      case 'landing':
+      case 'landing-soon':
+      case 'waitlist':
+        return <LandingPreview name={name} />;
       case 'invite':
         return <InviteSample variant="pending" />;
       case 'invite-signed-out':

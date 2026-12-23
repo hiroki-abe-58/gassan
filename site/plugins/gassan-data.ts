@@ -335,6 +335,11 @@ const EXTRA_INTERFACES = new Set([
   'ProfileUser',
   'ProfileDetail',
   'ProfileStat',
+  // ランディングの節と順番待ち（P-60〜P-64）。
+  'LandingAction',
+  'LandingFeature',
+  'LandingLogo',
+  'Testimonial',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

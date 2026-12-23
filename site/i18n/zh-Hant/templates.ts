@@ -1071,4 +1071,14 @@ export default {
     stats: '貼文與追蹤數',
     views: '顯示的內容',
   },
+  landing: { logos: '使用中的企業' },
+  waitlist: {
+    title: '加入候補名單',
+    description: '準備就緒後，我們會依登記的先後順序邀請你。只需電子郵件地址即可登記。',
+    submit: '加入候補名單',
+    doneTitle: '已登記',
+    doneDescription: (email) => `輪到你時，我們會通知 ${email}。`,
+    position: (position) => `你目前排在第 ${position} 位。`,
+    joined: (count) => `已有 ${count} 人登記`,
+  },
 } satisfies typeof ja;

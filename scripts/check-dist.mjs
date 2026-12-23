@@ -221,12 +221,21 @@ import { gzipSync } from 'node:zlib';
  * CommentThread 21,781 B・FeedPage 25,150 B・PostDetailPage 25,198 B・ProfilePage 24,647 B（投稿は、メニューとアバターを含む）。
  * 相対の時刻（「5 分前」）は NotificationCenter と共有にした（NotificationCenter だけは 18,164 B）。
  * 残りは JS が約 2.4 KB（CJS）、styles.css が約 600 B、templates.css が約 190 B。次に部品やページを足すときは、CSS を両方とも引き上げる。
+ *
+ * 同日、JS を 299 → 302 KB、templates.css を 12 → 13 KB に引き上げた。ランディングの節（P-60 HeroSection・P-61 FeatureSection・
+ * P-62 TestimonialSection・P-63 CtaSection）と順番待ち（P-64 WaitlistForm・WaitlistPage）、日本語・英語の文言（テンプレート 2 組）を
+ * 足したため（JS 約 1.9 KB・templates.css 約 0.9 KB）。styles.css は触っていない。
+ * どれも名前つき import でだけ使う。ほかの束は、予約の data-* に足した 1 語のぶんだけ増える:
+ * Modal だけ 46,786 → 46,788 B・Button だけ 13,330 → 13,335 B。新しい束は HeroSection 13,462 B・FeatureSection 13,353 B・
+ * TestimonialSection 14,010 B・CtaSection 13,460 B・WaitlistForm 20,378 B・WaitlistPage 21,392 B
+ * （節は、文節の折り返しとリンクのほかに何も連れてこない。順番待ちは、メールアドレスのフォームを含む）。
+ * 残りは JS が約 3.5 KB（CJS）、styles.css が約 600 B、templates.css が約 300 B。次にページを足すときは templates.css を引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 299 * 1024,
-  'dist/index.cjs': 299 * 1024,
+  'dist/index.js': 302 * 1024,
+  'dist/index.cjs': 302 * 1024,
   'dist/styles.css': 37 * 1024,
-  'dist/templates.css': 12 * 1024,
+  'dist/templates.css': 13 * 1024,
 };
 
 const REQUIRED_EXPORTS = [
@@ -597,6 +606,12 @@ const REQUIRED_EXPORTS = [
   'FeedPage',
   'PostDetailPage',
   'ProfilePage',
+  'HeroSection',
+  'FeatureSection',
+  'TestimonialSection',
+  'CtaSection',
+  'WaitlistForm',
+  'WaitlistPage',
 ];
 
 let failed = false;

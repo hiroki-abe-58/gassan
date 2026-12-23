@@ -79,6 +79,7 @@ export default {
     templatesBooking: 'การจอง',
     templatesReading: 'บทความและเอกสาร',
     templatesCommunity: 'ฟีดและโปรไฟล์',
+    templatesLanding: 'ส่วนของแลนดิ้งเพจและรายชื่อรอ',
     templatesStatus: 'ข้อผิดพลาด การปิดปรับปรุง และสถานะระบบ',
     templatesPublic: 'ราคา คำถามที่พบบ่อย ข้อกำหนด และการค้นหา',
     templatesApp: 'โครงแอป',

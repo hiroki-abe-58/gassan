@@ -40,8 +40,9 @@ import { FeedContent, PostContent, ProfileContent } from './CommunityPreviews';
 import { FilesContent, ImportContent } from './FilesPreviews';
 import { ApiKeysContent, AuditLogContent, NotificationsContent } from './WorkspacePreviews';
 
-/** アプリの枠の見本の案内の印（飾り）。 */
-const ICON_PATHS = {
+/** アプリの枠の見本の案内の印（飾り）。ランディングの見本の、機能の印にも使う。 */
+export const ICON_PATHS = {
+  calendar: 'M4.5 5.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM3.5 9h13M7 3.5v3M13 3.5v3',
   home: 'M3.5 9.5 10 4l6.5 5.5M5.5 8v8h9V8',
   members: 'M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2.5 16c0-2.5 2.2-4 5-4s5 1.5 5 4M13 4.2a2.5 2.5 0 0 1 0 4.6M14.5 12c1.8.4 3 1.6 3 4',
   chat: 'M4.5 4.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3.5 3v-3h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z',
@@ -66,7 +67,7 @@ const ICON_PATHS = {
   bell: 'M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.5h-13L5 13.5ZM8.5 17h3',
 } as const;
 
-function NavIcon({ d }: { d: string }): ReactNode {
+export function NavIcon({ d }: { d: string }): ReactNode {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d={d} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

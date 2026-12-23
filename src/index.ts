@@ -235,6 +235,22 @@ export { DocsPage } from './templates/docs';
 // 数つきの切り替えボタン（U-56）・投稿（U-57）・コメントのスレッド（U-58）と、そのページ（P-57〜P-59）。
 export { ReactionButton, Post, CommentThread } from './community';
 export { FeedPage, PostDetailPage, ProfilePage } from './templates/community';
+// ランディングの節（P-60〜P-63）と、順番待ち（P-64）。
+export { HeroSection, FeatureSection, TestimonialSection, CtaSection, WaitlistForm, WaitlistPage } from './templates/landing';
+export type {
+  HeroSectionProps,
+  LandingSectionProps,
+  FeatureSectionProps,
+  TestimonialSectionProps,
+  CtaSectionProps,
+  WaitlistFormProps,
+  WaitlistPageProps,
+  LandingAction,
+  LandingFeature,
+  LandingLogo,
+  Testimonial,
+  WaitlistResult,
+} from './templates/landing';
 // 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
 export { ResourceListPage } from './templates/resource-list';
 export { ResourceDetailPage } from './templates/resource-detail';

@@ -79,6 +79,7 @@ export default {
     templatesBooking: 'Booking',
     templatesReading: 'Articles and documentation',
     templatesCommunity: 'Feed and profile',
+    templatesLanding: 'Landing sections and waitlist',
     templatesStatus: 'Errors, maintenance and status',
     templatesPublic: 'Pricing, FAQ, legal and search',
     templatesApp: 'App shell',

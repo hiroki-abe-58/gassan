@@ -1176,6 +1176,21 @@ export interface TemplateLabels {
     /** 表示の切り替え（タブ）の名前。 */
     views: string;
   };
+  landing: {
+    /** 使っている会社のロゴの並びの名前。 */
+    logos: string;
+  };
+  waitlist: {
+    title: string;
+    description: string;
+    submit: string;
+    doneTitle: string;
+    doneDescription: (email: string) => string;
+    /** 順番（数は、言語の書式にした文字）。 */
+    position: (position: string) => string;
+    /** いま登録している人の数。 */
+    joined: (count: string) => string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3536,6 +3551,32 @@ export const profileLabels: TemplateLabelPair<'profile'> = {
   },
 };
 
+export const landingLabels: TemplateLabelPair<'landing'> = {
+  ja: { logos: 'ご利用いただいている企業' },
+  en: { logos: 'Companies using this product' },
+};
+
+export const waitlistLabels: TemplateLabelPair<'waitlist'> = {
+  ja: {
+    title: '順番待ちに登録',
+    description: '準備ができしだい、登録の順にご案内します。メールアドレスだけで登録できます。',
+    submit: '順番待ちに登録する',
+    doneTitle: '登録しました',
+    doneDescription: (email) => `順番が来たら、${email} にお知らせします。`,
+    position: (position) => `いまの順番は ${position} 番目です。`,
+    joined: (count) => `${count} 人が登録しています`,
+  },
+  en: {
+    title: 'Join the waitlist',
+    description: 'We will invite you in the order you signed up, as soon as we are ready. All we need is your email address.',
+    submit: 'Join the waitlist',
+    doneTitle: 'You are on the list',
+    doneDescription: (email) => `We will email ${email} when it is your turn.`,
+    position: (position) => `You are number ${position} in line.`,
+    joined: (count) => `${count} people have joined`,
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3604,6 +3645,8 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     feed: feedLabels[lang],
     postDetail: postDetailLabels[lang],
     profile: profileLabels[lang],
+    landing: landingLabels[lang],
+    waitlist: waitlistLabels[lang],
   };
 }
 
