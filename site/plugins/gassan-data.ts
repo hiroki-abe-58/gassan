@@ -228,6 +228,10 @@ const EXTRA_INTERFACES = new Set([
   'PlayerTrack',
   'ViewerImage',
   'CompareImage',
+  // 写真の編集（U-60）。切り抜きの値と、書き出しの設定。
+  'ImageCrop',
+  'CropPixels',
+  'RenderImageOptions',
   'DateRange',
   'DateRangePreset',
   'ConfirmOptions',

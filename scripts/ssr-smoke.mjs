@@ -171,6 +171,10 @@ import {
   HelpCenterPage,
   TicketListPage,
   TicketDetailPage,
+  ImageCropper,
+  FULL_CROP,
+  cropPixels,
+  renderImage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2344,6 +2348,29 @@ for (const [label, passed] of [
       /<ul class="g-ticket-attachments" aria-label="添付ファイル"><li><a href="\/files\/invoice\.pdf">invoice\.pdf<\/a><span class="g-ticket-attachment-size">120 KB<\/span><\/li><\/ul>/.test(ticketDetailHtml) &&
       /<textarea [^>]*aria-label="返信を書く"/.test(ticketDetailHtml) &&
       textOf(ticketDetailHtml).includes('解決済みにする'),
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 画像の切り抜き（U-60）。サーバーでは絵の画素数が分からないので、枠も数値の欄も出さない。
+const cropperHtml = render(h(ImageCropper, { label: '写真の切り抜き', src: '/photo.jpg', alt: '湖と山' }));
+for (const [label, passed] of [
+  [
+    'ImageCropper renders a named group with the image, no frame and no number fields before the image is measured, and the toolbar on the server',
+    // 先頭には、React が絵の先読み（link rel="preload"）を足す
+    cropperHtml.includes('<div class="g-cropper" role="group" aria-label="写真の切り抜き"><div class="g-cropper-stage" data-loading="">') &&
+      /<div class="g-cropper-stage" data-loading=""><img class="g-cropper-image" src="\/photo\.jpg" alt="湖と山" draggable="false"\/><\/div>/.test(cropperHtml) &&
+      !cropperHtml.includes('g-cropper-frame') &&
+      !cropperHtml.includes('g-cropper-fields') &&
+      /<div [^>]*role="toolbar"[^>]*aria-label="切り抜きの操作"/.test(cropperHtml) &&
+      ['左に 90 度回す', '右に 90 度回す', '左右に反転', '上下に反転'].every((name) => cropperHtml.includes(`aria-label="${name}"`)) &&
+      textOf(cropperHtml).includes('リセット'),
+  ],
+  [
+    'cropPixels and FULL_CROP work without a DOM, and importing renderImage does not touch the DOM on the server',
+    JSON.stringify(cropPixels({ ...FULL_CROP, rotate: 90, x: 0.25, y: 0, width: 0.5, height: 1 }, 400, 200)) === '{"x":50,"y":0,"width":100,"height":400}' && typeof renderImage === 'function',
   ],
 ]) {
   if (passed) ok(label);

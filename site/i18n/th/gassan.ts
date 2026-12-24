@@ -359,6 +359,25 @@ const labels: GassanLabels = {
   npsRequired: 'โปรดเลือกคะแนนตั้งแต่ 0 ถึง 10',
   npsComment: 'โปรดบอกเหตุผลที่ให้คะแนนนั้น',
   npsThanks: 'ขอบคุณสำหรับคำตอบ',
+  cropArea: 'พื้นที่ที่จะครอบตัด',
+  cropHandle: (vertical, horizontal) => {
+    const v = vertical === 'top' ? 'บน' : vertical === 'bottom' ? 'ล่าง' : '';
+    const h = horizontal === 'left' ? 'ซ้าย' : horizontal === 'right' ? 'ขวา' : '';
+    return v && h ? `มุม${h}${v}` : `ขอบ${v || h}`;
+  },
+  cropKeys: 'ใช้ปุ่มลูกศรเพื่อเลื่อน กด Shift ค้างไว้เพื่อเลื่อนทีละมาก',
+  cropStatus: ({ x, y, width, height }) => `กว้าง ${String(width)} สูง ${String(height)} พิกเซล ห่างจากซ้าย ${String(x)} จากบน ${String(y)}`,
+  cropTools: 'เครื่องมือครอบตัด',
+  rotateLeft: 'หมุนซ้าย 90 องศา',
+  rotateRight: 'หมุนขวา 90 องศา',
+  flipHorizontal: 'กลับด้านซ้ายขวา',
+  flipVertical: 'กลับด้านบนล่าง',
+  cropReset: 'รีเซ็ต',
+  cropFields: 'ตำแหน่งและขนาด (พิกเซล)',
+  cropLeft: 'ซ้าย',
+  cropTop: 'บน',
+  cropWidth: 'กว้าง',
+  cropHeight: 'สูง',
 };
 
 export default labels;

@@ -533,6 +533,8 @@ describe('tokens / focus ring (K-07)', () => {
       '.g-tree-item': '.g-tree-item:focus-visible > .g-tree-row',
       // 色相の帯はスライダーと同じく、リングを摘みに描く（I-23）。
       '.g-color-hue:focus-visible': '.g-color-hue:focus-visible::-webkit-slider-thumb',
+      // 切り抜きのつまみは、当たりが絵の端で切れるので、リングは枠の内側の印に描く（U-60）。
+      '.g-cropper-handle:focus-visible': '.g-cropper-handle:focus-visible::before',
     };
     const naked = [...css.matchAll(/([^\n{}]*)\{[^{}]*outline:\s*none[^{}]*\}/g)].map((m) =>
       (m[1] ?? '').trim(),

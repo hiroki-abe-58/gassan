@@ -71,6 +71,7 @@ export default {
     uiReading: '目录与文章卡片',
     uiCommunity: '帖子与评论串',
     uiSupport: '“有帮助吗”与问卷',
+    uiPhoto: '照片的裁剪、旋转与翻转',
     templatesAuth: '登录与注册',
     templatesAuthPatterns: '登录与注册的模式',
     templatesRegistrationPresets: '按行业注册',

@@ -71,6 +71,7 @@ export default {
     uiReading: 'สารบัญและการ์ดบทความ',
     uiCommunity: 'โพสต์และเธรดความคิดเห็น',
     uiSupport: '“มีประโยชน์หรือไม่” และแบบสำรวจ',
+    uiPhoto: 'การครอบตัด หมุน และกลับด้านภาพถ่าย',
     templatesAuth: 'เข้าสู่ระบบและสมัครสมาชิก',
     templatesAuthPatterns: 'รูปแบบการเข้าสู่ระบบและสมัครสมาชิก',
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',

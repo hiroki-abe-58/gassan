@@ -350,6 +350,25 @@ const labels: GassanLabels = {
   npsRequired: '請從 0 到 10 中選擇一個',
   npsComment: '請告訴我們給這個分數的理由',
   npsThanks: '感謝你的回答',
+  cropArea: '裁切範圍',
+  cropHandle: (vertical, horizontal) => {
+    const v = vertical === 'top' ? '上' : vertical === 'bottom' ? '下' : '';
+    const h = horizontal === 'left' ? '左' : horizontal === 'right' ? '右' : '';
+    return v && h ? `${h}${v}角` : `${v || h}邊`;
+  },
+  cropKeys: '用方向鍵移動。按住 Shift 可大幅移動',
+  cropStatus: ({ x, y, width, height }) => `寬 ${String(width)}、高 ${String(height)} 像素，距左 ${String(x)}、距上 ${String(y)}`,
+  cropTools: '裁切工具',
+  rotateLeft: '向左旋轉 90 度',
+  rotateRight: '向右旋轉 90 度',
+  flipHorizontal: '水平翻轉',
+  flipVertical: '垂直翻轉',
+  cropReset: '重設',
+  cropFields: '位置與大小（像素）',
+  cropLeft: '左',
+  cropTop: '上',
+  cropWidth: '寬',
+  cropHeight: '高',
 };
 
 export default labels;

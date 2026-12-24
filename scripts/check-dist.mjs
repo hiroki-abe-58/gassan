@@ -236,11 +236,19 @@ import { gzipSync } from 'node:zlib';
  * P-67 TicketDetailPage）、日本語・英語の文言（部品 13 語・テンプレート 3 組）を足したため（数字は VERIFICATION.md の同じ日の行）。
  * styles.css は 37 KB のまま収まった。
  * ページはどれも名前つき import でだけ使う。ほかの束は、既定の文言に足した 13 語のぶんだけ増える（Modal だけ・Button だけの束で約 330 B）。
+ *
+ * 2026-12-24、JS を 307 → 313 KB、styles.css を 37 → 38 KB に引き上げた。画像の切り抜き・回転・反転（U-60 ImageCropper）、
+ * その書き出し（renderImage・cropPixels・FULL_CROP）、日本語・英語の文言（部品 15 語）を足したため
+ * （数字は VERIFICATION.md の同じ日の行）。templates.css は変わらない。
+ * ImageCropper は名前つき import でだけ使う。ほかの束は、既定の文言に足した 15 語のぶんだけ増える:
+ * Modal だけ 47,120 → 47,467 B・Button だけ 13,668 → 14,017 B。新しい束は ImageCropper 23,276 B・renderImage 10,629 B・
+ * cropPixels 9,946 B（定数の FULL_CROP だけの束が 9,847 B なので、renderImage のぶんは約 0.8 KB）。
+ * 残りは JS が約 4.8 KB（CJS）、styles.css が約 600 B、templates.css が約 800 B。次に部品を足すときは styles.css を引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 307 * 1024,
-  'dist/index.cjs': 307 * 1024,
-  'dist/styles.css': 37 * 1024,
+  'dist/index.js': 313 * 1024,
+  'dist/index.cjs': 313 * 1024,
+  'dist/styles.css': 38 * 1024,
   'dist/templates.css': 14 * 1024,
 };
 
@@ -623,6 +631,10 @@ const REQUIRED_EXPORTS = [
   'HelpCenterPage',
   'TicketListPage',
   'TicketDetailPage',
+  'ImageCropper',
+  'FULL_CROP',
+  'cropPixels',
+  'renderImage',
 ];
 
 let failed = false;

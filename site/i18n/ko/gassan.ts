@@ -353,6 +353,25 @@ const labels: GassanLabels = {
   npsRequired: '0에서 10 중 하나를 선택해 주세요',
   npsComment: '그 점수를 준 이유를 알려 주세요',
   npsThanks: '답변해 주셔서 감사합니다',
+  cropArea: '자를 영역',
+  cropHandle: (vertical, horizontal) => {
+    const v = vertical === 'top' ? '위' : vertical === 'bottom' ? '아래' : '';
+    const h = horizontal === 'left' ? '왼쪽' : horizontal === 'right' ? '오른쪽' : '';
+    return v && h ? `${h} ${v} 모서리` : `${v || h} 가장자리`;
+  },
+  cropKeys: '화살표 키로 움직입니다. Shift를 누른 채로는 크게 움직입니다',
+  cropStatus: ({ x, y, width, height }) => `너비 ${String(width)}, 높이 ${String(height)}픽셀, 왼쪽에서 ${String(x)}, 위에서 ${String(y)}`,
+  cropTools: '자르기 도구',
+  rotateLeft: '왼쪽으로 90도 회전',
+  rotateRight: '오른쪽으로 90도 회전',
+  flipHorizontal: '좌우 반전',
+  flipVertical: '상하 반전',
+  cropReset: '초기화',
+  cropFields: '위치와 크기(픽셀)',
+  cropLeft: '왼쪽',
+  cropTop: '위',
+  cropWidth: '너비',
+  cropHeight: '높이',
 };
 
 export default labels;

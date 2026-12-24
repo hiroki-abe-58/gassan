@@ -58,6 +58,8 @@ import multiSelectTeam from './multiSelectTeam';
 import notifyBell from './notifyBell';
 import paymentCardForm from './paymentCardForm';
 import imageCompareGrade from './imageCompareGrade';
+import imageCropperAvatar from './imageCropperAvatar';
+import imageCropperBasic from './imageCropperBasic';
 import imageViewerThumbs from './imageViewerThumbs';
 import imageZoomPhoto from './imageZoomPhoto';
 import playerAudio from './playerAudio';
@@ -168,6 +170,8 @@ export default {
   notifyBell,
   paymentCardForm,
   imageCompareGrade,
+  imageCropperAvatar,
+  imageCropperBasic,
   imageViewerThumbs,
   imageZoomPhoto,
   playerAudio,

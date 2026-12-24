@@ -71,6 +71,7 @@ export default {
     uiReading: '目錄與文章卡片',
     uiCommunity: '貼文與留言串',
     uiSupport: '「有幫助嗎」與問卷',
+    uiPhoto: '照片的裁切、旋轉與翻轉',
     templatesAuth: '登入與註冊',
     templatesAuthPatterns: '登入與註冊的模式',
     templatesRegistrationPresets: '各產業的註冊',

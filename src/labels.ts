@@ -491,6 +491,27 @@ export interface GassanLabels {
   /** 理由の欄の名前。 */
   npsComment: string;
   npsThanks: string;
+  /** 切り抜き（U-60）の、枠を動かすボタンの名前。 */
+  cropArea: string;
+  /** つまみの名前。動かす辺を、上下（vertical）と左右（horizontal）で受け取る。両方あれば角。 */
+  cropHandle: (vertical: 'top' | 'bottom' | null, horizontal: 'left' | 'right' | null) => string;
+  /** 枠とつまみの説明（キーでの動かし方）。 */
+  cropKeys: string;
+  /** キーやボタンで変えた後に読み上げる、範囲の位置と大きさ（画素）。 */
+  cropStatus: (pixels: { x: number; y: number; width: number; height: number }) => string;
+  /** ツールバーの名前と、その中のボタン（回転・反転・リセット）。 */
+  cropTools: string;
+  rotateLeft: string;
+  rotateRight: string;
+  flipHorizontal: string;
+  flipVertical: string;
+  cropReset: string;
+  /** 数値の欄のまとまりの名前と、欄の名前。 */
+  cropFields: string;
+  cropLeft: string;
+  cropTop: string;
+  cropWidth: string;
+  cropHeight: string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -820,6 +841,25 @@ export const japaneseLabels: GassanLabels = {
   npsRequired: '0 から 10 のどれかを選んでください',
   npsComment: 'その点数にした理由を教えてください',
   npsThanks: 'ご回答ありがとうございました',
+  cropArea: '切り抜く範囲',
+  cropHandle: (vertical, horizontal) => {
+    const v = vertical === 'top' ? '上' : vertical === 'bottom' ? '下' : '';
+    const h = horizontal === 'left' ? '左' : horizontal === 'right' ? '右' : '';
+    return `${h}${v}の${v && h ? '角' : '辺'}`;
+  },
+  cropKeys: '矢印キーで動かす。Shift を押しながらで、大きく動かす',
+  cropStatus: ({ x, y, width, height }) => `幅 ${String(width)}・高さ ${String(height)} ピクセル、左から ${String(x)}・上から ${String(y)}`,
+  cropTools: '切り抜きの操作',
+  rotateLeft: '左に 90 度回す',
+  rotateRight: '右に 90 度回す',
+  flipHorizontal: '左右に反転',
+  flipVertical: '上下に反転',
+  cropReset: 'リセット',
+  cropFields: '位置と大きさ（ピクセル）',
+  cropLeft: '左',
+  cropTop: '上',
+  cropWidth: '幅',
+  cropHeight: '高さ',
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1158,6 +1198,24 @@ export const englishLabels: GassanLabels = {
   npsRequired: 'Choose a score from 0 to 10',
   npsComment: 'Tell us why you chose that score',
   npsThanks: 'Thank you for your answer',
+  cropArea: 'Crop area',
+  cropHandle: (vertical, horizontal) => {
+    const words = [vertical, horizontal].filter(Boolean).join(' ');
+    return `${words.charAt(0).toUpperCase()}${words.slice(1)} ${vertical && horizontal ? 'corner' : 'edge'}`;
+  },
+  cropKeys: 'Use the arrow keys to move. Hold Shift to move further',
+  cropStatus: ({ x, y, width, height }) => `${String(width)} by ${String(height)} pixels, ${String(x)} from the left, ${String(y)} from the top`,
+  cropTools: 'Crop tools',
+  rotateLeft: 'Rotate left 90 degrees',
+  rotateRight: 'Rotate right 90 degrees',
+  flipHorizontal: 'Flip horizontally',
+  flipVertical: 'Flip vertically',
+  cropReset: 'Reset',
+  cropFields: 'Position and size (pixels)',
+  cropLeft: 'Left',
+  cropTop: 'Top',
+  cropWidth: 'Width',
+  cropHeight: 'Height',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

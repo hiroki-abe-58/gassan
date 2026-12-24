@@ -18,17 +18,17 @@
 
 **문서 사이트: <https://hiroki-abe-58.github.io/gassan/#/ko>**
 — 설계 원칙(모달이 존재하는 이유, 4층 모델, 5가지 유형, 접근성), 스타일(스크림, 색과 대비, 테마, 크기, 줄바꿈, 모션),
-모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 359개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
+모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 360개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
 사이트는 한국어, [English](https://hiroki-abe-58.github.io/gassan/#/en), [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [ไทย](https://hiroki-abe-58.github.io/gassan/#/th)로 읽을 수 있다(상단 바의 지구본 버튼으로 전환한다).
 라이트 / 다크 테마와 기본 색상(primary color)을 고를 수 있고, 어떤 색을 고르든 글자와 채움 색이 WCAG 대비율을 충족하도록 도출된다.
 사이트의 모든 표, 개수, API 설명은 빌드 시 사양서와 타입 정의에서 생성되며, 손으로 쓴 숫자는 하나도 없다.
 
-전체 설계는 [`modal.skill.md`](./modal.skill.md)(359개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
+전체 설계는 [`modal.skill.md`](./modal.skill.md)(360개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
 AI 어시스턴트와 함께 코딩할 때는 이 파일을 컨텍스트에 넣는다.
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 359개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 360개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 원래 요구 사항을 분해해 한 줄씩 정리한 표: 구현됨 / 조합으로 달성 / 로드맵에 있음 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan의 폼 요소를 모달 안에 넣는 최소 예제와, gassan에 없는 컴포넌트를 다른 라이브러리에서 가져와 감쌀 때의 주의점 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 네이티브 `<dialog>` vs Base UI vs React Aria vs Radix(2026-09-29 기준, 1차 자료만 사용) |
@@ -296,6 +296,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ReactionButton` `Post` `CommentThread` `FeedPage` `PostDetailPage` `ProfilePage` | 커뮤니티를 위한 부품과 페이지. 개수가 붙은 토글 버튼은 좋아요·리포스트·북마크를 `aria-pressed`로 전하고, 누른 상태를 색·아이콘의 채움·개수의 굵기로 보여 준다. 게시물은 글쓴이·시각(“5분 전”)·본문·이미지와, 넘겨준 조작의 버튼만을 하나로 묶는다. 댓글 스레드는 답글을 중첩된 목록으로 만들고, 답글 입력란을 열고·보내고·닫는 동안 포커스를 주고받는다. 피드는 새 게시물을 멋대로 끼워 넣지 않고, 다음 내용은 버튼으로 불러온다. 게시물 상세는 게시물과 댓글을 보여 준다. 프로필에서는 팔로우 버튼이 누르면 일어나는 일을 말로 전한다. 게시물의 데이터, 저장, 알림은 사용하는 쪽에 남겨 둔다 |
 | `HeroSection` `FeatureSection` `TestimonialSection` `CtaSection` `WaitlistForm` `WaitlistPage` | 랜딩 페이지의 섹션과 대기 명단. 히어로는 짧은 문구·페이지의 `h1`·설명·강조 버튼 1개·주석·이미지를 읽는 순서대로 놓고, 넓은 컨테이너에서는 이미지가 글 옆으로 온다. 기능 섹션은 목록이며, 제목 자체가 링크가 된다(“자세히 보기”를 반복하지 않는다). 사례 섹션은 고객의 말을 `figure`와 `blockquote`로 쓰고, 로고는 회사 이름을 대체 텍스트로 한 목록으로 만든다. 행동을 유도하는 섹션만 바탕에 색이 있다. 대기 명단은 이메일 주소만 묻고, 등록되면 폼이 결과(돌려주면 순번도)로 바뀌어 포커스를 받는다. 움직이는 것, 저절로 넘어가는 것, 올라가는 숫자는 없다. 문구, 이미지, 등록의 저장은 사용하는 쪽에 남겨 둔다 |
 | `ArticleFeedback` `NpsSurvey` `HelpCenterPage` `TicketListPage` `TicketDetailPage` | 지원을 위한 부품과 페이지. “도움이 되었나요” 질문은 질문을 이름으로 한 그룹 안의 “예”와 “아니요”이며, 답하면 감사 인사로 바뀌어 포커스를 받는다(“아니요” 뒤에만 문의로 가는 링크를 낼 수 있다). 설문은 0〜10의 라디오 버튼 11개로, 처음에는 아무것도 선택하지 않고 점수에 색을 입히지 않는다. 도움말 센터는 검색, 카테고리 목록, 많이 읽는 문서, 문의로의 안내로 이루어진다. 문의 목록은 상태를 색만이 아니라 말로 쓰고, 읽지 않은 답변을 배지로 알린다. 상세 페이지는 주고받은 내용을 `article`의 목록으로 보여 주고, 답변을 보내지 못하면 쓴 글을 남긴다. “해결됨으로 표시”와 “문의 다시 열기”는 같은 자리의 버튼 하나가 바뀐다. 답과 문의의 저장, 집계는 사용하는 쪽에 남겨 둔다 |
+| `ImageCropper` `renderImage` `cropPixels` | 이미지 자르기·회전·반전. 이미지 위의 틀을 잡고 움직이고, 모서리와 가장자리의 손잡이로 크기를 바꾼다. 틀과 손잡이는 버튼이어서 화살표 키로도 움직인다(Shift를 누르면 크게). 끌지 않고 조작하는 수단으로 위치와 크기의 숫자 입력란을 갖는다. `aspect`로 비율을 고정하고 `shape="round"`로 둥글게 보여 준다. 회전은 90도씩. 값은 회전하고 반전한 뒤의 이미지에 대한 비율이므로, 이미지의 픽셀 수나 화면에 표시된 크기에 좌우되지 않는다. `renderImage`는 자르기·회전·반전을 Canvas 2D로 픽셀에 적용해 `Blob`을 돌려주고, `cropPixels`는 픽셀 범위를 돌려준다(서버에서 자를 때). 의존성은 추가하지 않았다 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 오류, 점검, 공개 페이지 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 앱 셸과 그 안의 페이지 |
 | `GassanProvider` | UI 문자열 교체(기본은 일본어, `englishLabels` 동봉)와 줄바꿈 전환(`lineBreak`) |

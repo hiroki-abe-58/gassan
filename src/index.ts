@@ -255,6 +255,13 @@ export type {
 export { ArticleFeedback, NpsSurvey } from './survey';
 export type { ArticleFeedbackProps, NpsSurveyProps, NpsValues } from './survey';
 export { HelpCenterPage, TicketListPage, TicketDetailPage } from './templates/support';
+// 画像の切り抜き・回転・反転（U-60）と、その書き出し。
+export { ImageCropper } from './image-cropper';
+export type { ImageCropperProps } from './image-cropper';
+export { FULL_CROP, cropPixels } from './internal/crop';
+export type { ImageCrop, CropPixels } from './internal/crop';
+export { renderImage } from './image-edit';
+export type { ImageSource, RenderImageOptions } from './image-edit';
 export type {
   HelpCenterPageProps,
   HelpCategory,

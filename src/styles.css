@@ -5244,6 +5244,91 @@
   .g-nps-ends > :last-child { text-align: end; }
   .g-nps-end-score { font-weight: 650; font-variant-numeric: tabular-nums; }
   .g-nps-actions { display: flex; }
+
+  /* --- 9.59 image cropper（U-60） ------------------------------------------------------------------
+   * 舞台は、回した後の絵の比率の箱。幅は、器の幅と、高さの上限（--g-cropper-max-block-size）から決まる幅の小さい方。
+   * 絵・枠・つまみの位置は、絵の左上からの割合なので、文書の向き（右から左）で左右を入れ替えない（left / top で置く）。
+   * 枠の外は、枠の影で暗くする（丸い枠でも、そのまま丸く抜ける）。影は舞台で切る。
+   * つまみの当たりは 48px で、角と辺の上に中心を置く（絵の端では半分が切れて 24px 残る）。印は枠の内側に描くので、
+   * 絵の端でもフォーカスの輪が切れない。辺の当たりは角の当たりの間だけにして、重ねない。 */
+  .g-cropper { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .g-cropper-stage {
+    position: relative;
+    direction: ltr;
+    overflow: hidden;
+    inline-size: min(100%, calc(var(--g-cropper-max-block-size, 26rem) * var(--g-crop-ratio, 1)));
+    aspect-ratio: var(--g-crop-ratio, auto);
+    margin-inline: auto;
+    border-radius: var(--g-radius-control);
+    background: var(--g-hover);
+    user-select: none;
+  }
+  .g-cropper-image { display: block; inline-size: 100%; max-inline-size: none; block-size: auto; }
+  .g-cropper-stage:not([data-loading]) > .g-cropper-image { position: absolute; top: 50%; left: 50%; }
+  .g-cropper-frame { position: absolute; box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.55); }
+  .g-cropper[data-shape="round"] :is(.g-cropper-frame, .g-cropper-move) { border-radius: 50%; }
+  :is(.g-cropper-move, .g-cropper-handle) { position: absolute; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; touch-action: none; }
+  .g-cropper-move {
+    inset: 0;
+    overflow: hidden;
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.35);
+    cursor: move;
+  }
+  .g-cropper-move:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -3px; }
+  /* 三分割の線。引いている間と、枠やつまみにフォーカスがある間だけ見せる */
+  .g-cropper-move::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background:
+      linear-gradient(to right, transparent calc(100% / 3 - 0.5px), rgb(255 255 255 / 0.6) calc(100% / 3 - 0.5px) calc(100% / 3 + 0.5px), transparent calc(100% / 3 + 0.5px) calc(200% / 3 - 0.5px), rgb(255 255 255 / 0.6) calc(200% / 3 - 0.5px) calc(200% / 3 + 0.5px), transparent calc(200% / 3 + 0.5px)),
+      linear-gradient(to bottom, transparent calc(100% / 3 - 0.5px), rgb(255 255 255 / 0.6) calc(100% / 3 - 0.5px) calc(100% / 3 + 0.5px), transparent calc(100% / 3 + 0.5px) calc(200% / 3 - 0.5px), rgb(255 255 255 / 0.6) calc(200% / 3 - 0.5px) calc(200% / 3 + 0.5px), transparent calc(200% / 3 + 0.5px));
+    transition: opacity var(--g-dur-fast);
+  }
+  .g-cropper-stage[data-dragging] .g-cropper-move::before,
+  .g-cropper-frame:focus-within > .g-cropper-move::before { opacity: 1; }
+  .g-cropper-handle { inline-size: 48px; block-size: 48px; }
+  .g-cropper-handle::before { content: ""; position: absolute; background: #fff; filter: drop-shadow(0 0 1px rgb(0 0 0 / 0.7)); }
+  .g-cropper-handle:focus-visible { outline: none; }
+  .g-cropper-handle:focus-visible::before { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  /* 角: 当たりの中心が角。印（かぎ形。太さ 3px の 2 本の線を、角の側に寄せて描く）は、角から 3px 内側 */
+  .g-cropper-handle:is([data-edge="nw"], [data-edge="ne"], [data-edge="se"], [data-edge="sw"])::before {
+    inline-size: 16px;
+    block-size: 16px;
+    background: linear-gradient(#fff, #fff) var(--g-crop-corner) / 16px 3px no-repeat, linear-gradient(#fff, #fff) var(--g-crop-corner) / 3px 16px no-repeat;
+  }
+  .g-cropper-handle[data-edge="nw"] { --g-crop-corner: top left; top: -24px; left: -24px; cursor: nwse-resize; }
+  .g-cropper-handle[data-edge="nw"]::before { top: 27px; left: 27px; }
+  .g-cropper-handle[data-edge="ne"] { --g-crop-corner: top right; top: -24px; right: -24px; cursor: nesw-resize; }
+  .g-cropper-handle[data-edge="ne"]::before { top: 27px; right: 27px; }
+  .g-cropper-handle[data-edge="se"] { --g-crop-corner: bottom right; right: -24px; bottom: -24px; cursor: nwse-resize; }
+  .g-cropper-handle[data-edge="se"]::before { right: 27px; bottom: 27px; }
+  .g-cropper-handle[data-edge="sw"] { --g-crop-corner: bottom left; bottom: -24px; left: -24px; cursor: nesw-resize; }
+  .g-cropper-handle[data-edge="sw"]::before { bottom: 27px; left: 27px; }
+  /* 辺: 当たりは、角の当たりの間の帯。印（短い線）は、辺から 3px 内側の中央 */
+  .g-cropper-handle:is([data-edge="n"], [data-edge="s"]) { right: 24px; left: 24px; inline-size: auto; cursor: ns-resize; }
+  .g-cropper-handle:is([data-edge="n"], [data-edge="s"])::before { left: calc(50% - 10px); inline-size: 20px; block-size: 3px; }
+  .g-cropper-handle[data-edge="n"] { top: -24px; }
+  .g-cropper-handle[data-edge="n"]::before { top: 27px; }
+  .g-cropper-handle[data-edge="s"] { bottom: -24px; }
+  .g-cropper-handle[data-edge="s"]::before { bottom: 27px; }
+  .g-cropper-handle:is([data-edge="e"], [data-edge="w"]) { top: 24px; bottom: 24px; block-size: auto; cursor: ew-resize; }
+  .g-cropper-handle:is([data-edge="e"], [data-edge="w"])::before { top: calc(50% - 10px); inline-size: 3px; block-size: 20px; }
+  .g-cropper-handle[data-edge="e"] { right: -24px; }
+  .g-cropper-handle[data-edge="e"]::before { right: 27px; }
+  .g-cropper-handle[data-edge="w"] { left: -24px; }
+  .g-cropper-handle[data-edge="w"]::before { left: 27px; }
+  .g-cropper-reset { margin-inline-start: auto; }
+  /* 数値の欄は、− ＋ と単位のぶんを引いても 5 桁が見える幅（約 200px）を保てるときだけ、横に並べる */
+  .g-cropper-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  @container (min-width: 26rem) {
+    .g-cropper-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 52.5rem) {
+    .g-cropper-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
 }
 
 /* ===========================================================================
