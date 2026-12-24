@@ -366,12 +366,15 @@ const labels: GassanLabels = {
   rotateRight: '오른쪽으로 90도 회전',
   flipHorizontal: '좌우 반전',
   flipVertical: '상하 반전',
-  cropReset: '초기화',
+  reset: '초기화',
   cropFields: '위치와 크기(픽셀)',
   cropLeft: '왼쪽',
   cropTop: '위',
   cropWidth: '너비',
   cropHeight: '높이',
+  imageAdjustment: (key) => ({ brightness: '밝기', contrast: '대비', saturation: '채도', warmth: '색온도', tint: '색조', fade: '페이드', sepia: '세피아' })[key],
+  imageFilter: (id) => ({ none: '없음', vivid: '선명하게', warm: '따뜻하게', cool: '차갑게', fade: '페이드', mono: '흑백', sepia: '세피아' })[id],
+  histogramSummary: ({ shadows, midtones, highlights }) => `어두운 영역 ${String(shadows)}%, 중간 영역 ${String(midtones)}%, 밝은 영역 ${String(highlights)}%`,
 };
 
 export default labels;

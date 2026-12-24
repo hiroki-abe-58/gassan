@@ -5329,6 +5329,72 @@
   @container (min-width: 52.5rem) {
     .g-cropper-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   }
+
+  /* --- 9.60 image adjustments（U-61〜U-64） ---------------------------------------------------------
+   * 色の調整は、SVG のフィルター（feColorMatrix）を、絵の style.filter から引いて掛ける。フィルターの入れ物の svg には
+   * 大きさを持たせない（display: none にすると、フィルターが効かないブラウザがある）。
+   * プレビューの箱は、切り抜いた後の絵の比率。中の紙（回した後の絵の全体）を広げてずらし、箱で切る。
+   * 絵の位置は絵の左上からの割合、ヒストグラムの横は暗い〜明るいの軸なので、どちらも文書の向きで入れ替えない。 */
+  .g-color-filter { position: absolute; inline-size: 0; block-size: 0; pointer-events: none; }
+
+  .g-adjust { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .g-adjust-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
+  .g-adjust-name { font-size: 0.875rem; font-weight: 650; line-height: 1.4; }
+  /* 「-100」が入る幅を先に取る（値で、スライダーの長さが変わらないように） */
+  .g-adjust .g-slider-value { min-inline-size: 4ch; }
+  .g-adjust-reset { justify-self: start; margin-block-start: 4px; }
+  @container (min-width: 30rem) {
+    .g-adjust-row { grid-template-columns: 8rem minmax(0, 1fr); gap: 12px; }
+  }
+
+  .g-filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr)); gap: 12px 8px; }
+  .g-filter { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 6px; }
+  .g-filter-input { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .g-filter-thumb { position: relative; display: block; overflow: hidden; aspect-ratio: 1; border-radius: var(--g-radius-control); background: var(--g-hover); }
+  .g-filter-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-filter-check {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    inline-size: 20px;
+    block-size: 20px;
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--g-accent);
+    color: var(--g-on-accent);
+    visibility: hidden;
+  }
+  .g-filter-name { font-size: 0.8125rem; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+  .g-filter:has(> .g-filter-input:checked) > .g-filter-thumb { box-shadow: 0 0 0 3px var(--g-accent); }
+  .g-filter:has(> .g-filter-input:checked) .g-filter-check { visibility: visible; }
+  .g-filter:has(> .g-filter-input:checked) > .g-filter-name { font-weight: 650; }
+  .g-filter:has(> .g-filter-input:focus-visible) > .g-filter-thumb { outline: 2px solid var(--g-focus); outline-offset: 5px; }
+  .g-filter[data-disabled] > .g-filter-input { cursor: not-allowed; }
+  .g-filter[data-disabled] > :not(.g-filter-input) { opacity: 0.55; }
+
+  .g-image-preview {
+    position: relative;
+    direction: ltr;
+    overflow: hidden;
+    inline-size: min(100%, calc(var(--g-image-preview-max-block-size, 26rem) * var(--g-preview-ratio, 1)));
+    aspect-ratio: var(--g-preview-ratio, auto);
+    margin-inline: auto;
+    border-radius: var(--g-radius-control);
+    background: var(--g-hover);
+  }
+  .g-image-preview-image { display: block; inline-size: 100%; max-inline-size: none; block-size: auto; }
+  .g-image-preview:not([data-loading]) > .g-image-preview-sheet { position: absolute; }
+  .g-image-preview:not([data-loading]) .g-image-preview-image { position: absolute; top: 50%; left: 50%; }
+
+  .g-histogram { direction: ltr; overflow: hidden; block-size: 6rem; border-radius: var(--g-radius-control); background: var(--g-hover); }
+  .g-histogram-chart { display: block; inline-size: 100%; block-size: 100%; }
+  .g-histogram-area { fill: currentColor; fill-opacity: 0.6; }
+  /* 赤・緑・青の画素そのものの色なので、テーマの色（--g-chart-*）は使わない。文字の色を混ぜて、明るい地では濃く、
+   * 暗い地では明るくする（地との差を 3:1 より大きく保つ）。重なった所が見えるように、少しだけ透かす */
+  .g-histogram-area:not([data-channel="luma"]) { fill-opacity: 0.8; }
+  .g-histogram-area[data-channel="red"] { fill: color-mix(in srgb, #e5484d 65%, var(--g-fg)); }
+  .g-histogram-area[data-channel="green"] { fill: color-mix(in srgb, #30a46c 65%, var(--g-fg)); }
+  .g-histogram-area[data-channel="blue"] { fill: color-mix(in srgb, #3e63dd 65%, var(--g-fg)); }
 }
 
 /* ===========================================================================
@@ -6581,6 +6647,8 @@
     /* 選んだ面は、card では枠の色と印で、chip では地で示す（影は消えるので、太さには頼れない） */
     .g-tile:has(> .g-tile-input:checked) { border-color: Highlight; }
     .g-tile-check { color: Highlight; }
+    /* 選んだフィルターの枠は影なので消える。印の地を残して、選んでいることを示す */
+    .g-filter-check { forced-color-adjust: none; background: Highlight; color: HighlightText; }
     .g-tiles[data-variant="chip"] > .g-tile:has(> .g-tile-input:checked) {
       forced-color-adjust: none;
       background: Highlight;

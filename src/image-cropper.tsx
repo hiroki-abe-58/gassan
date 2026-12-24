@@ -3,6 +3,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 import { Button, IconButton } from './button';
 import { ModalField } from './fields';
 import { ModalNumberField } from './inputs';
+import { useColorFilter } from './internal/color-filter';
+import type { ImageAdjustments, ImageFilter } from './internal/color-matrix';
 import { useControllable } from './internal/controllable';
 import {
   conformCrop,
@@ -18,9 +20,9 @@ import {
   type CropEdge,
   type CropPixels,
   type ImageCrop,
-  type Size,
 } from './internal/crop';
 import { PathIcon } from './internal/icons';
+import { rotatedImageStyle, useNaturalSize } from './internal/image-stage';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { useLabels } from './labels';
 import { Tooltip } from './overlay';
@@ -51,6 +53,10 @@ export interface ImageCropperProps extends DataAttributes {
   flip?: boolean;
   /** 位置と大きさの数値の欄を出すか。既定 true。引かずに操作する手段なので、消すなら代わりを用意する。 */
   fields?: boolean;
+  /** 絵に掛けて見せる色の調整（ImageAdjustPanel の値）。切り抜きの値は変えない。 */
+  adjustments?: Partial<ImageAdjustments>;
+  /** 絵に掛けて見せるフィルター（ImageFilterPicker の値）。 */
+  filter?: ImageFilter;
   /** 絵を別のオリジンから読むときに渡す。書き出し（renderImage）に同じ絵を使うなら要る。 */
   crossOrigin?: 'anonymous' | 'use-credentials';
   className?: string;
@@ -113,6 +119,8 @@ export function ImageCropper({
   rotate = true,
   flip = true,
   fields = true,
+  adjustments,
+  filter,
   crossOrigin,
   className,
   ...rest
@@ -120,21 +128,13 @@ export function ImageCropper({
   const labels = useLabels();
   const hintId = useId();
   const [crop, setCrop] = useControllable<ImageCrop>(value, defaultValue ?? FULL_CROP, onValueChange);
-  const [natural, setNatural] = useState<Size | null>(null);
+  const { ref: imageRef, natural, onLoad } = useNaturalSize(src);
+  const color = useColorFilter(adjustments, filter);
   const [dragging, setDragging] = useState(false);
   const [status, setStatus] = useState('');
   const [draft, setDraft] = useState<{ field: keyof CropPixels; value: number | null } | null>(null);
-  const imageRef = useRef<HTMLImageElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
-
-  const measure = (): void => {
-    const image = imageRef.current;
-    // 絵を替えた直後は、まだ読めていない（前の絵の画素数で枠を出さない）
-    setNatural(image && image.naturalWidth > 0 && image.naturalHeight > 0 ? { width: image.naturalWidth, height: image.naturalHeight } : null);
-  };
-  // 読み込みが hydration より先に済んでいると、onLoad は呼ばれない
-  useEffect(measure, [src]);
 
   // 丸い枠は、正方形でだけ円になる
   const ratio = shape === 'round' ? 1 : aspect;
@@ -208,15 +208,8 @@ export function ImageCropper({
     return field === 'width' ? size.width - pixels.x : size.height - pixels.y;
   };
 
-  const turn = shown.rotate % 180 !== 0;
   const stageStyle = size ? ({ '--g-crop-ratio': String(size.width / size.height) } as CSSProperties) : undefined;
-  const imageStyle: CSSProperties | undefined = natural
-    ? {
-        // 90 度・270 度では、回す前の幅が、舞台の高さに当たる
-        inlineSize: turn ? percent(natural.width / natural.height) : '100%',
-        transform: `translate(-50%, -50%) rotate(${String(shown.rotate)}deg) scale(${shown.flipX ? '-1' : '1'}, ${shown.flipY ? '-1' : '1'})`,
-      }
-    : undefined;
+  const imageStyle: CSSProperties = { ...(natural ? rotatedImageStyle(shown, natural) : null), filter: color.filter };
   const tool = (name: string, icon: string, next: () => ImageCrop): ReactNode => (
     <Tooltip content={name}>
       <IconButton label={name} onClick={() => commit(settle(next()), true)}>
@@ -228,7 +221,8 @@ export function ImageCropper({
   return (
     <div {...domPassthrough(rest, 'ImageCropper')} className={cx('g-cropper', className)} role="group" aria-label={label} data-shape={shape === 'round' ? 'round' : undefined}>
       <div ref={stageRef} className="g-cropper-stage" style={stageStyle} data-loading={natural ? undefined : ''} data-dragging={dragging ? '' : undefined}>
-        <img ref={imageRef} className="g-cropper-image" src={src} alt={alt} crossOrigin={crossOrigin} draggable={false} style={imageStyle} onLoad={measure} />
+        {color.defs}
+        <img ref={imageRef} className="g-cropper-image" src={src} alt={alt} crossOrigin={crossOrigin} draggable={false} style={imageStyle} onLoad={onLoad} />
         {limits ? (
           <div className="g-cropper-frame" style={{ left: percent(shown.x), top: percent(shown.y), width: percent(shown.width), height: percent(shown.height) }}>
             <button type="button" className="g-cropper-move" aria-label={labels.cropArea} aria-describedby={hintId} {...dragHandlers(null)} onKeyDown={onKeyDown(null)} />
@@ -259,7 +253,7 @@ export function ImageCropper({
         {flip ? tool(labels.flipHorizontal, FLIP_HORIZONTAL_ICON, () => flipCrop(shown, 'horizontal')) : null}
         {flip ? tool(labels.flipVertical, FLIP_VERTICAL_ICON, () => flipCrop(shown, 'vertical')) : null}
         <Button size="sm" className="g-cropper-reset" onClick={() => commit(settle(FULL_CROP), true)}>
-          {labels.cropReset}
+          {labels.reset}
         </Button>
       </Toolbar>
       {fields && size && limits && pixels ? (

@@ -41,6 +41,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-axis',
   'data-block',
   'data-blocked',
+  'data-channel',
   'data-clamped',
   'data-cols',
   'data-column',

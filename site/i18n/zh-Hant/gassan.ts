@@ -363,12 +363,15 @@ const labels: GassanLabels = {
   rotateRight: '向右旋轉 90 度',
   flipHorizontal: '水平翻轉',
   flipVertical: '垂直翻轉',
-  cropReset: '重設',
+  reset: '重設',
   cropFields: '位置與大小（像素）',
   cropLeft: '左',
   cropTop: '上',
   cropWidth: '寬',
   cropHeight: '高',
+  imageAdjustment: (key) => ({ brightness: '亮度', contrast: '對比', saturation: '飽和度', warmth: '色溫', tint: '色調', fade: '褪色', sepia: '懷舊' })[key],
+  imageFilter: (id) => ({ none: '無', vivid: '鮮豔', warm: '暖色', cool: '冷色', fade: '褪色', mono: '黑白', sepia: '懷舊' })[id],
+  histogramSummary: ({ shadows, midtones, highlights }) => `暗部 ${String(shadows)}%、中間調 ${String(midtones)}%、亮部 ${String(highlights)}%`,
 };
 
 export default labels;

@@ -70,7 +70,7 @@ export default {
     uiReading: '目次・記事のカード',
     uiCommunity: '投稿・コメントのスレッド',
     uiSupport: '「役に立ちましたか」・アンケート',
-    uiPhoto: '写真の切り抜き・回転・反転',
+    uiPhoto: '写真の編集',
     templatesAuth: 'ログインと登録',
     templatesAuthPatterns: 'ログインと登録の形',
     templatesRegistrationPresets: '業種ごとの登録',

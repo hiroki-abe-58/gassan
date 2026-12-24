@@ -31,6 +31,8 @@ export interface ModalSliderProps extends SliderBase, ControlAria {
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
+  /** 塗りの起点。既定は min。0 を中心にした値（-100〜100 の調整・左右のバランス）では 0 を渡すと、0 から値までを塗る。 */
+  origin?: number;
 }
 
 /**
@@ -48,6 +50,7 @@ export function ModalSlider({
   min = 0,
   max = 100,
   step = 1,
+  origin = min,
   formatValue,
   showValue = false,
   disabled = false,
@@ -63,13 +66,15 @@ export function ModalSlider({
 }: ModalSliderProps): ReactNode {
   const [current, setCurrent] = useControllable(value, defaultValue ?? min, onValueChange);
   const text = formatValue ? formatValue(current) : String(current);
+  const from = percentOf(origin, min, max);
+  const to = percentOf(current, min, max);
   return (
     <div
       {...domPassthrough(rest, 'Modal.Slider')}
       className={className ? `g-slider ${className}` : 'g-slider'}
       data-disabled={disabled ? '' : undefined}
     >
-      <div className="g-slider-track" style={fill(0, percentOf(current, min, max))}>
+      <div className="g-slider-track" style={fill(Math.min(from, to), Math.max(from, to))}>
         <input
           type="range"
           className="g-range"

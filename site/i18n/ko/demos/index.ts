@@ -57,9 +57,12 @@ import memberTable from './memberTable';
 import multiSelectTeam from './multiSelectTeam';
 import notifyBell from './notifyBell';
 import paymentCardForm from './paymentCardForm';
+import imageAdjustBasic from './imageAdjustBasic';
 import imageCompareGrade from './imageCompareGrade';
 import imageCropperAvatar from './imageCropperAvatar';
 import imageCropperBasic from './imageCropperBasic';
+import imageFilterBasic from './imageFilterBasic';
+import imageHistogramBasic from './imageHistogramBasic';
 import imageViewerThumbs from './imageViewerThumbs';
 import imageZoomPhoto from './imageZoomPhoto';
 import playerAudio from './playerAudio';
@@ -169,9 +172,12 @@ export default {
   multiSelectTeam,
   notifyBell,
   paymentCardForm,
+  imageAdjustBasic,
   imageCompareGrade,
   imageCropperAvatar,
   imageCropperBasic,
+  imageFilterBasic,
+  imageHistogramBasic,
   imageViewerThumbs,
   imageZoomPhoto,
   playerAudio,

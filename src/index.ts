@@ -260,8 +260,14 @@ export { ImageCropper } from './image-cropper';
 export type { ImageCropperProps } from './image-cropper';
 export { FULL_CROP, cropPixels } from './internal/crop';
 export type { ImageCrop, CropPixels } from './internal/crop';
-export { renderImage } from './image-edit';
-export type { ImageSource, RenderImageOptions } from './image-edit';
+export { renderImage, readImageHistogram } from './image-edit';
+export type { ImageSource, ImageEditOptions, RenderImageOptions } from './image-edit';
+export { ImageAdjustPanel, ImageFilterPicker, ImageHistogram } from './image-adjust';
+export type { ImageAdjustPanelProps, ImageFilterPickerProps, ImageHistogramProps } from './image-adjust';
+export { ImagePreview } from './image-preview';
+export type { ImagePreviewProps } from './image-preview';
+export { IMAGE_FILTERS, NO_ADJUSTMENTS, imageColorMatrix } from './internal/color-matrix';
+export type { ColorMatrix, ImageAdjustmentKey, ImageAdjustments, ImageFilter, ImageFilterId, ImageHistogramData } from './internal/color-matrix';
 export type {
   HelpCenterPageProps,
   HelpCategory,

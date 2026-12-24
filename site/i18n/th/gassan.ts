@@ -372,12 +372,15 @@ const labels: GassanLabels = {
   rotateRight: 'หมุนขวา 90 องศา',
   flipHorizontal: 'กลับด้านซ้ายขวา',
   flipVertical: 'กลับด้านบนล่าง',
-  cropReset: 'รีเซ็ต',
+  reset: 'รีเซ็ต',
   cropFields: 'ตำแหน่งและขนาด (พิกเซล)',
   cropLeft: 'ซ้าย',
   cropTop: 'บน',
   cropWidth: 'กว้าง',
   cropHeight: 'สูง',
+  imageAdjustment: (key) => ({ brightness: 'ความสว่าง', contrast: 'คอนทราสต์', saturation: 'ความอิ่มสี', warmth: 'อุณหภูมิสี', tint: 'โทนสี', fade: 'เฟด', sepia: 'ซีเปีย' })[key],
+  imageFilter: (id) => ({ none: 'ไม่มี', vivid: 'สดใส', warm: 'โทนอุ่น', cool: 'โทนเย็น', fade: 'เฟด', mono: 'ขาวดำ', sepia: 'ซีเปีย' })[id],
+  histogramSummary: ({ shadows, midtones, highlights }) => `ส่วนมืด ${String(shadows)}% ส่วนกลาง ${String(midtones)}% ส่วนสว่าง ${String(highlights)}%`,
 };
 
 export default labels;

@@ -71,7 +71,7 @@ export default {
     uiReading: 'Table of contents and article cards',
     uiCommunity: 'Posts and comment threads',
     uiSupport: '“Was this helpful?” and surveys',
-    uiPhoto: 'Photo cropping, rotation and flipping',
+    uiPhoto: 'Photo editing',
     templatesAuth: 'Sign-in and sign-up',
     templatesAuthPatterns: 'Sign-in and sign-up patterns',
     templatesRegistrationPresets: 'Registration by industry',

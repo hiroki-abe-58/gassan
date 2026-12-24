@@ -1,6 +1,7 @@
 import { createContext, createElement, useContext, type ReactNode } from 'react';
 
 import { japaneseHolidayResolver, type HolidayResolver } from './holidays';
+import type { ImageAdjustmentKey, ImageFilterId } from './internal/color-matrix';
 import type { DateRangePresetKey } from './internal/dates';
 import type { SchedulerView } from './internal/schedule';
 import type { ScrollbarVisibility } from './internal/scrollbars';
@@ -505,13 +506,20 @@ export interface GassanLabels {
   rotateRight: string;
   flipHorizontal: string;
   flipVertical: string;
-  cropReset: string;
+  /** 編集を初めの値に戻すボタン（切り抜き・色の調整）。 */
+  reset: string;
   /** 数値の欄のまとまりの名前と、欄の名前。 */
   cropFields: string;
   cropLeft: string;
   cropTop: string;
   cropWidth: string;
   cropHeight: string;
+  /** 色の調整のスライダーの名前。U-61。 */
+  imageAdjustment: (key: ImageAdjustmentKey) => string;
+  /** 組み込みのフィルターの名前（利用側のフィルターは、自分の label を持つ）。U-62。 */
+  imageFilter: (id: ImageFilterId) => string;
+  /** ヒストグラムの読み上げ（輝度で見た、暗い所・中間・明るい所の画素の割合。百分率）。U-64。 */
+  histogramSummary: (shares: { shadows: number; midtones: number; highlights: number }) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -854,12 +862,15 @@ export const japaneseLabels: GassanLabels = {
   rotateRight: '右に 90 度回す',
   flipHorizontal: '左右に反転',
   flipVertical: '上下に反転',
-  cropReset: 'リセット',
+  reset: 'リセット',
   cropFields: '位置と大きさ（ピクセル）',
   cropLeft: '左',
   cropTop: '上',
   cropWidth: '幅',
   cropHeight: '高さ',
+  imageAdjustment: (key) => ({ brightness: '明るさ', contrast: 'コントラスト', saturation: '彩度', warmth: '色温度', tint: '色かぶり', fade: 'フェード', sepia: 'セピア' })[key],
+  imageFilter: (id) => ({ none: 'なし', vivid: 'ビビッド', warm: 'ウォーム', cool: 'クール', fade: 'フェード', mono: 'モノクロ', sepia: 'セピア' })[id],
+  histogramSummary: ({ shadows, midtones, highlights }) => `暗い所 ${String(shadows)}%、中間 ${String(midtones)}%、明るい所 ${String(highlights)}%`,
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1210,12 +1221,15 @@ export const englishLabels: GassanLabels = {
   rotateRight: 'Rotate right 90 degrees',
   flipHorizontal: 'Flip horizontally',
   flipVertical: 'Flip vertically',
-  cropReset: 'Reset',
+  reset: 'Reset',
   cropFields: 'Position and size (pixels)',
   cropLeft: 'Left',
   cropTop: 'Top',
   cropWidth: 'Width',
   cropHeight: 'Height',
+  imageAdjustment: (key) => ({ brightness: 'Brightness', contrast: 'Contrast', saturation: 'Saturation', warmth: 'Warmth', tint: 'Tint', fade: 'Fade', sepia: 'Sepia' })[key],
+  imageFilter: (id) => ({ none: 'None', vivid: 'Vivid', warm: 'Warm', cool: 'Cool', fade: 'Fade', mono: 'Mono', sepia: 'Sepia' })[id],
+  histogramSummary: ({ shadows, midtones, highlights }) => `Shadows ${String(shadows)}%, midtones ${String(midtones)}%, highlights ${String(highlights)}%`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

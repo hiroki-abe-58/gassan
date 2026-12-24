@@ -1,7 +1,7 @@
 import type ja from '../ja/uiPhoto';
 
 export default {
-  lead: 'ImageCropper 是用圖片上的框來決定裁切範圍的元件。也能每次旋轉 90 度，以及水平、垂直翻轉。裁切後的圖片以 renderImage 匯出（Canvas 2D，沒有增加相依套件）。要在伺服器端裁切時，以 cropPixels 取得像素範圍。',
+  lead: 'ImageCropper 是用圖片上的框來決定裁切範圍的元件。也能每次旋轉 90 度，以及水平、垂直翻轉。顏色以 ImageAdjustPanel 的滑桿與 ImageFilterPicker 的濾鏡決定，並由 ImagePreview 即時顯示。編輯後的圖片以 renderImage 匯出（Canvas 2D，沒有增加相依套件）。',
   cropper: {
     title: '裁切、旋轉與翻轉',
     intro:
@@ -16,25 +16,50 @@ export default {
     exampleTitle: '個人檔案圖片',
     exampleDescription: '拿掉翻轉按鈕與數值欄位的精簡配置。',
   },
+  adjust: {
+    title: '色彩調整',
+    intro:
+      '`ImageAdjustPanel` 會排列亮度、對比、飽和度、色溫、色調、褪色、懷舊的滑桿。值（`ImageAdjustments`）的每一項都以 0 表示「不變更」。傳給 `ImagePreview` 的 `adjustments` 後，不必重新產生像素，就能即時顯示。以 `controls` 決定要顯示的滑桿與順序。',
+    exampleTitle: '以滑桿調整後匯出',
+    exampleDescription: '移動滑桿，上方的圖片會立刻改變。按下「調整並匯出」，套用相同調整的圖片會顯示在下方。',
+  },
+  filters: {
+    title: '濾鏡',
+    intro:
+      '`ImageFilterPicker` 會把編輯中的圖片縮小排列，並分別套上濾鏡來顯示。濾鏡（`ImageFilter`）是替一組調整取了名稱的東西。可以在內建的 7 個（`IMAGE_FILTERS`）之外，加上自己的濾鏡。',
+    exampleTitle: '選擇濾鏡',
+    exampleDescription: '在內建的 7 個之外，加上了「黃昏」。',
+  },
+  histogram: {
+    title: '直方圖',
+    intro:
+      '`ImageHistogram` 會畫出亮度的分布。橫向是從暗（左）到亮（右），縱向是該亮度的像素數量。計數由 `readImageHistogram` 負責，以套用編輯後的圖片來計數。',
+    exampleTitle: '一邊看分布一邊調整',
+    exampleDescription: '提高亮度，山峰會往右靠；提高對比，山峰會往左右展開。',
+  },
   render: {
     title: '匯出',
     body: [
-      '`renderImage(source, options)` 會把裁切、旋轉與翻轉套用到像素上，並回傳 `Blob`。`source` 可以傳入 URL、`File`（`Blob`）、`img`、`canvas`、`ImageBitmap`。',
+      '`renderImage(source, options)` 會把裁切、旋轉、翻轉、色彩調整與濾鏡套用到像素上，並回傳 `Blob`。`source` 可以傳入 URL、`File`（`Blob`）、`img`、`canvas`、`ImageBitmap`。',
       '以 `type` 與 `quality` 決定格式，以 `maxSize` 決定長邊的上限。JPEG 無法保留透明，所以會以白色填滿背景（可以用 `background` 更換）。',
-      '不同來源（origin）的圖片，只有能以 CORS 讀取的才能匯出。要在 `ImageCropper` 顯示同一張圖片時，請傳入 `crossOrigin`。',
-      '要在伺服器端裁切時，以 `cropPixels(crop, 寬, 高)` 取得像素範圍（從旋轉、翻轉後圖片的左上角算起），連同旋轉與翻轉一起送出。',
+      '色彩調整與濾鏡，在畫面（`ImagePreview`、`ImageCropper`）與匯出時使用相同的算式。看到的樣子會原封不動地匯出。',
+      '不同來源（origin）的圖片，只有能以 CORS 讀取的才能匯出。要在 `ImageCropper`、`ImagePreview` 顯示同一張圖片時，請傳入 `crossOrigin`。',
+      '要在伺服器端編輯時，以 `cropPixels(crop, 寬, 高)` 取得像素範圍（從旋轉、翻轉後圖片的左上角算起），以 `imageColorMatrix(adjustments, filter)` 取得色彩矩陣（3 列 × 4 欄，顏色為 0〜1），再一起送出。',
     ],
   },
   keys: {
     title: '鍵盤操作',
-    intro: '裁切框與把手全都是按鈕。以 Tab 在其間移動，以方向鍵調整位置。',
-    tableCaption: '裁切的鍵盤操作',
+    intro: '裁切框與把手全都是按鈕。以 Tab 在其間移動，以方向鍵調整位置。調整的滑桿與濾鏡是原生的 range 與 radio。',
+    tableCaption: '照片編輯的鍵盤操作',
     head: { part: '部位', key: '按鍵', action: '動作' },
     rows: [
       { part: '裁切框', key: '方向鍵', action: '裁切框每次移動圖片的 1%' },
       { part: '角與邊的把手', key: '方向鍵', action: '該角或邊每次移動圖片的 1%' },
       { part: '裁切框與把手', key: 'Shift + 方向鍵', action: '每次移動 10%' },
       { part: '數值欄位', key: '↑ / ↓', action: '每次變更 1 像素' },
+      { part: '調整的滑桿', key: '方向鍵', action: '每次變更 1' },
+      { part: '調整的滑桿', key: 'Home / End', action: '設為兩端的值' },
+      { part: '濾鏡', key: '方向鍵', action: '移到相鄰的濾鏡並選取' },
     ],
   },
   behavior: {
@@ -49,12 +74,29 @@ export default {
       '以按鍵或按鈕變更後，會朗讀範圍的位置與大小（像素）。',
       '值不符合長寬比或圖片的範圍時（初始值、更換 `aspect` 時），會修正為符合的值，並以 `onValueChange` 通知。',
       '圖片載入完成之前，不會顯示裁切框與數值欄位（不知道像素數，就無法計算長寬比）。',
+      '色彩調整只收錄能以逐像素的一次式（色彩矩陣）表示的項目。畫面上以 SVG 的濾鏡、匯出時以像素的計算，套用同一個矩陣。',
+      '套用的順序是濾鏡 → 調整。調整之中依序是懷舊 → 飽和度 → 色溫與色調 → 對比 → 亮度 → 褪色。',
+      '即使在兩端（±100），強度也控制在圖片仍然看得出來的程度（亮度與對比是 0.5〜1.5 倍）。',
+      '以 0 為中心的滑桿，會從 0 填色到數值為止（`Modal.Slider` 的 `origin`）。',
+      '選取中的濾鏡，除了顏色之外，也以標記與名稱的粗細來表示。',
+      '直方圖會當作圖片來朗讀，並在說明中附上暗部、中間調、亮部的比例。被壓成全黑、全白的像素所形成的山峰（兩端），不計入縱向的刻度。',
+      '`ImageCropper` 也可以傳入 `adjustments` 與 `filter`（能在調整後的顏色下決定裁切）。',
     ],
   },
   codeCaption: '用法',
-  code: `import { ImageCropper, renderImage, type ImageCrop } from '@genelab/gassan';
+  code: `import {
+  ImageAdjustPanel,
+  ImageCropper,
+  ImageFilterPicker,
+  renderImage,
+  type ImageAdjustments,
+  type ImageCrop,
+  type ImageFilter,
+} from '@genelab/gassan';
 
 const [crop, setCrop] = useState<ImageCrop>();
+const [adjustments, setAdjustments] = useState<ImageAdjustments>();
+const [filter, setFilter] = useState<ImageFilter>();
 
 <ImageCropper
   label="裁切個人檔案圖片"
@@ -62,9 +104,13 @@ const [crop, setCrop] = useState<ImageCrop>();
   alt=""
   aspect={1}
   onValueChange={setCrop}
+  adjustments={adjustments}
+  filter={filter}
 />
+<ImageFilterPicker label="濾鏡" src={url} onValueChange={(_id, next) => setFilter(next)} />
+<ImageAdjustPanel label="色彩調整" onValueChange={setAdjustments} />
 
-// 把裁切後的圖片匯出為 JPEG（長邊最多 512 像素）
-const blob = await renderImage(file, { crop, type: 'image/jpeg', quality: 0.9, maxSize: 512 });`,
+// 把編輯後的圖片匯出為 JPEG（長邊最多 512 像素）
+const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });`,
   a11yCaption: '照片編輯元件的規格',
 } satisfies typeof ja;

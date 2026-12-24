@@ -175,6 +175,14 @@ import {
   FULL_CROP,
   cropPixels,
   renderImage,
+  ImageAdjustPanel,
+  ImageFilterPicker,
+  ImagePreview,
+  ImageHistogram,
+  IMAGE_FILTERS,
+  NO_ADJUSTMENTS,
+  imageColorMatrix,
+  readImageHistogram,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2371,6 +2379,69 @@ for (const [label, passed] of [
   [
     'cropPixels and FULL_CROP work without a DOM, and importing renderImage does not touch the DOM on the server',
     JSON.stringify(cropPixels({ ...FULL_CROP, rotate: 90, x: 0.25, y: 0, width: 0.5, height: 1 }, 400, 200)) === '{"x":50,"y":0,"width":100,"height":400}' && typeof renderImage === 'function',
+  ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// 色の調整とフィルター（U-61〜U-64）。フィルターは SVG で置くので、サーバーの HTML でも、絵に色が掛かっている。
+const adjustHtml = render(h(ImageAdjustPanel, { label: '色の調整', defaultValue: { brightness: 20, saturation: -60 } }));
+const filterPickerHtml = render(h(ImageFilterPicker, { label: 'フィルター', src: '/photo.jpg', defaultValue: 'mono' }));
+const previewHtml = render(h(ImagePreview, { src: '/photo.jpg', alt: '湖と山', adjustments: { brightness: 100 } }));
+const plainPreviewHtml = render(h(ImagePreview, { src: '/photo.jpg', alt: '湖と山', adjustments: NO_ADJUSTMENTS }));
+const histogramBins = (values) => Array.from({ length: 256 }, (_, level) => values[level] ?? 0);
+const histogramHtml = render(
+  h(ImageHistogram, {
+    label: 'ヒストグラム',
+    data: { red: histogramBins({}), green: histogramBins({}), blue: histogramBins({}), luma: histogramBins({ 10: 1, 100: 2, 200: 1 }), total: 4 },
+  }),
+);
+for (const [label, passed] of [
+  [
+    'ImageAdjustPanel renders a named group with seven native range inputs filled from zero, signed value text and a reset button on the server',
+    adjustHtml.startsWith('<div class="g-adjust" role="group" aria-label="色の調整">') &&
+      (adjustHtml.match(/<input [^>]*type="range"/g) ?? []).length === 7 &&
+      ['明るさ', 'コントラスト', '彩度', '色温度', '色かぶり', 'フェード', 'セピア'].every((name) => textOf(adjustHtml).includes(name)) &&
+      adjustHtml.includes('aria-valuetext="+20"') &&
+      adjustHtml.includes('aria-valuetext="-60"') &&
+      adjustHtml.includes('--g-fill-start:50%;--g-fill-end:60%') &&
+      adjustHtml.includes('--g-fill-start:20%;--g-fill-end:50%') &&
+      textOf(adjustHtml).includes('リセット'),
+  ],
+  [
+    'ImageFilterPicker renders a named radiogroup of seven native radios with decorative thumbnails, the chosen one checked, and no filter on "none" on the server',
+    filterPickerHtml.includes('<div class="g-filters" role="radiogroup" aria-label="フィルター">') &&
+      (filterPickerHtml.match(/<input [^>]*type="radio"/g) ?? []).length === 7 &&
+      (filterPickerHtml.match(/<input [^>]*checked=""/g) ?? []).length === 1 &&
+      /<input [^>]*checked=""[^>]*value="mono"|<input [^>]*value="mono"[^>]*checked=""/.test(filterPickerHtml) &&
+      (filterPickerHtml.match(/<img class="g-filter-image" src="\/photo\.jpg" alt=""/g) ?? []).length === 7 &&
+      // 「なし」のほかの 6 つに、フィルターを置く
+      (filterPickerHtml.match(/<feColorMatrix /g) ?? []).length === 6 &&
+      ['なし', 'ビビッド', 'ウォーム', 'クール', 'フェード', 'モノクロ', 'セピア'].every((name) => textOf(filterPickerHtml).includes(name)),
+  ],
+  [
+    'ImagePreview renders the image with an sRGB color matrix filter bound by id, and no filter when nothing changes, on the server',
+    previewHtml.includes('<div class="g-image-preview" data-loading="">') &&
+      /<svg class="g-color-filter" aria-hidden="true" focusable="false"><filter id="([^"]+)" color-interpolation-filters="sRGB"[^>]*><feColorMatrix type="matrix" values="1\.5 0 0 0 0 0 1\.5 0 0 0 0 0 1\.5 0 0 0 0 0 1 0"><\/feColorMatrix><\/filter><\/svg>/.test(
+        previewHtml,
+      ) &&
+      /<img class="g-image-preview-image" src="\/photo\.jpg" alt="湖と山" draggable="false" style="filter:url\(&quot;#[^&]+&quot;\)"\/>/.test(previewHtml) &&
+      !plainPreviewHtml.includes('g-color-filter') &&
+      !plainPreviewHtml.includes('filter:'),
+  ],
+  [
+    'ImageHistogram renders a named image with one luma area and a summary of shadows, midtones and highlights on the server',
+    /<div class="g-histogram" role="img" aria-label="ヒストグラム" aria-describedby="[^"]+">/.test(histogramHtml) &&
+      (histogramHtml.match(/<path class="g-histogram-area" data-channel="luma"/g) ?? []).length === 1 &&
+      histogramHtml.includes('暗い所 25%、中間 50%、明るい所 25%'),
+  ],
+  [
+    'IMAGE_FILTERS, NO_ADJUSTMENTS and imageColorMatrix work without a DOM, and importing readImageHistogram does not touch the DOM on the server',
+    IMAGE_FILTERS.length === 7 &&
+      imageColorMatrix(NO_ADJUSTMENTS, IMAGE_FILTERS[0]) === null &&
+      JSON.stringify(imageColorMatrix({ brightness: 100 })) === '[1.5,0,0,0,0,1.5,0,0,0,0,1.5,0]' &&
+      typeof readImageHistogram === 'function',
   ],
 ]) {
   if (passed) ok(label);

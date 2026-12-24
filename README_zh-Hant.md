@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 360 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 364 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（360 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（364 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 360 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 364 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -297,6 +297,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `HeroSection` `FeatureSection` `TestimonialSection` `CtaSection` `WaitlistForm` `WaitlistPage` | 到達頁面的區塊與候補名單。主視覺依閱讀順序放置短語、頁面的 `h1`、說明、一個主要按鈕、註記與圖片，在寬的容器裡圖片會移到文字旁邊。功能區塊是清單，標題本身就是連結（不重複「瞭解更多」）。案例區塊以 `figure` 與 `blockquote` 書寫客戶的話，並把標誌做成以公司名稱為替代文字的清單。只有行動呼籲區塊有底色。候補名單只詢問電子郵件地址，登記成功後，表單會換成結果（若有回傳，還有順位）並接收焦點。沒有會動的東西、自動切換的東西或往上跳的數字。文案、圖片、登記的儲存都留給使用端自行處理 |
 | `ArticleFeedback` `NpsSurvey` `HelpCenterPage` `TicketListPage` `TicketDetailPage` | 支援用的元件與頁面。「有幫助嗎」的提問是一個以問題為名稱的群組，裡面是「有」和「沒有」；回答後會換成感謝的話並接收焦點（只有在回答「沒有」之後，才可以顯示前往詢問的連結）。問卷是 0〜10 的 11 個單選按鈕，一開始不選取任何一個，也不依分數上色。說明中心由搜尋、分類清單、熱門文章和前往詢問的引導組成。詢問清單不只用顏色，還用文字寫出狀態，並以標記提示未讀的回覆。詳細頁把往來內容做成 `article` 的清單，回覆送出失敗時保留寫好的內容。「標示為已解決」和「重新開啟詢問」是同一位置上會變化的一個按鈕。回答與詢問的儲存、統計都留給使用端自行處理 |
 | `ImageCropper` `renderImage` `cropPixels` | 圖片的裁切、旋轉與翻轉。拖曳圖片上的裁切框來移動，用四角和四邊的把手改變大小。裁切框和把手都是按鈕，也可以用方向鍵移動（按住 Shift 移動得更多）。作為不用拖曳的操作方式，提供位置與大小的數值輸入欄。`aspect` 固定長寬比，`shape="round"` 顯示為圓形。旋轉每次 90 度。值是相對於旋轉、翻轉之後的圖片的比例，所以不受圖片像素數和畫面上顯示大小的影響。`renderImage` 以 Canvas 2D 把裁切、旋轉、翻轉套用到像素上並回傳 `Blob`，`cropPixels` 回傳像素範圍（在伺服器端裁切時使用）。沒有增加相依套件 |
+| `ImageAdjustPanel` `ImageFilterPicker` `ImagePreview` `ImageHistogram` | 照片的色彩調整與濾鏡。`ImageAdjustPanel` 是亮度、對比、飽和度、色溫、色調、褪色、懷舊的滑桿（原生 range）。`ImageFilterPicker` 把正在編輯的圖片套上各個濾鏡後的縮圖排列出來（原生 radio。內建 7 個濾鏡，也可以加入自己的濾鏡）。`ImagePreview` 不重新產生像素，就地顯示裁切、旋轉、翻轉、調整與濾鏡的效果。`ImageHistogram` 繪製亮度的分布，由 `readImageHistogram` 統計。調整只使用逐像素的一次式（色彩矩陣），畫面（SVG 濾鏡）與匯出（`renderImage` 的 `adjustments` / `filter`）使用同一個矩陣，所以看到的就是匯出的。沒有增加相依套件 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 錯誤、維護與公開頁面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 應用程式外框及其中的頁面 |
 | `GassanProvider` | 替換 UI 字串（預設為日文，內附 `englishLabels`），並切換換行方式（`lineBreak`） |

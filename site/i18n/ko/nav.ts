@@ -71,7 +71,7 @@ export default {
     uiReading: '목차·글 카드',
     uiCommunity: '게시물·댓글 스레드',
     uiSupport: '“도움이 되었나요”·설문',
-    uiPhoto: '사진 자르기·회전·반전',
+    uiPhoto: '사진 편집',
     templatesAuth: '로그인과 가입',
     templatesAuthPatterns: '로그인과 가입 패턴',
     templatesRegistrationPresets: '업종별 가입',

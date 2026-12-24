@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 
 import type { PageProps } from '../../routes';
+import ImageAdjustBasic from '../../demos/ImageAdjustBasic';
+import imageAdjustBasicSource from '../../demos/ImageAdjustBasic.tsx?raw';
+import ImageFilterBasic from '../../demos/ImageFilterBasic';
+import imageFilterBasicSource from '../../demos/ImageFilterBasic.tsx?raw';
+import ImageHistogramBasic from '../../demos/ImageHistogramBasic';
+import imageHistogramBasicSource from '../../demos/ImageHistogramBasic.tsx?raw';
 import ImageCropperAvatar from '../../demos/ImageCropperAvatar';
 import imageCropperAvatarSource from '../../demos/ImageCropperAvatar.tsx?raw';
 import ImageCropperBasic from '../../demos/ImageCropperBasic';
@@ -15,7 +21,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-60'];
+const IDS = ['U-60', 'U-61', 'U-62', 'U-63', 'U-64'];
 
 export function UiPhotoPage({ rest }: PageProps): ReactNode {
   const { nav, uiPhoto: t } = useT();
@@ -38,6 +44,24 @@ export function UiPhotoPage({ rest }: PageProps): ReactNode {
           <Section id="avatar" title={t.avatar.title} intro={md(t.avatar.intro)}>
             <Example title={t.avatar.exampleTitle} description={t.avatar.exampleDescription} code={imageCropperAvatarSource} demo="imageCropperAvatar">
               <ImageCropperAvatar />
+            </Example>
+          </Section>
+
+          <Section id="adjust" title={t.adjust.title} intro={md(t.adjust.intro)}>
+            <Example title={t.adjust.exampleTitle} description={t.adjust.exampleDescription} code={imageAdjustBasicSource} demo="imageAdjustBasic">
+              <ImageAdjustBasic />
+            </Example>
+          </Section>
+
+          <Section id="filters" title={t.filters.title} intro={md(t.filters.intro)}>
+            <Example title={t.filters.exampleTitle} description={t.filters.exampleDescription} code={imageFilterBasicSource} demo="imageFilterBasic">
+              <ImageFilterBasic />
+            </Example>
+          </Section>
+
+          <Section id="histogram" title={t.histogram.title} intro={md(t.histogram.intro)}>
+            <Example title={t.histogram.exampleTitle} description={t.histogram.exampleDescription} code={imageHistogramBasicSource} demo="imageHistogramBasic">
+              <ImageHistogramBasic />
             </Example>
           </Section>
 
@@ -70,7 +94,15 @@ export function UiPhotoPage({ rest }: PageProps): ReactNode {
         <>
           <ApiTable name="ImageCropperProps" title="ImageCropper" />
           <ApiTable name="ImageCrop" />
+          <ApiTable name="ImageAdjustPanelProps" title="ImageAdjustPanel" />
+          <ApiTable name="ImageAdjustments" />
+          <ApiTable name="ImageFilterPickerProps" title="ImageFilterPicker" />
+          <ApiTable name="ImageFilter" />
+          <ApiTable name="ImagePreviewProps" title="ImagePreview" />
+          <ApiTable name="ImageHistogramProps" title="ImageHistogram" />
+          <ApiTable name="ImageHistogramData" title="readImageHistogram" />
           <ApiTable name="RenderImageOptions" title="renderImage" />
+          <ApiTable name="ImageEditOptions" />
           <ApiTable name="CropPixels" title="cropPixels" />
         </>
       )}

@@ -373,7 +373,18 @@ describe('画像の切り抜き / U-60', () => {
       (...args: unknown[]): void => {
         calls.push([name, ...args]);
       };
-    const context = { fillStyle: '', imageSmoothingQuality: '', fillRect: record('fillRect'), scale: record('scale'), translate: record('translate'), rotate: record('rotate'), drawImage: record('drawImage') };
+    const context = {
+      fillStyle: '',
+      imageSmoothingQuality: '',
+      globalCompositeOperation: 'source-over',
+      save: record('save'),
+      restore: record('restore'),
+      fillRect: record('fillRect'),
+      scale: record('scale'),
+      translate: record('translate'),
+      rotate: record('rotate'),
+      drawImage: record('drawImage'),
+    };
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(context as unknown as CanvasRenderingContext2D);
     const made: HTMLCanvasElement[] = [];
     const toBlob = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(function (this: HTMLCanvasElement, callback, type) {
@@ -388,13 +399,17 @@ describe('画像の切り抜き / U-60', () => {
     expect(made[0]?.height).toBe(200);
     expect(context.fillStyle).toBe('#fff');
     expect(context.imageSmoothingQuality).toBe('high');
+    // 地は、変形を戻してから、絵の下に敷く
+    expect(context.globalCompositeOperation).toBe('destination-over');
     expect(calls).toEqual([
-      ['fillRect', 0, 0, 50, 200],
+      ['save'],
       ['scale', 0.5, 0.5],
       ['translate', 50, 200],
       ['rotate', Math.PI / 2],
       ['scale', -1, 1],
       ['drawImage', source, -200, -100, 400, 200],
+      ['restore'],
+      ['fillRect', 0, 0, 50, 200],
     ]);
     expect(toBlob).toHaveBeenCalledWith(expect.any(Function), 'image/jpeg', 0.9);
 
@@ -403,20 +418,14 @@ describe('画像の切り抜き / U-60', () => {
     const whole = await renderImage(source);
     expect(whole.type).toBe('image/png');
     expect(made[1]?.width).toBe(400);
-    expect(calls).toEqual([
-      ['scale', 1, 1],
-      ['translate', 200, 100],
-      ['rotate', 0],
-      ['scale', 1, 1],
-      ['drawImage', source, -200, -100, 400, 200],
-    ]);
+    expect(calls).toEqual([['save'], ['scale', 1, 1], ['translate', 200, 100], ['rotate', 0], ['scale', 1, 1], ['drawImage', source, -200, -100, 400, 200], ['restore']]);
   });
 
   it('U-60 renderImage は、キャンバスを使えないとき・書き出せないときに、理由つきで失敗する', async () => {
     const source = Object.assign(document.createElement('canvas'), { width: 400, height: 200 });
     const getContext = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     await expect(renderImage(source)).rejects.toThrow('renderImage: 2D のキャンバスを使えない。');
-    const context = { fillStyle: '', imageSmoothingQuality: '', fillRect: vi.fn(), scale: vi.fn(), translate: vi.fn(), rotate: vi.fn(), drawImage: vi.fn() };
+    const context = { fillStyle: '', imageSmoothingQuality: '', save: vi.fn(), restore: vi.fn(), fillRect: vi.fn(), scale: vi.fn(), translate: vi.fn(), rotate: vi.fn(), drawImage: vi.fn() };
     getContext.mockReturnValue(context as unknown as CanvasRenderingContext2D);
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((callback) => callback(null));
     await expect(renderImage(source)).rejects.toThrow('renderImage: 絵を書き出せなかった。');
