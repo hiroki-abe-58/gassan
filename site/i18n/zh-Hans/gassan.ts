@@ -376,6 +376,20 @@ const labels: GassanLabels = {
   imageAdjustment: (key) => ({ brightness: '亮度', contrast: '对比度', saturation: '饱和度', warmth: '色温', tint: '色调', fade: '褪色', sepia: '怀旧' })[key],
   imageFilter: (id) => ({ none: '无', vivid: '鲜艳', warm: '暖色', cool: '冷色', fade: '褪色', mono: '黑白', sepia: '怀旧' })[id],
   histogramSummary: ({ shadows, midtones, highlights }) => `暗部 ${String(shadows)}%，中间调 ${String(midtones)}%，亮部 ${String(highlights)}%`,
+  layerOpacity: '不透明度',
+  layerName: '图层名称',
+  layerNameRequired: '请输入名称。',
+  layerSelect: (name) => `选择“${name}”`,
+  layerShow: (name) => `显示“${name}”`,
+  layerLock: (name) => `锁定“${name}”`,
+  maskSurface: '蒙版涂抹区域',
+  maskKeys: '用方向键移动。按 Space 或 Enter 开始或结束涂抹。按住 Shift 可大幅移动',
+  maskTools: '蒙版工具',
+  maskBrush: '画笔',
+  maskEraser: '橡皮擦',
+  maskSize: '粗细',
+  maskClear: '全部清除',
+  maskStatus: (strokes) => (strokes === 0 ? '蒙版为空' : `${String(strokes)} 条笔画`),
 };
 
 export default labels;

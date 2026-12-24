@@ -509,7 +509,7 @@ describe('色の調整の CSS / U-61〜U-64', () => {
     expect(css).toMatch(/\.g-adjust \{ container-type: inline-size;/);
     expect(css).toMatch(/@container \(min-width: 30rem\) \{\s*\.g-adjust-row \{ grid-template-columns: 8rem minmax\(0, 1fr\); gap: 12px; \}/);
     // 値の幅を先に取る（値で、スライダーの長さが変わらない）
-    expect(css).toMatch(/\.g-adjust \.g-slider-value \{ min-inline-size: 4ch; \}/);
+    expect(css).toMatch(/\.g-adjust-row \.g-slider-value \{ min-inline-size: 4ch; \}/);
   });
 
   it('U-62 CSS: radio は面いっぱいに重ねる。選んでいることは、色のほかに、印と名前の太さでも示す。フォーカスの輪は見本に出す', () => {

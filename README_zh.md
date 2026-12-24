@@ -18,17 +18,17 @@
 
 **文档站点：<https://hiroki-abe-58.github.io/gassan/#/zh-Hans>**
 — 以类似 Material Design 3 指南的形式，阅读设计理念（模态框存在的理由、四层模型、五种类型、无障碍）、
-样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 364 项行为规范。
+样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 366 项行为规范。
 站点提供简体中文、[English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 和 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用顶栏的地球图标切换）。
 站点还支持切换浅色 / 深色显示和主色。无论选择哪种颜色，文字与填充色都会被推导为满足 WCAG 对比度要求的颜色。
 站点上的表格、数量和 API 说明全部在构建时从规范文档和类型定义生成，没有任何手写的数字。
 
-完整设计见 [`modal.skill.md`](./modal.skill.md)（364 项行为表、决策矩阵、质量评分标准）。
+完整设计见 [`modal.skill.md`](./modal.skill.md)（366 项行为表、决策矩阵、质量评分标准）。
 使用 AI 编程时，请把这个文件放进上下文。
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 364 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 366 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 拆解原始需求，逐行标明“已实现 / 通过组合实现 / 在路线图中”的审计表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在模态框中放置 gassan 表单部件的最小示例，以及用其他库的组件补足 gassan 没有的部件时需要注意的地方 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>` / Base UI / React Aria / Radix 的比较（截至 2026-09-29，仅引用一手资料） |
@@ -298,6 +298,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ArticleFeedback` `NpsSurvey` `HelpCenterPage` `TicketListPage` `TicketDetailPage` | 支持用的部件与页面。“有帮助吗”的提问是一个以问题为名称的分组，里面是“有”和“没有”；回答后会换成感谢的话并接收焦点（只有在回答“没有”之后，才可以显示去咨询的链接）。问卷是 0〜10 的 11 个单选按钮，一开始不选中任何一个，也不按分数上色。帮助中心由搜索、分类列表、热门文章和去咨询的引导组成。咨询列表不只用颜色，还用文字写出状态，并用标记提示未读的回复。详情页把往来内容做成 `article` 的列表，回复发送失败时保留写好的内容。“标记为已解决”和“重新打开咨询”是同一位置上会变化的一个按钮。回答与咨询的保存、统计都留给应用自己处理 |
 | `ImageCropper` `renderImage` `cropPixels` | 图片的裁剪、旋转与翻转。拖动图片上的框来移动，用四角和四边的手柄改变大小。框和手柄都是按钮，也可以用方向键移动（按住 Shift 移动得更多）。作为不用拖动的操作方式，提供位置与大小的数值输入框。`aspect` 固定宽高比，`shape="round"` 显示为圆形。旋转每次 90 度。值是相对于旋转、翻转之后的图片的比例，所以不受图片像素数和屏幕上显示大小的影响。`renderImage` 用 Canvas 2D 把裁剪、旋转、翻转应用到像素上并返回 `Blob`，`cropPixels` 返回像素范围（在服务器上裁剪时使用）。没有增加依赖 |
 | `ImageAdjustPanel` `ImageFilterPicker` `ImagePreview` `ImageHistogram` | 照片的色彩调整与滤镜。`ImageAdjustPanel` 是亮度、对比度、饱和度、色温、色调、褪色、怀旧的滑块（原生 range）。`ImageFilterPicker` 把正在编辑的图片套上各个滤镜后的缩略图排列出来（原生 radio。内置 7 个滤镜，也可以添加自己的滤镜）。`ImagePreview` 不重新生成像素，就地显示裁剪、旋转、翻转、调整和滤镜的效果。`ImageHistogram` 绘制亮度的分布，由 `readImageHistogram` 统计。调整只使用逐像素的一次式（颜色矩阵），屏幕（SVG 滤镜）和导出（`renderImage` 的 `adjustments` / `filter`）使用同一个矩阵，所以看到的就是导出的。没有增加依赖 |
+| `LayerPanel` `MaskPainter` | 照片的图层与蒙版。`LayerPanel` 可以选择图层、切换显示、锁定、调整顺序（拖动、菜单或 Alt + 方向键）、就地更改名称、更改不透明度。值由使用方持有，每次更改时，都会告知更改后的数组以及更改了什么。`MaskPainter` 用画笔在图片上涂抹，标出范围（用于在生成式 AI 的重新绘制中决定要修改的地方）。提供画笔和橡皮擦、粗细、撤销、重做、全部清除，只用方向键和 Space / Enter 也能涂抹。值是按相对于图片的比例保存的笔画数组，所以与图片的像素数无关。叠加后的图片用 `flattenLayers` 导出，蒙版用 `renderMask` 导出（涂抹处为白色，其余为黑色；也可以选择反转或透明）。没有增加依赖（Canvas 2D） |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 错误、维护与公开页面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 应用外框及其中的页面 |
 | `GassanProvider` | 替换界面文案（默认日语，随附 `englishLabels`），并切换换行方式（`lineBreak`） |

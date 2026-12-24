@@ -375,6 +375,20 @@ const labels: GassanLabels = {
   imageAdjustment: (key) => ({ brightness: '밝기', contrast: '대비', saturation: '채도', warmth: '색온도', tint: '색조', fade: '페이드', sepia: '세피아' })[key],
   imageFilter: (id) => ({ none: '없음', vivid: '선명하게', warm: '따뜻하게', cool: '차갑게', fade: '페이드', mono: '흑백', sepia: '세피아' })[id],
   histogramSummary: ({ shadows, midtones, highlights }) => `어두운 영역 ${String(shadows)}%, 중간 영역 ${String(midtones)}%, 밝은 영역 ${String(highlights)}%`,
+  layerOpacity: '불투명도',
+  layerName: '레이어 이름',
+  layerNameRequired: '이름을 입력해 주세요.',
+  layerSelect: (name) => `"${name}" 선택`,
+  layerShow: (name) => `"${name}" 표시`,
+  layerLock: (name) => `"${name}" 잠금`,
+  maskSurface: '마스크를 칠하는 면',
+  maskKeys: '화살표 키로 움직입니다. Space 또는 Enter로 칠하기를 시작하거나 끝냅니다. Shift를 누른 채로는 크게 움직입니다',
+  maskTools: '마스크 도구',
+  maskBrush: '브러시',
+  maskEraser: '지우개',
+  maskSize: '굵기',
+  maskClear: '모두 지우기',
+  maskStatus: (strokes) => (strokes === 0 ? '마스크가 비어 있습니다' : `선 ${String(strokes)}개`),
 };
 
 export default labels;

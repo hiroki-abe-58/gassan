@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、364項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、366項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（364項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（366項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の364項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の366項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -297,6 +297,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ArticleFeedback` `NpsSurvey` `HelpCenterPage` `TicketListPage` `TicketDetailPage` | サポートの部品とページ。「役に立ちましたか」の問いは、問いを名前にした束の「はい」「いいえ」で、答えるとお礼に替わってフォーカスを受け取る（「いいえ」の後にだけ、問い合わせへのリンクを出せる）。アンケートは 0〜10 の 11 個のラジオで、初めは選ばず、点数に色を付けない。ヘルプセンターは、検索・カテゴリーの一覧・よく読まれている記事・問い合わせへの誘い。問い合わせの一覧は、状態を色だけでなく言葉で書き、読んでいない返信を印で示す。詳細は、やりとりを `article` の一覧で出し、返信が送れなかったら書いた文を残す。「解決済みにする」と「再開する」は、同じ場所の 1 つのボタンが替わる。答えや問い合わせの保存、集計は利用側に残す |
 | `ImageCropper` `renderImage` `cropPixels` | 画像の切り抜き・回転・反転。絵の上の枠を掴んで動かし、角と辺のつまみで大きさを変える。枠とつまみはボタンで、矢印キーでも動く（Shift で大きく）。引かずに操作する手段として、位置と大きさの数値の欄を持つ。`aspect` で比率を固定し、`shape="round"` で丸く見せる。回転は 90 度ずつ。値は、回して反転した後の絵に対する割合なので、絵の画素数や画面の大きさに依らない。`renderImage` は、切り抜き・回転・反転を Canvas 2D で画素に適用して `Blob` を返し、`cropPixels` は画素の範囲を返す（サーバーで切り抜くとき）。依存は足していない |
 | `ImageAdjustPanel` `ImageFilterPicker` `ImagePreview` `ImageHistogram` | 写真の色の調整とフィルター。`ImageAdjustPanel` は、明るさ・コントラスト・彩度・色温度・色かぶり・フェード・セピアのスライダー（ネイティブの range）。`ImageFilterPicker` は、編集している絵にフィルターを掛けた見本を並べる（ネイティブの radio。組み込みは 7 つで、自分のフィルターも足せる）。`ImagePreview` は、切り抜き・回転・反転・調整・フィルターを、画素を作り直さずにその場で見せる。`ImageHistogram` は明るさの分布を描き、`readImageHistogram` が数える。調整は 1 画素ごとの一次式（色の行列）だけにして、画面（SVG のフィルター）と書き出し（`renderImage` の `adjustments` / `filter`）で同じ行列を掛けるので、見えているものがそのまま書き出される。依存は足していない |
+| `LayerPanel` `MaskPainter` | 写真のレイヤーとマスク。`LayerPanel` は、レイヤーを選ぶ・表示を切り替える・ロックする・並べ替える（掴んで引く・メニュー・Alt + 矢印）・名前をその場で変える・不透明度を変える。値は利用側が持ち、変えるたびに、変えた後の並びと、何が変わったかを知らせる。`MaskPainter` は、絵の上をブラシでなぞって範囲を塗る（生成 AI の描き直しで、直す所を決める）。ブラシと消しゴム・太さ・元に戻す・やり直す・すべて消すを持ち、矢印キーと Space / Enter だけでも塗れる。値は絵に対する割合で持つ線の並びなので、絵の画素数に依らない。重ねた絵は `flattenLayers`、マスクは `renderMask`（塗った所が白・ほかが黒。入れ替えと透明も選べる）で書き出す。依存は足していない（Canvas 2D） |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | エラー・メンテナンス・公開ページ |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | アプリの枠と、その中のページ |
 | `GassanProvider` | 文言の差し替え（既定は日本語、`englishLabels` も同梱）と、折り返しの切り替え（`lineBreak`） |

@@ -1,7 +1,7 @@
 import type ja from '../ja/uiPhoto';
 
 export default {
-  lead: 'ImageCropper 是用圖片上的框來決定裁切範圍的元件。也能每次旋轉 90 度，以及水平、垂直翻轉。顏色以 ImageAdjustPanel 的滑桿與 ImageFilterPicker 的濾鏡決定，並由 ImagePreview 即時顯示。編輯後的圖片以 renderImage 匯出（Canvas 2D，沒有增加相依套件）。',
+  lead: 'ImageCropper 是用圖片上的框來決定裁切範圍的元件。也能每次旋轉 90 度，以及水平、垂直翻轉。顏色以 ImageAdjustPanel 的滑桿與 ImageFilterPicker 的濾鏡決定，並由 ImagePreview 即時顯示。LayerPanel 是圖層的清單，MaskPainter 是用來塗抹修改範圍的筆刷。編輯後的圖片以 renderImage、疊合後的圖片以 flattenLayers、遮罩以 renderMask 匯出（Canvas 2D，沒有增加相依套件）。',
   cropper: {
     title: '裁切、旋轉與翻轉',
     intro:
@@ -37,6 +37,20 @@ export default {
     exampleTitle: '一邊看分布一邊調整',
     exampleDescription: '提高亮度，山峰會往右靠；提高對比，山峰會往左右展開。',
   },
+  layers: {
+    title: '圖層清單',
+    intro:
+      '`LayerPanel` 可以選取圖層、切換顯示、鎖定、調整順序、變更名稱、變更不透明度。值（`ImageLayer` 的陣列）由使用端保存，每次變更時，以 `onLayersChange` 接收變更後的排列。第一個是最前面的圖層。不提供新增、刪除、複製的按鈕（請放在清單之外）。',
+    exampleTitle: '疊合圖層',
+    exampleDescription: '變更排列、顯示與不透明度，上方的圖片（以 flattenLayers 疊合而成）就會改變。「背景」已經鎖定，所以無法變更名稱與不透明度。',
+  },
+  mask: {
+    title: '遮罩筆刷',
+    intro:
+      '`MaskPainter` 用筆刷在圖片上描畫，來塗抹範圍。用於生成式 AI 的局部重繪（inpainting），決定要修改的地方。值（`MaskStroke` 的陣列）是以相對於圖片的比例保存的筆畫，所以不受圖片的像素數或畫面上顯示的大小影響。',
+    exampleTitle: '塗抹要重繪的範圍',
+    exampleDescription: '在圖片上描畫來塗抹。按下「匯出遮罩」，塗抹的部分是白色、其餘是黑色的圖片會顯示在下方。',
+  },
   render: {
     title: '匯出',
     body: [
@@ -45,6 +59,8 @@ export default {
       '色彩調整與濾鏡，在畫面（`ImagePreview`、`ImageCropper`）與匯出時使用相同的算式。看到的樣子會原封不動地匯出。',
       '不同來源（origin）的圖片，只有能以 CORS 讀取的才能匯出。要在 `ImageCropper`、`ImagePreview` 顯示同一張圖片時，請傳入 `crossOrigin`。',
       '要在伺服器端編輯時，以 `cropPixels(crop, 寬, 高)` 取得像素範圍（從旋轉、翻轉後圖片的左上角算起），以 `imageColorMatrix(adjustments, filter)` 取得色彩矩陣（3 列 × 4 欄，顏色為 0〜1），再一起送出。',
+      '`flattenLayers(layers, options)` 會把顯示中的圖層從最後面依序，以各自的不透明度疊合，合成 1 張圖片。傳入的是帶有圖片（`source`）、`visible`、`opacity` 的陣列，第一個是最前面的圖層。大小預設會配合最後面那個圖層的圖片，每個圖層都會拉伸到填滿整個範圍來繪製。',
+      '`renderMask(strokes, { width, height })` 會把遮罩轉成圖片。預設是塗抹的部分為白色，其餘為黑色。以 `invert` 對調白色與黑色。傳入 `alpha` 後，會以透明取代黑色（適合以透明度接收範圍的 API。搭配 `invert` 使用時，只有塗抹的部分會變成透明）。大小請配合原圖的像素數。',
     ],
   },
   keys: {
@@ -60,6 +76,13 @@ export default {
       { part: '調整的滑桿', key: '方向鍵', action: '每次變更 1' },
       { part: '調整的滑桿', key: 'Home / End', action: '設為兩端的值' },
       { part: '濾鏡', key: '方向鍵', action: '移到相鄰的濾鏡並選取' },
+      { part: '圖層的把手', key: 'Alt + ↑ / ↓', action: '把圖層往前、往後移動 1 層' },
+      { part: '圖層的把手', key: 'Enter / Space', action: '開啟調整順序的選單' },
+      { part: '圖層名稱', key: 'Enter / Esc', action: '開始編輯、儲存 / 取消' },
+      { part: '遮罩塗抹區域', key: '方向鍵', action: '筆刷每次移動圖片的 1%（按住 Shift 為 5%）' },
+      { part: '遮罩塗抹區域', key: 'Space / Enter', action: '開始塗抹、結束塗抹' },
+      { part: '遮罩塗抹區域', key: 'Esc', action: '取消塗到一半的筆畫' },
+      { part: '遮罩工具', key: '← / →', action: '移到相鄰的按鈕' },
     ],
   },
   behavior: {
@@ -81,6 +104,15 @@ export default {
       '選取中的濾鏡，除了顏色之外，也以標記與名稱的粗細來表示。',
       '直方圖會當作圖片來朗讀，並在說明中附上暗部、中間調、亮部的比例。被壓成全黑、全白的像素所形成的山峰（兩端），不計入縱向的刻度。',
       '`ImageCropper` 也可以傳入 `adjustments` 與 `filter`（能在調整後的顏色下決定裁切）。',
+      '圖層的順序除了抓住拖曳之外，也能從選單與 Alt + 方向鍵調整（直接使用 `SortableList`）。',
+      '圖層的顯示與鎖定，是每按一次就切換的按鈕（`aria-pressed`）。狀態也以標記的形狀（眼睛與加上斜線的眼睛、鎖上的鎖與打開的鎖）來表示。',
+      '鎖定只會擋住名稱與不透明度。顯示與排列仍然可以變更。保護圖片本身是使用端的責任（查看 `locked`，停止編輯）。',
+      '不透明度的滑桿只有 1 條，作用於選取中的圖層。沒有選取或已鎖定期間，無法移動。',
+      '遮罩塗抹區域是 1 個按鈕。作為不必拖曳的塗抹方式，以方向鍵移動筆刷，以 Space / Enter 開始塗抹、結束塗抹（WCAG 2.5.7）。',
+      '筆刷的粗細以相對於圖片寬度的比例保存。畫面上看到的粗細與匯出後的粗細，會是相同的比例。',
+      '復原與重做以 1 條筆畫為單位（筆刷與橡皮擦都是）。「全部清除」也可以復原。',
+      '橡皮擦不是把筆畫刪掉，而是加上一條「擦除的筆畫」。因為會依序重新繪製，所以擦掉之後還能在上面再塗。',
+      '遮罩的顏色，是把主題的強調色以半透明疊上去。筆刷的圓形標記，是用深色的線夾住白色的線，讓它在任何圖片上都看得見。',
     ],
   },
   codeCaption: '用法',
@@ -111,6 +143,14 @@ const [filter, setFilter] = useState<ImageFilter>();
 <ImageAdjustPanel label="色彩調整" onValueChange={setAdjustments} />
 
 // 把編輯後的圖片匯出為 JPEG（長邊最多 512 像素）
-const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });`,
+const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });
+
+// 圖層：值由使用端保存。疊合後的圖片以 flattenLayers 匯出
+<LayerPanel label="圖層" layers={layers} onLayersChange={setLayers} />
+const flat = await flattenLayers(layers);
+
+// 遮罩：把塗抹的筆畫轉成與原圖相同大小的黑白圖片
+<MaskPainter label="重繪的範圍" src={url} alt="" value={strokes} onValueChange={setStrokes} />
+const mask = await renderMask(strokes, { width: 1024, height: 1024 });`,
   a11yCaption: '照片編輯元件的規格',
 } satisfies typeof ja;

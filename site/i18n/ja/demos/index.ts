@@ -68,6 +68,8 @@ import imageFilterBasic from './imageFilterBasic';
 import imageHistogramBasic from './imageHistogramBasic';
 import imageViewerThumbs from './imageViewerThumbs';
 import imageZoomPhoto from './imageZoomPhoto';
+import layerPanelBasic from './layerPanelBasic';
+import maskPainterBasic from './maskPainterBasic';
 import playerAudio from './playerAudio';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
@@ -183,6 +185,8 @@ export default {
   imageHistogramBasic,
   imageViewerThumbs,
   imageZoomPhoto,
+  layerPanelBasic,
+  maskPainterBasic,
   playerAudio,
   playerChapters,
   playerVideo,

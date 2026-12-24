@@ -183,6 +183,10 @@ import {
   NO_ADJUSTMENTS,
   imageColorMatrix,
   readImageHistogram,
+  LayerPanel,
+  MaskPainter,
+  renderMask,
+  flattenLayers,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2443,6 +2447,58 @@ for (const [label, passed] of [
       JSON.stringify(imageColorMatrix({ brightness: 100 })) === '[1.5,0,0,0,0,1.5,0,0,0,0,1.5,0]' &&
       typeof readImageHistogram === 'function',
   ],
+]) {
+  if (passed) ok(label);
+  else fail(label);
+}
+
+// レイヤーの一覧とマスクのブラシ（U-65・U-66）。マスクの面は、絵が読めてから出す（サーバーでは出さない）。
+const layersHtml = render(
+  h(LayerPanel, {
+    label: 'レイヤー',
+    layers: [
+      { id: 'top', name: '文字', opacity: 60 },
+      { id: 'back', name: '背景', visible: false, locked: true, thumbnail: '/back.jpg' },
+    ],
+    defaultSelectedId: 'top',
+    onLayersChange: () => undefined,
+  }),
+);
+const maskHtml = render(h(MaskPainter, { label: 'マスク', src: '/photo.jpg', alt: '湖と山', defaultValue: [{ tool: 'brush', size: 0.08, points: [[0.2, 0.2]] }] }));
+for (const [label, passed] of [
+  [
+    'LayerPanel renders an opacity slider for the chosen layer and a named list whose rows have select, name, visibility and lock with pressed states on the server',
+    layersHtml.includes('<div class="g-layers"><div class="g-adjust-row">') &&
+      /<input type="range" class="g-range" min="0" max="100" step="1" aria-labelledby="[^"]+" aria-valuetext="60%" value="60"\/>/.test(layersHtml) &&
+      layersHtml.includes('<ol class="g-sortable-list" role="list" aria-label="レイヤー"') &&
+      layersHtml.includes('<div class="g-layer" data-selected=""><button type="button" class="g-layer-select" aria-label="「文字」を選ぶ" aria-pressed="true"><span class="g-layer-thumb"></span></button>') &&
+      layersHtml.includes(
+        '<div class="g-layer" data-hidden=""><button type="button" class="g-layer-select" aria-label="「背景」を選ぶ" aria-pressed="false"><img class="g-layer-thumb" src="/back.jpg" alt="" draggable="false"/></button>',
+      ) &&
+      // 表示とロックは、押されているかで伝える（文字: 表示している・ロックしていない。背景: 隠している・ロックしている）
+      layersHtml.includes('<button aria-pressed="true" type="button" class="g-iconbtn" data-size="sm" aria-label="「文字」を表示する">') &&
+      layersHtml.includes('<button aria-pressed="false" type="button" class="g-iconbtn" data-size="sm" aria-label="「文字」をロックする">') &&
+      layersHtml.includes('<button aria-pressed="false" type="button" class="g-iconbtn" data-size="sm" aria-label="「背景」を表示する">') &&
+      layersHtml.includes('<button aria-pressed="true" type="button" class="g-iconbtn" data-size="sm" aria-label="「背景」をロックする">') &&
+      // ロックしたレイヤーの名前は、ボタンにしない
+      layersHtml.includes('<button type="button" class="g-inline-edit-view" aria-label="レイヤーの名前「文字」を編集">') &&
+      (layersHtml.match(/class="g-inline-edit-view"/g) ?? []).length === 1 &&
+      (layersHtml.match(/class="g-inline-edit-static"/g) ?? []).length === 1,
+  ],
+  [
+    'MaskPainter renders a named group with the image, a named toolbar with pressed and unavailable tools, and the brush size slider, and no canvas or painting surface before the image loads, on the server',
+    maskHtml.includes('<div class="g-mask" role="group" aria-label="マスク"><div class="g-mask-stage" data-loading=""><img class="g-mask-image" src="/photo.jpg" alt="湖と山" draggable="false"/></div>') &&
+      !maskHtml.includes('g-mask-canvas') &&
+      !maskHtml.includes('g-mask-surface') &&
+      maskHtml.includes('<div role="toolbar" aria-label="マスクの操作" class="g-toolbar g-mask-tools"') &&
+      maskHtml.includes('<button aria-pressed="true" type="button" class="g-iconbtn" aria-label="ブラシ">') &&
+      maskHtml.includes('<button aria-pressed="false" type="button" class="g-iconbtn" aria-label="消しゴム">') &&
+      // 初めの値は、元に戻す先を持たない（履歴は、この部品で引いた線から）
+      maskHtml.includes('<button aria-disabled="true" type="button" class="g-iconbtn" aria-label="元に戻す">') &&
+      maskHtml.includes('<button aria-disabled="true" type="button" class="g-iconbtn" aria-label="やり直す">') &&
+      /<input type="range" class="g-range" min="1" max="40" step="1" aria-labelledby="[^"]+" aria-valuetext="8%" value="8"\/>/.test(maskHtml),
+  ],
+  ['Importing renderMask and flattenLayers does not touch the DOM on the server', typeof renderMask === 'function' && typeof flattenLayers === 'function'],
 ]) {
   if (passed) ok(label);
   else fail(label);

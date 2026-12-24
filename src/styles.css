@@ -5338,10 +5338,11 @@
   .g-color-filter { position: absolute; inline-size: 0; block-size: 0; pointer-events: none; }
 
   .g-adjust { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  /* 名前つきのスライダーの行。レイヤーの不透明度・ブラシの太さ（9.61）も、同じ行を使う */
   .g-adjust-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; }
   .g-adjust-name { font-size: 0.875rem; font-weight: 650; line-height: 1.4; }
   /* 「-100」が入る幅を先に取る（値で、スライダーの長さが変わらないように） */
-  .g-adjust .g-slider-value { min-inline-size: 4ch; }
+  .g-adjust-row .g-slider-value { min-inline-size: 4ch; }
   .g-adjust-reset { justify-self: start; margin-block-start: 4px; }
   @container (min-width: 30rem) {
     .g-adjust-row { grid-template-columns: 8rem minmax(0, 1fr); gap: 12px; }
@@ -5395,6 +5396,91 @@
   .g-histogram-area[data-channel="red"] { fill: color-mix(in srgb, #e5484d 65%, var(--g-fg)); }
   .g-histogram-area[data-channel="green"] { fill: color-mix(in srgb, #30a46c 65%, var(--g-fg)); }
   .g-histogram-area[data-channel="blue"] { fill: color-mix(in srgb, #3e63dd 65%, var(--g-fg)); }
+
+  /* --- 9.61 layers and mask（U-65・U-66） -----------------------------------------------------------
+   * レイヤーの一覧は、並べ替えられる一覧（9.40）の項目の中に、行を置く。選んだ行は、枠の色と、見本の輪で示す。
+   * 名前を編集している間は、表示とロックのボタンを隠して、欄に幅を譲る（狭い器では、欄を下の段いっぱいに出す。
+   * 並びは変えない）。
+   * マスクの面は、絵の比率の箱。線を描くキャンバス・塗る面のボタン・ブラシの丸い印を、絵の上に重ねる（DOM の順）。
+   * 線の色は、キャンバスの color（アクセント色）で、重ねる濃さは opacity。位置は絵の左上からの割合なので、
+   * 文書の向きで入れ替えない。 */
+  .g-layers { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .g-layer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-inline-size: 0; }
+  .g-layer-select {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--g-tap);
+    block-size: var(--g-tap);
+    padding: 5px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    cursor: pointer;
+  }
+  .g-layer-select:disabled { cursor: not-allowed; }
+  .g-layer-select:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-layer-thumb {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border-radius: 5px;
+    background: var(--g-hover);
+    box-shadow: 0 0 0 1px var(--g-border);
+    object-fit: cover;
+  }
+  .g-layer-select[aria-pressed="true"] > .g-layer-thumb { box-shadow: 0 0 0 2px var(--g-surface), 0 0 0 4px var(--g-accent); }
+  /* 狭い器では 2 段: 見本と名前の段、表示とロックの段（端へ寄せる）。DOM の順のまま折り返す */
+  .g-layer-name { flex: 1 1 calc(100% - var(--g-tap) - 4px); min-inline-size: 0; }
+  .g-layer-name + .g-iconbtn { margin-inline-start: auto; }
+  .g-layer-name:has(> .g-inline-edit-row) { flex-basis: 100%; }
+  @container (min-width: 22rem) {
+    .g-layer-name,
+    .g-layer-name:has(> .g-inline-edit-row) { flex-basis: 5rem; }
+    .g-layer-name + .g-iconbtn { margin-inline-start: 0; }
+  }
+  .g-layer:has(.g-inline-edit-row) > .g-iconbtn { display: none; }
+  .g-layer[data-hidden] .g-layer-thumb { opacity: 0.4; }
+  .g-layer[data-hidden] .g-inline-edit-text { color: var(--g-fg-muted); }
+  /* 切り替えの状態は、印の形（目・斜線つきの目、閉じた錠・開いた錠）と、濃さで示す */
+  .g-layer > .g-iconbtn[aria-pressed="false"] { color: var(--g-fg-muted); }
+  .g-sortable-item:has(> .g-sortable-content > .g-layer[data-selected]) {
+    border-color: var(--g-accent);
+    background: color-mix(in srgb, var(--g-accent) 8%, var(--g-surface));
+  }
+
+  .g-mask { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .g-mask-stage {
+    position: relative;
+    direction: ltr;
+    overflow: hidden;
+    inline-size: min(100%, calc(var(--g-mask-max-block-size, 26rem) * var(--g-mask-ratio, 1)));
+    aspect-ratio: var(--g-mask-ratio, auto);
+    margin-inline: auto;
+    border-radius: var(--g-radius-control);
+    background: var(--g-hover);
+  }
+  .g-mask-image { display: block; inline-size: 100%; block-size: auto; }
+  .g-mask-canvas { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; color: var(--g-accent); opacity: 0.55; pointer-events: none; }
+  /* 引いている間に、ページを送らせない */
+  .g-mask-surface { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: crosshair; touch-action: none; }
+  .g-mask-surface:disabled { cursor: not-allowed; }
+  .g-mask-surface:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -3px; }
+  /* ブラシの大きさの丸。どんな絵の上でも見えるように、白い線を、暗い線で挟む */
+  .g-mask-cursor {
+    position: absolute;
+    aspect-ratio: 1;
+    border: 1.5px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgb(0 0 0 / 0.6), inset 0 0 0 1px rgb(0 0 0 / 0.6);
+    translate: -50% -50%;
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .g-mask-stage[data-active] > .g-mask-cursor,
+  .g-mask-surface:focus-visible ~ .g-mask-cursor { visibility: visible; }
+  .g-mask-stage[data-active] > .g-mask-surface { cursor: none; }
 }
 
 /* ===========================================================================
@@ -6649,6 +6735,11 @@
     .g-tile-check { color: Highlight; }
     /* 選んだフィルターの枠は影なので消える。印の地を残して、選んでいることを示す */
     .g-filter-check { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    /* 選んだレイヤーの輪（影）も消えるので、枠と、見本の縁取りで示す */
+    .g-sortable-item:has(> .g-sortable-content > .g-layer[data-selected]) { border-color: Highlight; }
+    .g-layer-select[aria-pressed="true"] > .g-layer-thumb { outline: 2px solid Highlight; outline-offset: 1px; }
+    /* マスクの線は、塗った所が分かる色のまま残す */
+    .g-mask-canvas { forced-color-adjust: none; color: Highlight; }
     .g-tiles[data-variant="chip"] > .g-tile:has(> .g-tile-input:checked) {
       forced-color-adjust: none;
       background: Highlight;

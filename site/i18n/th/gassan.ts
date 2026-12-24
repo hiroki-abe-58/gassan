@@ -381,6 +381,20 @@ const labels: GassanLabels = {
   imageAdjustment: (key) => ({ brightness: 'ความสว่าง', contrast: 'คอนทราสต์', saturation: 'ความอิ่มสี', warmth: 'อุณหภูมิสี', tint: 'โทนสี', fade: 'เฟด', sepia: 'ซีเปีย' })[key],
   imageFilter: (id) => ({ none: 'ไม่มี', vivid: 'สดใส', warm: 'โทนอุ่น', cool: 'โทนเย็น', fade: 'เฟด', mono: 'ขาวดำ', sepia: 'ซีเปีย' })[id],
   histogramSummary: ({ shadows, midtones, highlights }) => `ส่วนมืด ${String(shadows)}% ส่วนกลาง ${String(midtones)}% ส่วนสว่าง ${String(highlights)}%`,
+  layerOpacity: 'ความทึบ',
+  layerName: 'ชื่อเลเยอร์',
+  layerNameRequired: 'กรุณากรอกชื่อ',
+  layerSelect: (name) => `เลือก: ${name}`,
+  layerShow: (name) => `แสดง: ${name}`,
+  layerLock: (name) => `ล็อก: ${name}`,
+  maskSurface: 'พื้นที่ระบายมาสก์',
+  maskKeys: 'ใช้ปุ่มลูกศรเพื่อเลื่อน กด Space หรือ Enter เพื่อเริ่มหรือหยุดระบาย กด Shift ค้างไว้เพื่อเลื่อนทีละมาก',
+  maskTools: 'เครื่องมือมาสก์',
+  maskBrush: 'แปรง',
+  maskEraser: 'ยางลบ',
+  maskSize: 'ขนาด',
+  maskClear: 'ลบทั้งหมด',
+  maskStatus: (strokes) => (strokes === 0 ? 'มาสก์ว่างเปล่า' : `${String(strokes)} เส้น`),
 };
 
 export default labels;

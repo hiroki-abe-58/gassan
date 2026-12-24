@@ -1,7 +1,7 @@
 import type ja from '../ja/uiPhoto';
 
 export default {
-  lead: 'ImageCropper는 이미지 위의 틀로 자를 영역을 정하는 컴포넌트. 90도씩의 회전과 좌우·상하 반전도 갖추고 있다. 색은 ImageAdjustPanel의 슬라이더와 ImageFilterPicker의 필터로 정하고, ImagePreview가 그 자리에서 보여 준다. 편집한 이미지는 renderImage로 내보낸다(Canvas 2D. 의존성은 추가하지 않았다).',
+  lead: 'ImageCropper는 이미지 위의 틀로 자를 영역을 정하는 컴포넌트. 90도씩의 회전과 좌우·상하 반전도 갖추고 있다. 색은 ImageAdjustPanel의 슬라이더와 ImageFilterPicker의 필터로 정하고, ImagePreview가 그 자리에서 보여 준다. LayerPanel은 레이어 목록, MaskPainter는 고칠 영역을 칠하는 브러시. 편집한 이미지는 renderImage로, 겹친 이미지는 flattenLayers로, 마스크는 renderMask로 내보낸다(Canvas 2D. 의존성은 추가하지 않았다).',
   cropper: {
     title: '자르기·회전·반전',
     intro:
@@ -37,6 +37,20 @@ export default {
     exampleTitle: '분포를 보면서 조정하기',
     exampleDescription: '밝기를 올리면 봉우리가 오른쪽으로 치우치고, 대비를 올리면 봉우리가 좌우로 퍼진다.',
   },
+  layers: {
+    title: '레이어 목록',
+    intro:
+      '`LayerPanel`은 레이어를 선택하고, 표시를 전환하고, 잠그고, 순서를 바꾸고, 이름을 바꾸고, 불투명도를 바꾼다. 값(`ImageLayer`의 배열)은 사용하는 쪽이 가지며, 바꿀 때마다 바꾼 뒤의 배열을 `onLayersChange`로 받는다. 맨 앞이 가장 앞쪽 레이어. 추가·삭제·복제 버튼은 두지 않는다(목록 바깥에 둔다).',
+    exampleTitle: '레이어 겹치기',
+    exampleDescription: '순서·표시·불투명도를 바꾸면 위의 이미지(flattenLayers로 겹친 것)가 바뀐다. “배경”은 잠가 두었으므로 이름과 불투명도를 바꿀 수 없다.',
+  },
+  mask: {
+    title: '마스크 브러시',
+    intro:
+      '`MaskPainter`는 이미지 위를 브러시로 문질러 영역을 칠한다. 생성 AI의 다시 그리기(인페인팅)에서 고칠 곳을 정하는 데 쓴다. 값(`MaskStroke`의 배열)은 이미지에 대한 비율로 가지는 선이므로, 이미지의 픽셀 수나 화면에 표시된 크기와 무관하다.',
+    exampleTitle: '다시 그릴 영역 칠하기',
+    exampleDescription: '이미지 위를 문질러 칠한다. “마스크 내보내기”를 누르면 칠한 곳이 흰색, 나머지가 검은색인 이미지가 아래에 나타난다.',
+  },
   render: {
     title: '내보내기',
     body: [
@@ -45,6 +59,8 @@ export default {
       '색 조정과 필터는 화면(`ImagePreview`·`ImageCropper`)과 내보내기에서 같은 식을 쓴다. 보이는 것이 그대로 내보내진다.',
       '다른 출처의 이미지는 CORS로 읽을 수 있는 것만 내보낼 수 있다. `ImageCropper`·`ImagePreview`에 같은 이미지를 보여 줄 때는 `crossOrigin`을 넘긴다.',
       '서버에서 편집한다면 `cropPixels(crop, 너비, 높이)`로 픽셀 범위(회전·반전한 뒤의 이미지의 왼쪽 위 기준)를, `imageColorMatrix(adjustments, filter)`로 색 행렬(3행 × 4열. 색은 0~1)을 얻어 보낸다.',
+      '`flattenLayers(layers, options)`는 보이는 레이어를 뒤쪽부터 차례로, 각각의 불투명도로 겹쳐 한 장의 이미지로 만든다. 넘기는 것은 이미지(`source`)·`visible`·`opacity`를 가진 배열이며, 맨 앞이 가장 앞쪽 레이어. 크기는 기본적으로 가장 뒤쪽 레이어의 이미지에 맞추고, 어느 레이어든 그 전체 면에 늘여서 그린다.',
+      '`renderMask(strokes, { width, height })`는 마스크를 이미지로 만든다. 기본은 칠한 곳이 흰색, 나머지가 검은색. `invert`로 흰색과 검은색을 맞바꾼다. `alpha`를 넘기면 검은색 대신 투명으로 한다(투명도로 영역을 받는 API용. `invert`와 함께 쓰면 칠한 곳만 투명해진다). 크기는 원본 이미지의 픽셀 수에 맞춘다.',
     ],
   },
   keys: {
@@ -60,6 +76,13 @@ export default {
       { part: '조정 슬라이더', key: '화살표', action: '1씩 바꾼다' },
       { part: '조정 슬라이더', key: 'Home / End', action: '끝 값으로 한다' },
       { part: '필터', key: '화살표', action: '옆 필터로 옮겨 가서 선택한다' },
+      { part: '레이어의 손잡이', key: 'Alt + ↑ / ↓', action: '레이어를 한 칸 앞쪽·한 칸 뒤쪽으로 움직인다' },
+      { part: '레이어의 손잡이', key: 'Enter / Space', action: '순서 바꾸기 메뉴를 연다' },
+      { part: '레이어 이름', key: 'Enter / Esc', action: '편집을 시작한다·저장한다 / 그만둔다' },
+      { part: '마스크를 칠하는 면', key: '화살표', action: '브러시를 이미지의 1%씩 움직인다(Shift로 5%)' },
+      { part: '마스크를 칠하는 면', key: 'Space / Enter', action: '칠하기를 시작한다·끝낸다' },
+      { part: '마스크를 칠하는 면', key: 'Esc', action: '칠하던 선을 그만둔다' },
+      { part: '마스크 도구', key: '← / →', action: '옆 버튼으로 옮겨 간다' },
     ],
   },
   behavior: {
@@ -81,6 +104,15 @@ export default {
       '선택한 필터는 색 외에 표시와 이름의 굵기로도 나타낸다.',
       '히스토그램은 이미지로 읽히게 하고, 어두운 영역·중간 영역·밝은 영역의 비율을 설명으로 덧붙인다. 새까맣게·새하얗게 뭉개진 픽셀의 봉우리(양 끝)는 세로 눈금에 넣지 않는다.',
       '`ImageCropper`에도 `adjustments`와 `filter`를 넘길 수 있다(조정한 색 그대로 자를 영역을 정할 수 있다).',
+      '레이어의 순서 바꾸기는 잡아서 끄는 것 외에 메뉴와 Alt + 화살표로도 할 수 있다(`SortableList`를 그대로 쓰고 있다).',
+      '레이어의 표시와 잠금은 누를 때마다 전환되는 버튼(`aria-pressed`). 상태는 표시의 모양(눈과 사선이 그어진 눈, 잠긴 자물쇠와 열린 자물쇠)으로도 나타낸다.',
+      '잠금으로 막는 것은 이름과 불투명도뿐. 표시와 순서는 바꿀 수 있다. 이미지 자체를 지키는 것은 사용하는 쪽의 몫(`locked`를 보고 편집을 막는다).',
+      '불투명도 슬라이더는 하나이며, 선택한 레이어에 적용된다. 선택하지 않았거나 잠근 동안에는 움직일 수 없다.',
+      '마스크를 칠하는 면은 하나의 버튼. 끌지 않고 칠하는 수단으로, 화살표 키로 브러시를 움직이고 Space / Enter로 칠하기를 시작한다·끝낸다(WCAG 2.5.7).',
+      '브러시의 굵기는 이미지의 너비에 대한 비율로 가진다. 화면에서 본 굵기와 내보낸 굵기가 같은 비율이 된다.',
+      '실행 취소·다시 실행은 선 하나 단위(브러시도, 지우개도). “모두 지우기”도 실행 취소할 수 있다.',
+      '지우개는 선을 지우는 것이 아니라 “지우는 선”을 더한다. 순서대로 다시 그리므로, 지운 위에 다시 칠할 수 있다.',
+      '마스크의 색은 테마의 강조색을 반투명으로 겹친다. 브러시의 둥근 표시는 흰 선을 어두운 선 사이에 끼워, 어떤 이미지 위에서도 보이게 했다.',
     ],
   },
   codeCaption: '사용법',
@@ -111,6 +143,14 @@ const [filter, setFilter] = useState<ImageFilter>();
 <ImageAdjustPanel label="색 조정" onValueChange={setAdjustments} />
 
 // 편집한 이미지를 JPEG로 내보낸다(긴 변은 512픽셀까지)
-const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });`,
+const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });
+
+// 레이어: 값은 사용하는 쪽이 가진다. 겹친 이미지는 flattenLayers로 내보낸다
+<LayerPanel label="레이어" layers={layers} onLayersChange={setLayers} />
+const flat = await flattenLayers(layers);
+
+// 마스크: 칠한 선을 원본 이미지와 같은 크기의 흑백 이미지로 만든다
+<MaskPainter label="다시 그릴 영역" src={url} alt="" value={strokes} onValueChange={setStrokes} />
+const mask = await renderMask(strokes, { width: 1024, height: 1024 });`,
   a11yCaption: '사진 편집 컴포넌트의 명세',
 } satisfies typeof ja;

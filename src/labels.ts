@@ -520,6 +520,25 @@ export interface GassanLabels {
   imageFilter: (id: ImageFilterId) => string;
   /** ヒストグラムの読み上げ（輝度で見た、暗い所・中間・明るい所の画素の割合。百分率）。U-64。 */
   histogramSummary: (shares: { shadows: number; midtones: number; highlights: number }) => string;
+  /** レイヤーの一覧。U-65。不透明度のスライダー・名前の欄・選ぶボタン・表示とロックの切り替えの名前。 */
+  layerOpacity: string;
+  layerName: string;
+  /** 名前を空にして保存しようとしたとき。 */
+  layerNameRequired: string;
+  layerSelect: (name: string) => string;
+  layerShow: (name: string) => string;
+  layerLock: (name: string) => string;
+  /** マスクのブラシ。U-66。塗る面のボタンの名前と、そのキー操作の説明。 */
+  maskSurface: string;
+  maskKeys: string;
+  /** ツールバーの名前と、道具・太さ・全部消すボタンの名前。 */
+  maskTools: string;
+  maskBrush: string;
+  maskEraser: string;
+  maskSize: string;
+  maskClear: string;
+  /** 線を足した・戻した・消した後の読み上げ（線の本数）。 */
+  maskStatus: (strokes: number) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -871,6 +890,20 @@ export const japaneseLabels: GassanLabels = {
   imageAdjustment: (key) => ({ brightness: '明るさ', contrast: 'コントラスト', saturation: '彩度', warmth: '色温度', tint: '色かぶり', fade: 'フェード', sepia: 'セピア' })[key],
   imageFilter: (id) => ({ none: 'なし', vivid: 'ビビッド', warm: 'ウォーム', cool: 'クール', fade: 'フェード', mono: 'モノクロ', sepia: 'セピア' })[id],
   histogramSummary: ({ shadows, midtones, highlights }) => `暗い所 ${String(shadows)}%、中間 ${String(midtones)}%、明るい所 ${String(highlights)}%`,
+  layerOpacity: '不透明度',
+  layerName: 'レイヤーの名前',
+  layerNameRequired: '名前を入力してください。',
+  layerSelect: (name) => `「${name}」を選ぶ`,
+  layerShow: (name) => `「${name}」を表示する`,
+  layerLock: (name) => `「${name}」をロックする`,
+  maskSurface: 'マスクを塗る面',
+  maskKeys: '矢印キーで動かす。Space か Enter で、塗り始める・塗り終える。Shift を押しながらで、大きく動かす',
+  maskTools: 'マスクの操作',
+  maskBrush: 'ブラシ',
+  maskEraser: '消しゴム',
+  maskSize: '太さ',
+  maskClear: 'すべて消す',
+  maskStatus: (strokes) => (strokes === 0 ? 'マスクは空です' : `線は ${String(strokes)} 本`),
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1230,6 +1263,20 @@ export const englishLabels: GassanLabels = {
   imageAdjustment: (key) => ({ brightness: 'Brightness', contrast: 'Contrast', saturation: 'Saturation', warmth: 'Warmth', tint: 'Tint', fade: 'Fade', sepia: 'Sepia' })[key],
   imageFilter: (id) => ({ none: 'None', vivid: 'Vivid', warm: 'Warm', cool: 'Cool', fade: 'Fade', mono: 'Mono', sepia: 'Sepia' })[id],
   histogramSummary: ({ shadows, midtones, highlights }) => `Shadows ${String(shadows)}%, midtones ${String(midtones)}%, highlights ${String(highlights)}%`,
+  layerOpacity: 'Opacity',
+  layerName: 'Layer name',
+  layerNameRequired: 'Enter a name.',
+  layerSelect: (name) => `Select “${name}”`,
+  layerShow: (name) => `Show “${name}”`,
+  layerLock: (name) => `Lock “${name}”`,
+  maskSurface: 'Mask painting surface',
+  maskKeys: 'Use the arrow keys to move. Press Space or Enter to start or stop painting. Hold Shift to move further',
+  maskTools: 'Mask tools',
+  maskBrush: 'Brush',
+  maskEraser: 'Eraser',
+  maskSize: 'Size',
+  maskClear: 'Clear all',
+  maskStatus: (strokes) => (strokes === 0 ? 'The mask is empty' : strokes === 1 ? '1 stroke' : `${String(strokes)} strokes`),
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

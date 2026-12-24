@@ -1,7 +1,7 @@
 import type ja from '../ja/uiPhoto';
 
 export default {
-  lead: 'ImageCropper is a component that sets the area to crop with a frame over the image. It also rotates the image in 90-degree steps and flips it horizontally and vertically. Colors are set with the sliders of ImageAdjustPanel and the filters of ImageFilterPicker, and ImagePreview shows the result on the spot. The edited image is exported with renderImage (Canvas 2D; no dependency was added).',
+  lead: 'ImageCropper is a component that sets the area to crop with a frame over the image. It also rotates the image in 90-degree steps and flips it horizontally and vertically. Colors are set with the sliders of ImageAdjustPanel and the filters of ImageFilterPicker, and ImagePreview shows the result on the spot. LayerPanel is the list of layers, and MaskPainter is a brush for painting the area to fix. The edited image is exported with renderImage, the stacked layers with flattenLayers, and the mask with renderMask (Canvas 2D; no dependency was added).',
   cropper: {
     title: 'Crop, rotate and flip',
     intro:
@@ -37,6 +37,20 @@ export default {
     exampleTitle: 'Adjust while watching the distribution',
     exampleDescription: 'Raise the brightness, and the peak moves to the right; raise the contrast, and the peak spreads out to the left and right.',
   },
+  layers: {
+    title: 'Layer list',
+    intro:
+      '`LayerPanel` lets you select a layer, toggle its visibility, lock it, reorder it, rename it and change its opacity. The value (an array of `ImageLayer`) is held by the consumer, and on every change the array after the change is passed to `onLayersChange`. The first item is the front-most layer. There are no buttons to add, delete or duplicate layers (place them outside the list).',
+    exampleTitle: 'Stack layers',
+    exampleDescription: 'Change the order, visibility or opacity, and the image above (stacked with flattenLayers) changes. “Background” is locked, so its name and opacity cannot be changed.',
+  },
+  mask: {
+    title: 'Mask brush',
+    intro:
+      '`MaskPainter` paints an area by tracing over the image with a brush. It is used to set the part to fix when redrawing with generative AI (inpainting). The value (an array of `MaskStroke`) is made of strokes held as fractions of the image, so it does not depend on the pixel size of the image or on the size it is shown at.',
+    exampleTitle: 'Paint the area to redraw',
+    exampleDescription: 'Trace over the image to paint. Press “Export mask”, and an image with the painted part in white and the rest in black appears below.',
+  },
   render: {
     title: 'Exporting',
     body: [
@@ -45,6 +59,8 @@ export default {
       'The color adjustments and the filters use the same formulas on screen (`ImagePreview`, `ImageCropper`) and in the export. What you see is exported as it is.',
       'An image from another origin can be exported only if it can be read with CORS. To show the same image in `ImageCropper` or `ImagePreview`, pass `crossOrigin`.',
       'To edit on the server, get the area in pixels (from the top left of the image after it has been rotated and flipped) with `cropPixels(crop, width, height)` and the color matrix (3 rows × 4 columns; colors are 0 to 1) with `imageColorMatrix(adjustments, filter)`, and send them.',
+      '`flattenLayers(layers, options)` stacks the visible layers in order from the back, each at its own opacity, into a single image. What you pass is an array of items with an image (`source`), `visible` and `opacity`, and the first item is the front-most layer. By default, the size follows the image of the back-most layer, and every layer is drawn stretched over that whole area.',
+      '`renderMask(strokes, { width, height })` turns the mask into an image. By default, the painted part is white and the rest is black. `invert` swaps white and black. Pass `alpha`, and the black becomes transparent instead (for APIs that take the area as transparency; combined with `invert`, only the painted part becomes transparent). Match the size to the pixel size of the original image.',
     ],
   },
   keys: {
@@ -60,6 +76,13 @@ export default {
       { part: 'Adjustment sliders', key: 'Arrow keys', action: 'Changes the value by 1' },
       { part: 'Adjustment sliders', key: 'Home / End', action: 'Sets the value to the minimum or maximum' },
       { part: 'Filters', key: 'Arrow keys', action: 'Moves to the adjacent filter and selects it' },
+      { part: 'Layer drag handle', key: 'Alt + ↑ / ↓', action: 'Moves the layer one step toward the front or the back' },
+      { part: 'Layer drag handle', key: 'Enter / Space', action: 'Opens the reorder menu' },
+      { part: 'Layer name', key: 'Enter / Esc', action: 'Starts editing or saves / cancels' },
+      { part: 'Mask painting surface', key: 'Arrow keys', action: 'Moves the brush by 1% of the image (5% with Shift)' },
+      { part: 'Mask painting surface', key: 'Space / Enter', action: 'Starts or finishes painting' },
+      { part: 'Mask painting surface', key: 'Esc', action: 'Cancels the stroke in progress' },
+      { part: 'Mask tools', key: '← / →', action: 'Moves to the adjacent button' },
     ],
   },
   behavior: {
@@ -81,6 +104,15 @@ export default {
       'The selected filter is indicated not only by color but also by a mark and the weight of its name.',
       'The histogram is exposed as an image, with the shares of shadows, midtones and highlights added as its description. The peaks of pixels clipped to pure black or pure white (both ends) are left out of the vertical scale.',
       '`ImageCropper` also takes `adjustments` and `filter` (you can set the crop with the adjusted colors still applied).',
+      'Besides dragging, layers can be reordered from a menu and with Alt + arrow keys (`SortableList` is used as it is).',
+      'Layer visibility and lock are buttons that toggle on each press (`aria-pressed`). The state is also indicated by the shape of the mark (an eye and a crossed-out eye, a closed lock and an open lock).',
+      'Locking stops only the name and the opacity. The visibility and the order can still be changed. Protecting the image itself is the job of the consumer (check `locked` and stop editing).',
+      'There is a single opacity slider, and it acts on the selected layer. While no layer is selected, or the selected one is locked, it cannot be moved.',
+      'The mask painting surface is a single button. As a way to paint without dragging, the arrow keys move the brush, and Space / Enter starts or finishes painting (WCAG 2.5.7).',
+      'The brush size is held as a fraction of the width of the image. The size seen on screen and the exported size have the same ratio.',
+      'Undo and redo work one stroke at a time (for the brush and the eraser alike). “Clear all” can be undone, too.',
+      'The eraser does not delete strokes; it adds an “erasing stroke”. The strokes are redrawn in order, so you can paint again over what was erased.',
+      'The mask color is the accent color of the theme, overlaid semi-transparently. The round brush mark is a white line between dark lines, so that it is visible on any image.',
     ],
   },
   codeCaption: 'Usage',
@@ -111,6 +143,14 @@ const [filter, setFilter] = useState<ImageFilter>();
 <ImageAdjustPanel label="Color adjustments" onValueChange={setAdjustments} />
 
 // Export the edited image as JPEG (the longer side is at most 512 pixels)
-const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });`,
+const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });
+
+// Layers: the value is held by the consumer. Export the stacked image with flattenLayers
+<LayerPanel label="Layers" layers={layers} onLayersChange={setLayers} />
+const flat = await flattenLayers(layers);
+
+// Mask: turn the painted strokes into a black-and-white image of the same size as the original
+<MaskPainter label="Area to redraw" src={url} alt="" value={strokes} onValueChange={setStrokes} />
+const mask = await renderMask(strokes, { width: 1024, height: 1024 });`,
   a11yCaption: 'How the photo editing components behave',
 } satisfies typeof ja;

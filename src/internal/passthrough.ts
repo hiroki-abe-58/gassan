@@ -58,6 +58,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-full',
   'data-gated',
   'data-grouped',
+  'data-hidden',
   'data-holiday',
   'data-indeterminate',
   'data-indicator',

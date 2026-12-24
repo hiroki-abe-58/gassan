@@ -253,6 +253,11 @@ import { gzipSync } from 'node:zlib';
  * Modal だけ 47,467 → 47,781 B・Button だけ 14,017 → 14,245 B。新しい束は ImageAdjustPanel 15,308 B・
  * ImageFilterPicker 16,310 B・ImagePreview 12,222 B・ImageHistogram 11,485 B・readImageHistogram 11,677 B。
  * 残りは JS が約 5.7 KB（CJS）、styles.css が約 1.2 KB、templates.css が約 800 B。
+ *
+ * 同日、レイヤーの一覧とマスクのブラシ（U-65 LayerPanel・U-66 MaskPainter・renderMask・flattenLayers、文言 14 語）を
+ * 足した。予算は引き上げていない（数字は VERIFICATION.md の同じ日の行）。
+ * 残りは JS が約 1.4 KB（CJS）、styles.css が約 700 B、templates.css が約 800 B。次に部品を足すときは、
+ * JS と styles.css を引き上げる。
  */
 const BUDGETS = {
   'dist/index.js': 318 * 1024,
@@ -652,6 +657,10 @@ const REQUIRED_EXPORTS = [
   'NO_ADJUSTMENTS',
   'imageColorMatrix',
   'readImageHistogram',
+  'LayerPanel',
+  'MaskPainter',
+  'renderMask',
+  'flattenLayers',
 ];
 
 let failed = false;

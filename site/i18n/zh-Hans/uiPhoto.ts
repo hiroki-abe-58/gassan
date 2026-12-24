@@ -1,7 +1,7 @@
 import type ja from '../ja/uiPhoto';
 
 export default {
-  lead: 'ImageCropper 是用图片上的框来决定裁剪范围的组件。还可以每次旋转 90 度，以及水平、垂直翻转。颜色用 ImageAdjustPanel 的滑块和 ImageFilterPicker 的滤镜来决定，ImagePreview 会当场显示出来。编辑后的图片用 renderImage 导出（Canvas 2D，没有增加依赖）。',
+  lead: 'ImageCropper 是用图片上的框来决定裁剪范围的组件。还可以每次旋转 90 度，以及水平、垂直翻转。颜色用 ImageAdjustPanel 的滑块和 ImageFilterPicker 的滤镜来决定，ImagePreview 会当场显示出来。LayerPanel 是图层的列表，MaskPainter 是涂抹要修改的范围的画笔。编辑后的图片用 renderImage 导出，叠加后的图片用 flattenLayers 导出，蒙版用 renderMask 导出（Canvas 2D，没有增加依赖）。',
   cropper: {
     title: '裁剪、旋转与翻转',
     intro:
@@ -37,6 +37,20 @@ export default {
     exampleTitle: '一边看分布一边调整',
     exampleDescription: '提高亮度，峰会向右偏移；提高对比度，峰会向左右展开。',
   },
+  layers: {
+    title: '图层列表',
+    intro:
+      '`LayerPanel` 可以选择图层、切换显示、锁定、调整顺序、更改名称、更改不透明度。值（`ImageLayer` 的数组）由使用方持有，每次更改时，都会通过 `onLayersChange` 收到更改后的数组。第一项是最靠前的图层。不提供添加、删除、复制的按钮（放在列表之外）。',
+    exampleTitle: '叠加图层',
+    exampleDescription: '更改顺序、显示、不透明度，上方的图片（用 flattenLayers 叠加而成）就会变化。“背景”已锁定，所以不能更改名称和不透明度。',
+  },
+  mask: {
+    title: '蒙版画笔',
+    intro:
+      '`MaskPainter` 用画笔在图片上涂抹，标出范围。用于在生成式 AI 的重新绘制（局部重绘）中决定要修改的地方。值（`MaskStroke` 的数组）是按相对于图片的比例保存的笔画，所以与图片的像素数、在画面上显示的大小都无关。',
+    exampleTitle: '涂抹要重绘的范围',
+    exampleDescription: '在图片上涂抹。按下“导出蒙版”，涂抹的地方为白色、其余为黑色的图片会显示在下方。',
+  },
   render: {
     title: '导出',
     body: [
@@ -45,6 +59,8 @@ export default {
       '颜色调整和滤镜，在画面（`ImagePreview`、`ImageCropper`）和导出时使用相同的算式。看到的是什么，导出的就是什么。',
       '其他源的图片，只有能通过 CORS 读取的才能导出。要在 `ImageCropper`、`ImagePreview` 中显示同一张图片时，传入 `crossOrigin`。',
       '要在服务器上编辑时，用 `cropPixels(crop, 宽, 高)` 取得像素范围（从旋转、翻转之后的图片的左上角算起），用 `imageColorMatrix(adjustments, filter)` 取得颜色矩阵（3 行 × 4 列，颜色为 0〜1），然后发送。',
+      '`flattenLayers(layers, options)` 把可见的图层从后往前依次按各自的不透明度叠加，合成 1 张图片。传入的是带有图片（`source`）、`visible`、`opacity` 的数组，第一项最靠前。大小默认与最靠后的图层的图片一致，每个图层都会拉伸到整个画面来绘制。',
+      '`renderMask(strokes, { width, height })` 把蒙版生成为图片。默认是涂抹的地方为白色，其余为黑色。用 `invert` 交换白色和黑色。传入 `alpha` 后，会用透明代替黑色（适用于通过透明度来接收范围的 API。与 `invert` 一起使用时，只有涂抹的地方变为透明）。大小要与原图的像素数一致。',
     ],
   },
   keys: {
@@ -60,6 +76,13 @@ export default {
       { part: '调整的滑块', key: '方向键', action: '每次改变 1' },
       { part: '调整的滑块', key: 'Home / End', action: '设为两端的值' },
       { part: '滤镜', key: '方向键', action: '移到相邻的滤镜并选中' },
+      { part: '图层的把手', key: 'Alt + ↑ / ↓', action: '把图层向前或向后移动一层' },
+      { part: '图层的把手', key: 'Enter / Space', action: '打开调整顺序的菜单' },
+      { part: '图层名称', key: 'Enter / Esc', action: '开始编辑、保存 / 取消' },
+      { part: '蒙版涂抹区域', key: '方向键', action: '每次把画笔移动图片的 1%（按住 Shift 为 5%）' },
+      { part: '蒙版涂抹区域', key: 'Space / Enter', action: '开始涂抹、结束涂抹' },
+      { part: '蒙版涂抹区域', key: 'Esc', action: '放弃画到一半的笔画' },
+      { part: '蒙版工具', key: '← / →', action: '移到相邻的按钮' },
     ],
   },
   behavior: {
@@ -81,6 +104,15 @@ export default {
       '选中的滤镜，除了颜色之外，还用标记和名称的粗细来表示。',
       '直方图作为一张图片来读出，并在说明中附上暗部、中间调、亮部的比例。压成纯黑、纯白的像素的峰（两端）不计入纵向的刻度。',
       '`ImageCropper` 也可以传入 `adjustments` 和 `filter`（可以在调整后的颜色下决定裁剪）。',
+      '图层的顺序，除了抓住拖动之外，也可以用菜单和 Alt + 方向键来调整（直接使用了 `SortableList`）。',
+      '图层的显示和锁定是每按一次就切换的按钮（`aria-pressed`）。状态也用标记的形状（眼睛和带斜线的眼睛、锁上的锁和打开的锁）来表示。',
+      '锁定只阻止更改名称和不透明度。显示和顺序仍然可以更改。保护图片本身是使用方的职责（查看 `locked`，停止编辑）。',
+      '不透明度的滑块只有 1 个，作用于选中的图层。没有选中图层或图层已锁定期间，无法移动。',
+      '蒙版涂抹区域是 1 个按钮。作为不拖动也能涂抹的手段，可以用方向键移动画笔，用 Space / Enter 开始涂抹、结束涂抹（WCAG 2.5.7）。',
+      '画笔的粗细按相对于图片宽度的比例保存。画面上看到的粗细和导出后的粗细，比例相同。',
+      '撤销和重做以 1 条笔画为单位（画笔和橡皮擦都是）。“全部清除”也可以撤销。',
+      '橡皮擦不是删除笔画，而是添加“擦除的笔画”。因为会按顺序重新绘制，所以擦除之后还可以在上面再涂。',
+      '蒙版的颜色是把主题的强调色以半透明叠加上去。画笔的圆形标记是用深色的线夹住白色的线，这样在任何图片上都能看清。',
     ],
   },
   codeCaption: '用法',
@@ -111,6 +143,14 @@ const [filter, setFilter] = useState<ImageFilter>();
 <ImageAdjustPanel label="颜色调整" onValueChange={setAdjustments} />
 
 // 把编辑后的图片导出为 JPEG（长边最多 512 像素）
-const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });`,
+const blob = await renderImage(file, { crop, adjustments, filter, type: 'image/jpeg', quality: 0.9, maxSize: 512 });
+
+// 图层：值由使用方持有。叠加后的图片用 flattenLayers 导出
+<LayerPanel label="图层" layers={layers} onLayersChange={setLayers} />
+const flat = await flattenLayers(layers);
+
+// 蒙版：把涂抹的笔画生成为与原图大小相同的黑白图片
+<MaskPainter label="要重绘的范围" src={url} alt="" value={strokes} onValueChange={setStrokes} />
+const mask = await renderMask(strokes, { width: 1024, height: 1024 });`,
   a11yCaption: '照片编辑组件的规范',
 } satisfies typeof ja;

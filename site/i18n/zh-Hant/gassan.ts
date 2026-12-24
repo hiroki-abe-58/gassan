@@ -372,6 +372,20 @@ const labels: GassanLabels = {
   imageAdjustment: (key) => ({ brightness: '亮度', contrast: '對比', saturation: '飽和度', warmth: '色溫', tint: '色調', fade: '褪色', sepia: '懷舊' })[key],
   imageFilter: (id) => ({ none: '無', vivid: '鮮豔', warm: '暖色', cool: '冷色', fade: '褪色', mono: '黑白', sepia: '懷舊' })[id],
   histogramSummary: ({ shadows, midtones, highlights }) => `暗部 ${String(shadows)}%、中間調 ${String(midtones)}%、亮部 ${String(highlights)}%`,
+  layerOpacity: '不透明度',
+  layerName: '圖層名稱',
+  layerNameRequired: '請輸入名稱。',
+  layerSelect: (name) => `選取「${name}」`,
+  layerShow: (name) => `顯示「${name}」`,
+  layerLock: (name) => `鎖定「${name}」`,
+  maskSurface: '遮罩塗抹區域',
+  maskKeys: '用方向鍵移動。按 Space 或 Enter 開始或結束塗抹。按住 Shift 可大幅移動',
+  maskTools: '遮罩工具',
+  maskBrush: '筆刷',
+  maskEraser: '橡皮擦',
+  maskSize: '粗細',
+  maskClear: '全部清除',
+  maskStatus: (strokes) => (strokes === 0 ? '遮罩是空的' : `${String(strokes)} 條筆畫`),
 };
 
 export default labels;

@@ -18,17 +18,17 @@
 
 **문서 사이트: <https://hiroki-abe-58.github.io/gassan/#/ko>**
 — 설계 원칙(모달이 존재하는 이유, 4층 모델, 5가지 유형, 접근성), 스타일(스크림, 색과 대비, 테마, 크기, 줄바꿈, 모션),
-모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 364개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
+모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 366개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
 사이트는 한국어, [English](https://hiroki-abe-58.github.io/gassan/#/en), [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [ไทย](https://hiroki-abe-58.github.io/gassan/#/th)로 읽을 수 있다(상단 바의 지구본 버튼으로 전환한다).
 라이트 / 다크 테마와 기본 색상(primary color)을 고를 수 있고, 어떤 색을 고르든 글자와 채움 색이 WCAG 대비율을 충족하도록 도출된다.
 사이트의 모든 표, 개수, API 설명은 빌드 시 사양서와 타입 정의에서 생성되며, 손으로 쓴 숫자는 하나도 없다.
 
-전체 설계는 [`modal.skill.md`](./modal.skill.md)(364개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
+전체 설계는 [`modal.skill.md`](./modal.skill.md)(366개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
 AI 어시스턴트와 함께 코딩할 때는 이 파일을 컨텍스트에 넣는다.
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 364개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 366개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 원래 요구 사항을 분해해 한 줄씩 정리한 표: 구현됨 / 조합으로 달성 / 로드맵에 있음 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan의 폼 요소를 모달 안에 넣는 최소 예제와, gassan에 없는 컴포넌트를 다른 라이브러리에서 가져와 감쌀 때의 주의점 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 네이티브 `<dialog>` vs Base UI vs React Aria vs Radix(2026-09-29 기준, 1차 자료만 사용) |
@@ -298,6 +298,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ArticleFeedback` `NpsSurvey` `HelpCenterPage` `TicketListPage` `TicketDetailPage` | 지원을 위한 부품과 페이지. “도움이 되었나요” 질문은 질문을 이름으로 한 그룹 안의 “예”와 “아니요”이며, 답하면 감사 인사로 바뀌어 포커스를 받는다(“아니요” 뒤에만 문의로 가는 링크를 낼 수 있다). 설문은 0〜10의 라디오 버튼 11개로, 처음에는 아무것도 선택하지 않고 점수에 색을 입히지 않는다. 도움말 센터는 검색, 카테고리 목록, 많이 읽는 문서, 문의로의 안내로 이루어진다. 문의 목록은 상태를 색만이 아니라 말로 쓰고, 읽지 않은 답변을 배지로 알린다. 상세 페이지는 주고받은 내용을 `article`의 목록으로 보여 주고, 답변을 보내지 못하면 쓴 글을 남긴다. “해결됨으로 표시”와 “문의 다시 열기”는 같은 자리의 버튼 하나가 바뀐다. 답과 문의의 저장, 집계는 사용하는 쪽에 남겨 둔다 |
 | `ImageCropper` `renderImage` `cropPixels` | 이미지 자르기·회전·반전. 이미지 위의 틀을 잡고 움직이고, 모서리와 가장자리의 손잡이로 크기를 바꾼다. 틀과 손잡이는 버튼이어서 화살표 키로도 움직인다(Shift를 누르면 크게). 끌지 않고 조작하는 수단으로 위치와 크기의 숫자 입력란을 갖는다. `aspect`로 비율을 고정하고 `shape="round"`로 둥글게 보여 준다. 회전은 90도씩. 값은 회전하고 반전한 뒤의 이미지에 대한 비율이므로, 이미지의 픽셀 수나 화면에 표시된 크기에 좌우되지 않는다. `renderImage`는 자르기·회전·반전을 Canvas 2D로 픽셀에 적용해 `Blob`을 돌려주고, `cropPixels`는 픽셀 범위를 돌려준다(서버에서 자를 때). 의존성은 추가하지 않았다 |
 | `ImageAdjustPanel` `ImageFilterPicker` `ImagePreview` `ImageHistogram` | 사진의 색 조정과 필터. `ImageAdjustPanel`은 밝기·대비·채도·색온도·색조·페이드·세피아의 슬라이더(네이티브 range). `ImageFilterPicker`는 편집 중인 이미지에 필터를 적용한 견본을 나열한다(네이티브 radio. 내장 필터는 7개이고, 직접 만든 필터도 추가할 수 있다). `ImagePreview`는 자르기·회전·반전·조정·필터를 픽셀을 다시 만들지 않고 그 자리에서 보여 준다. `ImageHistogram`은 밝기의 분포를 그리고, `readImageHistogram`이 센다. 조정은 픽셀마다의 일차식(색 행렬)으로만 이루어지며, 화면(SVG 필터)과 내보내기(`renderImage`의 `adjustments` / `filter`)에 같은 행렬을 적용하므로, 보이는 그대로 내보내진다. 의존성은 추가하지 않았다 |
+| `LayerPanel` `MaskPainter` | 사진의 레이어와 마스크. `LayerPanel`은 레이어를 선택하고, 표시를 전환하고, 잠그고, 순서를 바꾸고(끌기·메뉴·Alt + 화살표 키), 이름을 그 자리에서 바꾸고, 불투명도를 바꾼다. 값은 사용하는 쪽이 가지며, 바꿀 때마다 바꾼 뒤의 배열과 무엇이 바뀌었는지를 알린다. `MaskPainter`는 이미지 위를 브러시로 문질러 영역을 칠한다(생성 AI의 다시 그리기에서 고칠 곳을 정한다). 브러시와 지우개·굵기·실행 취소·다시 실행·모두 지우기를 갖추고 있으며, 화살표 키와 Space / Enter만으로도 칠할 수 있다. 값은 이미지에 대한 비율로 가지는 선의 배열이므로, 이미지의 픽셀 수와 무관하다. 겹친 이미지는 `flattenLayers`로, 마스크는 `renderMask`(칠한 곳이 흰색, 나머지가 검은색. 반전과 투명도 선택할 수 있다)로 내보낸다. 의존성은 추가하지 않았다(Canvas 2D) |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 오류, 점검, 공개 페이지 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 앱 셸과 그 안의 페이지 |
 | `GassanProvider` | UI 문자열 교체(기본은 일본어, `englishLabels` 동봉)와 줄바꿈 전환(`lineBreak`) |
