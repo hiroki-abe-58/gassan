@@ -51,7 +51,7 @@ SSR 時点でゲートが fail-closed になっていること、`Modal.Chart` �
 |---|---:|---:|---:|
 | `dist/index.js` (ESM) | 1,576,419 B | 352,392 B | 363,520 B |
 | `dist/index.cjs` | 1,635,360 B | 355,370 B | 363,520 B |
-| `dist/styles.css` | 270,238 B | 42,124 B | 43,008 B |
+| `dist/styles.css` | 270,391 B | 42,148 B | 43,008 B |
 | `dist/templates.css` | 98,471 B | 14,297 B | 15,360 B |
 
 追補前（13,495 B / 13,659 B / 4,503 B）からの増分は、退出 fallback・`Modal.Chart`・フッタ規則のぶん。
@@ -118,6 +118,7 @@ SSR 時点でゲートが fail-closed になっていること、`Modal.Chart` �
 同日の音の編集のページ（P-72）で ESM gzip 345,718 B → 346,907 B、templates.css 14,071 B → 14,140 B、CSS は 42,092 B のまま（音の編集のページ `AudioEditorPage` と、テンプレートの文言 1 組 23 語。クリップ・マーカー・履歴の仕組みは、動画の編集のページと共有した（`templates/timeline-project`）。新しい部品は無い）。予算は変えていない（残りは CJS で約 5.3 KB、templates.css で約 1.2 KB、CSS で約 0.9 KB）。ほかの束は増えない: `Modal` だけ 48,902 B・`Button` だけ 14,655 B・`MediaTimeline` だけ 25,529 B・`Mixer` だけ 18,270 B のまま。`VideoEditorPage` だけの束は 39,233 B → 39,581 B（共有した仕組みが、トラックの形を選ばなくなったぶん）、新しい束は `AudioEditorPage` 33,802 B。
 同日の QR コード（U-78）で ESM gzip 346,907 B → 350,818 B、CSS 42,092 B → 42,124 B、templates.css は 14,140 B のまま（`QrCode` と `qrMatrix`。符号器は自作で、誤り訂正の表（型番 40 × 4 段が 2 枚）・リード・ソロモン符号・マスクの減点を含む）。予算は変えていない（残りは CJS で約 1.4 KB、templates.css で約 1.2 KB、CSS で約 0.8 KB）。ほかの束は増えない: `Modal` だけ 48,902 B・`Button` だけ 14,655 B のまま（表は数字だけの配列で、使わない束に残らない）。新しい束は `QrCode` 13,542 B。
 同日の 2 段階認証の登録のページ（P-73）で ESM gzip 350,818 B → 352,392 B、templates.css 14,140 B → 14,297 B、CSS は 42,124 B のまま（`TwoFactorSetupPage` と、テンプレートの文言 1 組 18 語）。CJS が予算を 42 B 超えたので、JS の予算を 347 → 355 KiB に上げた（残りは CJS で約 8.0 KB、templates.css で約 1.0 KB、CSS で約 0.8 KB）。ほかの束は増えない: `Modal` だけ 48,902 B・`Button` だけ 14,655 B・`QrCode` だけ 13,542 B のまま。QR コードの符号器と新しい文言は、ほかの認証のページの束（`SignInPage`・`TwoFactorPage`・`SignOutPage`）に載らない（束の中身を見て確かめた）。新しい束は `TwoFactorSetupPage` 24,589 B（`TwoFactorPage` は 21,016 B）。
+同日のミキサーの名前の直し（U-71。2 行まで出す）で CSS 42,124 B → 42,148 B。JS と templates.css は変わらない。
 2026-12-19 の土台の部品（U-36〜U-39）で ESM gzip 211,516 B → 216,218 B、CSS 28,529 B → 29,533 B（矢印キーで移るツールバー、掴んで引く・キーで動かす・畳む面の分割、スマホの下の案内、見えている行だけを描く長い一覧と、仕切りの読み上げの文言）。JS の予算を 214 KB に引き上げた。CSS は 29 KB の予算の中で、残りは約 160 B。名前つき import でだけ使うので、ほかの束に載るのは仕切りの読み上げの文言 2 つだけ（1 つの部品だけを Vite で束ねて minify した実測で、`Modal` だけ 43,953 B → 43,985 B・`MailboxPage` だけ 33,854 B → 33,881 B。`LineChart` だけ・`OrderReviewPage` だけ・`ServiceStatusPage` だけ・`SearchPage` だけ・`ScrollArea` だけ・`Button` だけも +26〜32 B）。新しい部品だけの束は `Toolbar` 8,418 B・`SplitPane` 8,524 B・`BottomNav` 8,028 B・`VirtualList` 10,595 B。
 
 2026-10-26 の稼働状況と検索結果（P-39・P-40）で ESM gzip 206,043 B → 211,516 B、templates.css 8,122 B → 8,838 B（日ごとの稼働の帯・障害の経過・登録、当たる所の強調・絞り込みと狭い器の面、日本語と英語の文言。強調はコマンドパレットと共有にした）。JS の予算を 210 KB、templates.css を 9 KB に引き上げた。名前つき import でだけ使うので、同じ手順の実測で `Modal` だけ（43,533 B → 43,541 B）・`LineChart` だけ（17,162 B → 17,149 B）・`MailboxPage` だけ（33,722 B → 33,721 B）・`OrderReviewPage` だけ（17,541 B → 17,542 B）は ±13 B の中で変わらない。`ServiceStatusPage` だけの束は 22,623 B、`SearchPage` だけは 28,292 B、`CommandPalette` だけは 23,233 B、全部を使う束は 168,803 B。

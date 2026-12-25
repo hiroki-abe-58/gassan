@@ -316,8 +316,10 @@ describe('ミキサー / U-71', () => {
     expect(css).toMatch(/:is\(\.g-toolbar, \.g-mixer-toggles\) :is\(\.g-btn, \.g-iconbtn\)\[aria-pressed="true"\] \{[^}]*background: color-mix\(in srgb, var\(--g-accent\) 14%, var\(--g-surface\)\);/);
     expect(forced).toMatch(/:is\(\.g-toolbar, \.g-mixer-toggles\) :is\(\.g-btn, \.g-iconbtn\)\[aria-pressed="true"\] \{ forced-color-adjust: none; background: Highlight; color: HighlightText; \}/);
     expect(css).toMatch(/\.g-mixer-strip\[data-silent\] \.g-mixer-fader > \.g-slider \{ --g-accent: var\(--g-fg-muted\); \}/);
-    // 名前は 1 行に収め、入らなければ省く
-    expect(css).toMatch(/\.g-mixer-title \{[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/);
+    // 名前は 2 行まで出し、入らなければ省く（1 行だと「ナレーション」も欠ける）。1 行の名前は、操作の側へ寄せる
+    // 2 行に分かれるときは、長さをそろえる（1 文字だけ次の行へ落とさない）
+    expect(css).toMatch(/\.g-mixer-title \{[^}]*align-self: end;[^}]*line-clamp: 2;[^}]*overflow: hidden;[^}]*overflow-wrap: anywhere;[^}]*text-wrap: balance;/);
+    expect(css).not.toMatch(/\.g-mixer-title \{[^}]*white-space: nowrap;/);
     // 幅の狭いボタンは、左右の余白を詰める（タイ語のミュートが 2 行に折れない）
     expect(css).toMatch(/\.g-mixer-toggles > \.g-btn\[data-size="sm"\] \{ padding-inline: 4px; \}/);
   });

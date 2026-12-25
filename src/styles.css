@@ -913,8 +913,7 @@
     .g-media-timeline-head,
     .g-media-timeline-tick,
     .g-media-timeline-clip,
-    .g-media-timeline-mark,
-    .g-mixer-title
+    .g-media-timeline-mark
   ) wbr { display: none; }
 
   /* --- 3.9 focus ---------------------------------------------------------
@@ -5854,14 +5853,24 @@
     padding: 12px 8px;
   }
   .g-mixer-strip + .g-mixer-strip { border-inline-start: 1px solid var(--g-border); }
+  /* 名前は 2 行まで出す（幅 72px の 1 行だと、「ナレーション」も欠ける）。行は subgrid でそろうので、
+   * 1 行の名前は下（操作の側）へ寄せる */
   .g-mixer-title {
     grid-row: 1;
+    align-self: end;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     max-inline-size: 100%;
     overflow: hidden;
     font-size: 0.875rem;
     font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-align: center;
+    /* 2 行に分かれるときは、長さをそろえる（「ナレーショ／ン」と 1 文字だけ落とさない） */
+    text-wrap: balance;
   }
   .g-mixer-pan { grid-row: 2; display: grid; justify-items: center; inline-size: 100%; margin-block-start: 8px; }
   .g-mixer-pan > div { inline-size: 100%; }
