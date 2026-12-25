@@ -151,6 +151,8 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-fit',
   // タイムライン（U-70）
   'data-clip',
+  // タイムラインの、動かせるクリップ（U-76。掴める形のカーソルを出す）
+  'data-movable',
   // タイムラインのマーカー（U-74）
   'data-marker',
   // ミキサー（U-71）とレベルメーター（U-72）

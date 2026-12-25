@@ -312,6 +312,11 @@ import { gzipSync } from 'node:zlib';
  * ほかの束は、既定の文言に足した 1 語のぶんだけ増える: Modal だけ 48,837 → 48,852 B・Button だけ 14,597 → 14,603 B。
  * 新しい束は Tour 26,906 B（モーダルの土台を含む）。
  * 残りは JS が約 3.4 KB（CJS）、styles.css が約 1.0 KB。次に部品を足すときは、どちらも上げる。
+ *
+ * 同日、タイムラインのクリップの削除とトラックの組（U-76。MediaTimeline の onClipRemove と MediaTrack の group）を足した。
+ * 予算は変えていない。新しい部品は無い（公開 API は 380 個のまま）。ほかの束は、既定の文言に足した 3 語のぶんだけ増える:
+ * Modal だけ 48,852 → 48,902 B・Button だけ 14,603 → 14,655 B。MediaTimeline だけの束は 24,675 → 25,174 B。
+ * 残りは JS が約 2.6 KB（CJS）、styles.css が約 1.0 KB。
  */
 const BUDGETS = {
   'dist/index.js': 339 * 1024,

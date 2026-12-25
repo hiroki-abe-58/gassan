@@ -35,6 +35,8 @@ export default {
       '引く操作だけに頼らない。キーでも動かせるが、細かい値を狙うのは手間なので、選んだクリップの始まりと長さを数値で変える欄を、利用側で添える（上の見本のように）。`onClipChange` を渡して `onSelect` を渡さないと、開発時に警告を出す。',
       '端の摘みは、引いている間は見た目だけを変え、離したときに 1 回だけ知らせる（`kind` は `start` か `end`）。隣のクリップと全体の端で止まり、刻み 1 つより短くはならない。',
       '`locked` を付けたトラックとクリップは、選べるが、動かせない・分けられない。鍵の掛かったトラックへは、ほかのクリップも入らない。',
+      'トラックに `group` を付けると、クリップは同じ組のトラックの間でだけ移せる（映像のクリップを、音のトラックへ落とさせない）。引いても、Alt + ↑ / ↓ でも、ほかの組のトラックは飛ばす。`group` を省いたトラックどうしは、同じ組。',
+      '`onClipRemove` を渡すと「クリップを削除」のボタンが出て、選んだクリップを消す知らせが届く（クリップの上の Delete / Backspace でも）。消えたら、名前を読み上げ、フォーカスを同じトラックの隣のクリップへ送る。部品は元に戻す道を持たないので、利用側で用意する。',
       'タッチでは、クリップを長押し（0.3 秒）してから引く。すぐに指を動かすと、窓が横に送られる。引いている途中で Esc を押すと、やめる。',
       '拡大率（`zoom`）は、1 秒あたりの px。既定は 40 で、ボタンを押すたびに 2 倍・半分になる（`minZoom` の既定は 5、`maxZoom` は 320）。拡大しても、窓の真ん中の時間は動かない。再生位置を追って、窓が勝手に動くことはない。',
       '刻み（`step`）は、既定で 0.1 秒。動かす・長さを変える・再生位置の、すべてがこの刻みに合う。トラックの高さは `--g-media-timeline-track-size`（既定 3rem）。クリップの色は、`color` に CSS の色を渡して変える。',
@@ -99,7 +101,8 @@ export default {
     timelineRows: [
       { key: 'Enter / Space', action: 'クリップを選ぶ / 選ぶのをやめる（マーカーでは、押したことを知らせる）' },
       { key: 'Alt + ← / →', action: 'クリップかマーカーを、刻み 1 つぶん動かす（クリップは、隣に当たったら飛び越える）' },
-      { key: 'Alt + ↑ / ↓', action: '上 / 下のトラックの、いちばん近い空きへ移す' },
+      { key: 'Alt + ↑ / ↓', action: '上 / 下のトラック（同じ組）の、いちばん近い空きへ移す' },
+      { key: 'Delete / Backspace', action: 'フォーカスのあるクリップを消す（`onClipRemove` を渡したとき）' },
       { key: '← / →', action: '両端の摘みと再生位置を、刻み 1 つぶん動かす（波形と同じ）' },
       { key: 'Esc', action: '引いている途中で、やめる' },
     ],
@@ -155,6 +158,7 @@ const { peaks, duration } = await readAudioPeaks(file); // file は、選んだ�
   // 部品は tracks を書き換えない。知らせを受けて、利用側が置き直す
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+  onClipRemove={({ clip }) => removeClip(clip.id)}
 />`,
   markersCodeCaption: 'マーカーの使い方',
   markersCode: `import { MediaTimeline } from '@genelab/gassan';

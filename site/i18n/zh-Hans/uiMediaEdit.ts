@@ -37,6 +37,8 @@ export default {
       '不只依赖拖动操作。用按键也能移动，但要对准精细的值比较费事，所以由使用方附上用数值修改所选片段的起点和时长的输入框（如上面的示例）。传入 `onClipChange` 而不传入 `onSelect` 时，开发时会给出警告。',
       '两端的手柄在拖动期间只改变外观，松开时只通知 1 次（`kind` 是 `start` 或 `end`）。它会在相邻的片段和整体的两端处停住，也不会短于 1 个步长。',
       '加上 `locked` 的轨道和片段可以选中，但不能移动、不能分割。其他片段也不能进入已锁定的轨道。',
+      '给轨道加上 `group` 后，片段只能在同一组的轨道之间移动（不让视频的片段落到声音的轨道上）。无论是拖动，还是按 Alt + ↑ / ↓，都会跳过其他组的轨道。省略了 `group` 的轨道之间，属于同一组。',
+      '传入 `onClipRemove` 后，会出现“删除片段”的按钮，使用方会收到删除选中片段的通知（在片段上按 Delete / Backspace 也一样）。片段消失后，读屏会读出它的名称，焦点移到同一轨道上相邻的片段。组件不具备撤销的途径，所以由使用方准备。',
       '触摸时，先长按片段（0.3 秒）再拖动。马上移动手指的话，可视区域会横向滚动。拖动途中按 Esc，就会取消。',
       '缩放比例（`zoom`）是每 1 秒对应的 px。默认是 40，每按一次按钮就变为 2 倍或一半（`minZoom` 默认是 5，`maxZoom` 是 320）。即使放大，可视区域正中间的时间也不会移动。可视区域不会跟着播放位置自行移动。',
       '步长（`step`）默认是 0.1 秒。移动、改变时长、播放位置，全都对齐到这个步长。轨道的高度是 `--g-media-timeline-track-size`（默认 3rem）。片段的颜色，通过给 `color` 传入 CSS 的颜色来更改。',
@@ -101,7 +103,8 @@ export default {
     timelineRows: [
       { key: 'Enter / Space', action: '选中片段 / 取消选中（在标记上，则通知它被按下）' },
       { key: 'Alt + ← / →', action: '把片段或标记移动 1 个步长（片段碰到相邻的片段时，会越过去）' },
-      { key: 'Alt + ↑ / ↓', action: '移到上方 / 下方轨道中最近的空位' },
+      { key: 'Alt + ↑ / ↓', action: '移到上方 / 下方轨道（同一组）中最近的空位' },
+      { key: 'Delete / Backspace', action: '删除焦点所在的片段（传入 `onClipRemove` 时）' },
       { key: '← / →', action: '把两端的手柄和播放位置移动 1 个步长（与波形相同）' },
       { key: 'Esc', action: '在拖动途中取消' },
     ],
@@ -157,6 +160,7 @@ const { peaks, duration } = await readAudioPeaks(file); // file 是所选的音�
   // 组件不会改写 tracks。收到通知后，由使用方重新放置
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+  onClipRemove={({ clip }) => removeClip(clip.id)}
 />`,
   markersCodeCaption: '标记的用法',
   markersCode: `import { MediaTimeline } from '@genelab/gassan';

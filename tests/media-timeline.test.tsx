@@ -11,7 +11,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GassanProvider, MediaTimeline, englishLabels, type MediaClipChange, type MediaMarker, type MediaMarkerChange, type MediaTimelineProps, type MediaTrack } from '../src';
+import { GassanProvider, MediaTimeline, englishLabels, type MediaClipChange, type MediaClipRemove, type MediaMarker, type MediaMarkerChange, type MediaTimelineProps, type MediaTrack } from '../src';
 import { placeSpan, tickStep, trimBounds } from '../src/internal/timeline';
 
 const css = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -1034,5 +1034,166 @@ describe('MediaTimeline のマーカー（U-74）', () => {
     const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
     expect(forced).toContain('.g-media-timeline-mark { border-color: CanvasText; }');
     expect(forced).toContain('.g-media-timeline-mark-line { forced-color-adjust: none; background: CanvasText; }');
+  });
+});
+
+describe('MediaTimeline のクリップの削除とトラックの組（U-76）', () => {
+  const GROUPED: MediaTrack[] = [
+    { id: 'video-1', title: '映像 1', group: 'video', clips: [{ id: 'a', title: 'オープニング', start: 0, duration: 4 }] },
+    { id: 'voice', title: 'ナレーション', group: 'audio', clips: [{ id: 'c', title: 'ナレーション 1', start: 2, duration: 3 }] },
+    { id: 'video-2', title: '映像 2', group: 'video', clips: [] },
+    { id: 'music', title: '音楽', group: 'audio', clips: [{ id: 'd', title: 'BGM', start: 8, duration: 4 }] },
+  ];
+
+  /** 消す知らせを受けて、tracks から外す（利用側の役）。keep を渡すと、外さない。 */
+  function Remover({ onRemove, keep = false, tracks: initial = TRACKS, ...props }: Partial<MediaTimelineProps> & { onRemove?: (remove: MediaClipRemove) => void; keep?: boolean }): ReactNode {
+    const [tracks, setTracks] = useState<readonly MediaTrack[]>(initial);
+    return (
+      <MediaTimeline
+        label="紹介の動画"
+        duration={20}
+        tracks={tracks}
+        onSelect={() => undefined}
+        onClipRemove={(remove) => {
+          onRemove?.(remove);
+          if (!keep) setTracks((current) => current.map((track) => ({ ...track, clips: track.clips.filter((item) => item.id !== remove.clip.id) })));
+        }}
+        {...props}
+      />
+    );
+  }
+  const removeButton = (): HTMLElement => screen.getByRole('button', { name: 'クリップを削除' });
+
+  it('U-76 引いて移せるのは、同じ組のトラックの間だけ（ほかの組のトラックの上では、いまのトラックに残す）', () => {
+    const onChange = vi.fn();
+    render(<Editor onChange={onChange} tracks={GROUPED} />);
+    // 映像 1 → ナレーション（音の組）の上へ引いても、映像 1 の中で動くだけ
+    dragTo(clip(/^オープニング/), { x: xOf(1), y: yOf(0) }, { x: xOf(7), y: yOf(1) });
+    expect(lane('ナレーション').querySelector('.g-media-timeline-ghost')).toBeNull();
+    expect(lane('映像 1').querySelector('.g-media-timeline-ghost')).not.toBeNull();
+    drop({ x: xOf(7), y: yOf(1) });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ trackId: 'video-1', start: 6, kind: 'move' }));
+    // 映像 2（同じ組）へは移せる
+    dragTo(clip(/^オープニング/), { x: xOf(7), y: yOf(0) }, { x: xOf(7), y: yOf(2) });
+    drop({ x: xOf(7), y: yOf(2) });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ trackId: 'video-2', start: 6, kind: 'move' }));
+    expect(within(lane('映像 2')).getByRole('button', { name: /^オープニング/ })).toBeInTheDocument();
+  });
+
+  it('U-76 Alt + ↑↓ は、ほかの組のトラックを飛ばして、同じ組の隣のトラックへ移す（組を省いたトラックどうしは、同じ組）', () => {
+    const onChange = vi.fn();
+    const { unmount } = render(<Editor onChange={onChange} tracks={GROUPED} />);
+    fireEvent.keyDown(clip(/^オープニング/), { key: 'ArrowDown', altKey: true });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ trackId: 'video-2', start: 0 }));
+    fireEvent.keyDown(clip(/^オープニング/), { key: 'ArrowDown', altKey: true });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(clip(/^オープニング/), { key: 'ArrowUp', altKey: true });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ trackId: 'video-1' }));
+    // 音の組: BGM は、映像 2 を飛ばして、ナレーションへ（重なる所は、空きへ寄せる）
+    fireEvent.keyDown(clip(/^BGM/), { key: 'ArrowUp', altKey: true });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ trackId: 'voice', start: 8 }));
+    unmount();
+    // 組を省いたトラックの間は、今までどおり隣へ移る
+    onChange.mockClear();
+    render(<Editor onChange={onChange} />);
+    fireEvent.keyDown(clip(/^ナレーション 1/), { key: 'ArrowUp', altKey: true });
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ trackId: 'video' }));
+  });
+
+  it('U-76 onClipRemove を渡すと「クリップを削除」が出て、選んだクリップを知らせる（渡さなければ出さない。選んでいない・鍵が掛かっている間は働かない）', () => {
+    const onRemove = vi.fn();
+    const { unmount } = render(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} onSelect={() => undefined} />);
+    expect(screen.queryByRole('button', { name: 'クリップを削除' })).not.toBeInTheDocument();
+    unmount();
+    render(<Remover onRemove={onRemove} />);
+    expect(within(screen.getByRole('toolbar', { name: 'タイムラインの操作' })).getByRole('button', { name: 'クリップを削除' })).toBe(removeButton());
+    // 選んでいない
+    expect(removeButton()).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(removeButton());
+    // 鍵の掛かったトラックのクリップ
+    fireEvent.click(clip(/^BGM/));
+    expect(removeButton()).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(removeButton());
+    expect(onRemove).not.toHaveBeenCalled();
+    fireEvent.click(clip(/^インタビュー/));
+    expect(removeButton()).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(removeButton());
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(onRemove).toHaveBeenLastCalledWith({ clip: expect.objectContaining({ id: 'b', title: 'インタビュー' }), trackId: 'video' });
+  });
+
+  it('U-76 消えたら、名前を読み上げ、選択を外す。ボタンで消したときは、フォーカスはボタンに残る', () => {
+    const onSelect = vi.fn();
+    render(<Remover onSelect={onSelect} />);
+    fireEvent.click(clip(/^インタビュー/));
+    expect(onSelect).toHaveBeenLastCalledWith('b');
+    removeButton().focus();
+    fireEvent.click(removeButton());
+    expect(screen.queryByRole('button', { name: /^インタビュー/ })).not.toBeInTheDocument();
+    expect(status()).toBe('「インタビュー」を削除しました');
+    expect(onSelect).toHaveBeenLastCalledWith(null);
+    expect(removeButton()).toHaveFocus();
+    expect(removeButton()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('U-76 クリップの上の Delete / Backspace でも消せ、フォーカスを同じトラックの次（無ければ前、それも無ければ「クリップを削除」）へ送る', () => {
+    const onRemove = vi.fn();
+    render(<Remover onRemove={onRemove} />);
+    // 消せるクリップには、キーの説明を添える
+    expect(clip(/^オープニング/)).toHaveAccessibleDescription('Delete キーで削除できます');
+    expect(clip(/^BGM/)).not.toHaveAttribute('aria-describedby');
+    // 修飾キーつきは、消さない（Alt + Backspace など、ブラウザや OS の操作）
+    clip(/^オープニング/).focus();
+    fireEvent.keyDown(clip(/^オープニング/), { key: 'Delete', altKey: true });
+    fireEvent.keyDown(clip(/^オープニング/), { key: 'Backspace', metaKey: true });
+    fireEvent.keyDown(clip(/^BGM/), { key: 'Delete' });
+    expect(onRemove).not.toHaveBeenCalled();
+    // 次のクリップへ
+    fireEvent.keyDown(clip(/^オープニング/), { key: 'Delete' });
+    expect(onRemove).toHaveBeenLastCalledWith({ clip: expect.objectContaining({ id: 'a' }), trackId: 'video' });
+    expect(status()).toBe('「オープニング」を削除しました');
+    expect(clip(/^インタビュー/)).toHaveFocus();
+    // 同じトラックにもう無ければ、ボタンへ
+    fireEvent.keyDown(clip(/^インタビュー/), { key: 'Backspace' });
+    expect(lane('映像').querySelectorAll('[data-clip]')).toHaveLength(0);
+    expect(removeButton()).toHaveFocus();
+  });
+
+  it('U-76 最後のクリップを消したら、前のクリップへフォーカスを送る。消されなければ、読み上げず、フォーカスも動かさない', () => {
+    const { unmount } = render(<Remover />);
+    clip(/^インタビュー/).focus();
+    fireEvent.keyDown(clip(/^インタビュー/), { key: 'Delete' });
+    expect(clip(/^オープニング/)).toHaveFocus();
+    unmount();
+    render(<Remover keep />);
+    clip(/^インタビュー/).focus();
+    fireEvent.keyDown(clip(/^インタビュー/), { key: 'Delete' });
+    expect(clip(/^インタビュー/)).toHaveFocus();
+    expect(status()).toBe('');
+  });
+
+  it('U-76 動かせるクリップには、動かし方と消し方の説明を両方添え、掴める形のカーソルは動かせるクリップにだけ出す', () => {
+    const { unmount } = render(<Remover onClipChange={() => undefined} />);
+    expect(clip(/^オープニング/)).toHaveAccessibleDescription('Alt と矢印キーで動かせます。選ぶと、両端の摘みで長さを変えられます Delete キーで削除できます');
+    expect(clip(/^オープニング/)).toHaveAttribute('data-movable');
+    unmount();
+    // 消せるだけのクリップは、掴めない
+    render(<Remover />);
+    expect(clip(/^オープニング/)).not.toHaveAttribute('data-movable');
+    expect(css).toContain('button.g-media-timeline-clip[data-movable] { cursor: grab; }');
+    expect(css).not.toContain('button.g-media-timeline-clip[aria-describedby]');
+  });
+
+  it('U-76 削除の文言は英語にできる', () => {
+    render(
+      <GassanProvider labels={englishLabels}>
+        <Remover />
+      </GassanProvider>,
+    );
+    const opening = screen.getByRole('button', { name: /^オープニング/ });
+    expect(opening).toHaveAccessibleDescription('Press Delete to remove it.');
+    fireEvent.click(opening);
+    fireEvent.click(screen.getByRole('button', { name: 'Delete clip' }));
+    expect(status()).toBe('Deleted オープニング');
   });
 });

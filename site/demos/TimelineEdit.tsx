@@ -11,6 +11,8 @@ export default function TimelineEdit(): ReactNode {
     {
       id: 'video',
       title: t.tracks.video,
+      // t:group
+      group: 'video',
       clips: [
         { id: 'opening', title: t.clips.opening, start: 0, duration: 5 },
         { id: 'interview', title: t.clips.interview, start: 6, duration: 12 },
@@ -20,13 +22,14 @@ export default function TimelineEdit(): ReactNode {
     {
       id: 'voice',
       title: t.tracks.voice,
+      group: 'audio',
       clips: [
         { id: 'voice-1', title: t.clips.voice1, start: 1, duration: 4 },
         { id: 'voice-2', title: t.clips.voice2, start: 19, duration: 5 },
       ],
     },
     // t:locked
-    { id: 'music', title: t.tracks.music, locked: true, clips: [{ id: 'bgm', title: t.clips.bgm, start: 0, duration: 28 }] },
+    { id: 'music', title: t.tracks.music, group: 'audio', locked: true, clips: [{ id: 'bgm', title: t.clips.bgm, start: 0, duration: 28 }] },
   ]);
   const [time, setTime] = useState(10);
   const [selectedId, setSelectedId] = useState<string | null>('interview');
@@ -52,6 +55,9 @@ export default function TimelineEdit(): ReactNode {
     );
   };
 
+  // t:remove
+  const remove = (id: string): void => setTracks((current) => current.map((track) => ({ ...track, clips: track.clips.filter((item) => item.id !== id) })));
+
   const track = tracks.find((item) => item.clips.some((clip) => clip.id === selectedId));
   const selected = track?.clips.find((clip) => clip.id === selectedId);
   const editable = track && selected && track.locked !== true ? { track, clip: selected } : null;
@@ -72,6 +78,7 @@ export default function TimelineEdit(): ReactNode {
         onSelect={setSelectedId}
         onClipChange={({ clip, trackId, start, duration }) => place(clip, trackId, start, duration)}
         onClipSplit={split}
+        onClipRemove={({ clip }) => remove(clip.id)}
       />
       {/* t:fields */}
       {editable ? (

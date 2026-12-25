@@ -37,6 +37,8 @@ export default {
       '끄는 동작에만 의존하지 않는다. 키로도 옮길 수 있지만 세밀한 값을 맞추기는 번거로우므로, 선택한 클립의 시작과 길이를 숫자로 바꾸는 입력란을 사용하는 쪽에서 곁들인다(위의 견본처럼). `onClipChange`를 넘기고 `onSelect`를 넘기지 않으면 개발 중에 경고한다.',
       '끝의 손잡이는 끄는 동안에는 모양만 바꾸고, 놓았을 때 한 번만 알린다(`kind`는 `start` 또는 `end`). 옆 클립과 전체의 끝에서 멈추고, 간격 하나보다 짧아지지는 않는다.',
       '`locked`를 붙인 트랙과 클립은 선택할 수는 있지만, 옮길 수도 나눌 수도 없다. 잠긴 트랙에는 다른 클립도 들어가지 않는다.',
+      '트랙에 `group`을 붙이면 클립은 같은 그룹의 트랙 사이에서만 옮길 수 있다(영상 클립을 소리 트랙에 놓지 못하게 한다). 끌어도, Alt + ↑ / ↓로도 다른 그룹의 트랙은 건너뛴다. `group`을 생략한 트랙끼리는 같은 그룹.',
+      '`onClipRemove`를 넘기면 “클립 삭제” 버튼이 나오고, 선택한 클립을 삭제하라는 알림이 온다(클립 위에서 Delete / Backspace를 눌러도). 클립이 사라지면 이름을 읽어 주고, 포커스를 같은 트랙의 옆 클립으로 옮긴다. 컴포넌트에는 되돌리는 길이 없으므로 사용하는 쪽에서 마련한다.',
       '터치에서는 클립을 길게 누른(0.3초) 뒤에 끈다. 바로 손가락을 움직이면 창이 가로로 스크롤된다. 끄는 도중에 Esc를 누르면 취소한다.',
       '확대율(`zoom`)은 1초당 px. 기본값은 40이고, 버튼을 누를 때마다 2배·절반이 된다(`minZoom`의 기본값은 5, `maxZoom`은 320). 확대해도 창 한가운데의 시간은 움직이지 않는다. 재생 위치를 따라 창이 저절로 움직이는 일은 없다.',
       '간격(`step`)은 기본값이 0.1초. 옮기기·길이 바꾸기·재생 위치가 모두 이 간격에 맞춰진다. 트랙의 높이는 `--g-media-timeline-track-size`(기본값 3rem). 클립의 색은 `color`에 CSS 색을 넘겨 바꾼다.',
@@ -101,7 +103,8 @@ export default {
     timelineRows: [
       { key: 'Enter / Space', action: '클립을 선택한다 / 선택을 해제한다(마커에서는 눌렀음을 알린다)' },
       { key: 'Alt + ← / →', action: '클립이나 마커를 간격 하나만큼 옮긴다(클립은 옆 클립에 닿으면 건너뛴다)' },
-      { key: 'Alt + ↑ / ↓', action: '위 / 아래 트랙의 가장 가까운 빈자리로 옮긴다' },
+      { key: 'Alt + ↑ / ↓', action: '위 / 아래 트랙(같은 그룹)의 가장 가까운 빈자리로 옮긴다' },
+      { key: 'Delete / Backspace', action: '포커스가 있는 클립을 삭제한다(`onClipRemove`를 넘겼을 때)' },
       { key: '← / →', action: '양 끝의 손잡이와 재생 위치를 간격 하나만큼 움직인다(파형과 같다)' },
       { key: 'Esc', action: '끄는 도중에 취소한다' },
     ],
@@ -157,6 +160,7 @@ const { peaks, duration } = await readAudioPeaks(file); // file은 고른 오디
   // 컴포넌트는 tracks를 고쳐 쓰지 않는다. 알림을 받아 사용하는 쪽이 다시 배치한다
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+  onClipRemove={({ clip }) => removeClip(clip.id)}
 />`,
   markersCodeCaption: '마커 사용법',
   markersCode: `import { MediaTimeline } from '@genelab/gassan';

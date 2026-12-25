@@ -41,6 +41,11 @@ export interface MediaTrack {
   clips: readonly MediaClip[];
   /** このトラックのクリップは動かせず、ほかのトラックからも受け取らない。 */
   locked?: boolean;
+  /**
+   * トラックの組（'video'・'audio' など）。クリップは、同じ組のトラックの間でだけ移せる（省いたトラックどうしは、同じ組）。
+   * 映像のクリップを音のトラックへ落とさせない、というときに使う。
+   */
+  group?: string;
 }
 
 /** クリップを動かした・端を引いた。部品はクリップを書き換えない（受け取った側が tracks を作り直す）。 */
@@ -64,6 +69,10 @@ export interface MediaClipSplit {
 }
 
 /** タイムラインの上の、時間の印（章の頭・直す所・拍の位置）。 */
+export interface MediaClipRemove {
+  clip: MediaClip;
+  trackId: string;
+}
 export interface MediaMarker {
   id: string;
   /** 位置（秒）。 */
@@ -100,6 +109,11 @@ export interface MediaTimelineProps extends DataAttributes {
   onClipChange?: (change: MediaClipChange) => void;
   /** 「再生位置で分割」を押したとき。渡すと、ボタンを出す。 */
   onClipSplit?: (split: MediaClipSplit) => void;
+  /**
+   * 選んだクリップを消すとき（「クリップを削除」か、クリップの上の Delete / Backspace）。渡すと、ボタンを出す。
+   * 消えたら（次の描画で tracks から無くなっていたら）、読み上げて、フォーカスを隣のクリップへ送る。元に戻す道は、利用側が持つ。
+   */
+  onClipRemove?: (remove: MediaClipRemove) => void;
   /** マーカー。渡すと、目盛りの下にマーカーの段を出す（空でも、段は出す）。時間の順に並べる。 */
   markers?: readonly MediaMarker[];
   /** マーカーを押したとき。渡すと、マーカーがボタンになる（その時間へ移る・名前を直す窓を開く、は利用側が決める）。 */
@@ -145,6 +159,7 @@ interface Entry {
 /** ボタン 1 回ぶんの拡大。 */
 const ZOOM_STEP = 2;
 const SPLIT_ICON = 'M10 3v14M6.5 7 4 10l2.5 3M13.5 7l2.5 3-2.5 3';
+const REMOVE_ICON = 'M4 6h12M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6M8.5 9v4.5M11.5 9v4.5';
 const MARKER_ICON = 'M5.5 17V3.5h8.5l-2.5 3.5 2.5 3.5H5.5';
 /** マーカーの札の幅の上限（px。CSS の 9rem）。終わりの際のマーカーは、これが面からはみ出さないよう、札を線の左へ出す。 */
 const MARKER_SPACE = 144;
@@ -168,6 +183,7 @@ export function MediaTimeline({
   onSelect,
   onClipChange,
   onClipSplit,
+  onClipRemove,
   markers,
   onMarkerSelect,
   onMarkerChange,
@@ -216,7 +232,7 @@ export function MediaTimeline({
   const operable = length > 0;
   const seekable = operable && onSeek !== undefined;
   const editable = operable && onClipChange !== undefined;
-  const selectable = onSelect !== undefined || onClipChange !== undefined || onClipSplit !== undefined;
+  const selectable = onSelect !== undefined || onClipChange !== undefined || onClipSplit !== undefined || onClipRemove !== undefined;
   const marks = [...(markers ?? [])].sort((a, b) => a.time - b.time);
   const markMovable = operable && onMarkerChange !== undefined;
   const markPressable = onMarkerSelect !== undefined || markMovable;
@@ -246,7 +262,11 @@ export function MediaTimeline({
     );
   }
 
-  const movable = (entry: Entry): boolean => editable && entry.clip.locked !== true && entry.track.locked !== true;
+  const unlocked = (entry: Entry): boolean => entry.clip.locked !== true && entry.track.locked !== true;
+  const movable = (entry: Entry): boolean => editable && unlocked(entry);
+  const removable = (entry: Entry): boolean => onClipRemove !== undefined && unlocked(entry);
+  /** クリップを受け取れるトラックか（鍵が無く、元のトラックと同じ組）。 */
+  const accepts = (track: MediaTrack, from: MediaTrack): boolean => track.locked !== true && track.group === from.group;
   const othersOn = (track: MediaTrack, id: string): MediaClip[] => track.clips.filter((clip) => clip.id !== id);
   const rangeText = (start: number, end: number): string => labels.schedulerRange(spokenTime(labels, start, digits), spokenTime(labels, end, digits));
 
@@ -328,9 +348,9 @@ export function MediaTimeline({
       const entry = entries.get(id);
       const previous = draftRef.current;
       if (!entry || !previous) return;
-      // 鍵の掛かったトラックの上では、いまのトラックに残す
+      // 鍵の掛かったトラックと、ほかの組のトラックの上では、いまのトラックに残す
       const over = trackAt(y);
-      const track = over && over.locked !== true ? over : (tracks.find((candidate) => candidate.id === previous.trackId) ?? entry.track);
+      const track = over && accepts(over, entry.track) ? over : (tracks.find((candidate) => candidate.id === previous.trackId) ?? entry.track);
       const start = placeSpan(othersOn(track, id), entry.clip.duration, snapTo(timeAt(x) - offset, step), length);
       // 置ける所が無いトラックの上では、前の置き場所のまま
       if (start === null || (start === previous.start && track.id === previous.trackId)) return;
@@ -393,12 +413,45 @@ export function MediaTimeline({
     if (across === 0 && down === 0) return;
     event.preventDefault();
     const { clip } = entry;
-    // 横は 1 刻み（隣に当たったら、飛び越える）。縦は隣のトラックの、いちばん近い空きへ
-    const track = across !== 0 ? entry.track : tracks[entry.index + down];
+    // 横は 1 刻み（隣に当たったら、飛び越える）。縦は隣のトラック（ほかの組のトラックは飛ばす）の、いちばん近い空きへ
+    const group = tracks.filter((candidate) => candidate.group === entry.track.group);
+    const track = across !== 0 ? entry.track : group[group.indexOf(entry.track) + down];
     if (!track || track.locked === true) return;
     const start = placeSpan(othersOn(track, clip.id), clip.duration, across !== 0 ? snapTo(clip.start + across * step, step) : clip.start, length, across);
     if (start !== null) commit(entry, { trackId: track.id, start, duration: clip.duration, kind: 'move' });
   };
+
+  // 「削除」を頼んだクリップ。消すのは利用側なので、次の描画で消えていたら、読み上げて、フォーカスの行き先を作る
+  const removeRef = useRef<HTMLButtonElement>(null);
+  const removing = useRef<{ id: string; title: string; next: string | undefined; focused: boolean } | null>(null);
+  const remove = (entry: Entry): void => {
+    if (!onClipRemove) return;
+    const root = rootRef.current;
+    const active = root?.ownerDocument.activeElement;
+    // クリップの上で Delete を押したなら、消えた後のフォーカスは、同じトラックの次（無ければ前）のクリップへ送る
+    const sorted = [...entry.track.clips].sort((a, b) => a.start - b.start);
+    const index = sorted.findIndex((clip) => clip.id === entry.clip.id);
+    removing.current = {
+      id: entry.clip.id,
+      title: entry.clip.title,
+      next: (sorted[index + 1] ?? sorted[index - 1])?.id,
+      focused: active instanceof HTMLElement && active.dataset.clip === entry.clip.id,
+    };
+    onClipRemove({ clip: entry.clip, trackId: entry.track.id });
+  };
+  useEffect(() => {
+    const asked = removing.current;
+    if (!asked) return;
+    removing.current = null;
+    if (entries.has(asked.id)) return;
+    setStatus(labels.timelineRemoved(asked.title));
+    if (selected === asked.id) setSelected(null);
+    if (!asked.focused) return;
+    // 隣のクリップが無ければ、「クリップを削除」へ（フォーカスを body に落とさない）
+    const root = rootRef.current;
+    const target = [...(root?.querySelectorAll<HTMLElement>('[data-clip]') ?? [])].find((element) => element.dataset.clip === asked.next) ?? removeRef.current;
+    target?.focus();
+  });
 
   // 拡大しても、見ている所（窓の真ん中の時間）を動かさない
   const drawn = useRef(scale);
@@ -420,6 +473,7 @@ export function MediaTimeline({
     const { clip } = entry;
     const trimmed = draft?.id === clip.id && draft.kind !== 'move' ? draft : clip;
     const canMove = movable(entry);
+    const canRemove = removable(entry);
     const pressed = selected === clip.id;
     const shared = {
       className: 'g-media-timeline-clip',
@@ -441,10 +495,20 @@ export function MediaTimeline({
             {...shared}
             aria-label={name}
             aria-pressed={pressed}
-            aria-describedby={canMove ? hintId : undefined}
+            aria-describedby={[canMove ? hintId : '', canRemove ? `${hintId}-remove` : ''].filter(Boolean).join(' ') || undefined}
+            data-movable={canMove ? '' : undefined}
             onClick={() => setSelected(pressed ? null : clip.id)}
             onPointerDown={canMove ? (event) => press(event, { id: clip.id, offset: timeAt(event.clientX) - clip.start }, true) : undefined}
-            onKeyDown={canMove ? (event) => onClipKey(event, entry) : undefined}
+            onKeyDown={
+              canMove || canRemove
+                ? (event) => {
+                    if (canRemove && (event.key === 'Delete' || event.key === 'Backspace') && !event.altKey && !event.ctrlKey && !event.metaKey) {
+                      event.preventDefault();
+                      remove(entry);
+                    } else if (canMove) onClipKey(event, entry);
+                  }
+                : undefined
+            }
           >
             {title}
           </button>
@@ -557,6 +621,20 @@ export function MediaTimeline({
             {labels.timelineSplit}
           </Button>
         ) : null}
+        {onClipRemove ? (
+          <Button
+            ref={removeRef}
+            size="sm"
+            variant="tertiary"
+            iconStart={<PathIcon d={REMOVE_ICON} />}
+            aria-disabled={chosen && removable(chosen) ? undefined : true}
+            onClick={() => {
+              if (chosen && removable(chosen)) remove(chosen);
+            }}
+          >
+            {labels.timelineRemove}
+          </Button>
+        ) : null}
         {onMarkerAdd ? (
           <Button
             size="sm"
@@ -658,6 +736,11 @@ export function MediaTimeline({
       {editable ? (
         <span id={hintId} hidden>
           {labels.timelineMoveHint}
+        </span>
+      ) : null}
+      {onClipRemove ? (
+        <span id={`${hintId}-remove`} hidden>
+          {labels.timelineRemoveHint}
         </span>
       ) : null}
       {markMovable ? (

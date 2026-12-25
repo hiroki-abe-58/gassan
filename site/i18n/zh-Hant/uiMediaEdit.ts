@@ -37,6 +37,8 @@ export default {
       '不只依賴拖曳操作。雖然也能用按鍵移動，但要對準精細的數值很費工，所以要在使用端附上以數值變更所選片段的起點與長度的欄位（如上方的範例）。傳入 `onClipChange` 而不傳入 `onSelect` 時，開發環境會出現警告。',
       '兩端的把手在拖曳期間只改變外觀，放開時才通知 1 次（`kind` 為 `start` 或 `end`）。會在相鄰的片段與整體的端點停住，也不會短於 1 個步進值。',
       '加上 `locked` 的軌道與片段可以選取，但無法移動、無法分割。其他片段也無法移入已鎖定的軌道。',
+      '對軌道加上 `group` 後，片段只能在同一群組的軌道之間移動（不讓影像的片段落到聲音的軌道上）。不論是拖曳，還是按 Alt + ↑ / ↓，都會跳過其他群組的軌道。省略 `group` 的軌道，彼此屬於同一群組。',
+      '傳入 `onClipRemove` 後會出現「刪除片段」的按鈕，並通知要刪除所選的片段（在片段上按 Delete / Backspace 也一樣）。片段消失後，會朗讀名稱，並把焦點移到同一條軌道上相鄰的片段。元件沒有復原的途徑，所以要由使用端準備。',
       '觸控時，要先長按片段（0.3 秒）再拖曳。立刻移動手指，顯示區域會橫向捲動。拖曳途中按下 Esc 即可取消。',
       '縮放比例（`zoom`）是每秒的 px 數。預設為 40，每按一次按鈕就變成 2 倍或一半（`minZoom` 預設為 5，`maxZoom` 為 320）。即使放大，顯示區域正中央的時間也不會移動。顯示區域不會追著播放位置自行移動。',
       '步進值（`step`）預設為 0.1 秒。移動、改變長度、播放位置，全都會對齊這個步進值。軌道的高度是 `--g-media-timeline-track-size`（預設 3rem）。片段的顏色，可在 `color` 傳入 CSS 的顏色來變更。',
@@ -101,7 +103,8 @@ export default {
     timelineRows: [
       { key: 'Enter / Space', action: '選取片段 / 取消選取（在標記上，則通知已按下）' },
       { key: 'Alt + ← / →', action: '把片段或標記移動 1 個步進值（片段碰到相鄰的片段時，會跳過去）' },
-      { key: 'Alt + ↑ / ↓', action: '移到上方 / 下方軌道中最近的空位' },
+      { key: 'Alt + ↑ / ↓', action: '移到上方 / 下方軌道（同一群組）中最近的空位' },
+      { key: 'Delete / Backspace', action: '刪除焦點所在的片段（傳入 `onClipRemove` 時）' },
       { key: '← / →', action: '把兩端的把手與播放位置移動 1 個步進值（與波形相同）' },
       { key: 'Esc', action: '在拖曳途中取消' },
     ],
@@ -157,6 +160,7 @@ const { peaks, duration } = await readAudioPeaks(file); // file 是所選的音�
   // 元件不會改寫 tracks。收到通知後，由使用端重新擺放
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+  onClipRemove={({ clip }) => removeClip(clip.id)}
 />`,
   markersCodeCaption: '標記的用法',
   markersCode: `import { MediaTimeline } from '@genelab/gassan';

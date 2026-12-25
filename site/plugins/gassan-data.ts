@@ -375,6 +375,7 @@ const EXTRA_INTERFACES = new Set([
   'MediaClip',
   'MediaClipChange',
   'MediaClipSplit',
+  'MediaClipRemove',
   'MediaMarker',
   'MediaMarkerChange',
   'MixerChannel',

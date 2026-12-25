@@ -37,6 +37,8 @@ export default {
       'Do not rely on dragging alone. Clips can also be moved with the keyboard, but aiming at a precise value that way takes effort, so add fields in your app that change the start and length of the selected clip as numbers (as in the example above). Passing `onClipChange` without `onSelect` logs a warning in development.',
       'While an end handle is being dragged, only the appearance changes; it reports once, on release (`kind` is `start` or `end`). It stops at the neighboring clips and at the ends of the whole timeline, and a clip never gets shorter than one step.',
       'Tracks and clips marked `locked` can be selected, but not moved or split. Other clips cannot enter a locked track either.',
+      'Give tracks a `group`, and a clip can only move between tracks in the same group (so that a video clip cannot be dropped on an audio track). Both dragging and Alt + ↑ / ↓ skip tracks in other groups. Tracks that leave `group` out are in the same group as each other.',
+      'Pass `onClipRemove`, and a “Delete clip” button appears and reports the selected clip to delete (Delete / Backspace on a clip does the same). Once the clip is gone, its name is announced and focus moves to the neighboring clip on the same track. The component has no undo, so provide one in your app.',
       'On touch, long-press a clip (0.3 seconds) and then drag. Moving your finger right away scrolls the viewport sideways. Press Esc in the middle of a drag to cancel it.',
       'The zoom level (`zoom`) is in px per second. The default is 40, and each press of a button doubles or halves it (`minZoom` defaults to 5, `maxZoom` to 320). Zooming keeps the time at the center of the viewport in place. The viewport never moves on its own to follow the playback position.',
       'The step (`step`) is 0.1 seconds by default. Moving, changing the length and the playback position all snap to this step. The track height is `--g-media-timeline-track-size` (3rem by default). To change the color of a clip, pass a CSS color to `color`.',
@@ -101,7 +103,8 @@ export default {
     timelineRows: [
       { key: 'Enter / Space', action: 'Selects the clip / deselects it (on a marker, it reports the press)' },
       { key: 'Alt + ← / →', action: 'Moves the clip or the marker by one step (a clip jumps over a neighbor when it hits one)' },
-      { key: 'Alt + ↑ / ↓', action: 'Moves the clip to the nearest gap on the track above / below' },
+      { key: 'Alt + ↑ / ↓', action: 'Moves the clip to the nearest gap on the track above / below (in the same group)' },
+      { key: 'Delete / Backspace', action: 'Deletes the focused clip (when `onClipRemove` is passed)' },
       { key: '← / →', action: 'Moves the end handles and the playback position by one step (same as the waveform)' },
       { key: 'Esc', action: 'Cancels a drag in progress' },
     ],
@@ -157,6 +160,7 @@ const { peaks, duration } = await readAudioPeaks(file); // file is the chosen au
   // The component does not rewrite tracks. Your app receives the report and places the clips again
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+  onClipRemove={({ clip }) => removeClip(clip.id)}
 />`,
   markersCodeCaption: 'Markers usage',
   markersCode: `import { MediaTimeline } from '@genelab/gassan';

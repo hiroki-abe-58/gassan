@@ -5666,7 +5666,7 @@
   }
   div.g-media-timeline-clip { align-content: center; }
   button.g-media-timeline-clip { cursor: pointer; }
-  button.g-media-timeline-clip[aria-describedby] { cursor: grab; }
+  button.g-media-timeline-clip[data-movable] { cursor: grab; }
   .g-media-timeline[data-dragging] button.g-media-timeline-clip { cursor: grabbing; }
   .g-media-timeline-clip:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
   /* 選んだクリップは、地を濃くして、枠を 1px 太らせる（色だけに頼らない） */

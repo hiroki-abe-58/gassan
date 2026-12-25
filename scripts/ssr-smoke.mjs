@@ -2771,7 +2771,7 @@ if (
   ) &&
   timelineFullHtml.includes('<div class="g-media-timeline-scroll g-scroll-viewport" dir="ltr"><div class="g-media-timeline-lanes"><div class="g-media-timeline-stage" style="--g-tl-width:400px;--g-tl-tick:80px;--g-tl-at:20%">') &&
   timelineFullHtml.includes('<input type="range" class="g-media-timeline-seek" min="0" max="10" step="0.1" aria-label="再生位置" aria-valuetext="10 秒のうち 2 秒" value="2"/></div>') &&
-  /<li><button type="button" class="g-media-timeline-clip" style="--g-clip-start:0%;--g-clip-size:40%" data-clip="a" aria-label="冒頭、0 秒〜4 秒" aria-pressed="true" aria-describedby="([^"]+)"><span class="g-media-timeline-clip-title" aria-hidden="true">冒頭<\/span><\/button><div class="g-media-timeline-trim" style="--g-tl-clip:160px"><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の始め" aria-valuetext="0 秒" value="0"\/><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の終わり" aria-valuetext="4 秒" value="4"\/><\/div><\/li>.*<span id="\1" hidden="">[^<]+<\/span><span class="g-sr-only" role="status"><\/span><\/div>$/.test(
+  /<li><button type="button" class="g-media-timeline-clip" style="--g-clip-start:0%;--g-clip-size:40%" data-clip="a" aria-label="冒頭、0 秒〜4 秒" aria-pressed="true" aria-describedby="([^"]+)" data-movable=""><span class="g-media-timeline-clip-title" aria-hidden="true">冒頭<\/span><\/button><div class="g-media-timeline-trim" style="--g-tl-clip:160px"><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の始め" aria-valuetext="0 秒" value="0"\/><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の終わり" aria-valuetext="4 秒" value="4"\/><\/div><\/li>.*<span id="\1" hidden="">[^<]+<\/span><span class="g-sr-only" role="status"><\/span><\/div>$/.test(
     timelineFullHtml,
   ) &&
   timelineFullHtml.includes('data-clip="b" aria-label="BGM、2 秒〜8 秒" aria-pressed="false"><span class="g-media-timeline-clip-title" aria-hidden="true">BGM</span></button></li></ol><span class="g-media-timeline-playhead" aria-hidden="true"></span>')
@@ -2779,6 +2779,22 @@ if (
   ok('MediaTimeline with every handler renders pressable clips, a seek range over the ruler, trim ranges on the selected clip only, the split button, and the hint the movable clip points at on the server');
 } else {
   fail('MediaTimeline with every handler renders pressable clips, a seek range over the ruler, trim ranges on the selected clip only, the split button, and the hint the movable clip points at on the server');
+}
+
+// クリップの削除（U-76）。選んだクリップに鍵が掛かっていれば、ボタンは押せない。消せるクリップだけが、キーの説明を指す（掴める印は付かない）
+const timelineRemoveHtml = render(h(MediaTimeline, { label: '編集', tracks: timelineTracks, duration: 10, selectedId: 'b', onSelect: noopTimeline, onClipRemove: noopTimeline }));
+const removeHint = /data-clip="a" aria-label="冒頭、0 秒〜4 秒" aria-pressed="false" aria-describedby="([^"]+)"><span/.exec(timelineRemoveHtml)?.[1];
+if (
+  removeHint !== undefined &&
+  /<button aria-disabled="true" type="button" class="g-btn" data-variant="tertiary" data-size="sm" data-gated=""><span class="g-btn-body"><svg [^>]*>.*?<\/svg><span class="g-btn-label"><span class="g-phrase">クリップを<wbr aria-hidden="true"\/>削除<\/span><\/span><\/span><\/button><\/div>/.test(timelineRemoveHtml) &&
+  timelineRemoveHtml.includes('data-clip="b" aria-label="BGM、2 秒〜8 秒" aria-pressed="true"><span') &&
+  timelineRemoveHtml.includes(`<span id="${removeHint}" hidden="">Delete キーで削除できます</span>`) &&
+  !timelineRemoveHtml.includes('data-movable') &&
+  !timelineHtml.includes('クリップを')
+) {
+  ok('MediaTimeline with onClipRemove renders the remove button, unavailable while the selected clip is locked, and the key hint only removable clips point at on the server');
+} else {
+  fail('MediaTimeline with onClipRemove renders the remove button, unavailable while the selected clip is locked, and the key hint only removable clips point at on the server');
 }
 
 // タイムラインのマーカー（U-74）。目盛りとトラックの間に、時間の順の一覧を出す。操作を渡さなければ、札はボタンにしない
