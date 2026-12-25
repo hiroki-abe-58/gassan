@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 
 import { Button, IconButton } from './button';
 import { percentOf, useControllable } from './internal/controllable';
@@ -7,6 +7,7 @@ import { warnDuplicateKeys, warnOnce } from './internal/dom';
 import { Icon, PathIcon } from './internal/icons';
 import { clockOf, digitsOf, spokenTime } from './internal/media';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
+import { barsPath } from './internal/peaks';
 import { usePressDrag } from './internal/press-drag';
 import { RangePair } from './internal/range-pair';
 import { useScrollbars } from './internal/scrollbars';
@@ -36,6 +37,11 @@ export interface MediaClip {
    * 省いた側は、隣のクリップかタイムラインの端まで伸ばせる。
    */
   trimLimit?: { start?: number; end?: number };
+  /**
+   * クリップの中に描く波形。音の山（0〜1）を、クリップのいまの長さに当てて、名前の下に描く（飾り。読み上げない）。
+   * 端を引いている間は、山を時間に留める（縮めた所は隠れ、伸ばした所は空く）。引き終えたら、新しい長さの山を渡し直す。
+   */
+  peaks?: readonly number[];
 }
 
 /** クリップを並べる 1 本の段。 */
@@ -74,11 +80,13 @@ export interface MediaClipSplit {
   at: number;
 }
 
-/** タイムラインの上の、時間の印（章の頭・直す所・拍の位置）。 */
+/** クリップを消す、という頼み。部品はクリップを消さない（受け取った側が tracks を作り直す）。 */
 export interface MediaClipRemove {
   clip: MediaClip;
   trackId: string;
 }
+
+/** タイムラインの上の、時間の印（章の頭・直す所・拍の位置）。 */
 export interface MediaMarker {
   id: string;
   /** 位置（秒）。 */
@@ -169,6 +177,16 @@ const REMOVE_ICON = 'M4 6h12M8 6V4h4v2M5.5 6l.8 10.5h7.4L14.5 6M8.5 9v4.5M11.5 9
 const MARKER_ICON = 'M5.5 17V3.5h8.5l-2.5 3.5 2.5 3.5H5.5';
 /** マーカーの札の幅の上限（px。CSS の 9rem）。終わりの際のマーカーは、これが面からはみ出さないよう、札を線の左へ出す。 */
 const MARKER_SPACE = 144;
+
+/** クリップの中の波形（U-77）。飾り。place は、端を引いている間の置き場所（山を、時間に留める）。 */
+function ClipWave({ peaks, place }: { peaks: readonly number[]; place?: CSSProperties }): ReactNode {
+  const path = useMemo(() => barsPath(peaks), [peaks]);
+  return (
+    <svg className="g-media-timeline-wave" viewBox={`0 0 ${String(peaks.length)} 2`} preserveAspectRatio="none" aria-hidden="true" focusable="false" style={place}>
+      <path d={path} />
+    </svg>
+  );
+}
 
 /**
  * 複数トラックのタイムライン。U-70。
@@ -479,6 +497,8 @@ export function MediaTimeline({
   const ticks = Array.from({ length: Math.floor(length / major + 1e-6) + 1 }, (_, index) => snapTo(index * major, 0.1));
   /** 全体の長さに対する割合（小数の誤差を、属性に出さない）。 */
   const share = (value: number): string => `${String(Math.round(percentOf(value, 0, length) * 1e4) / 1e4)}%`;
+  /** クリップのいまの幅に対する割合（波形のずれと倍率。小数の誤差を、属性に出さない）。 */
+  const ratio = (value: number): number => Math.round(value * 1e6) / 1e6;
   const place = (start: number, size: number): CSSProperties => ({ '--g-clip-start': share(start), '--g-clip-size': share(size) }) as CSSProperties;
 
   const clipNode = (entry: Entry): ReactNode => {
@@ -498,6 +518,18 @@ export function MediaTimeline({
         {clip.title}
       </span>
     );
+    // 端を引いている間、山は元の時間に留める（引いた端のぶんだけ、ずらして、幅を変える）
+    const wave =
+      clip.peaks && clip.peaks.length > 0 ? (
+        <ClipWave
+          peaks={clip.peaks}
+          place={
+            trimmed.start === clip.start && trimmed.duration === clip.duration
+              ? undefined
+              : ({ '--g-wave-shift': ratio((clip.start - trimmed.start) / trimmed.duration), '--g-wave-scale': ratio(clip.duration / trimmed.duration) } as CSSProperties)
+          }
+        />
+      ) : null;
     const name = [clip.title, rangeText(trimmed.start, trimmed.start + trimmed.duration)].join(sep);
     return (
       <li key={clip.id}>
@@ -523,10 +555,12 @@ export function MediaTimeline({
             }
           >
             {title}
+            {wave}
           </button>
         ) : (
           <div {...shared}>
             {title}
+            {wave}
             <span className="g-sr-only">{rangeText(clip.start, clip.start + clip.duration)}</span>
           </div>
         )}

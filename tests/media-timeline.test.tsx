@@ -12,6 +12,7 @@ import { useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GassanProvider, MediaTimeline, englishLabels, type MediaClipChange, type MediaClipRemove, type MediaMarker, type MediaMarkerChange, type MediaTimelineProps, type MediaTrack } from '../src';
+import { slicePeaks } from '../src/internal/peaks';
 import { placeSpan, tickStep, trimBounds } from '../src/internal/timeline';
 
 const css = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -1234,5 +1235,101 @@ describe('MediaTimeline のクリップの削除とトラックの組（U-76）'
     fireEvent.click(opening);
     fireEvent.click(screen.getByRole('button', { name: 'Delete clip' }));
     expect(status()).toBe('Deleted オープニング');
+  });
+});
+
+describe('MediaTimeline のクリップの波形（U-77）', () => {
+  const WAVES: MediaTrack[] = [
+    {
+      id: 'voice',
+      title: 'ナレーション',
+      clips: [
+        { id: 'w', title: '語り', start: 2, duration: 4, peaks: [0, 0.5, 1, 2] },
+        { id: 'p', title: '無音', start: 8, duration: 2, peaks: [] },
+        { id: 'q', title: '山なし', start: 12, duration: 2 },
+      ],
+    },
+  ];
+  const wave = (name: RegExp): SVGElement | null => clip(name).querySelector<SVGElement>('.g-media-timeline-wave');
+
+  it('U-77 peaks を渡したクリップは、名前の後ろに波形を描く（飾りなので読み上げず、クリップの名前も変えない）', () => {
+    render(<Editor tracks={WAVES} />);
+    const svg = wave(/^語り/);
+    expect(svg).toHaveAttribute('aria-hidden', 'true');
+    expect(svg).toHaveAttribute('focusable', 'false');
+    // 山 1 つが、幅 1 の升。クリップの幅いっぱいに引き伸ばす
+    expect(svg).toHaveAttribute('viewBox', '0 0 4 2');
+    expect(svg).toHaveAttribute('preserveAspectRatio', 'none');
+    // 無音でも線が見える高さを残し、1 を越える山は 1 に切る
+    expect(svg?.querySelector('path')).toHaveAttribute('d', 'M0.15 0.98h0.7v0.04h-0.7zM1.15 0.5h0.7v1h-0.7zM2.15 0h0.7v2h-0.7zM3.15 0h0.7v2h-0.7z');
+    expect(svg?.previousElementSibling).toHaveClass('g-media-timeline-clip-title');
+    expect(svg?.style.getPropertyValue('--g-wave-scale')).toBe('');
+    expect(clip(/^語り/)).toHaveAccessibleName('語り、2 秒〜6 秒');
+  });
+
+  it('U-77 山が空のクリップ・渡していないクリップには、描かない。ボタンにしないクリップ（操作を渡さないタイムライン）にも描く', () => {
+    const { unmount } = render(<Editor tracks={WAVES} />);
+    expect(wave(/^無音/)).toBeNull();
+    expect(wave(/^山なし/)).toBeNull();
+    unmount();
+    render(<MediaTimeline label="紹介の動画" duration={20} tracks={WAVES} />);
+    expect(document.querySelectorAll('div.g-media-timeline-clip > .g-media-timeline-wave')).toHaveLength(1);
+  });
+
+  it('U-77 端を引いている間は、山を時間に留める（伸ばした所は空き、縮めた所は枠の外へ出る）。引き終えたら、渡された山を幅いっぱいに描く', () => {
+    render(<Editor tracks={WAVES} />);
+    fireEvent.click(clip(/^語り/));
+    const end = screen.getByRole('slider', { name: '範囲の終わり' });
+    // 2〜6 秒のクリップを、次のクリップ（8 秒）まで伸ばす: 山は、元の 4 秒ぶん（幅の 3 分の 2）に留まる
+    fireEvent.input(end, { target: { value: '9' } });
+    expect(wave(/^語り/)?.style.getPropertyValue('--g-wave-shift')).toBe('0');
+    expect(wave(/^語り/)?.style.getPropertyValue('--g-wave-scale')).toBe('0.666667');
+    fireEvent.change(end, { target: { value: '9' } });
+    expect(clip(/^語り/)).toHaveAccessibleName('語り、2 秒〜8 秒');
+    expect(wave(/^語り/)?.style.getPropertyValue('--g-wave-scale')).toBe('');
+    // 始めの端を 5 秒へ縮める（6 秒の長さが 3 秒に）: 山は 2 倍の幅になり、前の半分が枠の外へ出る
+    const start = screen.getByRole('slider', { name: '範囲の始め' });
+    fireEvent.input(start, { target: { value: '5' } });
+    expect(wave(/^語り/)?.style.getPropertyValue('--g-wave-shift')).toBe('-1');
+    expect(wave(/^語り/)?.style.getPropertyValue('--g-wave-scale')).toBe('2');
+    // 引き終えたら、置き場所を書かない
+    fireEvent.change(start, { target: { value: '5' } });
+    expect(wave(/^語り/)?.style.getPropertyValue('--g-wave-scale')).toBe('');
+  });
+
+  it('U-77 slicePeaks は、全体の山から、使っている所だけを切り出す（外は切り捨て、同じ所なら同じ配列を返す）', () => {
+    const peaks = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7];
+    // 8 秒の素材の、1 秒目から 4 秒ぶん
+    expect(slicePeaks(peaks, 8, 1, 4)).toEqual([0.1, 0.2, 0.3, 0.4]);
+    expect(slicePeaks(peaks, 8, 1, 4)).toBe(slicePeaks(peaks, 8, 1, 4));
+    // 山の数と秒が合わなくても、割合で切る（16 秒の素材なら、山 1 つが 2 秒）
+    expect(slicePeaks(peaks, 16, 4, 8)).toEqual([0.2, 0.3, 0.4, 0.5]);
+    // 素材の外は切り捨てる。長さの分からない素材は、空
+    expect(slicePeaks(peaks, 8, 6, 10)).toEqual([0.6, 0.7]);
+    expect(slicePeaks(peaks, 8, -2, 3)).toEqual([0]);
+    expect(slicePeaks(peaks, 8, 9, 2)).toEqual([]);
+    expect(slicePeaks(peaks, 0, 0, 4)).toEqual([]);
+    // 別の山の並びには、別の控え
+    expect(slicePeaks([...peaks], 8, 1, 4)).not.toBe(slicePeaks(peaks, 8, 1, 4));
+  });
+
+  it('U-77 波形は名前の下に敷き、名前と重ねない。下の操作を塞がず、強制カラーでも残る', () => {
+    expect(css).toMatch(/\.g-media-timeline \{[^}]*--g-tl-wave: calc\(\(var\(--g-tl-track\) - 8px\) \* 0\.45\);/);
+    expect(css).toContain('.g-media-timeline-clip:has(> .g-media-timeline-wave) { padding-block-end: var(--g-tl-wave); }');
+    const rule = /\.g-media-timeline-wave \{([^}]*)\}/.exec(css)?.[1] ?? '';
+    expect(rule).toContain('position: absolute;');
+    expect(rule).toContain('inset-block-end: 0;');
+    // ずれと倍率は、枠を含む幅（100% + 2px）に掛ける
+    expect(rule).toContain('inset-inline-start: calc((100% + 2px) * var(--g-wave-shift, 0));');
+    expect(rule).toContain('inline-size: calc((100% + 2px) * var(--g-wave-scale, 1) - 2px);');
+    expect(css).toMatch(/\.g-media-timeline-clip \{[^}]*border: 1px solid/);
+    // 縮めている間は、幅がクリップを越える。利用側のリセット（svg { max-width: 100% }）に切り詰めさせない
+    expect(rule).toContain('max-inline-size: none;');
+    expect(rule).toContain('block-size: var(--g-tl-wave);');
+    expect(rule).toContain('fill: var(--g-clip-color, var(--g-accent));');
+    expect(rule).toContain('pointer-events: none;');
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+    expect(forced).toContain('.g-media-timeline-wave { fill: CanvasText; }');
+    expect(forced).toContain('.g-media-timeline-clip[aria-pressed="true"] > .g-media-timeline-wave { fill: HighlightText; }');
   });
 });

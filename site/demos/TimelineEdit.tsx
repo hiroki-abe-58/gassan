@@ -4,6 +4,8 @@ import { Field, MediaTimeline, NumberField, Phrase, type MediaClip, type MediaCl
 import { useDemoText } from '../i18n';
 
 const LENGTH = 30;
+// t:peaks
+const BGM_PEAKS = Array.from({ length: 112 }, (_, index) => 0.25 + 0.55 * Math.abs(Math.sin(index * 0.37)) * (0.6 + 0.4 * Math.sin(index * 1.7)));
 
 export default function TimelineEdit(): ReactNode {
   const t = useDemoText('timelineEdit');
@@ -29,7 +31,7 @@ export default function TimelineEdit(): ReactNode {
       ],
     },
     // t:locked
-    { id: 'music', title: t.tracks.music, group: 'audio', locked: true, clips: [{ id: 'bgm', title: t.clips.bgm, start: 0, duration: 28 }] },
+    { id: 'music', title: t.tracks.music, group: 'audio', locked: true, clips: [{ id: 'bgm', title: t.clips.bgm, start: 0, duration: 28, peaks: BGM_PEAKS }] },
   ]);
   const [time, setTime] = useState(10);
   const [selectedId, setSelectedId] = useState<string | null>('interview');

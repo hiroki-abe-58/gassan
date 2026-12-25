@@ -5575,6 +5575,7 @@
     --g-tl-track: var(--g-media-timeline-track-size, 3rem);
     --g-tl-ruler: 1.75rem;
     --g-tl-marks: 1.75rem;
+    --g-tl-wave: calc((var(--g-tl-track) - 8px) * 0.45);
     --g-tl-grip: var(--g-fg);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -5675,6 +5676,22 @@
     box-shadow: 0 0 0 1px var(--g-clip-color, var(--g-accent));
   }
   .g-media-timeline-clip[data-dragging] { opacity: 0.45; }
+  /* クリップの波形（U-77）。名前の下に敷く（名前とは重ねない。クリップの色が何でも、名前の読みやすさは変わらない）。
+   * 高さは、クリップの高さの 45%（--g-tl-wave）。端を引いている間は、部品が、いまの幅に対するずれと倍率
+   * （--g-wave-shift / --g-wave-scale。どちらも単位の無い数）を書いて、山を時間に留める（はみ出した所は、クリップの枠で切れる）。
+   * 倍率は、枠を含む幅（100% + 枠の 2px）に掛ける（中身の幅に掛けると、枠のぶんだけ山がずれる）。
+   * 縮めている間は、幅がクリップを越えるので、利用側のリセット（svg { max-width: 100% }）に切り詰められないよう、上限を外す */
+  .g-media-timeline-clip:has(> .g-media-timeline-wave) { padding-block-end: var(--g-tl-wave); }
+  .g-media-timeline-wave {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: calc((100% + 2px) * var(--g-wave-shift, 0));
+    inline-size: calc((100% + 2px) * var(--g-wave-scale, 1) - 2px);
+    max-inline-size: none;
+    block-size: var(--g-tl-wave);
+    fill: var(--g-clip-color, var(--g-accent));
+    pointer-events: none;
+  }
   .g-media-timeline-ghost {
     position: absolute;
     inset-block: 4px;
@@ -7169,6 +7186,8 @@
     .g-media-timeline { --g-tl-grip: HighlightText; }
     .g-media-timeline-clip { border-color: CanvasText; }
     .g-media-timeline-clip[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; box-shadow: none; }
+    .g-media-timeline-wave { fill: CanvasText; }
+    .g-media-timeline-clip[aria-pressed="true"] > .g-media-timeline-wave { fill: HighlightText; }
     .g-media-timeline-ghost { border-color: Highlight; }
     .g-media-timeline-playhead { forced-color-adjust: none; background: Highlight; }
     /* マーカー（U-74）の色は消えるので、札は枠で囲み、線は文字の色で引く（位置の線の Highlight と分ける） */

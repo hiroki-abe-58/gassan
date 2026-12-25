@@ -11,8 +11,8 @@ import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import {
   addMarker,
   addMedia,
+  bindMedia,
   cueClips,
-  limitTrim,
   moveCue,
   placeClip,
   removeClip,
@@ -120,7 +120,7 @@ export function VideoEditorPage({
   const cueTrack = useRef<TextTrack | null>(null);
   const inspectorRef = useRef<HTMLDivElement>(null);
 
-  const lanes: MediaTrack[] = [{ id: CAPTIONS, title: l.captions, group: CAPTIONS, clips: cueClips(project.captions, CUE, l.captionEmpty) }, ...limitTrim(project.tracks, media)];
+  const lanes: MediaTrack[] = [{ id: CAPTIONS, title: l.captions, group: CAPTIONS, clips: cueClips(project.captions, CUE, l.captionEmpty) }, ...bindMedia(project.tracks, media)];
   const homeOf = (id: string): MediaTrack | undefined => lanes.find((track) => track.clips.some((clip) => clip.id === id));
   const cueId = (clip: Pick<MediaClip, 'id'>): string => clip.id.slice(CUE.length);
 

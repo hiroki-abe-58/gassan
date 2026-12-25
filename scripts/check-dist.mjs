@@ -325,6 +325,11 @@ import { gzipSync } from 'node:zlib';
  * MediaTimeline だけの束は 25,174 → 25,274 B（trimLimit）。新しい束は VideoEditorPage 38,834 B。
  * 引き上げは、続けて足す音の編集のページのぶんを見込んでいる。残りは JS が約 6.9 KB（CJS）、templates.css が約 1.3 KB、
  * styles.css は変わらず約 1.0 KB。
+ * 同日、タイムラインのクリップの波形（U-77 MediaClip の peaks、VideoEditorMedia の peaks）を足した。予算は変えていない。
+ * 新しい公開の名前は無い。棒を描く式は、波形（Waveform）と共有する（internal/peaks）。名前つき import でだけ使う:
+ * Modal だけ 48,902 B・Button だけ 14,655 B は変わらない（切り出した山を覚える WeakMap は PURE を付け、使わない束に残さない）。
+ * MediaTimeline だけの束は 25,274 → 25,529 B、VideoEditorPage は 38,834 → 39,233 B、Waveform は 12,262 B。
+ * 残りは JS が約 6.5 KB（CJS）、templates.css が約 1.3 KB、styles.css が約 0.9 KB。
  */
 const BUDGETS = {
   'dist/index.js': 347 * 1024,

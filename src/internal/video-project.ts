@@ -1,5 +1,6 @@
 import type { CaptionCue } from '../captions';
 import type { MediaClip, MediaClipChange, MediaClipSplit, MediaMarker, MediaTrack } from '../media-timeline';
+import { slicePeaks } from './peaks';
 import { placeSpan } from './timeline';
 
 /** タイムラインの上のクリップ。どの素材の、どこから先を使うかを持つ（書き出すときの切り取り表になる）。 */
@@ -25,6 +26,8 @@ export interface VideoEditorMedia {
   group?: string;
   /** 足したクリップの色（CSS の色）。 */
   color?: string;
+  /** 素材の全体の音の山（0〜1。readAudioPeaks で作れる）。渡すと、この素材のクリップに、使っている所の波形を描く。 */
+  peaks?: readonly number[];
 }
 
 /** 小数の誤差を落とす（0.1 を足し重ねた 12.299999 を、12.3 にする）。 */
@@ -42,16 +45,22 @@ const freshId = (base: string, used: ReadonlySet<string>): string => `${base}-${
 const clipIds = (tracks: readonly VideoEditorTrack[]): Set<string> => new Set(tracks.flatMap((track) => track.clips.map((clip) => clip.id)));
 
 /**
- * 素材の分かっているクリップ（mediaId）に、端を伸ばせる長さ（MediaClip の trimLimit）を付ける。
- * 始めは頭出しのぶんだけ前へ、終わりは素材の残りのぶんだけ後ろへ伸ばせる（素材の外へは伸ばせない）。
+ * 素材の分かっているクリップ（mediaId）に、素材から決まる物を付ける。
+ * 端を伸ばせる長さ（MediaClip の trimLimit）: 始めは頭出しのぶんだけ前へ、終わりは素材の残りのぶんだけ後ろへ伸ばせる（素材の外へは伸ばせない）。
+ * 波形（MediaClip の peaks）: 素材が山を持っていれば、クリップが使っている所だけを切り出す。
  */
-export const limitTrim = (tracks: readonly VideoEditorTrack[], media: readonly VideoEditorMedia[]): VideoEditorTrack[] =>
+export const bindMedia = (tracks: readonly VideoEditorTrack[], media: readonly VideoEditorMedia[]): VideoEditorTrack[] =>
   tracks.map((track) => ({
     ...track,
     clips: track.clips.map((clip) => {
       const source = media.find((item) => item.id === clip.mediaId);
+      if (!source) return clip;
       const offset = clip.offset ?? 0;
-      return source ? { ...clip, trimLimit: { start: offset, end: Math.max(0, round(source.duration - offset - clip.duration)) } } : clip;
+      return {
+        ...clip,
+        trimLimit: { start: offset, end: Math.max(0, round(source.duration - offset - clip.duration)) },
+        ...(source.peaks ? { peaks: slicePeaks(source.peaks, source.duration, offset, clip.duration) } : {}),
+      };
     }),
   }));
 

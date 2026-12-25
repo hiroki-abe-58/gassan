@@ -42,6 +42,15 @@ const CAPTION_TIMES = [
   [10, 15.5],
 ] as const;
 
+/** 見本の音の山（本物の音は読まない。式で、語り（間のある山）と曲（続く山）を作る）。 */
+const wavePeaks = (count: number, spoken: boolean): number[] =>
+  Array.from({ length: count }, (_, index) => {
+    const beat = Math.abs(Math.sin(index * 0.37)) * (0.6 + 0.4 * Math.sin(index * 1.7));
+    return spoken ? (Math.sin(index * 0.21) > -0.35 ? 0.15 + 0.75 * beat : 0.03) : 0.25 + 0.55 * beat;
+  });
+const VOICE_PEAKS = wavePeaks(48, true);
+const MUSIC_PEAKS = wavePeaks(192, false);
+
 /** 動画の編集。クリップを動かす・切る・足す、字幕とマーカーを直す、を試せる。動画は合成しない（試写は、元の動画のまま）。 */
 export function VideoEditorContent(): ReactNode {
   const s = useT().creative.samples.video;
@@ -59,8 +68,8 @@ export function VideoEditorContent(): ReactNode {
       media={[
         { id: 'footage', title: s.media.footage, duration: 16, group: 'video' },
         { id: 'logo', title: s.media.logo, duration: 3, group: 'video' },
-        { id: 'voice', title: s.media.voice, duration: 4, group: 'audio' },
-        { id: 'music', title: s.media.music, duration: 16, group: 'audio' },
+        { id: 'voice', title: s.media.voice, duration: 4, group: 'audio', peaks: VOICE_PEAKS },
+        { id: 'music', title: s.media.music, duration: 16, group: 'audio', peaks: MUSIC_PEAKS },
       ]}
       defaultValue={{
         tracks: [

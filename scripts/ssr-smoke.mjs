@@ -2937,6 +2937,34 @@ if (
   fail('formatCaptions writes SRT and WebVTT (dropping the row without text) and parseCaptions reads it back without a DOM');
 }
 
+// クリップの波形（U-77）。山を渡したクリップにだけ、名前の後ろに、飾りの絵を描く（置き場所は書かない）
+const waveClipHtml = render(
+  h(MediaTimeline, {
+    label: '収録',
+    duration: 10,
+    tracks: [
+      {
+        id: 'voice',
+        title: '語り',
+        clips: [
+          { id: 'w', title: '前半', start: 0, duration: 4, peaks: [0, 0.5, 1] },
+          { id: 'q', title: '後半', start: 5, duration: 4 },
+        ],
+      },
+    ],
+  }),
+);
+if (
+  waveClipHtml.includes(
+    '<span class="g-media-timeline-clip-title">前半</span><svg class="g-media-timeline-wave" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0.15 0.98h0.7v0.04h-0.7zM1.15 0.5h0.7v1h-0.7zM2.15 0h0.7v2h-0.7z"></path></svg>',
+  ) &&
+  (waveClipHtml.match(/g-media-timeline-wave/g) ?? []).length === 1
+) {
+  ok('MediaTimeline draws a decorative waveform after the name only in the clip that has peaks on the server');
+} else {
+  fail('MediaTimeline draws a decorative waveform after the name only in the clip that has peaks on the server');
+}
+
 // 動画の編集（P-71）。試写・素材と字幕のタブ・タイムライン（字幕の行が先頭）・選んだ物を直す所。字幕のトラックは、サーバーでは足さない
 const videoEditorHtml = render(
   h(VideoEditorPage, {

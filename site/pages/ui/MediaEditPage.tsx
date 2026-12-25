@@ -21,7 +21,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-69', 'U-70', 'U-76', 'U-74', 'U-71', 'U-72', 'U-73'];
+const IDS = ['U-69', 'U-70', 'U-76', 'U-77', 'U-74', 'U-71', 'U-72', 'U-73'];
 
 export function UiMediaEditPage({ rest }: PageProps): ReactNode {
   const { nav, uiMediaEdit: t } = useT();

@@ -11,7 +11,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { GassanProvider, SiteProvider, VideoEditorPage, englishLabels, englishTemplateLabels, type VideoEditorMedia, type VideoProject } from '../src';
-import { addMarker, addMedia, cueClips, limitTrim, moveCue, placeClip, removeClip, splitClip, splitCue } from '../src/internal/video-project';
+import { addMarker, addMedia, bindMedia, cueClips, moveCue, placeClip, removeClip, splitClip, splitCue } from '../src/internal/video-project';
 
 const templatesCss = readFileSync(resolve(process.cwd(), 'src/templates.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
@@ -19,6 +19,8 @@ const MEDIA: VideoEditorMedia[] = [
   { id: 'sea', title: '海', duration: 8, group: 'video', color: 'var(--g-accent)' },
   { id: 'song', title: '曲', duration: 40, group: 'audio' },
 ];
+/** 音の山を持つ素材（8 秒に、山が 8 つ）。 */
+const WAVE_MEDIA = { ...(MEDIA[0] as VideoEditorMedia), peaks: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7] };
 
 const PROJECT: VideoProject = {
   tracks: [
@@ -134,12 +136,22 @@ describe('動画の編集の値 / P-71', () => {
     expect(addMedia(PROJECT.tracks, song, 0, 30)).toBeNull();
   });
 
-  it('P-71 limitTrim は、素材の分かっているクリップにだけ、端を伸ばせる長さ（頭出しと、素材の残り）を付ける', () => {
-    const limited = limitTrim(PROJECT.tracks, MEDIA);
-    expect(limited[0]?.clips[0]).toMatchObject({ id: 'a', trimLimit: { start: 1, end: 3 } });
-    expect(limited[0]?.clips[1]).toEqual({ id: 'b', title: '本編', start: 10, duration: 6 });
+  it('P-71 bindMedia は、素材の分かっているクリップにだけ、端を伸ばせる長さ（頭出しと、素材の残り）を付ける', () => {
+    const bound = bindMedia(PROJECT.tracks, MEDIA);
+    expect(bound[0]?.clips[0]).toEqual({ id: 'a', title: '冒頭', start: 0, duration: 4, mediaId: 'sea', offset: 1, trimLimit: { start: 1, end: 3 } });
+    expect(bound[0]?.clips[1]).toEqual({ id: 'b', title: '本編', start: 10, duration: 6 });
     // 素材より長いクリップ（素材を差し替えた後など）でも、残りは負にしない
-    expect(limitTrim([{ id: 'v', title: '映像', clips: [{ id: 'x', title: '長い', start: 0, duration: 12, mediaId: 'sea' }] }], MEDIA)[0]?.clips[0]).toMatchObject({ trimLimit: { start: 0, end: 0 } });
+    expect(bindMedia([{ id: 'v', title: '映像', clips: [{ id: 'x', title: '長い', start: 0, duration: 12, mediaId: 'sea' }] }], MEDIA)[0]?.clips[0]).toMatchObject({ trimLimit: { start: 0, end: 0 } });
+  });
+
+  it('P-71 bindMedia は、素材に音の山があれば、クリップが使っている所だけを切り出して付ける（描くたびに呼んでも、同じ配列を返す）', () => {
+    // 8 秒の素材に、山が 8 つ（1 秒に 1 つ）
+    const media = [WAVE_MEDIA, MEDIA[1] as VideoEditorMedia];
+    const bound = bindMedia(PROJECT.tracks, media);
+    // 1 秒目から 4 秒ぶん
+    expect(bound[0]?.clips[0]?.peaks).toEqual([0.1, 0.2, 0.3, 0.4]);
+    expect(bound[0]?.clips[1]).not.toHaveProperty('peaks');
+    expect(bindMedia(PROJECT.tracks, media)[0]?.clips[0]?.peaks).toBe(bound[0]?.clips[0]?.peaks);
   });
 
   it('P-71 字幕の行は、時間の正しい行だけがクリップになる。動かすと時間が変わり、分けると、同じ文の 2 行になる', () => {
@@ -279,6 +291,19 @@ describe('動画の編集 / P-71', () => {
     fireEvent.click(button('元に戻す'));
     fireEvent.click(button('元に戻す'));
     expect(lane('映像')).toEqual(['冒頭、0 秒〜7 秒', '本編、10 秒〜16 秒']);
+  });
+
+  it('P-71 素材に音の山があれば、クリップに、使っている所の波形を描く。端を引き終えると、新しい所の波形に替わる（値には残さない）', () => {
+    const { onValueChange } = mount({ media: [WAVE_MEDIA, MEDIA[1] as VideoEditorMedia] });
+    const wave = (name: RegExp): string | null | undefined => clip(name).querySelector('.g-media-timeline-wave')?.getAttribute('viewBox');
+    // 8 秒の素材（山が 8 つ）の、1 秒目から 4 秒ぶん
+    expect(wave(/^冒頭/)).toBe('0 0 4 2');
+    // 素材の分からないクリップと、山の無い素材のクリップには、描かない
+    expect(wave(/^本編/)).toBeUndefined();
+    fireEvent.click(clip(/^冒頭/));
+    trim('範囲の終わり', 6);
+    expect(wave(/^冒頭/)).toBe('0 0 6 2');
+    expect(last(onValueChange).tracks[0]?.clips[0]).not.toHaveProperty('peaks');
   });
 
   it('P-71 「再生位置で分割」は、クリップを 2 つに分ける。「クリップを削除」と Delete は、クリップを消して、選択を外す', () => {

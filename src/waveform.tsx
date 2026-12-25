@@ -3,6 +3,7 @@ import { useId, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { percentOf, useControllable } from './internal/controllable';
 import { clockOf, digitsOf, spokenTime } from './internal/media';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
+import { barsPath } from './internal/peaks';
 import { RangePair } from './internal/range-pair';
 import { useLabels } from './labels';
 
@@ -26,20 +27,6 @@ export interface WaveformProps extends DataAttributes {
   /** 再生位置と範囲の刻み（秒）。既定 0.1。 */
   step?: number;
   className?: string;
-}
-
-/** 山の高さの下限（無音でも、線が見えるように）。 */
-const FLOOR = 0.02;
-const fixed = (value: number): string => String(Math.round(value * 1000) / 1000);
-
-/** 山を、上下に対称な棒の並びにする（1 本が幅 1 の升。高さは 0〜2、真ん中が 1）。 */
-function barsPath(peaks: readonly number[]): string {
-  return peaks
-    .map((peak, index) => {
-      const half = Math.min(1, Math.max(FLOOR, peak));
-      return `M${fixed(index + 0.15)} ${fixed(1 - half)}h0.7v${fixed(half * 2)}h-0.7z`;
-    })
-    .join('');
 }
 
 /**
