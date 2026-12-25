@@ -187,6 +187,7 @@ import {
   MaskPainter,
   renderMask,
   flattenLayers,
+  PhotoEditorPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2502,6 +2503,38 @@ for (const [label, passed] of [
 ]) {
   if (passed) ok(label);
   else fail(label);
+}
+
+// 写真の編集（P-68）。サーバーでは絵の大きさが分からないので、枠も数値の欄も出さない。履歴は空で、道具は切り抜き
+const photoEditorHtml = render(
+  h(PhotoEditorPage, {
+    title: '写真を編集',
+    breadcrumbs: [{ label: '写真', href: '/photos' }, { label: '編集' }],
+    src: '/photo.jpg',
+    alt: '湖と山',
+    onSave: () => undefined,
+  }),
+);
+if (
+  photoEditorHtml.includes('<div class="g-photo-editor"><div class="g-page-header">') &&
+  photoEditorHtml.includes('<h1 class="g-page-header-title">') &&
+  photoEditorHtml.includes('<button aria-disabled="true" type="button" class="g-iconbtn" aria-label="元に戻す">') &&
+  photoEditorHtml.includes('<button aria-disabled="true" type="button" class="g-iconbtn" aria-label="やり直す">') &&
+  photoEditorHtml.includes('<button type="button" class="g-btn" data-variant="primary">') &&
+  photoEditorHtml.includes('<div role="tablist" aria-label="編集の道具" class="g-tablist">') &&
+  (photoEditorHtml.match(/role="tab"/g) ?? []).length === 3 &&
+  /<button type="button" role="tab" id="[^"]+-tab-crop" class="g-tab" aria-selected="true" tabindex="0">/.test(photoEditorHtml) &&
+  photoEditorHtml.includes('<p class="g-sr-only" role="status"></p><div class="g-photo-editor-body" data-tool="crop"><div class="g-photo-editor-stage"><div role="radiogroup" aria-label="比率" class="g-segmented">') &&
+  (photoEditorHtml.match(/class="g-segment-input"/g) ?? []).length === 4 &&
+  /<input type="radio" class="g-segment-input" name="[^"]+" checked="" value="free"\/>/.test(photoEditorHtml) &&
+  photoEditorHtml.includes('<div class="g-cropper" role="group" aria-label="切り抜き"><div class="g-cropper-stage" data-loading=""><img class="g-cropper-image" src="/photo.jpg" alt="湖と山" draggable="false"/></div>') &&
+  !photoEditorHtml.includes('g-cropper-frame') &&
+  !photoEditorHtml.includes('g-photo-editor-panel') &&
+  !photoEditorHtml.includes('role="alert"')
+) {
+  ok('PhotoEditorPage renders the heading, unavailable undo and redo, save, the named tool tabs with crop chosen, the aspect choices and the cropper without a frame before the image loads, and no panel or alert, on the server');
+} else {
+  fail('PhotoEditorPage renders the heading, unavailable undo and redo, save, the named tool tabs with crop chosen, the aspect choices and the cropper without a frame before the image loads, and no panel or alert, on the server');
 }
 
 if (failed) {

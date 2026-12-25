@@ -1662,6 +1662,26 @@
   .g-ticket-attachments a { border-radius: 4px; color: var(--g-accent); text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
   .g-ticket-attachment-size { margin-inline-start: 6px; color: var(--g-fg-muted); font-variant-numeric: tabular-nums; }
   .g-ticket-note { margin: 0; padding: 16px; border-radius: var(--g-radius); background: var(--g-hover); color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.7; }
+
+  /* --- T34 写真の編集（P-68） ----------------------------------------------------------------
+   * 上から、見出しの帯（道具のタブを含む）・絵・道具の面。器が広いときは、調整とフィルターの面を絵の横に置く
+   * （切り抜きは、絵の下に数値の欄を持つので、1 列のまま）。DOM の順は、どの幅でも同じ。 */
+  .g-photo-editor { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
+  .g-photo-editor-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
+  :is(.g-photo-editor-stage, .g-photo-editor-panel) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
+  .g-photo-editor-stage > :is(.g-segmented, .g-btn) { justify-self: center; }
+  .g-photo-editor-stage > .g-segmented { inline-size: min(100%, 26rem); }
+  /* 「元の色を見る」を押している間（ツールバーの中の、押したボタンと同じ見た目） */
+  .g-photo-editor-stage > .g-btn[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface));
+    color: color-mix(in srgb, var(--g-accent) 82%, var(--g-fg));
+  }
+  @media (forced-colors: active) {
+    .g-photo-editor-stage > .g-btn[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+  @container (min-width: 52rem) {
+    .g-photo-editor-body:not([data-tool="crop"]) { grid-template-columns: minmax(0, 1fr) 20rem; }
+  }
 }
 
 @layer gassan.theme {

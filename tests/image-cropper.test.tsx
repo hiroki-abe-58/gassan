@@ -188,6 +188,20 @@ describe('画像の切り抜き / U-60', () => {
     expect(pixels()).toEqual([100, 0, 200, 200]);
   });
 
+  it('U-60 知らせるときに、人が動かしたのか（input）、部品が比率に合わせて直したのか（conform）を添える', () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" onValueChange={onValueChange} />);
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowRight' });
+    fireEvent.click(button('右に 90 度回す'));
+    expect(onValueChange.mock.calls.map((call) => call[1])).toEqual(['input', 'input']);
+    // 比率を替えると、人が触らなくても値が変わる。元に戻す履歴を持つ側は、これを積まない
+    rerender(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" aspect={1} onValueChange={onValueChange} />);
+    expect(onValueChange.mock.calls.at(-1)?.[1]).toBe('conform');
+    // 直した後に人が動かせば、また input
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowDown' });
+    expect(onValueChange.mock.calls.at(-1)?.[1]).toBe('input');
+  });
+
   it('U-60 aspect を替えると、新しい比率で収まる最大の枠に直して知らせる', () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" aspect={1} onValueChange={onValueChange} />);

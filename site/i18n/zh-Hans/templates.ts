@@ -1120,4 +1120,18 @@ export default {
     solvedNote: '这条咨询已解决。如果问题还没有解决，可以重新打开。',
     closedNote: '这条咨询已结束。如需继续，请新建一条咨询。',
   },
+  photoEditor: {
+    tools: '编辑工具',
+    crop: '裁剪',
+    adjust: '调整',
+    filter: '滤镜',
+    aspect: '比例',
+    aspectFree: '自由',
+    histogram: '直方图',
+    original: '查看原来的颜色',
+    save: '保存',
+    saveFailed: '保存失败，请重试。',
+    undone: '已撤销',
+    redone: '已重做',
+  },
 } satisfies typeof ja;

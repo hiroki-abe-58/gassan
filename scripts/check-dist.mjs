@@ -258,10 +258,19 @@ import { gzipSync } from 'node:zlib';
  * 足した。予算は引き上げていない（数字は VERIFICATION.md の同じ日の行）。
  * 残りは JS が約 1.4 KB（CJS）、styles.css が約 700 B、templates.css が約 800 B。次に部品を足すときは、
  * JS と styles.css を引き上げる。
+ *
+ * 2026-12-25、JS を 318 → 323 KB に引き上げた。写真の編集のページ（P-68 PhotoEditorPage）、元に戻す履歴の共通のフック
+ * （MaskPainter と共有）、日本語・英語の文言（テンプレート 1 組 12 語）を足したため（数字は VERIFICATION.md の同じ日の行）。
+ * styles.css は変わらない。templates.css は 14 KB のまま収まった。
+ * ページは名前つき import でだけ使う。ほかの束は、予約の data-* に足した 1 語のぶんだけ増える:
+ * Modal だけ 48,098 → 48,102 B・Button だけ 14,562 → 14,565 B。新しい束は PhotoEditorPage 30,846 B。
+ * ImageCropper だけは 24,578 → 24,632 B（知らせの 2 つ目の引数）、MaskPainter だけは 21,699 → 21,815 B（履歴をフックに出した）。
+ * 残りは JS が約 4.4 KB（CJS）、styles.css が約 700 B、templates.css が約 650 B。次に部品を足すときは styles.css を、
+ * ページを足すときは templates.css を引き上げる。
  */
 const BUDGETS = {
-  'dist/index.js': 318 * 1024,
-  'dist/index.cjs': 318 * 1024,
+  'dist/index.js': 323 * 1024,
+  'dist/index.cjs': 323 * 1024,
   'dist/styles.css': 39 * 1024,
   'dist/templates.css': 14 * 1024,
 };
@@ -661,6 +670,7 @@ const REQUIRED_EXPORTS = [
   'MaskPainter',
   'renderMask',
   'flattenLayers',
+  'PhotoEditorPage',
 ];
 
 let failed = false;

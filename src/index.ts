@@ -273,6 +273,9 @@ export { ImagePreview } from './image-preview';
 export type { ImagePreviewProps } from './image-preview';
 export { IMAGE_FILTERS, NO_ADJUSTMENTS, imageColorMatrix } from './internal/color-matrix';
 export type { ColorMatrix, ImageAdjustmentKey, ImageAdjustments, ImageFilter, ImageFilterId, ImageHistogramData } from './internal/color-matrix';
+// 写真の編集のページ（P-68）。
+export { PhotoEditorPage } from './templates/photo-editor';
+export type { PhotoEditorPageProps, PhotoEdits, PhotoAspect } from './templates/photo-editor';
 export type {
   HelpCenterPageProps,
   HelpCategory,

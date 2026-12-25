@@ -85,6 +85,7 @@ import reading from './reading';
 import community from './community';
 import landing from './landing';
 import support from './support';
+import creative from './creative';
 import workspace from './workspace';
 
 const messages = {
@@ -168,6 +169,7 @@ const messages = {
   community,
   landing,
   support,
+  creative,
   provider,
   spec,
   verification,

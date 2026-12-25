@@ -83,6 +83,7 @@ export default {
     templatesCommunity: 'ฟีดและโปรไฟล์',
     templatesLanding: 'ส่วนของแลนดิ้งเพจและรายชื่อรอ',
     templatesSupport: 'ศูนย์ช่วยเหลือและคำขอรับความช่วยเหลือ',
+    templatesCreative: 'หน้าแก้ไขภาพถ่าย',
     templatesStatus: 'ข้อผิดพลาด การปิดปรับปรุง และสถานะระบบ',
     templatesPublic: 'ราคา คำถามที่พบบ่อย ข้อกำหนด และการค้นหา',
     templatesApp: 'โครงแอป',

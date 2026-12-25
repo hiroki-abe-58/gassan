@@ -1120,4 +1120,18 @@ export default {
     solvedNote: '這則詢問已解決。如果問題尚未解決，可以重新開啟。',
     closedNote: '這則詢問已結束。如需繼續，請新增一則詢問。',
   },
+  photoEditor: {
+    tools: '編輯工具',
+    crop: '裁切',
+    adjust: '調整',
+    filter: '濾鏡',
+    aspect: '比例',
+    aspectFree: '自由',
+    histogram: '直方圖',
+    original: '查看原本的顏色',
+    save: '儲存',
+    saveFailed: '無法儲存，請再試一次。',
+    undone: '已復原',
+    redone: '已重做',
+  },
 } satisfies typeof ja;

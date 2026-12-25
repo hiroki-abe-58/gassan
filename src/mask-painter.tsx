@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 
 import { Button, IconButton } from './button';
 import { useControllable } from './internal/controllable';
+import { REDO_ICON, UNDO_ICON, useUndoHistory } from './internal/history';
 import { PathIcon } from './internal/icons';
 import { useNaturalSize } from './internal/image-stage';
 import { maskPoint, paintMask, type MaskStroke } from './internal/mask';
@@ -34,8 +35,6 @@ export interface MaskPainterProps extends DataAttributes {
 /** 印。この部品だけが使うので、共有の表（ICONS）には入れない。 */
 const BRUSH_ICON = 'M16.5 3.5 9 11M11 13l-2-2M9 11c-2.2 0-3.2 1.1-3.5 2.6-.2 1.2-.8 2-2 2.4 2.9 1 6.5-.2 6.5-3';
 const ERASER_ICON = 'M8.5 16.5 3.9 11.9a1.2 1.2 0 0 1 0-1.7l6.3-6.3a1.2 1.2 0 0 1 1.7 0l4.2 4.2a1.2 1.2 0 0 1 0 1.7l-6.7 6.7H8.5ZM7 7.5l5.5 5.5M11 16.5h5.5';
-const UNDO_ICON = 'M7 4.5 3.5 8 7 11.5M3.5 8h8a4.25 4.25 0 0 1 0 8.5H8';
-const REDO_ICON = 'M13 4.5 16.5 8 13 11.5M16.5 8h-8a4.25 4.25 0 0 0 0 8.5H12';
 
 const NO_STROKES: readonly MaskStroke[] = [];
 
@@ -58,11 +57,6 @@ interface Draft {
   pointerId: number | null;
 }
 
-interface History {
-  past: readonly (readonly MaskStroke[])[];
-  future: readonly (readonly MaskStroke[])[];
-}
-
 const percent = (value: number): string => `${String(value)}%`;
 
 /**
@@ -78,7 +72,7 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
   const sizeId = useId();
   const { ref: imageRef, natural, onLoad } = useNaturalSize(src);
   const [strokes, setStrokes] = useControllable<readonly MaskStroke[]>(value, defaultValue ?? NO_STROKES, (next) => onValueChange?.([...next]));
-  const [history, setHistory] = useState<History>({ past: [], future: [] });
+  const history = useUndoHistory<readonly MaskStroke[]>();
   const [tool, setTool] = useState<MaskStroke['tool']>('brush');
   const [size, setSize] = useState(Math.min(MAX_SIZE, Math.max(MIN_SIZE, defaultBrushSize)));
   const [pointer, setPointer] = useState<Point | null>(null);
@@ -123,15 +117,13 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
 
   /** 値を変えて、戻せるように前の値を取っておく。 */
   const commit = (next: readonly MaskStroke[]): void => {
-    setHistory({ past: [...history.past, strokes], future: [] });
+    history.record(strokes);
     setStrokes(next);
     setStatus(labels.maskStatus(next.length));
   };
-  const step = (from: 'past' | 'future'): void => {
-    const target = history[from].at(-1);
+  const step = (direction: 'undo' | 'redo'): void => {
+    const target = history[direction](strokes);
     if (target === undefined) return;
-    const rest = history[from].slice(0, -1);
-    setHistory(from === 'past' ? { past: rest, future: [...history.future, strokes] } : { past: [...history.past, strokes], future: rest });
     setStrokes(target);
     setStatus(labels.maskStatus(target.length));
   };
@@ -253,8 +245,8 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
       <Toolbar label={labels.maskTools} className="g-mask-tools">
         {tools(labels.maskBrush, BRUSH_ICON, tool === 'brush', !disabled, () => setTool('brush'))}
         {tools(labels.maskEraser, ERASER_ICON, tool === 'eraser', !disabled, () => setTool('eraser'))}
-        {tools(labels.richTextUndo, UNDO_ICON, undefined, !disabled && history.past.length > 0, () => step('past'))}
-        {tools(labels.richTextRedo, REDO_ICON, undefined, !disabled && history.future.length > 0, () => step('future'))}
+        {tools(labels.richTextUndo, UNDO_ICON, undefined, !disabled && history.canUndo, () => step('undo'))}
+        {tools(labels.richTextRedo, REDO_ICON, undefined, !disabled && history.canRedo, () => step('redo'))}
         <Button size="sm" className="g-mask-clear" aria-disabled={disabled || strokes.length === 0 ? true : undefined} onClick={() => commit([])}>
           {labels.maskClear}
         </Button>

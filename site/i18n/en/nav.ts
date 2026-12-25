@@ -83,6 +83,7 @@ export default {
     templatesCommunity: 'Feed and profile',
     templatesLanding: 'Landing sections and waitlist',
     templatesSupport: 'Help center and support requests',
+    templatesCreative: 'Photo editor',
     templatesStatus: 'Errors, maintenance and status',
     templatesPublic: 'Pricing, FAQ, legal and search',
     templatesApp: 'App shell',

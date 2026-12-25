@@ -83,6 +83,7 @@ export default {
     templatesCommunity: '动态与个人资料',
     templatesLanding: '落地页区块与候补名单',
     templatesSupport: '帮助中心与咨询',
+    templatesCreative: '照片编辑页面',
     templatesStatus: '错误、维护与运行状态',
     templatesPublic: '价格、常见问题、条款与搜索',
     templatesApp: '应用外框',

@@ -145,6 +145,8 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-today',
   // 記録の詳細（P-42）
   'data-aside',
+  // 写真の編集（P-68）
+  'data-tool',
 ]);
 
 /**

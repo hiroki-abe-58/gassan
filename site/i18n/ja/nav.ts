@@ -82,6 +82,7 @@ export default {
     templatesCommunity: 'フィードとプロフィール',
     templatesLanding: 'ランディングと順番待ち',
     templatesSupport: 'ヘルプセンターと問い合わせ',
+    templatesCreative: '写真の編集画面',
     templatesStatus: 'エラー・メンテナンス・稼働状況',
     templatesPublic: '料金・FAQ・規約・検索',
     templatesApp: 'アプリの枠',

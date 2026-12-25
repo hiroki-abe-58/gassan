@@ -1239,6 +1239,26 @@ export interface TemplateLabels {
     solvedNote: string;
     closedNote: string;
   };
+  photoEditor: {
+    /** 道具のタブの並びの名前。 */
+    tools: string;
+    crop: string;
+    adjust: string;
+    filter: string;
+    /** 切り抜く比率の選択肢の名前。 */
+    aspect: string;
+    /** 比率を固定しない。 */
+    aspectFree: string;
+    /** 明るさの分布の図の名前。 */
+    histogram: string;
+    /** 調整とフィルターを掛ける前の色を見せる切り替え。 */
+    original: string;
+    save: string;
+    saveFailed: string;
+    /** 元に戻した・やり直したときに読み上げる。 */
+    undone: string;
+    redone: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3712,6 +3732,37 @@ export const ticketDetailLabels: TemplateLabelPair<'ticketDetail'> = {
   },
 };
 
+export const photoEditorLabels: TemplateLabelPair<'photoEditor'> = {
+  ja: {
+    tools: '編集の道具',
+    crop: '切り抜き',
+    adjust: '調整',
+    filter: 'フィルター',
+    aspect: '比率',
+    aspectFree: '自由',
+    histogram: 'ヒストグラム',
+    original: '元の色を見る',
+    save: '保存',
+    saveFailed: '保存できませんでした。もう一度お試しください。',
+    undone: '元に戻しました',
+    redone: 'やり直しました',
+  },
+  en: {
+    tools: 'Editing tools',
+    crop: 'Crop',
+    adjust: 'Adjust',
+    filter: 'Filters',
+    aspect: 'Aspect ratio',
+    aspectFree: 'Free',
+    histogram: 'Histogram',
+    original: 'Show original colors',
+    save: 'Save',
+    saveFailed: 'Could not save. Try again.',
+    undone: 'Undone',
+    redone: 'Redone',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3785,6 +3836,7 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     helpCenter: helpCenterLabels[lang],
     tickets: ticketsLabels[lang],
     ticketDetail: ticketDetailLabels[lang],
+    photoEditor: photoEditorLabels[lang],
   };
 }
 

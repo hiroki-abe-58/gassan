@@ -81,6 +81,7 @@ import { ReadingTemplatesPage } from './pages/templates/ReadingTemplatesPage';
 import { CommunityTemplatesPage } from './pages/templates/CommunityTemplatesPage';
 import { LandingTemplatesPage } from './pages/templates/LandingTemplatesPage';
 import { SupportTemplatesPage } from './pages/templates/SupportTemplatesPage';
+import { CreativeTemplatesPage } from './pages/templates/CreativeTemplatesPage';
 import { CheckoutTemplatesPage } from './pages/templates/CheckoutTemplatesPage';
 import { WorkspaceTemplatesPage } from './pages/templates/WorkspaceTemplatesPage';
 import { PublicTemplatesPage } from './pages/templates/PublicTemplatesPage';
@@ -186,6 +187,7 @@ export const PAGES: readonly PageDef[] = [
   { path: '/templates/community', key: 'templatesCommunity', section: 'templates', Component: CommunityTemplatesPage },
   { path: '/templates/landing', key: 'templatesLanding', section: 'templates', Component: LandingTemplatesPage },
   { path: '/templates/support', key: 'templatesSupport', section: 'templates', Component: SupportTemplatesPage },
+  { path: '/templates/creative', key: 'templatesCreative', section: 'templates', Component: CreativeTemplatesPage },
   { path: '/templates/status', key: 'templatesStatus', section: 'templates', Component: StatusTemplatesPage },
   { path: '/templates/public', key: 'templatesPublic', section: 'templates', Component: PublicTemplatesPage },
   { path: '/templates/app', key: 'templatesApp', section: 'templates', Component: AppTemplatesPage },

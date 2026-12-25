@@ -1126,4 +1126,18 @@ export default {
     solvedNote: '이 문의는 해결되었습니다. 아직 해결되지 않았다면 다시 열 수 있습니다.',
     closedNote: '이 문의는 종료되었습니다. 이어서 문의하려면 새 문의를 작성해 주세요.',
   },
+  photoEditor: {
+    tools: '편집 도구',
+    crop: '자르기',
+    adjust: '조정',
+    filter: '필터',
+    aspect: '비율',
+    aspectFree: '자유',
+    histogram: '히스토그램',
+    original: '원래 색 보기',
+    save: '저장',
+    saveFailed: '저장하지 못했습니다. 다시 시도해 주세요.',
+    undone: '실행을 취소했습니다',
+    redone: '다시 실행했습니다',
+  },
 } satisfies typeof ja;

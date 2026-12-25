@@ -40,7 +40,11 @@ export interface ImageCropperProps extends DataAttributes {
   value?: ImageCrop;
   /** 初めの値。既定は絵の全体（aspect があれば、その比率で収まる最大の枠）。 */
   defaultValue?: ImageCrop;
-  onValueChange?: (crop: ImageCrop) => void;
+  /**
+   * 値が変わったとき。reason は、人が動かした（'input'）か、比率と絵の中に収めるために部品が直した（'conform'）か。
+   * 元に戻す履歴を持つなら、'input' だけを積む（'conform' は、比率を替えたとき・絵が読めたときに、人が触らなくても起きる）。
+   */
+  onValueChange?: (crop: ImageCrop, reason: 'input' | 'conform') => void;
   /** 幅 ÷ 高さ（画素での比）。渡すと、枠の比率を固定する（1 は正方形、16 / 9 など）。 */
   aspect?: number;
   /** 枠の形。'round' は丸く見せる（アバター向け。値は四角のまま）。既定 'rect'。 */
@@ -127,7 +131,9 @@ export function ImageCropper({
 }: ImageCropperProps): ReactNode {
   const labels = useLabels();
   const hintId = useId();
-  const [crop, setCrop] = useControllable<ImageCrop>(value, defaultValue ?? FULL_CROP, onValueChange);
+  // 縛りに合わせて直している間だけ true（知らせるときの reason を決める）
+  const conforming = useRef(false);
+  const [crop, setCrop] = useControllable<ImageCrop>(value, defaultValue ?? FULL_CROP, (next) => onValueChange?.(next, conforming.current ? 'conform' : 'input'));
   const { ref: imageRef, natural, onLoad } = useNaturalSize(src);
   const color = useColorFilter(adjustments, filter);
   const [dragging, setDragging] = useState(false);
@@ -146,7 +152,10 @@ export function ImageCropper({
   // 縛り（比率・絵の中）に合わない値は、合う値に直して知らせる。比率を替えたとき・絵が読めたときに起きる
   const mismatch = shown !== crop;
   useEffect(() => {
-    if (mismatch) setCrop(shown);
+    if (!mismatch) return;
+    conforming.current = true;
+    setCrop(shown);
+    conforming.current = false;
     // 直すのは、値か縛りが変わったときだけ（利用側が値を受け取らなくても、描くたびには知らせない）
   }, [mismatch, crop.x, crop.y, crop.width, crop.height, limits?.ratio, limits?.minWidth, limits?.minHeight]);
 

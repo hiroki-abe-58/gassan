@@ -83,6 +83,7 @@ export default {
     templatesCommunity: '피드와 프로필',
     templatesLanding: '랜딩 섹션과 대기 명단',
     templatesSupport: '도움말 센터와 문의',
+    templatesCreative: '사진 편집 화면',
     templatesStatus: '오류·점검·서비스 상태',
     templatesPublic: '요금·FAQ·약관·검색',
     templatesApp: '앱 셸',
