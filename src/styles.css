@@ -913,6 +913,7 @@
     .g-media-timeline-head,
     .g-media-timeline-tick,
     .g-media-timeline-clip,
+    .g-media-timeline-mark,
     .g-mixer-title
   ) wbr { display: none; }
 
@@ -5573,6 +5574,7 @@
     --g-thumb: 20px;
     --g-tl-track: var(--g-media-timeline-track-size, 3rem);
     --g-tl-ruler: 1.75rem;
+    --g-tl-marks: 1.75rem;
     --g-tl-grip: var(--g-fg);
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -5630,7 +5632,8 @@
   .g-media-timeline-ruler:has(> .g-media-timeline-seek:focus-visible) { outline: 2px solid var(--g-focus); outline-offset: -2px; }
   .g-media-timeline-lane { position: relative; block-size: var(--g-tl-track); margin: 0; padding: 0; list-style: none; }
   /* トラックの間の線。面の外の余白まで引く */
-  .g-media-timeline-lane::before {
+  .g-media-timeline-lane::before,
+  .g-media-timeline-marks::before {
     content: "";
     position: absolute;
     inset-block-start: 0;
@@ -5732,6 +5735,49 @@
     inset-inline-start: calc(var(--g-tl-at) - 1px);
     inline-size: 2px;
     background: var(--g-fg);
+    pointer-events: none;
+  }
+  /* マーカー（U-74）。目盛りの下に段を 1 つ足し、札を旗の形で置く（札の左の端が、その時間）。線は、トラックの下まで引く。
+   * 札の幅は、次のマーカーまでの間（--g-mark-room。JS が書く）で切る。押せる大きさ（24px）は割らない。
+   * 終わりの際の札は、線の左へ出す（右へ出すと面からはみ出して、窓が余分に送れてしまう）。 */
+  .g-media-timeline-heads:has(> .g-media-timeline-head-marks) { grid-template-rows: var(--g-tl-marks); }
+  .g-media-timeline-head-marks { color: var(--g-fg-muted); line-height: calc(var(--g-tl-marks) - 1px); }
+  .g-media-timeline-marks { position: relative; block-size: var(--g-tl-marks); margin: 0; padding: 0; list-style: none; }
+  .g-media-timeline-mark {
+    position: absolute;
+    inset-block: 2px;
+    inset-inline-start: var(--g-clip-start);
+    box-sizing: border-box;
+    min-inline-size: 24px;
+    max-inline-size: min(9rem, max(24px, var(--g-mark-room, 9rem)));
+    margin: 0;
+    padding: 0 6px;
+    border: 1px solid var(--g-mark-color, var(--g-accent));
+    border-radius: 0 4px 4px 0;
+    background: color-mix(in srgb, var(--g-mark-color, var(--g-accent)) 18%, var(--g-surface));
+    color: var(--g-fg);
+    font: inherit;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  div.g-media-timeline-mark { align-content: center; }
+  .g-media-timeline-mark-end { border-radius: 4px 0 0 4px; translate: -100% 0; }
+  button.g-media-timeline-mark { cursor: pointer; }
+  button.g-media-timeline-mark[aria-describedby] { cursor: grab; }
+  .g-media-timeline[data-dragging] button.g-media-timeline-mark { cursor: grabbing; }
+  .g-media-timeline-mark:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
+  .g-media-timeline-mark-line {
+    position: absolute;
+    inset-block: var(--g-tl-ruler) 0;
+    inset-inline-start: var(--g-clip-start);
+    inline-size: 1px;
+    background: var(--g-mark-color, var(--g-accent));
     pointer-events: none;
   }
 
@@ -7087,6 +7133,9 @@
     .g-media-timeline-clip[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; box-shadow: none; }
     .g-media-timeline-ghost { border-color: Highlight; }
     .g-media-timeline-playhead { forced-color-adjust: none; background: Highlight; }
+    /* マーカー（U-74）の色は消えるので、札は枠で囲み、線は文字の色で引く（位置の線の Highlight と分ける） */
+    .g-media-timeline-mark { border-color: CanvasText; }
+    .g-media-timeline-mark-line { forced-color-adjust: none; background: CanvasText; }
     /* 端の摘みの線は、クリップの端から 3px 内側へ寄せる（端に置くと、HighlightText の線が Canvas の地に溶けて、クリップが細く見えるだけになる） */
     .g-media-timeline-trim > .g-range { --g-tl-pad: calc(var(--g-thumb) / 2 + 3px) calc(var(--g-thumb) / 2 - 7px); }
     .g-media-timeline-trim > .g-range:last-child { --g-tl-pad: calc(var(--g-thumb) / 2 - 7px) calc(var(--g-thumb) / 2 + 3px); }

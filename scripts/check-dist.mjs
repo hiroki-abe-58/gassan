@@ -302,6 +302,11 @@ import { gzipSync } from 'node:zlib';
  * 束を測る台本を作り直したので、前のコミットも同じ手順で測って比べた: Modal だけ 48,626 → 48,769 B・Button だけ 14,380 → 14,526 B。
  * 新しい束は CaptionEditor 18,451 B、関数だけの束は parseCaptions 10,200 B・formatCaptions 10,161 B。
  * 残りは JS が約 6.4 KB（CJS）、styles.css が約 1.6 KB。
+ *
+ * 同日、タイムラインのマーカー（U-74。MediaTimeline の markers）を足した。予算は変えていない（数字は VERIFICATION.md の同じ日の行）。
+ * 新しい部品は無い（公開 API は 379 個のまま）。ほかの束は、既定の文言に足した 5 語のぶんだけ増える:
+ * Modal だけ 48,769 → 48,837 B・Button だけ 14,526 → 14,597 B。MediaTimeline だけの束は 23,787 → 24,675 B。
+ * 残りは JS が約 5.1 KB（CJS）、styles.css が約 1.4 KB。
  */
 const BUDGETS = {
   'dist/index.js': 339 * 1024,

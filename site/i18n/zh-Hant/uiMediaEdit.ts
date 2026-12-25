@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '用於音訊與影片編輯畫面的元件。包含波形與範圍的選取、多軌道的時間軸、混音器與電平表，以及字幕編輯。元件不會播放聲音，也不會播放影像。只會接收時間、排列與數值來繪製，並通知移動後的結果。播放、剪出與儲存，都由使用端負責。',
+  lead: '用於音訊與影片編輯畫面的元件。包含波形與範圍的選取、多軌道的時間軸與標記、混音器與電平表，以及字幕編輯。元件不會播放聲音，也不會播放影像。只會接收時間、排列與數值來繪製，並通知移動後的結果。播放、剪出與儲存，都由使用端負責。',
   waveform: {
     title: '波形',
     intro: '`Waveform` 會把音訊的峰值（`peaks`）畫成長條，並在上面疊上播放位置與選取範圍。傳入 `onSeek` 後，整個波形會變成播放位置的滑桿，傳入 `selection`、`defaultSelection`、`onSelectionChange` 其中任何一個後，會出現選取範圍的 2 個把手。',
@@ -43,6 +43,22 @@ export default {
       '時間的方向不依循文字的方向，所以在由右至左書寫的語言中，左邊也是起點。',
     ],
   },
+  markers: {
+    title: '標記',
+    intro: '對 `MediaTimeline` 傳入 `markers` 後，刻度列的下方會出現標記列。用來放置章節的開頭、要修改的地方、節拍的位置這類時間上的記號。標籤的左端就是該時間，線會一直延伸到軌道的底部。元件不會改寫 `markers`。移動後的結果以 `onMarkerChange` 通知，新增的位置以 `onMarkerAdd` 通知，由使用端重新建立序列。',
+    exampleTitle: '新增標記，再移動',
+    exampleDescription: '按「新增標記」，就會在播放位置加上標記。拖曳標籤會改變時間，按下後播放位置會移到該處，並開啟修改名稱與時間的欄位。',
+    notes: [
+      '能做的事取決於傳入的內容。傳入 `onMarkerSelect` 後標記會變成按鈕，傳入 `onMarkerChange` 後可以移動，傳入 `onMarkerAdd` 後會出現「新增標記」的按鈕。只傳入 `markers` 時，只供顯示。',
+      '按下時要做什麼，由使用端決定。元件只會通知按下的是哪一個標記（可以用來移動播放位置、開啟修改名稱的欄位，或是刪除）。',
+      '移動的方式是抓住拖曳，或按 Alt + ← / →。拖曳期間只有標籤與線會移動，放開時才通知 1 次。不會超出整體的長度。可以越過其他標記，也可以放在同一個時間。',
+      '不只依賴拖曳操作。要在使用端附上以數值變更所按標記的時間的欄位（如上方的範例）。傳入 `onMarkerChange` 而不傳入 `onMarkerSelect` 時，開發環境會出現警告。',
+      '「新增標記」會把播放位置（`currentTime`）的秒數對齊步進值後通知。未傳入播放位置的期間，無法按下。名稱與 `id` 由使用端指定。',
+      '標籤會在下一個標記之前截斷，以「…」表示（不讓標籤重疊而遮住名稱）。不會小於可按下的大小（24px）。緊鄰結尾的標記，標籤會改放到線的左側。',
+      '顏色可在 `color` 傳入 CSS 的顏色來變更。不要只靠顏色區分種類（也要寫在名稱裡）。',
+      '即使對 `markers` 傳入空的序列，標記列還是會出現（看得到接下來要加在哪裡）。不想顯示標記列時，就不要傳入 `markers`。',
+    ],
+  },
   mixer: {
     title: '混音器',
     intro: '`Mixer` 會把聲道橫向排列，讓每個聲道各自擁有音量（縱向的推桿）、左右的位置（聲像）、靜音、獨奏與電平表。元件不會播放聲音，也不保存數值。變更後的聲道序列以 `onChannelsChange` 通知，由使用端更新 `channels`，再套用到聲音上。',
@@ -79,12 +95,12 @@ export default {
     ],
   },
   keys: {
-    timelineIntro: '時間軸按 Tab 會依「工具列 → 播放位置 → 片段」的順序移動（工具列內以 ← → 移動）。片段從上方的軌道開始，依時間順序排列。所選片段的正後方，接著是兩端的把手。',
+    timelineIntro: '時間軸按 Tab 會依「工具列 → 播放位置 → 標記 → 片段」的順序移動（工具列內以 ← → 移動）。標記依時間順序排列。片段從上方的軌道開始，依時間順序排列。所選片段的正後方，接著是兩端的把手。',
     mixerIntro: '混音器按 Tab 會在每個聲道內依「聲像 → 音量 → 靜音 → 獨奏」的順序移動。把手按 → 與 ↑ 會增加 1 個步進值，按 ← 與 ↓ 則減少（Page Up / Page Down 大幅增減，Home / End 移到端點）。按鈕以 Enter 或 Space 切換。',
     timelineCaption: '時間軸的鍵盤操作',
     timelineRows: [
-      { key: 'Enter / Space', action: '選取片段 / 取消選取' },
-      { key: 'Alt + ← / →', action: '把片段移動 1 個步進值（碰到相鄰的片段時，會跳過去）' },
+      { key: 'Enter / Space', action: '選取片段 / 取消選取（在標記上，則通知已按下）' },
+      { key: 'Alt + ← / →', action: '把片段或標記移動 1 個步進值（片段碰到相鄰的片段時，會跳過去）' },
       { key: 'Alt + ↑ / ↓', action: '移到上方 / 下方軌道中最近的空位' },
       { key: '← / →', action: '把兩端的把手與播放位置移動 1 個步進值（與波形相同）' },
       { key: 'Esc', action: '在拖曳途中取消' },
@@ -141,6 +157,21 @@ const { peaks, duration } = await readAudioPeaks(file); // file 是所選的音�
   // 元件不會改寫 tracks。收到通知後，由使用端重新擺放
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  markersCodeCaption: '標記的用法',
+  markersCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="介紹影片"
+  tracks={tracks}
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  markers={markers} // [{ id, time, title }]（秒）
+  onMarkerSelect={(marker) => setTime(marker.time)}
+  // 元件不會改寫 markers。收到通知後，由使用端重新建立
+  onMarkerChange={({ marker, time }) => moveMarker(marker.id, time)}
+  onMarkerAdd={(time) => addMarker(time)} // 播放位置的秒數
 />`,
   mixerCodeCaption: '混音器的用法',
   mixerCode: `import { Mixer, mixerGain } from '@genelab/gassan';

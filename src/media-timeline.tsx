@@ -63,6 +63,25 @@ export interface MediaClipSplit {
   at: number;
 }
 
+/** タイムラインの上の、時間の印（章の頭・直す所・拍の位置）。 */
+export interface MediaMarker {
+  id: string;
+  /** 位置（秒）。 */
+  time: number;
+  /** マーカーの名前（見える文字と、読み上げ）。 */
+  title: string;
+  /** 色（CSS の色）。省くとアクセント。 */
+  color?: string;
+}
+
+/** マーカーを動かした。部品はマーカーを書き換えない（受け取った側が markers を作り直す）。 */
+export interface MediaMarkerChange {
+  /** 動かす前のマーカー。 */
+  marker: MediaMarker;
+  /** 動かした先（秒）。 */
+  time: number;
+}
+
 export interface MediaTimelineProps extends DataAttributes {
   /** タイムラインの名前（読み上げ）。 */
   label: string;
@@ -81,6 +100,14 @@ export interface MediaTimelineProps extends DataAttributes {
   onClipChange?: (change: MediaClipChange) => void;
   /** 「再生位置で分割」を押したとき。渡すと、ボタンを出す。 */
   onClipSplit?: (split: MediaClipSplit) => void;
+  /** マーカー。渡すと、目盛りの下にマーカーの段を出す（空でも、段は出す）。時間の順に並べる。 */
+  markers?: readonly MediaMarker[];
+  /** マーカーを押したとき。渡すと、マーカーがボタンになる（その時間へ移る・名前を直す窓を開く、は利用側が決める）。 */
+  onMarkerSelect?: (marker: MediaMarker) => void;
+  /** マーカーを動かしたとき（離したときに 1 回）。渡すと、掴んで引く・Alt + ←→ で動かせる。 */
+  onMarkerChange?: (change: MediaMarkerChange) => void;
+  /** 「マーカーを付ける」を押したとき（再生位置の秒）。渡すと、ボタンを出す。 */
+  onMarkerAdd?: (time: number) => void;
   /** 拡大率（1 秒あたりの px）。既定 40。 */
   zoom?: number;
   defaultZoom?: number;
@@ -102,10 +129,11 @@ interface Draft {
   kind: MediaClipChange['kind'];
 }
 
-/** 掴んだクリップと、掴んだ点（クリップの始まりからの秒）。 */
+/** 掴んだクリップ（かマーカー）と、掴んだ点（始まりからの秒）。 */
 interface Grab {
   id: string;
   offset: number;
+  marker?: true;
 }
 
 interface Entry {
@@ -117,6 +145,9 @@ interface Entry {
 /** ボタン 1 回ぶんの拡大。 */
 const ZOOM_STEP = 2;
 const SPLIT_ICON = 'M10 3v14M6.5 7 4 10l2.5 3M13.5 7l2.5 3-2.5 3';
+const MARKER_ICON = 'M5.5 17V3.5h8.5l-2.5 3.5 2.5 3.5H5.5';
+/** マーカーの札の幅の上限（px。CSS の 9rem）。終わりの際のマーカーは、これが面からはみ出さないよう、札を線の左へ出す。 */
+const MARKER_SPACE = 144;
 
 /**
  * 複数トラックのタイムライン。U-70。
@@ -137,6 +168,10 @@ export function MediaTimeline({
   onSelect,
   onClipChange,
   onClipSplit,
+  markers,
+  onMarkerSelect,
+  onMarkerChange,
+  onMarkerAdd,
   zoom,
   defaultZoom = 40,
   onZoomChange,
@@ -158,10 +193,18 @@ export function MediaTimeline({
   const [status, setStatus] = useState('');
   // 離す合図は、描き直す前に届くことがある。いまの置き場所は、ここから読む
   const draftRef = useRef<Draft | null>(null);
-  const refocus = useRef<string | null>(null);
+  // 動かした後にフォーカスを戻す先（data-clip か data-marker の値）
+  const refocus = useRef<{ key: 'clip' | 'marker'; id: string } | null>(null);
   const setDraft = (next: Draft | null): void => {
     draftRef.current = next;
     setDraftState(next);
+  };
+  // 引いている間のマーカーの位置
+  const [markDraft, setMarkDraftState] = useState<{ id: string; time: number } | null>(null);
+  const markDraftRef = useRef<{ id: string; time: number } | null>(null);
+  const setMarkDraft = (next: { id: string; time: number } | null): void => {
+    markDraftRef.current = next;
+    setMarkDraftState(next);
   };
 
   const length = Math.max(0, duration);
@@ -174,6 +217,9 @@ export function MediaTimeline({
   const seekable = operable && onSeek !== undefined;
   const editable = operable && onClipChange !== undefined;
   const selectable = onSelect !== undefined || onClipChange !== undefined || onClipSplit !== undefined;
+  const marks = [...(markers ?? [])].sort((a, b) => a.time - b.time);
+  const markMovable = operable && onMarkerChange !== undefined;
+  const markPressable = onMarkerSelect !== undefined || markMovable;
 
   const entries = new Map<string, Entry>();
   tracks.forEach((track, index) => track.clips.forEach((clip) => entries.set(clip.id, { clip, track, index })));
@@ -188,6 +234,17 @@ export function MediaTimeline({
       'MediaTimeline: onClipChange を渡すなら onSelect も渡し、選んだクリップの位置と長さを数値で変えられる欄を出すこと（引く動きができない人の道。WCAG 2.5.7）。',
     );
   }
+  warnDuplicateKeys(
+    'MediaTimeline',
+    'markers の id',
+    marks.map((marker) => marker.id),
+  );
+  if (onMarkerChange && !onMarkerSelect) {
+    warnOnce(
+      'media-timeline-marker-change-without-select',
+      'MediaTimeline: onMarkerChange を渡すなら onMarkerSelect も渡し、押したマーカーの時間を数値で変えられる欄を出すこと（引く動きができない人の道。WCAG 2.5.7）。',
+    );
+  }
 
   const movable = (entry: Entry): boolean => editable && entry.clip.locked !== true && entry.track.locked !== true;
   const othersOn = (track: MediaTrack, id: string): MediaClip[] => track.clips.filter((clip) => clip.id !== id);
@@ -199,21 +256,34 @@ export function MediaTimeline({
     if (next.trackId === entry.track.id && next.start === entry.clip.start && next.duration === entry.clip.duration) return;
     // 動かすと、クリップは並べ直され（トラックが変われば作り直され）、フォーカスを失う。タイムラインの中（か、どこにも無い）なら、置いた先へ戻す。
     // 端を引いたときは、フォーカスは摘みにあり、動かない
-    const root = rootRef.current;
-    const active = root?.ownerDocument.activeElement;
-    if (next.kind === 'move' && root && (!active || active === root.ownerDocument.body || root.contains(active))) refocus.current = entry.clip.id;
+    if (next.kind === 'move') keepFocus('clip', entry.clip.id);
     onClipChange({ clip: entry.clip, trackId: next.trackId, start: next.start, duration: next.duration, kind: next.kind });
     setStatus(labels.timelineChanged(entry.clip.title, target.title, rangeText(next.start, next.start + next.duration)));
   };
 
-  useLayoutEffect(() => {
-    const id = refocus.current;
+  /** 動かした物は並べ直され、フォーカスを失う。フォーカスがタイムラインの中（か、どこにも無い）なら、置いた先へ戻す。 */
+  const keepFocus = (key: 'clip' | 'marker', id: string): void => {
     const root = rootRef.current;
-    if (id === null || !root) return;
+    const active = root?.ownerDocument.activeElement;
+    if (root && (!active || active === root.ownerDocument.body || root.contains(active))) refocus.current = { key, id };
+  };
+
+  useLayoutEffect(() => {
+    const wanted = refocus.current;
+    const root = rootRef.current;
+    if (wanted === null || !root) return;
     refocus.current = null;
-    const target = [...root.querySelectorAll<HTMLElement>('[data-clip]')].find((element) => element.dataset.clip === id);
+    const target = [...root.querySelectorAll<HTMLElement>(`[data-${wanted.key}]`)].find((element) => element.dataset[wanted.key] === wanted.id);
     if (target && root.ownerDocument.activeElement !== target) target.focus();
   });
+
+  const moveMarker = (marker: MediaMarker, to: number): void => {
+    const time = Math.min(length, Math.max(0, snapTo(to, step)));
+    if (!onMarkerChange || time === marker.time) return;
+    keepFocus('marker', marker.id);
+    onMarkerChange({ marker, time });
+    setStatus(labels.timelineMarkerMoved(marker.title, spokenTime(labels, time, digits)));
+  };
 
   /** 画面の横の位置を、タイムラインの上の秒に直す。 */
   const timeAt = (x: number): number => {
@@ -238,13 +308,23 @@ export function MediaTimeline({
 
   const press = usePressDrag<Grab>({
     rootRef,
-    onStart: ({ id }) => {
+    onStart: ({ id, marker }) => {
+      if (marker) {
+        const mark = marks.find((candidate) => candidate.id === id);
+        if (mark) setMarkDraft({ id, time: mark.time });
+        return mark !== undefined;
+      }
       const entry = entries.get(id);
       if (!entry) return false;
       setDraft({ id, trackId: entry.track.id, start: entry.clip.start, duration: entry.clip.duration, kind: 'move' });
       return true;
     },
-    onMove: ({ id, offset }, x, y) => {
+    onMove: ({ id, offset, marker }, x, y) => {
+      if (marker) {
+        const time = Math.min(length, Math.max(0, snapTo(timeAt(x) - offset, step)));
+        if (time !== markDraftRef.current?.time) setMarkDraft({ id, time });
+        return;
+      }
       const entry = entries.get(id);
       const previous = draftRef.current;
       if (!entry || !previous) return;
@@ -256,7 +336,14 @@ export function MediaTimeline({
       if (start === null || (start === previous.start && track.id === previous.trackId)) return;
       setDraft({ ...previous, trackId: track.id, start });
     },
-    onEnd: ({ id }, done) => {
+    onEnd: ({ id, marker }, done) => {
+      if (marker) {
+        const mark = marks.find((candidate) => candidate.id === id);
+        const moved = markDraftRef.current;
+        setMarkDraft(null);
+        if (done && mark && moved) moveMarker(mark, moved.time);
+        return;
+      }
       const entry = entries.get(id);
       const last = draftRef.current;
       setDraft(null);
@@ -385,10 +472,69 @@ export function MediaTimeline({
     );
   };
 
+  /** マーカーを描く位置（引いている間は、引いた先）。 */
+  const markTime = (marker: MediaMarker): number => (markDraft?.id === marker.id ? markDraft.time : Math.min(length, Math.max(0, marker.time)));
+
+  // 「マーカーを付ける」を押した次の描画で、増えたマーカーを読み上げる（付けるのは利用側。付かなければ、何も言わない）
+  const adding = useRef<ReadonlySet<string> | null>(null);
+  useEffect(() => {
+    const before = adding.current;
+    if (!before) return;
+    adding.current = null;
+    const added = marks.find((marker) => !before.has(marker.id));
+    if (added) setStatus(labels.timelineMarkerAdded(added.title, spokenTime(labels, markTime(added), digits)));
+  });
+
+  const markNode = (marker: MediaMarker): ReactNode => {
+    const time = markTime(marker);
+    // 終わりの際では、札を線の左へ出す（右へ出すと面からはみ出して、窓が余分に送れてしまう）
+    const atEnd = (length - time) * scale < MARKER_SPACE;
+    // 札は、次のマーカーの手前で切る（重ねて、名前を隠さない）
+    const later = marks.map(markTime).filter((other) => other > time);
+    const room = atEnd || later.length === 0 ? undefined : Math.round((Math.min(...later) - time) * scale) - 2;
+    const shared = {
+      className: cx('g-media-timeline-mark', atEnd ? 'g-media-timeline-mark-end' : undefined),
+      style: { '--g-clip-start': share(time), ...(room === undefined ? {} : { '--g-mark-room': `${String(room)}px` }), ...(marker.color ? { '--g-mark-color': marker.color } : {}) } as CSSProperties,
+      'data-marker': marker.id,
+    };
+    return (
+      <li key={marker.id}>
+        {markPressable ? (
+          <button
+            type="button"
+            {...shared}
+            aria-label={[marker.title, spokenTime(labels, time, digits)].join(sep)}
+            aria-describedby={markMovable ? `${hintId}-mark` : undefined}
+            onClick={onMarkerSelect ? () => onMarkerSelect(marker) : undefined}
+            onPointerDown={markMovable ? (event) => press(event, { id: marker.id, offset: timeAt(event.clientX) - marker.time, marker: true }, true) : undefined}
+            onKeyDown={
+              markMovable
+                ? (event) => {
+                    const across = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+                    if (!event.altKey || event.ctrlKey || event.metaKey || across === 0) return;
+                    event.preventDefault();
+                    moveMarker(marker, marker.time + across * step);
+                  }
+                : undefined
+            }
+          >
+            {marker.title}
+          </button>
+        ) : (
+          <div {...shared}>
+            {marker.title}
+            <span className="g-sr-only">{spokenTime(labels, time, digits)}</span>
+          </div>
+        )}
+      </li>
+    );
+  };
+
   const moving = draft?.kind === 'move' ? draft : null;
+  const focusable = seekable || selectable || (markPressable && marks.length > 0);
 
   return (
-    <div {...domPassthrough(rest, 'MediaTimeline')} ref={rootRef} className={cx('g-media-timeline', className)} role="group" aria-label={label} data-dragging={moving ? '' : undefined}>
+    <div {...domPassthrough(rest, 'MediaTimeline')} ref={rootRef} className={cx('g-media-timeline', className)} role="group" aria-label={label} data-dragging={moving || markDraft ? '' : undefined}>
       <Toolbar label={labels.timelineTools} className="g-media-timeline-bar">
         <ToolbarGroup label={labels.zoomLevel(Math.round((scale / defaultZoom) * 100))}>
           <IconButton size="sm" label={labels.zoomOut} aria-disabled={scale <= minZoom ? true : undefined} onClick={() => setZoom(Math.max(minZoom, scale / ZOOM_STEP))}>
@@ -411,6 +557,21 @@ export function MediaTimeline({
             {labels.timelineSplit}
           </Button>
         ) : null}
+        {onMarkerAdd ? (
+          <Button
+            size="sm"
+            variant="tertiary"
+            iconStart={<PathIcon d={MARKER_ICON} />}
+            aria-disabled={at === undefined ? true : undefined}
+            onClick={() => {
+              if (at === undefined) return;
+              adding.current = new Set(marks.map((marker) => marker.id));
+              onMarkerAdd(snapTo(at, step));
+            }}
+          >
+            {labels.timelineMarkerAdd}
+          </Button>
+        ) : null}
         {at === undefined ? null : (
           <span className="g-media-timeline-time" aria-hidden="true">
             {clockOf(at, withHours, digits)} / {clockOf(length, withHours, digits)}
@@ -420,6 +581,7 @@ export function MediaTimeline({
       <div className="g-media-timeline-body">
         {/* 見出しは目に見せるだけ（トラックの名前は、右の一覧が持つ） */}
         <div className="g-media-timeline-heads" aria-hidden="true">
+          {markers ? <span className="g-media-timeline-head g-media-timeline-head-marks">{labels.timelineMarkers}</span> : null}
           {tracks.map((track) => (
             <span key={track.id} className="g-media-timeline-head">
               {track.title}
@@ -432,9 +594,9 @@ export function MediaTimeline({
             className="g-media-timeline-scroll g-scroll-viewport"
             dir="ltr"
             // 中にフォーカスできる物が無いときは、窓を Tab で止めて、キーで送れるようにする
-            role={seekable || selectable ? undefined : 'group'}
-            aria-label={seekable || selectable ? undefined : label}
-            tabIndex={seekable || selectable ? undefined : 0}
+            role={focusable ? undefined : 'group'}
+            aria-label={focusable ? undefined : label}
+            tabIndex={focusable ? undefined : 0}
           >
             {/* 面（stage）の左の端が 0 秒、幅が全体の長さ。外の器は、端の摘みがはみ出すぶんの余白を持つ */}
             <div className="g-media-timeline-lanes">
@@ -464,6 +626,11 @@ export function MediaTimeline({
                     />
                   ) : null}
                 </div>
+                {markers ? (
+                  <ol className="g-media-timeline-marks" role="list" aria-label={labels.timelineMarkers}>
+                    {marks.map(markNode)}
+                  </ol>
+                ) : null}
                 {tracks.map((track, index) => (
                   <ol key={track.id} className="g-media-timeline-lane" role="list" aria-label={track.title}>
                     {[...track.clips]
@@ -471,6 +638,15 @@ export function MediaTimeline({
                       .map((clip) => clipNode({ clip, track, index }))}
                     {moving?.trackId === track.id ? <li className="g-media-timeline-ghost" aria-hidden="true" style={place(moving.start, moving.duration)} /> : null}
                   </ol>
+                ))}
+                {/* マーカーの線は、クリップの上に引く（札はマーカーの段、線はトラックの上） */}
+                {marks.map((marker) => (
+                  <span
+                    key={marker.id}
+                    className="g-media-timeline-mark-line"
+                    aria-hidden="true"
+                    style={{ '--g-clip-start': share(markTime(marker)), ...(marker.color ? { '--g-mark-color': marker.color } : {}) } as CSSProperties}
+                  />
                 ))}
                 {at === undefined ? null : <span className="g-media-timeline-playhead" aria-hidden="true" />}
               </div>
@@ -482,6 +658,11 @@ export function MediaTimeline({
       {editable ? (
         <span id={hintId} hidden>
           {labels.timelineMoveHint}
+        </span>
+      ) : null}
+      {markMovable ? (
+        <span id={`${hintId}-mark`} hidden>
+          {labels.timelineMarkerHint}
         </span>
       ) : null}
       <span className="g-sr-only" role="status">

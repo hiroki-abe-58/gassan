@@ -114,6 +114,7 @@ import toastInModal from './toastInModal';
 import toastPromise from './toastPromise';
 import toastTones from './toastTones';
 import timelineEdit from './timelineEdit';
+import timelineMarkers from './timelineMarkers';
 import toastUndo from './toastUndo';
 import toolbarEditor from './toolbarEditor';
 import treeFiles from './treeFiles';
@@ -237,6 +238,7 @@ export default {
   toastPromise,
   toastTones,
   timelineEdit,
+  timelineMarkers,
   toastUndo,
   toolbarEditor,
   treeFiles,

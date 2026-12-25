@@ -1,5 +1,5 @@
 export default {
-  lead: '音声と動画を編集する画面のための部品。波形と範囲の選択、複数トラックのタイムライン、ミキサーとレベルメーター、字幕の編集。部品は音も映像も流さない。時間・並び・値を受け取って描き、動かした結果を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
+  lead: '音声と動画を編集する画面のための部品。波形と範囲の選択、複数トラックのタイムラインとマーカー、ミキサーとレベルメーター、字幕の編集。部品は音も映像も流さない。時間・並び・値を受け取って描き、動かした結果を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
   waveform: {
     title: '波形',
     intro: '`Waveform` は、音声の山（`peaks`）を棒で描き、その上に再生位置と範囲を重ねる。`onSeek` を渡すと波形の全体が再生位置のスライダーになり、`selection`・`defaultSelection`・`onSelectionChange` のどれかを渡すと、範囲の 2 つの摘みが出る。',
@@ -41,6 +41,22 @@ export default {
       '時間の向きは文の向きに従わないので、右から左の言語でも、左が始め。',
     ],
   },
+  markers: {
+    title: 'マーカー',
+    intro: '`MediaTimeline` に `markers` を渡すと、目盛りの下にマーカーの段が出る。章の頭・直す所・拍の位置のような、時間の印を置く。札の左の端がその時間で、線がトラックの下まで伸びる。部品は `markers` を書き換えない。動かした結果を `onMarkerChange` で、付ける位置を `onMarkerAdd` で知らせるので、利用側が並びを作り直す。',
+    exampleTitle: 'マーカーを付けて、動かす',
+    exampleDescription: '「マーカーを付ける」で、再生位置にマーカーが付く。札を引くと時間が変わり、押すと再生位置がそこへ移って、名前と時間を直す欄が開く。',
+    notes: [
+      '渡すものによって、できることが決まる。`onMarkerSelect` でマーカーがボタンになり、`onMarkerChange` で動かせるようになり、`onMarkerAdd` で「マーカーを付ける」のボタンが出る。`markers` だけなら、見せるだけ。',
+      '押したときに何をするかは、利用側が決める。部品は、押したマーカーを知らせるだけ（再生位置を移す・名前を直す欄を開く・消す、のどれにも使える）。',
+      '動かすのは、掴んで引くか、Alt + ← / →。引いている間は札と線だけが動き、離したときに 1 回だけ知らせる。全体の長さの外へは出ない。ほかのマーカーは飛び越えられ、同じ時間にも置ける。',
+      '引く操作だけに頼らない。押したマーカーの時間を数値で変える欄を、利用側で添える（上の見本のように）。`onMarkerChange` を渡して `onMarkerSelect` を渡さないと、開発時に警告を出す。',
+      '「マーカーを付ける」は、再生位置（`currentTime`）の秒を、刻みに合わせて知らせる。再生位置を渡していない間は、押せない。名前と `id` は、利用側が付ける。',
+      '札は、次のマーカーの手前で切って「…」にする（重ねて、名前を隠さない）。押せる大きさ（24px）は割らない。終わりの際のマーカーは、札を線の左へ出す。',
+      '色は、`color` に CSS の色を渡して変える。色だけで種類を分けない（名前にも書く）。',
+      '`markers` に空の並びを渡しても、段は出る（これから付ける先が見える）。段を出さないなら、`markers` を渡さない。',
+    ],
+  },
   mixer: {
     title: 'ミキサー',
     intro: '`Mixer` は、チャンネルを横に並べて、それぞれに、音量（縦のフェーダー）・左右の位置（パン）・ミュート・ソロ・メーターを持たせる。部品は音を鳴らさず、値も持たない。変えた後の並びを `onChannelsChange` で知らせるので、利用側が `channels` を更新して、音に当てる。',
@@ -77,12 +93,12 @@ export default {
     ],
   },
   keys: {
-    timelineIntro: 'タイムラインは、Tab で「操作の帯 → 再生位置 → クリップ」の順に移る（操作の帯の中は ← → で移る）。クリップは、上のトラックから、時間の順。選んだクリップのすぐ後ろに、両端の摘みが続く。',
+    timelineIntro: 'タイムラインは、Tab で「操作の帯 → 再生位置 → マーカー → クリップ」の順に移る（操作の帯の中は ← → で移る）。マーカーは、時間の順。クリップは、上のトラックから、時間の順。選んだクリップのすぐ後ろに、両端の摘みが続く。',
     mixerIntro: 'ミキサーは、Tab で、チャンネルごとに「パン → 音量 → ミュート → ソロ」の順に移る。摘みは、→ と ↑ で刻み 1 つぶん増え、← と ↓ で減る（Page Up / Page Down で大きく、Home / End で端へ）。ボタンは、Enter か Space で入れ替える。',
     timelineCaption: 'タイムラインのキー操作',
     timelineRows: [
-      { key: 'Enter / Space', action: 'クリップを選ぶ / 選ぶのをやめる' },
-      { key: 'Alt + ← / →', action: 'クリップを、刻み 1 つぶん動かす（隣に当たったら、飛び越える）' },
+      { key: 'Enter / Space', action: 'クリップを選ぶ / 選ぶのをやめる（マーカーでは、押したことを知らせる）' },
+      { key: 'Alt + ← / →', action: 'クリップかマーカーを、刻み 1 つぶん動かす（クリップは、隣に当たったら飛び越える）' },
       { key: 'Alt + ↑ / ↓', action: '上 / 下のトラックの、いちばん近い空きへ移す' },
       { key: '← / →', action: '両端の摘みと再生位置を、刻み 1 つぶん動かす（波形と同じ）' },
       { key: 'Esc', action: '引いている途中で、やめる' },
@@ -139,6 +155,21 @@ const { peaks, duration } = await readAudioPeaks(file); // file は、選んだ�
   // 部品は tracks を書き換えない。知らせを受けて、利用側が置き直す
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  markersCodeCaption: 'マーカーの使い方',
+  markersCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="紹介の動画"
+  tracks={tracks}
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  markers={markers} // [{ id, time, title }]（秒）
+  onMarkerSelect={(marker) => setTime(marker.time)}
+  // 部品は markers を書き換えない。知らせを受けて、利用側が作り直す
+  onMarkerChange={({ marker, time }) => moveMarker(marker.id, time)}
+  onMarkerAdd={(time) => addMarker(time)} // 再生位置の秒
 />`,
   mixerCodeCaption: 'ミキサーの使い方',
   mixerCode: `import { Mixer, mixerGain } from '@genelab/gassan';

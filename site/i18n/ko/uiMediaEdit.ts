@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택, 여러 트랙의 타임라인, 믹서와 레벨 미터, 자막 편집. 컴포넌트는 소리도 영상도 재생하지 않는다. 시간·배열·값을 받아 그리고, 움직인 결과를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
+  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택, 여러 트랙의 타임라인과 마커, 믹서와 레벨 미터, 자막 편집. 컴포넌트는 소리도 영상도 재생하지 않는다. 시간·배열·값을 받아 그리고, 움직인 결과를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
   waveform: {
     title: '파형',
     intro: '`Waveform`은 오디오의 봉우리(`peaks`)를 막대로 그리고, 그 위에 재생 위치와 범위를 겹친다. `onSeek`를 넘기면 파형 전체가 재생 위치 슬라이더가 되고, `selection`·`defaultSelection`·`onSelectionChange` 중 하나를 넘기면 범위의 손잡이 2개가 나온다.',
@@ -43,6 +43,22 @@ export default {
       '시간의 방향은 글의 방향을 따르지 않으므로, 오른쪽에서 왼쪽으로 쓰는 언어에서도 왼쪽이 시작.',
     ],
   },
+  markers: {
+    title: '마커',
+    intro: '`MediaTimeline`에 `markers`를 넘기면 눈금 아래에 마커 줄이 나온다. 장의 첫머리·고칠 곳·박자의 위치 같은 시간의 표시를 둔다. 이름표의 왼쪽 끝이 그 시간이고, 선이 트랙 아래까지 뻗는다. 컴포넌트는 `markers`를 고쳐 쓰지 않는다. 움직인 결과를 `onMarkerChange`로, 추가할 위치를 `onMarkerAdd`로 알리므로, 사용하는 쪽이 배열을 다시 만든다.',
+    exampleTitle: '마커를 추가하고 옮기기',
+    exampleDescription: '“마커 추가”를 누르면 재생 위치에 마커가 붙는다. 이름표를 끌면 시간이 바뀌고, 누르면 재생 위치가 그곳으로 옮겨 가 이름과 시간을 고치는 입력란이 열린다.',
+    notes: [
+      '무엇을 넘기느냐에 따라 할 수 있는 일이 정해진다. `onMarkerSelect`로 마커가 버튼이 되고, `onMarkerChange`로 옮길 수 있게 되고, `onMarkerAdd`로 “마커 추가” 버튼이 나온다. `markers`만 넘기면 보여 주기만 한다.',
+      '눌렀을 때 무엇을 할지는 사용하는 쪽이 정한다. 컴포넌트는 누른 마커를 알릴 뿐이다(재생 위치 옮기기·이름을 고치는 입력란 열기·삭제하기 어디에나 쓸 수 있다).',
+      '옮기려면 잡고 끌거나 Alt + ← / →. 끄는 동안에는 이름표와 선만 움직이고, 놓았을 때 한 번만 알린다. 전체 길이 밖으로는 나가지 않는다. 다른 마커는 건너뛸 수 있고, 같은 시간에도 둘 수 있다.',
+      '끄는 동작에만 의존하지 않는다. 누른 마커의 시간을 숫자로 바꾸는 입력란을 사용하는 쪽에서 곁들인다(위의 견본처럼). `onMarkerChange`를 넘기고 `onMarkerSelect`를 넘기지 않으면 개발 중에 경고한다.',
+      '“마커 추가”는 재생 위치(`currentTime`)의 초를 간격에 맞춰 알린다. 재생 위치를 넘기지 않은 동안에는 누를 수 없다. 이름과 `id`는 사용하는 쪽이 붙인다.',
+      '이름표는 다음 마커 앞에서 잘라 말줄임표(…)로 줄인다(겹쳐서 이름을 가리지 않는다). 누를 수 있는 크기(24px)보다 작아지지는 않는다. 끝에 바짝 붙은 마커는 이름표를 선의 왼쪽으로 낸다.',
+      '색은 `color`에 CSS 색을 넘겨 바꾼다. 색만으로 종류를 구분하지 않는다(이름에도 적는다).',
+      '`markers`에 빈 배열을 넘겨도 줄은 나온다(앞으로 추가할 자리가 보인다). 줄을 내지 않으려면 `markers`를 넘기지 않는다.',
+    ],
+  },
   mixer: {
     title: '믹서',
     intro: '`Mixer`는 채널을 가로로 늘어놓고, 채널마다 음량(세로 페이더)·좌우 위치(팬)·음소거·솔로·미터를 갖게 한다. 컴포넌트는 소리를 내지 않고, 값도 갖지 않는다. 바꾼 뒤의 배열을 `onChannelsChange`로 알리므로, 사용하는 쪽이 `channels`를 갱신해 소리에 적용한다.',
@@ -79,12 +95,12 @@ export default {
     ],
   },
   keys: {
-    timelineIntro: '타임라인은 Tab으로 “조작 띠 → 재생 위치 → 클립” 순서로 옮겨 간다(조작 띠 안에서는 ← →로 옮긴다). 클립은 위쪽 트랙부터 시간 순서. 선택한 클립 바로 뒤에 양 끝의 손잡이가 이어진다.',
+    timelineIntro: '타임라인은 Tab으로 “조작 띠 → 재생 위치 → 마커 → 클립” 순서로 옮겨 간다(조작 띠 안에서는 ← →로 옮긴다). 마커는 시간 순서. 클립은 위쪽 트랙부터 시간 순서. 선택한 클립 바로 뒤에 양 끝의 손잡이가 이어진다.',
     mixerIntro: '믹서는 Tab으로 채널마다 “팬 → 음량 → 음소거 → 솔로” 순서로 옮겨 간다. 손잡이는 →와 ↑로 간격 하나만큼 늘고, ←와 ↓로 줄어든다(Page Up / Page Down으로 크게, Home / End로 끝까지). 버튼은 Enter나 Space로 전환한다.',
     timelineCaption: '타임라인의 키 조작',
     timelineRows: [
-      { key: 'Enter / Space', action: '클립을 선택한다 / 선택을 해제한다' },
-      { key: 'Alt + ← / →', action: '클립을 간격 하나만큼 옮긴다(옆 클립에 닿으면 건너뛴다)' },
+      { key: 'Enter / Space', action: '클립을 선택한다 / 선택을 해제한다(마커에서는 눌렀음을 알린다)' },
+      { key: 'Alt + ← / →', action: '클립이나 마커를 간격 하나만큼 옮긴다(클립은 옆 클립에 닿으면 건너뛴다)' },
       { key: 'Alt + ↑ / ↓', action: '위 / 아래 트랙의 가장 가까운 빈자리로 옮긴다' },
       { key: '← / →', action: '양 끝의 손잡이와 재생 위치를 간격 하나만큼 움직인다(파형과 같다)' },
       { key: 'Esc', action: '끄는 도중에 취소한다' },
@@ -141,6 +157,21 @@ const { peaks, duration } = await readAudioPeaks(file); // file은 고른 오디
   // 컴포넌트는 tracks를 고쳐 쓰지 않는다. 알림을 받아 사용하는 쪽이 다시 배치한다
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  markersCodeCaption: '마커 사용법',
+  markersCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="소개 동영상"
+  tracks={tracks}
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  markers={markers} // [{ id, time, title }](초)
+  onMarkerSelect={(marker) => setTime(marker.time)}
+  // 컴포넌트는 markers를 고쳐 쓰지 않는다. 알림을 받아 사용하는 쪽이 다시 만든다
+  onMarkerChange={({ marker, time }) => moveMarker(marker.id, time)}
+  onMarkerAdd={(time) => addMarker(time)} // 재생 위치의 초
 />`,
   mixerCodeCaption: '믹서 사용법',
   mixerCode: `import { Mixer, mixerGain } from '@genelab/gassan';

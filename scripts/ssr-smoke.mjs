@@ -2743,6 +2743,44 @@ if (
   fail('MediaTimeline with every handler renders pressable clips, a seek range over the ruler, trim ranges on the selected clip only, the split button, and the hint the movable clip points at on the server');
 }
 
+// タイムラインのマーカー（U-74）。目盛りとトラックの間に、時間の順の一覧を出す。操作を渡さなければ、札はボタンにしない
+const timelineMarkers = [
+  { id: 'm2', time: 9.5, title: '終わり', color: '#b3261e' },
+  { id: 'm1', time: 2, title: '本編' },
+];
+const markersHtml = render(h(MediaTimeline, { label: '編集', tracks: timelineTracks, duration: 10, markers: timelineMarkers }));
+if (
+  markersHtml.includes('<div class="g-media-timeline-heads" aria-hidden="true"><span class="g-media-timeline-head g-media-timeline-head-marks">マーカー</span><span class="g-media-timeline-head">映像</span>') &&
+  markersHtml.includes(
+    '</div><ol class="g-media-timeline-marks" role="list" aria-label="マーカー"><li><div class="g-media-timeline-mark" style="--g-clip-start:20%;--g-mark-room:298px" data-marker="m1">本編<span class="g-sr-only">2 秒</span></div></li><li><div class="g-media-timeline-mark g-media-timeline-mark-end" style="--g-clip-start:95%;--g-mark-color:#b3261e" data-marker="m2">終わり<span class="g-sr-only">9.5 秒</span></div></li></ol><ol class="g-media-timeline-lane" role="list" aria-label="映像">',
+  ) &&
+  markersHtml.includes('<span class="g-media-timeline-mark-line" aria-hidden="true" style="--g-clip-start:20%"></span><span class="g-media-timeline-mark-line" aria-hidden="true" style="--g-clip-start:95%;--g-mark-color:#b3261e"></span></div>') &&
+  markersHtml.includes('<div class="g-media-timeline-scroll g-scroll-viewport" dir="ltr" role="group" aria-label="編集" tabindex="0">') &&
+  !markersHtml.includes('マーカーを')
+) {
+  ok('MediaTimeline with markers alone renders a named marker list between the ruler and the tracks in time order, flags that are not buttons, one line per marker, and no add button on the server');
+} else {
+  fail('MediaTimeline with markers alone renders a named marker list between the ruler and the tracks in time order, flags that are not buttons, one line per marker, and no add button on the server');
+}
+
+// 操作を渡すと、札は名前と時間を読むボタンになり、動かし方の説明を指す。「マーカーを付ける」のボタンが出る
+const markersFullHtml = render(
+  h(MediaTimeline, { label: '編集', tracks: timelineTracks, duration: 10, currentTime: 2, markers: timelineMarkers, onMarkerSelect: noopTimeline, onMarkerChange: noopTimeline, onMarkerAdd: noopTimeline }),
+);
+const markerHint = /<button type="button" class="g-media-timeline-mark" style="--g-clip-start:20%;--g-mark-room:298px" data-marker="m1" aria-label="本編、2 秒" aria-describedby="([^"]+)">本編<\/button>/.exec(markersFullHtml)?.[1];
+if (
+  markerHint !== undefined &&
+  markersFullHtml.includes(`data-marker="m2" aria-label="終わり、9.5 秒" aria-describedby="${markerHint}">終わり</button></li></ol>`) &&
+  markersFullHtml.includes(`<span id="${markerHint}" hidden="">Alt と左右の矢印キーで動かせます</span><span class="g-sr-only" role="status"></span></div>`) &&
+  /<button type="button" class="g-btn" data-variant="tertiary" data-size="sm"><span class="g-btn-body"><svg [^>]*>.*?<\/svg><span class="g-btn-label"><span class="g-phrase">マーカーを<wbr aria-hidden="true"\/>付ける<\/span><\/span><\/span><\/button>/.test(markersFullHtml) &&
+  // ボタンがあるので、窓は止まり先にしない
+  markersFullHtml.includes('<div class="g-media-timeline-scroll g-scroll-viewport" dir="ltr"><div class="g-media-timeline-lanes">')
+) {
+  ok('MediaTimeline with marker handlers renders flags as buttons named by title and time that point at the move hint, the add button, and no extra tab stop on the window on the server');
+} else {
+  fail('MediaTimeline with marker handlers renders flags as buttons named by title and time that point at the move hint, the add button, and no extra tab stop on the window on the server');
+}
+
 // ミキサー（U-71）。値を渡した操作だけが出る。音量は縦の range、パンは 0 を中心に塗る range、ミュートとソロは押したままになるボタン
 const mixerHtml = render(
   h(Mixer, {

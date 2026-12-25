@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: 'Components for screens that edit audio and video: a waveform with range selection, a multi-track timeline, a mixer with a level meter, and a caption editor. The components play neither sound nor video; they only take the times, the arrangement and the values, draw them, and report the result of what was moved. Playing, cutting out and saving are up to your app.',
+  lead: 'Components for screens that edit audio and video: a waveform with range selection, a multi-track timeline with markers, a mixer with a level meter, and a caption editor. The components play neither sound nor video; they only take the times, the arrangement and the values, draw them, and report the result of what was moved. Playing, cutting out and saving are up to your app.',
   waveform: {
     title: 'Waveform',
     intro: '`Waveform` draws the peaks of the audio (`peaks`) as bars, and lays the playback position and the range over them. Pass `onSeek`, and the whole waveform becomes a slider for the playback position; pass any of `selection`, `defaultSelection` or `onSelectionChange`, and the two range thumbs appear.',
@@ -43,6 +43,22 @@ export default {
       'The direction of time does not follow the direction of the text, so even in right-to-left languages, the start is on the left.',
     ],
   },
+  markers: {
+    title: 'Markers',
+    intro: 'Pass `markers` to `MediaTimeline`, and a Markers lane appears below the ruler. Use it to place marks in time, such as the start of a chapter, a spot to fix or the position of a beat. The left edge of a flag is its time, and a line runs down to the bottom of the tracks. The component does not rewrite `markers`. It reports the result of a move through `onMarkerChange` and the position to add at through `onMarkerAdd`, and your app rebuilds the array.',
+    exampleTitle: 'Add markers and move them',
+    exampleDescription: '“Add marker” adds a marker at the playback position. Drag a flag, and its time changes; press it, and the playback position moves there and fields open to edit its name and time.',
+    notes: [
+      'What you pass decides what it can do. `onMarkerSelect` turns the markers into buttons, `onMarkerChange` makes them movable, and `onMarkerAdd` shows the “Add marker” button. With `markers` alone, it is display only.',
+      'What a press does is up to your app. The component only reports the marker that was pressed (it can be used to move the playback position, to open fields that edit the name, or to delete the marker).',
+      'A marker is moved by dragging it or with Alt + ← / →. While it is being dragged, only the flag and the line move; it reports once, on release. It does not go outside the whole timeline. It can jump over other markers, and can also sit at the same time as another one.',
+      'Do not rely on dragging alone. Add a field in your app that changes the time of the pressed marker as a number (as in the example above). Passing `onMarkerChange` without `onMarkerSelect` logs a warning in development.',
+      '“Add marker” reports the playback position (`currentTime`) in seconds, snapped to the step. While no playback position is passed, it cannot be pressed. Your app assigns the name and the `id`.',
+      'A flag is cut off with an ellipsis just before the next marker (flags do not overlap and hide a name). It never gets smaller than the size that can be pressed (24px). For a marker right at the end, the flag goes to the left of the line.',
+      'To change the color, pass a CSS color to `color`. Do not tell kinds apart by color alone (put the kind in the name too).',
+      'Passing an empty array to `markers` still shows the lane (so that the place where markers will go is visible). To leave the lane out, do not pass `markers`.',
+    ],
+  },
   mixer: {
     title: 'Mixer',
     intro: '`Mixer` lays channels out side by side and gives each one a volume (a vertical fader), a left-right position (pan), mute, solo and a meter. The component plays no sound and holds no values. It reports the array after a change through `onChannelsChange`, and your app updates `channels` and applies it to the sound.',
@@ -79,12 +95,12 @@ export default {
     ],
   },
   keys: {
-    timelineIntro: 'In the timeline, Tab moves in the order “toolbar → Seek → clips” (inside the toolbar, ← → move between the controls). Clips come from the top track down, in order of time. The handles at both ends follow right after the selected clip.',
+    timelineIntro: 'In the timeline, Tab moves in the order “toolbar → Seek → markers → clips” (inside the toolbar, ← → move between the controls). Markers come in order of time. Clips come from the top track down, in order of time. The handles at both ends follow right after the selected clip.',
     mixerIntro: 'In the mixer, Tab moves through each channel in the order “Pan → Volume → Mute → Solo”. A thumb goes up by one step with → and ↑, and down with ← and ↓ (Page Up / Page Down for a larger amount, Home / End to go to either end). Enter or Space toggles a button.',
     timelineCaption: 'Timeline keyboard interaction',
     timelineRows: [
-      { key: 'Enter / Space', action: 'Selects the clip / deselects it' },
-      { key: 'Alt + ← / →', action: 'Moves the clip by one step (when it hits a neighbor, it jumps over it)' },
+      { key: 'Enter / Space', action: 'Selects the clip / deselects it (on a marker, it reports the press)' },
+      { key: 'Alt + ← / →', action: 'Moves the clip or the marker by one step (a clip jumps over a neighbor when it hits one)' },
       { key: 'Alt + ↑ / ↓', action: 'Moves the clip to the nearest gap on the track above / below' },
       { key: '← / →', action: 'Moves the end handles and the playback position by one step (same as the waveform)' },
       { key: 'Esc', action: 'Cancels a drag in progress' },
@@ -141,6 +157,21 @@ const { peaks, duration } = await readAudioPeaks(file); // file is the chosen au
   // The component does not rewrite tracks. Your app receives the report and places the clips again
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  markersCodeCaption: 'Markers usage',
+  markersCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="Intro video"
+  tracks={tracks}
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  markers={markers} // [{ id, time, title }] (seconds)
+  onMarkerSelect={(marker) => setTime(marker.time)}
+  // The component does not rewrite markers. Your app receives the report and rebuilds the array
+  onMarkerChange={({ marker, time }) => moveMarker(marker.id, time)}
+  onMarkerAdd={(time) => addMarker(time)} // The playback position in seconds
 />`,
   mixerCodeCaption: 'Mixer usage',
   mixerCode: `import { Mixer, mixerGain } from '@genelab/gassan';

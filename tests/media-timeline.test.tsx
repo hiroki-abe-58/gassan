@@ -11,7 +11,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { GassanProvider, MediaTimeline, englishLabels, type MediaClipChange, type MediaTimelineProps, type MediaTrack } from '../src';
+import { GassanProvider, MediaTimeline, englishLabels, type MediaClipChange, type MediaMarker, type MediaMarkerChange, type MediaTimelineProps, type MediaTrack } from '../src';
 import { placeSpan, tickStep, trimBounds } from '../src/internal/timeline';
 
 const css = readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -705,5 +705,334 @@ describe('MediaTimeline（U-70）', () => {
     expect(forced).toMatch(/\.g-media-timeline-trim > \.g-range::-webkit-slider-thumb \{ border: 0; background: var\(--g-tl-grip\) content-box; \}/);
     expect(forced).toMatch(/\.g-media-timeline-trim > \.g-range \{ --g-tl-pad: calc\(var\(--g-thumb\) \/ 2 \+ 3px\) calc\(var\(--g-thumb\) \/ 2 - 7px\); \}/);
     expect(forced).toMatch(/\.g-media-timeline-trim > \.g-range:last-child \{ --g-tl-pad: calc\(var\(--g-thumb\) \/ 2 - 7px\) calc\(var\(--g-thumb\) \/ 2 \+ 3px\); \}/);
+  });
+});
+
+const MARKERS: MediaMarker[] = [
+  { id: 'm2', time: 12, title: 'サビ' },
+  { id: 'm1', time: 3, title: 'イントロ' },
+  { id: 'm3', time: 19, title: '終わり', color: '#b3261e' },
+];
+
+/** 知らせを受けて、markers を作り直す（利用側の役）。 */
+function Marked({ onMove, markers: initial = MARKERS, ...props }: Partial<MediaTimelineProps> & { onMove?: (change: MediaMarkerChange) => void }): ReactNode {
+  const [markers, setMarkers] = useState<readonly MediaMarker[]>(initial);
+  return (
+    <MediaTimeline
+      label="紹介の動画"
+      duration={20}
+      tracks={TRACKS}
+      markers={markers}
+      onMarkerSelect={() => undefined}
+      onMarkerChange={(change) => {
+        onMove?.(change);
+        setMarkers((current) => current.map((marker) => (marker.id === change.marker.id ? { ...marker, time: change.time } : marker)));
+      }}
+      {...props}
+    />
+  );
+}
+
+const markList = (): HTMLElement => screen.getByRole('list', { name: 'マーカー' });
+const mark = (name: RegExp): HTMLElement => within(markList()).getByRole('button', { name });
+const markLines = (): string[] => [...document.querySelectorAll<HTMLElement>('.g-media-timeline-mark-line')].map((line) => line.style.getPropertyValue('--g-clip-start'));
+
+describe('MediaTimeline のマーカー（U-74）', () => {
+  it('U-74 markers を渡すと、目盛りの下にマーカーの段を出し、時間の順に並べる（渡さなければ、段を出さない）', () => {
+    const { rerender } = render(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={MARKERS} />);
+    const items = within(markList()).getAllByRole('listitem');
+    // 操作を渡さなければ、ボタンにしない。名前と時間を、読める文字として持つ
+    expect(within(markList()).queryByRole('button')).not.toBeInTheDocument();
+    expect(items.map((item) => item.textContent)).toEqual(['イントロ3 秒', 'サビ12 秒', '終わり19 秒']);
+    const flags = items.map((item) => item.firstElementChild as HTMLElement);
+    expect(flags.map((flag) => flag.style.getPropertyValue('--g-clip-start'))).toEqual(['15%', '60%', '95%']);
+    expect(flags.map((flag) => flag.dataset.marker)).toEqual(['m1', 'm2', 'm3']);
+    expect(flags[2]?.style.getPropertyValue('--g-mark-color')).toBe('#b3261e');
+    expect(flags[0]?.style.getPropertyValue('--g-mark-color')).toBe('');
+    // 段は、目盛りとトラックの間。線は、トラックの上まで引く（読み上げない）
+    const stageChildren = [...stage().children].map((child) => child.className.split(' ')[0]);
+    expect(stageChildren.slice(0, 3)).toEqual(['g-media-timeline-ruler', 'g-media-timeline-marks', 'g-media-timeline-lane']);
+    expect(markLines()).toEqual(['15%', '60%', '95%']);
+    for (const line of document.querySelectorAll('.g-media-timeline-mark-line')) expect(line).toHaveAttribute('aria-hidden', 'true');
+    // 左の見出しの列にも、段の名前を出す（目に見せるだけ）
+    const heads = [...document.querySelectorAll('.g-media-timeline-head')].map((head) => head.textContent);
+    expect(heads).toEqual(['マーカー', '映像', 'ナレーション', '音楽']);
+    // 中にフォーカスできる物は無いままなので、窓を止まり先にする
+    expect(document.querySelector('.g-media-timeline-scroll')).toHaveAttribute('tabindex', '0');
+    // 空でも、段は出す（付ける先が見える）。長さの外の時間は、中に収める
+    rerender(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={[]} />);
+    expect(within(markList()).queryByRole('listitem')).not.toBeInTheDocument();
+    rerender(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={[{ id: 'far', time: 25, title: '外' }]} />);
+    expect(within(markList()).getByRole('listitem')).toHaveTextContent('外20 秒');
+    expect(markLines()).toEqual(['100%']);
+    rerender(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} />);
+    expect(screen.queryByRole('list', { name: 'マーカー' })).not.toBeInTheDocument();
+    expect(document.querySelector('.g-media-timeline-head-marks')).not.toBeInTheDocument();
+    expect(document.querySelector('.g-media-timeline-mark-line')).not.toBeInTheDocument();
+  });
+
+  it('U-74 onMarkerSelect を渡すと、マーカーは名前と時間を読むボタンになり、押したマーカーを知らせる', () => {
+    const onMarkerSelect = vi.fn();
+    render(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={MARKERS} onMarkerSelect={onMarkerSelect} />);
+    const buttons = within(markList()).getAllByRole('button');
+    expect(buttons.map((button) => button.getAttribute('aria-label'))).toEqual(['イントロ、3 秒', 'サビ、12 秒', '終わり、19 秒']);
+    for (const button of buttons) expect(button).toHaveAttribute('type', 'button');
+    // 動かせないマーカーには、動かし方の説明を添えない
+    expect(mark(/^サビ/)).not.toHaveAttribute('aria-describedby');
+    fireEvent.click(mark(/^サビ/));
+    expect(onMarkerSelect).toHaveBeenCalledTimes(1);
+    expect(onMarkerSelect).toHaveBeenLastCalledWith({ id: 'm2', time: 12, title: 'サビ' });
+    // 押しても、動かさない。Alt + 矢印も働かない
+    fireEvent.keyDown(mark(/^サビ/), { key: 'ArrowRight', altKey: true });
+    expect(mark(/^サビ/)).toHaveAccessibleName('サビ、12 秒');
+    // ボタンがあるので、窓は止まり先にしない
+    const view = document.querySelector('.g-media-timeline-scroll');
+    expect(view).not.toHaveAttribute('tabindex');
+    expect(view).not.toHaveAttribute('role');
+  });
+
+  it('U-74 Alt + ←→ でマーカーを 1 刻み動かし、動かした先を読み上げて、フォーカスを保つ', () => {
+    const onMove = vi.fn();
+    render(<Marked onMove={onMove} markers={[...MARKERS, { id: 'm4', time: 11.9, title: '手前' }, { id: 'm0', time: 0, title: '頭' }, { id: 'm9', time: 20, title: '尻' }]} />);
+    const intro = mark(/^イントロ/);
+    expect(intro).toHaveAccessibleDescription('Alt と左右の矢印キーで動かせます');
+    intro.focus();
+    fireEvent.keyDown(intro, { key: 'ArrowRight', altKey: true });
+    expect(onMove).toHaveBeenLastCalledWith({ marker: { id: 'm1', time: 3, title: 'イントロ' }, time: 3.1 });
+    expect(mark(/^イントロ/)).toHaveAccessibleName('イントロ、3.1 秒');
+    expect(status()).toBe('「イントロ」を 3.1 秒 に動かしました');
+    expect(mark(/^イントロ/)).toHaveFocus();
+    fireEvent.keyDown(mark(/^イントロ/), { key: 'ArrowLeft', altKey: true });
+    fireEvent.keyDown(mark(/^イントロ/), { key: 'ArrowLeft', altKey: true });
+    // 足し重ねた小数の誤差を残さない
+    expect(onMove).toHaveBeenLastCalledWith(expect.objectContaining({ time: 2.9 }));
+    // ほかのマーカーは、飛び越えられる（並びが変わっても、フォーカスは付いていく）
+    const before = mark(/^手前/);
+    before.focus();
+    fireEvent.keyDown(before, { key: 'ArrowRight', altKey: true });
+    fireEvent.keyDown(mark(/^手前/), { key: 'ArrowRight', altKey: true });
+    expect(mark(/^手前/)).toHaveAccessibleName('手前、12.1 秒');
+    expect(within(markList()).getAllByRole('button').map((button) => button.dataset.marker)).toEqual(['m0', 'm1', 'm2', 'm4', 'm3', 'm9']);
+    expect(mark(/^手前/)).toHaveFocus();
+    // 端では動かない。Alt が無ければ動かさず、縦の矢印と、Ctrl や ⌘ を足したものは、ほかの道具に譲る
+    onMove.mockClear();
+    fireEvent.keyDown(mark(/^頭/), { key: 'ArrowLeft', altKey: true });
+    fireEvent.keyDown(mark(/^尻/), { key: 'ArrowRight', altKey: true });
+    fireEvent.keyDown(mark(/^サビ/), { key: 'ArrowRight' });
+    fireEvent.keyDown(mark(/^サビ/), { key: 'ArrowUp', altKey: true });
+    fireEvent.keyDown(mark(/^サビ/), { key: 'ArrowRight', altKey: true, ctrlKey: true });
+    fireEvent.keyDown(mark(/^サビ/), { key: 'ArrowRight', altKey: true, metaKey: true });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('U-74 マーカーを動かした後、フォーカスがタイムラインの外にあれば、奪わない', () => {
+    render(
+      <>
+        <Marked />
+        <button type="button">外のボタン</button>
+      </>,
+    );
+    const outside = screen.getByRole('button', { name: '外のボタン' });
+    outside.focus();
+    fireEvent.keyDown(mark(/^イントロ/), { key: 'ArrowRight', altKey: true });
+    expect(mark(/^イントロ/)).toHaveAccessibleName('イントロ、3.1 秒');
+    expect(outside).toHaveFocus();
+  });
+
+  it('U-74 マーカーを掴んで引くと、札と線が付いていき、離したときに 1 回だけ知らせる（Esc でやめる）', () => {
+    const onMove = vi.fn();
+    const onMarkerSelect = vi.fn();
+    render(<Marked onMove={onMove} onMarkerSelect={onMarkerSelect} />);
+    const root = screen.getByRole('group', { name: '紹介の動画' });
+    dragTo(mark(/^イントロ/), { x: xOf(3), y: 40 }, { x: xOf(9), y: 40 });
+    expect(root).toHaveAttribute('data-dragging');
+    // 引いている間は、札と線だけを動かす（名前の時間も、引いた先を読む）
+    expect(mark(/^イントロ/).style.getPropertyValue('--g-clip-start')).toBe('45%');
+    expect(mark(/^イントロ/)).toHaveAccessibleName('イントロ、9 秒');
+    expect(markLines()).toEqual(['45%', '60%', '95%']);
+    expect(onMove).not.toHaveBeenCalled();
+    // 刻み（0.1 秒）に合わせ、長さの外へは出さない
+    fireEvent.pointerMove(document.body, { pointerId: 1, clientX: xOf(9) + 5, clientY: 40 });
+    expect(mark(/^イントロ/).style.getPropertyValue('--g-clip-start')).toBe('45.5%');
+    fireEvent.pointerMove(document.body, { pointerId: 1, clientX: xOf(30), clientY: 40 });
+    expect(mark(/^イントロ/).style.getPropertyValue('--g-clip-start')).toBe('100%');
+    fireEvent.pointerMove(document.body, { pointerId: 1, clientX: xOf(9), clientY: 200 });
+    drop({ x: xOf(9), y: 200 });
+    expect(onMove).toHaveBeenCalledTimes(1);
+    expect(onMove).toHaveBeenLastCalledWith({ marker: { id: 'm1', time: 3, title: 'イントロ' }, time: 9 });
+    expect(root).not.toHaveAttribute('data-dragging');
+    expect(status()).toBe('「イントロ」を 9 秒 に動かしました');
+    // 引いた後に届く click は飲む（押した、とは知らせない）
+    fireEvent.click(mark(/^イントロ/));
+    expect(onMarkerSelect).not.toHaveBeenCalled();
+    // Esc でやめると、元の位置に戻り、知らせない
+    onMove.mockClear();
+    dragTo(mark(/^サビ/), { x: xOf(12), y: 40 }, { x: xOf(15), y: 40 });
+    expect(mark(/^サビ/).style.getPropertyValue('--g-clip-start')).toBe('75%');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(mark(/^サビ/).style.getPropertyValue('--g-clip-start')).toBe('60%');
+    drop({ x: xOf(15), y: 40 });
+    expect(onMove).not.toHaveBeenCalled();
+    // 掴んだ点（札の中の位置）を保つ。元の場所で離したら、知らせない
+    dragTo(mark(/^サビ/), { x: xOf(12) + 20, y: 40 }, { x: xOf(14) + 20, y: 40 });
+    expect(mark(/^サビ/).style.getPropertyValue('--g-clip-start')).toBe('70%');
+    fireEvent.pointerMove(document.body, { pointerId: 1, clientX: xOf(12) + 20, clientY: 40 });
+    drop({ x: xOf(12) + 20, y: 40 });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('U-74 少し動いただけなら押しただけで、右のボタンでは掴まず、長さが分かるまでは動かせない', () => {
+    const onMarkerSelect = vi.fn();
+    const onMove = vi.fn();
+    render(<Marked onMove={onMove} onMarkerSelect={onMarkerSelect} />);
+    const intro = mark(/^イントロ/);
+    fireEvent.pointerDown(intro, { pointerId: 1, button: 0, clientX: xOf(3), clientY: 40 });
+    fireEvent.pointerMove(document.body, { pointerId: 1, clientX: xOf(3) + 2, clientY: 41 });
+    drop({ x: xOf(3) + 2, y: 41 });
+    fireEvent.click(intro);
+    expect(onMarkerSelect).toHaveBeenLastCalledWith({ id: 'm1', time: 3, title: 'イントロ' });
+    expect(onMove).not.toHaveBeenCalled();
+    // 右のボタンでは掴まない
+    fireEvent.pointerDown(intro, { pointerId: 1, button: 2, clientX: xOf(3), clientY: 40 });
+    fireEvent.pointerMove(document.body, { pointerId: 1, clientX: xOf(8), clientY: 40 });
+    drop({ x: xOf(8), y: 40 });
+    expect(onMove).not.toHaveBeenCalled();
+    // 長さが分かるまでは、動かす操作を出さない（押すことはできる）
+    render(<Marked label="まだ" duration={0} onMove={onMove} />);
+    const waiting = within(screen.getByRole('group', { name: 'まだ' })).getByRole('button', { name: /^イントロ/ });
+    expect(waiting).not.toHaveAttribute('aria-describedby');
+    fireEvent.keyDown(waiting, { key: 'ArrowRight', altKey: true });
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('U-74 「マーカーを付ける」は、再生位置の秒を知らせる。再生位置が無ければ働かない', () => {
+    const onMarkerAdd = vi.fn();
+    const { rerender } = render(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={[]} currentTime={8.04} onMarkerAdd={onMarkerAdd} />);
+    const add = screen.getByRole('button', { name: 'マーカーを付ける' });
+    expect(within(screen.getByRole('toolbar', { name: 'タイムラインの操作' })).getByRole('button', { name: 'マーカーを付ける' })).toBe(add);
+    expect(add).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(add);
+    // 刻み（0.1 秒）に合わせる
+    expect(onMarkerAdd).toHaveBeenLastCalledWith(8);
+    rerender(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={[]} currentTime={30} onMarkerAdd={onMarkerAdd} />);
+    fireEvent.click(screen.getByRole('button', { name: 'マーカーを付ける' }));
+    expect(onMarkerAdd).toHaveBeenLastCalledWith(20);
+    onMarkerAdd.mockClear();
+    rerender(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={[]} onMarkerAdd={onMarkerAdd} />);
+    // 押せない間も、Tab で止まり、読み上げに「使えない」と伝える（disabled にしない）
+    expect(screen.getByRole('button', { name: 'マーカーを付ける' })).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'マーカーを付ける' })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole('button', { name: 'マーカーを付ける' }));
+    expect(onMarkerAdd).not.toHaveBeenCalled();
+    rerender(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={[]} currentTime={8} />);
+    expect(screen.queryByRole('button', { name: 'マーカーを付ける' })).not.toBeInTheDocument();
+  });
+
+  it('U-74 マーカーが付いたら、名前と時間を読み上げる（付かなければ、何も言わない）', () => {
+    function Adding({ accept }: { accept: boolean }): ReactNode {
+      const [markers, setMarkers] = useState<readonly MediaMarker[]>(MARKERS);
+      const [, setAsked] = useState(0);
+      return (
+        <MediaTimeline
+          label="紹介の動画"
+          duration={20}
+          tracks={TRACKS}
+          markers={markers}
+          currentTime={8}
+          onMarkerAdd={(time) => {
+            if (accept) setMarkers((current) => [...current, { id: `new-${String(current.length)}`, time, title: '見どころ' }]);
+            else setAsked((count) => count + 1);
+          }}
+        />
+      );
+    }
+    const { unmount } = render(<Adding accept />);
+    expect(status()).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: 'マーカーを付ける' }));
+    expect(within(markList()).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['イントロ3 秒', '見どころ8 秒', 'サビ12 秒', '終わり19 秒']);
+    expect(status()).toBe('「見どころ」を 8 秒 に付けました');
+    unmount();
+    // 利用側が付けなかった（名前を聞く窓を開いた、など）ら、読み上げない。後から別の理由で増えても、言わない
+    const { rerender } = render(<Adding accept={false} />);
+    fireEvent.click(screen.getByRole('button', { name: 'マーカーを付ける' }));
+    expect(status()).toBe('');
+    rerender(<Adding accept />);
+    expect(status()).toBe('');
+  });
+
+  it('U-74 札は次のマーカーの手前で切り、終わりの際では線の左へ出す', () => {
+    render(<Marked />);
+    // 1 秒が 40px。イントロ（3 秒）の次はサビ（12 秒）：9 秒ぶん − 2px
+    expect(mark(/^イントロ/).style.getPropertyValue('--g-mark-room')).toBe('358px');
+    expect(mark(/^サビ/).style.getPropertyValue('--g-mark-room')).toBe('278px');
+    expect(mark(/^サビ/)).not.toHaveClass('g-media-timeline-mark-end');
+    // 終わりまで 40px しか無い札は、左へ出す（幅は切らない）
+    expect(mark(/^終わり/)).toHaveClass('g-media-timeline-mark-end');
+    expect(mark(/^終わり/).style.getPropertyValue('--g-mark-room')).toBe('');
+    // 拡大すると、間も広がる。終わりの札も、収まるようになれば右へ出す
+    fireEvent.click(screen.getByRole('button', { name: '拡大' }));
+    expect(mark(/^イントロ/).style.getPropertyValue('--g-mark-room')).toBe('718px');
+    fireEvent.click(screen.getByRole('button', { name: '拡大' }));
+    expect(mark(/^終わり/)).not.toHaveClass('g-media-timeline-mark-end');
+    // 引いている間は、引いた先で計る
+    dragTo(mark(/^イントロ/), { x: 100 + 3 * 160, y: 40 }, { x: 100 + 11 * 160, y: 40 });
+    expect(mark(/^イントロ/).style.getPropertyValue('--g-mark-room')).toBe('158px');
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+  });
+
+  it('U-74 onMarkerChange だけを渡すと、開発時に、数値で変える道を促す。マーカーの id の重複も知らせる', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    render(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} markers={MARKERS} onMarkerChange={() => undefined} />);
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/MediaTimeline: onMarkerChange を渡すなら onMarkerSelect も渡し/);
+    // 動かせるだけのマーカーも、ボタンにして、キーで動かせる
+    expect(mark(/^イントロ/)).toHaveAccessibleDescription('Alt と左右の矢印キーで動かせます');
+    warn.mockClear();
+    render(
+      <MediaTimeline
+        label="重複"
+        duration={20}
+        tracks={TRACKS}
+        markers={[
+          { id: 'twice', time: 1, title: 'A' },
+          { id: 'twice', time: 2, title: 'B' },
+        ]}
+      />,
+    );
+    expect(warn.mock.calls.flat().join('\n')).toMatch(/MediaTimeline.*twice/s);
+  });
+
+  it('U-74 マーカーの文言は英語にできる', () => {
+    render(
+      <GassanProvider labels={englishLabels}>
+        <Marked currentTime={8} onMarkerAdd={() => undefined} />
+      </GassanProvider>,
+    );
+    expect(screen.getByRole('list', { name: 'Markers' })).toBeInTheDocument();
+    expect(document.querySelector('.g-media-timeline-head-marks')).toHaveTextContent('Markers');
+    expect(screen.getByRole('button', { name: 'Add marker' })).toBeInTheDocument();
+    const intro = screen.getByRole('button', { name: 'イントロ, 3 seconds' });
+    expect(intro).toHaveAccessibleDescription('Use Alt and the left and right arrow keys to move.');
+    fireEvent.keyDown(intro, { key: 'ArrowRight', altKey: true });
+    expect(status()).toBe('Moved イントロ to 3.1 seconds');
+  });
+
+  it('U-74 札は押せる大きさを割らず、線は下の操作を塞がず、強制カラーでも札と線が残る', () => {
+    // 段の高さ 1.75rem（28px）から上下 2px を引いて、札は 24px。幅も 24px を割らない（WCAG 2.5.8）
+    expect(css).toMatch(/\.g-media-timeline \{[^}]*--g-tl-marks: 1\.75rem;/);
+    expect(css).toMatch(/\.g-media-timeline-marks \{[^}]*block-size: var\(--g-tl-marks\);/);
+    expect(css).toMatch(/\.g-media-timeline-mark \{[^}]*inset-block: 2px;[^}]*min-inline-size: 24px;[^}]*max-inline-size: min\(9rem, max\(24px, var\(--g-mark-room, 9rem\)\)\);/);
+    // 左の見出しの列も、段のぶんだけ行を足す
+    expect(css).toMatch(/\.g-media-timeline-heads:has\(> \.g-media-timeline-head-marks\) \{ grid-template-rows: var\(--g-tl-marks\); \}/);
+    // 札の左の端が、その時間。終わりの際の札は、左へ出す
+    expect(css).toMatch(/\.g-media-timeline-mark \{[^}]*inset-inline-start: var\(--g-clip-start\);/);
+    expect(css).toMatch(/\.g-media-timeline-mark-end \{[^}]*translate: -100% 0;/);
+    // 線は、目盛りの下からトラックの下まで。下のクリップと摘みを押す邪魔をしない
+    expect(css).toMatch(/\.g-media-timeline-mark-line \{[^}]*inset-block: var\(--g-tl-ruler\) 0;[^}]*pointer-events: none;/);
+    // 動かせる札は、掴める形のカーソル。フォーカスの輪を持つ
+    expect(css).toContain('button.g-media-timeline-mark[aria-describedby] { cursor: grab; }');
+    expect(css).toContain('.g-media-timeline-mark:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }');
+    const forced = css.slice(css.indexOf('@media (forced-colors: active)'));
+    expect(forced).toContain('.g-media-timeline-mark { border-color: CanvasText; }');
+    expect(forced).toContain('.g-media-timeline-mark-line { forced-color-adjust: none; background: CanvasText; }');
   });
 });

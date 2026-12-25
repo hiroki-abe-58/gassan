@@ -291,7 +291,7 @@ export type { CaptionEditorProps, CaptionChange } from './caption-editor';
 export { parseCaptions, formatCaptions } from './captions';
 export type { CaptionCue, CaptionFormat } from './captions';
 export { MediaTimeline } from './media-timeline';
-export type { MediaTimelineProps, MediaTrack, MediaClip, MediaClipChange, MediaClipSplit } from './media-timeline';
+export type { MediaTimelineProps, MediaTrack, MediaClip, MediaClipChange, MediaClipSplit, MediaMarker, MediaMarkerChange } from './media-timeline';
 // 写真の編集のページ（P-68）。
 export { PhotoEditorPage } from './templates/photo-editor';
 export type { PhotoEditorPageProps, PhotoEdits, PhotoAspect } from './templates/photo-editor';
