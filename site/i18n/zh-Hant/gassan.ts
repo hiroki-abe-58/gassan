@@ -394,6 +394,10 @@ const labels: GassanLabels = {
   generationRetry: (name) => `重新生成 ${name}`,
   waveformStart: '選取範圍起點',
   waveformEnd: '選取範圍終點',
+  timelineTools: '時間軸操作',
+  timelineSplit: '在播放位置分割',
+  timelineMoveHint: '可用 Alt 加方向鍵移動。選取後，可用兩端的把手改變長度',
+  timelineChanged: (title, track, range) => `已將「${title}」改為 ${track} 的 ${range}`,
 };
 
 export default labels;

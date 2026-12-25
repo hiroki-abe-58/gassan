@@ -193,6 +193,7 @@ import {
   GenerationStudioPage,
   InpaintPage,
   Waveform,
+  MediaTimeline,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2693,6 +2694,48 @@ if (
   ok('Waveform with a position and a selection renders a group whose stage carries the three positions, the played copy, and three ranges in the order seek, start, end with spoken times on the server');
 } else {
   fail('Waveform with a position and a selection renders a group whose stage carries the three positions, the played copy, and three ranges in the order seek, start, end with spoken times on the server');
+}
+
+// 複数トラックのタイムライン（U-70）。操作を渡さなければ、クリップはボタンにせず、窓を Tab の止まり先にする
+const timelineTracks = [
+  { id: 'video', title: '映像', clips: [{ id: 'a', title: '冒頭', start: 0, duration: 4 }] },
+  { id: 'music', title: '音楽', locked: true, clips: [{ id: 'b', title: 'BGM', start: 2, duration: 6 }] },
+];
+const timelineHtml = render(h(MediaTimeline, { label: '編集', tracks: timelineTracks, duration: 10 }));
+if (
+  timelineHtml.startsWith('<div class="g-media-timeline" role="group" aria-label="編集"><div role="toolbar" aria-label="タイムラインの操作" class="g-toolbar g-media-timeline-bar"') &&
+  timelineHtml.includes('<div class="g-media-timeline-heads" aria-hidden="true"><span class="g-media-timeline-head">映像</span><span class="g-media-timeline-head">音楽</span></div>') &&
+  timelineHtml.includes('<div class="g-media-timeline-scroll g-scroll-viewport" dir="ltr" role="group" aria-label="編集" tabindex="0"><div class="g-media-timeline-lanes"><div class="g-media-timeline-stage" style="--g-tl-width:400px;--g-tl-tick:80px">') &&
+  timelineHtml.includes('<span class="g-media-timeline-tick g-media-timeline-tick-end" aria-hidden="true" style="--g-clip-start:100%">0:10</span></div>') &&
+  timelineHtml.includes(
+    '<ol class="g-media-timeline-lane" role="list" aria-label="映像"><li><div class="g-media-timeline-clip" style="--g-clip-start:0%;--g-clip-size:40%" data-clip="a"><span class="g-media-timeline-clip-title">冒頭</span><span class="g-sr-only">0 秒〜4 秒</span></div></li></ol>',
+  ) &&
+  !/<button[^>]*g-media-timeline-clip|type="range"|g-media-timeline-playhead|g-media-timeline-time/.test(timelineHtml)
+) {
+  ok('MediaTimeline with tracks alone renders a named group with one named list per track, clips placed by their share of the length, a focusable window, and no clip button, range or playhead on the server');
+} else {
+  fail('MediaTimeline with tracks alone renders a named group with one named list per track, clips placed by their share of the length, a focusable window, and no clip button, range or playhead on the server');
+}
+
+// 操作を渡すと、クリップは押せるボタン、目盛りの帯は再生位置の range になり、選んだクリップに両端の摘みが出る
+const noopTimeline = () => undefined;
+const timelineFullHtml = render(
+  h(MediaTimeline, { label: '編集', tracks: timelineTracks, duration: 10, currentTime: 2, onSeek: noopTimeline, selectedId: 'a', onSelect: noopTimeline, onClipChange: noopTimeline, onClipSplit: noopTimeline }),
+);
+if (
+  /<button type="button" class="g-btn" data-variant="tertiary" data-size="sm"><span class="g-btn-body"><svg [^>]*>.*?<\/svg><span class="g-btn-label"><span class="g-phrase">再生位置で<wbr aria-hidden="true"\/>分割<\/span><\/span><\/span><\/button><span class="g-media-timeline-time" aria-hidden="true">0:02\.0(<!-- -->)? \/ (<!-- -->)?0:10\.0<\/span>/.test(
+    timelineFullHtml,
+  ) &&
+  timelineFullHtml.includes('<div class="g-media-timeline-scroll g-scroll-viewport" dir="ltr"><div class="g-media-timeline-lanes"><div class="g-media-timeline-stage" style="--g-tl-width:400px;--g-tl-tick:80px;--g-tl-at:20%">') &&
+  timelineFullHtml.includes('<input type="range" class="g-media-timeline-seek" min="0" max="10" step="0.1" aria-label="再生位置" aria-valuetext="10 秒のうち 2 秒" value="2"/></div>') &&
+  /<li><button type="button" class="g-media-timeline-clip" style="--g-clip-start:0%;--g-clip-size:40%" data-clip="a" aria-label="冒頭、0 秒〜4 秒" aria-pressed="true" aria-describedby="([^"]+)"><span class="g-media-timeline-clip-title" aria-hidden="true">冒頭<\/span><\/button><div class="g-media-timeline-trim" style="--g-tl-clip:160px"><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の始め" aria-valuetext="0 秒" value="0"\/><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の終わり" aria-valuetext="4 秒" value="4"\/><\/div><\/li>.*<span id="\1" hidden="">[^<]+<\/span><span class="g-sr-only" role="status"><\/span><\/div>$/.test(
+    timelineFullHtml,
+  ) &&
+  timelineFullHtml.includes('data-clip="b" aria-label="BGM、2 秒〜8 秒" aria-pressed="false"><span class="g-media-timeline-clip-title" aria-hidden="true">BGM</span></button></li></ol><span class="g-media-timeline-playhead" aria-hidden="true"></span>')
+) {
+  ok('MediaTimeline with every handler renders pressable clips, a seek range over the ruler, trim ranges on the selected clip only, the split button, and the hint the movable clip points at on the server');
+} else {
+  fail('MediaTimeline with every handler renders pressable clips, a seek range over the ruler, trim ranges on the selected clip only, the split button, and the hint the movable clip points at on the server');
 }
 
 if (failed) {

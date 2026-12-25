@@ -149,6 +149,8 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-tool',
   // サムネイルの一覧（U-68）
   'data-fit',
+  // タイムライン（U-70）
+  'data-clip',
 ]);
 
 /**

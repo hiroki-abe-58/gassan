@@ -1,5 +1,5 @@
 export default {
-  lead: '音声と動画を編集する画面のための部品。波形と、範囲の選択。部品は音を鳴らさない。山の並びと時間を受け取って描き、動かした位置と範囲を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
+  lead: '音声と動画を編集する画面のための部品。波形と範囲の選択、複数トラックのタイムライン。部品は音も映像も流さない。時間と並びを受け取って描き、動かした結果を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
   waveform: {
     title: '波形',
     intro: '`Waveform` は、音声の山（`peaks`）を棒で描き、その上に再生位置と範囲を重ねる。`onSeek` を渡すと波形の全体が再生位置のスライダーになり、`selection`・`defaultSelection`・`onSelectionChange` のどれかを渡すと、範囲の 2 つの摘みが出る。',
@@ -24,7 +24,33 @@ export default {
       'ブラウザが解けない形式・壊れたファイルでは、reject する。待っている間と、失敗したときの見せ方は、利用側が決める。',
     ],
   },
+  timeline: {
+    title: 'タイムライン',
+    intro: '`MediaTimeline` は、複数のトラックにクリップを並べる編集の面。クリップを掴んで動かす・別のトラックへ移す・両端を引いて長さを変える・再生位置で分ける・拡大と縮小・再生位置の移動まで持つ。部品は `tracks` を書き換えない。動かした結果を `onClipChange` で、分ける位置を `onClipSplit` で知らせるので、利用側が置き直す。',
+    exampleTitle: 'クリップを動かして、切る',
+    exampleDescription: 'クリップを引くと、置く先が破線の枠で出る。選ぶと両端に摘みが出て、長さを変えられる。目盛りの帯を押すと再生位置が移り、「再生位置で分割」で、選んだクリップをそこで 2 つに分ける。',
+    notes: [
+      '渡すものによって、できることが決まる。`onSelect` でクリップがボタンになり、`onClipChange` で動かせるようになり、`onClipSplit` で分割のボタンが出て、`onSeek` で目盛りの帯が再生位置のスライダーになる。どれも渡さなければ、見せるだけ。',
+      '同じトラックのクリップは重ならない。引いた先が塞がっていれば、いちばん近い空きへ寄せる。入る空きがどこにも無いトラックへは、移らない。',
+      '引く操作だけに頼らない。キーでも動かせるが、細かい値を狙うのは手間なので、選んだクリップの始まりと長さを数値で変える欄を、利用側で添える（上の見本のように）。`onClipChange` を渡して `onSelect` を渡さないと、開発時に警告を出す。',
+      '端の摘みは、引いている間は見た目だけを変え、離したときに 1 回だけ知らせる（`kind` は `start` か `end`）。隣のクリップと全体の端で止まり、刻み 1 つより短くはならない。',
+      '`locked` を付けたトラックとクリップは、選べるが、動かせない・分けられない。鍵の掛かったトラックへは、ほかのクリップも入らない。',
+      'タッチでは、クリップを長押し（0.3 秒）してから引く。すぐに指を動かすと、窓が横に送られる。引いている途中で Esc を押すと、やめる。',
+      '拡大率（`zoom`）は、1 秒あたりの px。既定は 40 で、ボタンを押すたびに 2 倍・半分になる（`minZoom` の既定は 5、`maxZoom` は 320）。拡大しても、窓の真ん中の時間は動かない。再生位置を追って、窓が勝手に動くことはない。',
+      '刻み（`step`）は、既定で 0.1 秒。動かす・長さを変える・再生位置の、すべてがこの刻みに合う。トラックの高さは `--g-media-timeline-track-size`（既定 3rem）。クリップの色は、`color` に CSS の色を渡して変える。',
+      '時間の向きは文の向きに従わないので、右から左の言語でも、左が始め。',
+    ],
+  },
   keys: {
+    timelineIntro: 'タイムラインは、Tab で「操作の帯 → 再生位置 → クリップ」の順に移る（操作の帯の中は ← → で移る）。クリップは、上のトラックから、時間の順。選んだクリップのすぐ後ろに、両端の摘みが続く。',
+    timelineCaption: 'タイムラインのキー操作',
+    timelineRows: [
+      { key: 'Enter / Space', action: 'クリップを選ぶ / 選ぶのをやめる' },
+      { key: 'Alt + ← / →', action: 'クリップを、刻み 1 つぶん動かす（隣に当たったら、飛び越える）' },
+      { key: 'Alt + ↑ / ↓', action: '上 / 下のトラックの、いちばん近い空きへ移す' },
+      { key: '← / →', action: '両端の摘みと再生位置を、刻み 1 つぶん動かす（波形と同じ）' },
+      { key: 'Esc', action: '引いている途中で、やめる' },
+    ],
     title: 'キーボード',
     intro: '再生位置と、範囲の 2 つの摘みは、どれもブラウザのスライダー。Tab で「再生位置 → 範囲の始め → 範囲の終わり」の順に移る。',
     tableCaption: '波形のキー操作',
@@ -41,6 +67,7 @@ export default {
     head: { part: '部品', when: '使う場面' },
     rows: [
       { part: 'Waveform', when: '音の形を見ながら、位置を探す・範囲を切り出す所（音声の編集・文字起こしの確認・切り抜き）' },
+      { part: 'MediaTimeline', when: '複数のトラックに素材を並べて、順番と長さを組む所（動画の編集・音声の重ね録り・字幕の割り付け）' },
       { part: 'AudioPlayer', when: '音声を聞くだけの所（再生・音量・速度まで、ひと揃い）' },
       { part: 'RangeSlider', when: '音の形が要らない、数の範囲を選ぶ所（価格・年齢）' },
     ],
@@ -59,5 +86,20 @@ const { peaks, duration } = await readAudioPeaks(file); // file は、選んだ�
   selection={selection} // [始め, 終わり]（秒）
   onSelectionChange={setSelection}
 />`,
-  a11yCaption: '波形の振る舞い',
+  timelineCodeCaption: 'タイムラインの使い方',
+  timelineCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="紹介の動画"
+  tracks={tracks} // [{ id, title, clips: [{ id, title, start, duration }] }]（秒）
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  selectedId={selectedId}
+  onSelect={setSelectedId}
+  // 部品は tracks を書き換えない。知らせを受けて、利用側が置き直す
+  onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
+  onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  a11yCaption: '波形とタイムラインの振る舞い',
 };

@@ -405,6 +405,10 @@ const labels: GassanLabels = {
   generationRetry: (name) => `สร้าง ${name} อีกครั้ง`,
   waveformStart: 'จุดเริ่มต้นของช่วง',
   waveformEnd: 'จุดสิ้นสุดของช่วง',
+  timelineTools: 'เครื่องมือไทม์ไลน์',
+  timelineSplit: 'แบ่งที่ตำแหน่งการเล่น',
+  timelineMoveHint: 'ใช้ Alt กับปุ่มลูกศรเพื่อย้าย เมื่อเลือกแล้ว ใช้หัวเลื่อนที่ปลายทั้งสองข้างเพื่อเปลี่ยนความยาวได้',
+  timelineChanged: (title, track, range) => `เปลี่ยน "${title}" เป็น ${range} ใน ${track} แล้ว`,
 };
 
 export default labels;

@@ -1,0 +1,18 @@
+import type ja from '../../ja/demos/timelineEdit';
+
+export default {
+  label: '介紹影片',
+  tracks: { video: '影像', voice: '旁白', music: '音樂' },
+  clips: { opening: '片頭', interview: '訪談', ending: '總結', voice1: '口白 1', voice2: '口白 2', bgm: 'BGM' },
+  start: '起點',
+  length: '長度',
+  unit: '秒',
+  pick: '選取片段後，可以用數值變更起點與長度。音樂的軌道已經鎖定。',
+  comments: {
+    locked: '已鎖定的軌道。可以選取，但無法移動',
+    place: '元件不會改寫 tracks。收到通知後，重新擺放片段（也可能移到另一條軌道）',
+    split: '把選取的片段在播放位置分成 2 段。後半段會指定新的 id',
+    bounds: '數值欄位的下限與上限。從前一個片段的終點，到下一個片段的起點',
+    fields: '讓同樣的變更也能用數值完成（為無法拖曳的人提供的途徑。WCAG 2.5.7）',
+  },
+} satisfies typeof ja;

@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: 'Components for screens that edit audio and video: a waveform, and range selection. The components do not play any sound; they only take the array of peaks and the times, draw them, and report the position and the range that were moved. Playing, cutting out and saving are up to your app.',
+  lead: 'Components for screens that edit audio and video: a waveform with range selection, and a multi-track timeline. The components play neither sound nor video; they only take the times and the arrangement, draw them, and report the result of what was moved. Playing, cutting out and saving are up to your app.',
   waveform: {
     title: 'Waveform',
     intro: '`Waveform` draws the peaks of the audio (`peaks`) as bars, and lays the playback position and the range over them. Pass `onSeek`, and the whole waveform becomes a slider for the playback position; pass any of `selection`, `defaultSelection` or `onSelectionChange`, and the two range thumbs appear.',
@@ -26,7 +26,33 @@ export default {
       'For a format the browser cannot decode, or a broken file, it rejects. What to show while waiting and when it fails is up to your app.',
     ],
   },
+  timeline: {
+    title: 'Timeline',
+    intro: '`MediaTimeline` is an editing surface that lays clips out on multiple tracks. It covers dragging a clip to move it, moving it to another track, dragging either end to change its length, splitting at the playback position, zooming in and out, and moving the playback position. The component does not rewrite `tracks`. It reports the result of a move through `onClipChange` and the position of a split through `onClipSplit`, and your app places the clips again.',
+    exampleTitle: 'Move clips and cut them',
+    exampleDescription: 'Drag a clip, and a dashed outline shows where it will land. Select it, and handles appear at both ends to change its length. Press the ruler, and the playback position moves there; “Split at playhead” then splits the selected clip in two at that point.',
+    notes: [
+      'What you pass decides what it can do. `onSelect` turns the clips into buttons, `onClipChange` makes them movable, `onClipSplit` shows the split button, and `onSeek` turns the ruler into a slider for the playback position. Pass none of them, and it is display only.',
+      'Clips on the same track do not overlap. If the place a clip is dragged to is taken, it snaps to the nearest gap. A clip does not move to a track that has no gap it fits in.',
+      'Do not rely on dragging alone. Clips can also be moved with the keyboard, but aiming at a precise value that way takes effort, so add fields in your app that change the start and length of the selected clip as numbers (as in the example above). Passing `onClipChange` without `onSelect` logs a warning in development.',
+      'While an end handle is being dragged, only the appearance changes; it reports once, on release (`kind` is `start` or `end`). It stops at the neighboring clips and at the ends of the whole timeline, and a clip never gets shorter than one step.',
+      'Tracks and clips marked `locked` can be selected, but not moved or split. Other clips cannot enter a locked track either.',
+      'On touch, long-press a clip (0.3 seconds) and then drag. Moving your finger right away scrolls the viewport sideways. Press Esc in the middle of a drag to cancel it.',
+      'The zoom level (`zoom`) is in px per second. The default is 40, and each press of a button doubles or halves it (`minZoom` defaults to 5, `maxZoom` to 320). Zooming keeps the time at the center of the viewport in place. The viewport never moves on its own to follow the playback position.',
+      'The step (`step`) is 0.1 seconds by default. Moving, changing the length and the playback position all snap to this step. The track height is `--g-media-timeline-track-size` (3rem by default). To change the color of a clip, pass a CSS color to `color`.',
+      'The direction of time does not follow the direction of the text, so even in right-to-left languages, the start is on the left.',
+    ],
+  },
   keys: {
+    timelineIntro: 'In the timeline, Tab moves in the order “toolbar → Seek → clips” (inside the toolbar, ← → move between the controls). Clips come from the top track down, in order of time. The handles at both ends follow right after the selected clip.',
+    timelineCaption: 'Timeline keyboard interaction',
+    timelineRows: [
+      { key: 'Enter / Space', action: 'Selects the clip / deselects it' },
+      { key: 'Alt + ← / →', action: 'Moves the clip by one step (when it hits a neighbor, it jumps over it)' },
+      { key: 'Alt + ↑ / ↓', action: 'Moves the clip to the nearest gap on the track above / below' },
+      { key: '← / →', action: 'Moves the end handles and the playback position by one step (same as the waveform)' },
+      { key: 'Esc', action: 'Cancels a drag in progress' },
+    ],
     title: 'Keyboard',
     intro: 'The Seek slider and the two range thumbs are all browser sliders. Tab moves in the order “Seek → Selection start → Selection end”.',
     tableCaption: 'Waveform keyboard interaction',
@@ -43,6 +69,7 @@ export default {
     head: { part: 'Component', when: 'When to use' },
     rows: [
       { part: 'Waveform', when: 'Where a position is found or a range is cut out while looking at the shape of the sound (audio editing, checking a transcript, clipping)' },
+      { part: 'MediaTimeline', when: 'Where material is laid out on multiple tracks and its order and lengths are put together (video editing, overdubbing audio, timing subtitles)' },
       { part: 'AudioPlayer', when: 'Where audio is only listened to (a full set, from play to volume and speed)' },
       { part: 'RangeSlider', when: 'Where a range of numbers is chosen and the shape of the sound is not needed (price, age)' },
     ],
@@ -61,5 +88,20 @@ const { peaks, duration } = await readAudioPeaks(file); // file is the chosen au
   selection={selection} // [start, end] (seconds)
   onSelectionChange={setSelection}
 />`,
-  a11yCaption: 'How the waveform behaves',
+  timelineCodeCaption: 'Timeline usage',
+  timelineCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="Intro video"
+  tracks={tracks} // [{ id, title, clips: [{ id, title, start, duration }] }] (seconds)
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  selectedId={selectedId}
+  onSelect={setSelectedId}
+  // The component does not rewrite tracks. Your app receives the report and places the clips again
+  onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
+  onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  a11yCaption: 'How the waveform and the timeline behave',
 } satisfies typeof ja;

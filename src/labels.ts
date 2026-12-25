@@ -549,6 +549,11 @@ export interface GassanLabels {
   /** 波形の、範囲の 2 つの摘みの名前（U-69）。 */
   waveformStart: string;
   waveformEnd: string;
+  /** タイムライン（U-70）。操作の帯の名前・分割のボタン・動かせるクリップに添える説明・動かした後の読み上げ。 */
+  timelineTools: string;
+  timelineSplit: string;
+  timelineMoveHint: string;
+  timelineChanged: (title: string, track: string, range: string) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -925,6 +930,10 @@ export const japaneseLabels: GassanLabels = {
   generationRetry: (name) => `${name} をもう一度生成`,
   waveformStart: '範囲の始め',
   waveformEnd: '範囲の終わり',
+  timelineTools: 'タイムラインの操作',
+  timelineSplit: '再生位置で分割',
+  timelineMoveHint: 'Alt と矢印キーで動かせます。選ぶと、両端の摘みで長さを変えられます',
+  timelineChanged: (title, track, range) => `「${title}」を ${track} の ${range} に変えました`,
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1306,6 +1315,10 @@ export const englishLabels: GassanLabels = {
   generationRetry: (name) => `Retry generation of ${name}`,
   waveformStart: 'Selection start',
   waveformEnd: 'Selection end',
+  timelineTools: 'Timeline tools',
+  timelineSplit: 'Split at playhead',
+  timelineMoveHint: 'Use Alt and the arrow keys to move. Select it to change its length with the handles at both ends.',
+  timelineChanged: (title, track, range) => `Changed ${title} to ${range} on ${track}`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

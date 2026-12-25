@@ -85,6 +85,9 @@ export function useMediaState(ref: RefObject<HTMLMediaElement | null>): MediaSta
   return state;
 }
 
+/** 刻みの、小数の桁（0.1 なら 1。3 桁まで）。時間の表記に使う。 */
+export const digitsOf = (step: number): number => (Number.isInteger(step) ? 0 : Math.min(3, (String(step).split('.')[1] ?? '').length));
+
 /** 秒を、小数 digits 桁の刻みの数に直す（0.1 を足し重ねた 12.299999 を、123 にする）。 */
 const unitsOf = (seconds: number, digits: number): number => Math.max(0, Math.floor(seconds * 10 ** digits + 1e-6));
 

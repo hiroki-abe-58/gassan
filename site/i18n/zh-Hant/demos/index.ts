@@ -111,6 +111,7 @@ import titleClamp from './titleClamp';
 import toastInModal from './toastInModal';
 import toastPromise from './toastPromise';
 import toastTones from './toastTones';
+import timelineEdit from './timelineEdit';
 import toastUndo from './toastUndo';
 import toolbarEditor from './toolbarEditor';
 import treeFiles from './treeFiles';
@@ -231,6 +232,7 @@ export default {
   toastInModal,
   toastPromise,
   toastTones,
+  timelineEdit,
   toastUndo,
   toolbarEditor,
   treeFiles,

@@ -909,6 +909,12 @@
   color: var(--s-ink-2);
   font-size: 0.9375rem;
 }
+/* タイムラインの見本の、数値の欄。幅があれば 2 つを横に並べる */
+.s-timeline-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 12px;
+}
 /* その場の編集の見本。見出しの中に置いた名前と、名前と値の並び */
 .s-inline-title {
   margin: 0;

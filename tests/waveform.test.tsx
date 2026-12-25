@@ -220,8 +220,8 @@ describe('Waveform（U-69）', () => {
   });
 
   it('U-69 範囲の 2 本は摘みだけが押せ、再生位置のリングは面に描き、強制カラーでも山と線が残る', () => {
-    expect(css).toMatch(/:is\(\.g-range-slider, \.g-waveform-selection\) \.g-range \{ pointer-events: none; \}/);
-    expect(css).toMatch(/:is\(\.g-range-slider, \.g-waveform-selection\) \.g-range:not\(\[data-pass\]\)::-webkit-slider-thumb \{ pointer-events: auto; \}/);
+    expect(css).toMatch(/:is\(\.g-range-slider, \.g-waveform-selection, [^)]*\) \.g-range \{ pointer-events: none; \}/);
+    expect(css).toMatch(/:is\(\.g-range-slider, \.g-waveform-selection, [^)]*\) \.g-range:not\(\[data-pass\]\)::-webkit-slider-thumb \{ pointer-events: auto; \}/);
     expect(css).toMatch(/\.g-waveform-stage:has\(> \.g-waveform-seek:focus-visible\) \{ outline: 2px solid var\(--g-focus\)/);
     expect(css).toMatch(/\.g-waveform-played \{[^}]*clip-path: inset\(0 calc\(100% - var\(--g-wave-at\)\) 0 0\)/);
     expect(css).toMatch(/\.g-waveform-selection \{[^}]*inset-inline: calc\(var\(--g-thumb\) \/ -2\)/);

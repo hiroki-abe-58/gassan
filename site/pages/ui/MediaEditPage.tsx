@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { PageProps } from '../../routes';
+import TimelineEdit from '../../demos/TimelineEdit';
+import timelineEditSource from '../../demos/TimelineEdit.tsx?raw';
 import WaveformTrim from '../../demos/WaveformTrim';
 import waveformTrimSource from '../../demos/WaveformTrim.tsx?raw';
 import { useT } from '../../i18n';
@@ -13,7 +15,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-69'];
+const IDS = ['U-69', 'U-70'];
 
 export function UiMediaEditPage({ rest }: PageProps): ReactNode {
   const { nav, uiMediaEdit: t } = useT();
@@ -42,11 +44,28 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
             </Prose>
           </Section>
 
+          <Section id="timeline" title={t.timeline.title} intro={md(t.timeline.intro)}>
+            <Example title={t.timeline.exampleTitle} description={t.timeline.exampleDescription} code={timelineEditSource} demo="timelineEdit">
+              <TimelineEdit />
+            </Example>
+            <Prose>
+              <Paras items={t.timeline.notes} />
+            </Prose>
+          </Section>
+
           <Section id="keys" title={t.keys.title} intro={t.keys.intro}>
             <DataTable
               caption={t.keys.tableCaption}
               head={[t.keys.head.key, t.keys.head.action]}
               rows={t.keys.rows.map((row) => [<kbd key="key">{row.key}</kbd>, row.action])}
+            />
+            <Prose>
+              <Paras items={[t.keys.timelineIntro]} />
+            </Prose>
+            <DataTable
+              caption={t.keys.timelineCaption}
+              head={[t.keys.head.key, t.keys.head.action]}
+              rows={t.keys.timelineRows.map((row) => [<kbd key="key">{row.key}</kbd>, row.action])}
             />
           </Section>
 
@@ -57,6 +76,10 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
           <Section id="usage" title={t.codeCaption}>
             <CodeBlock lang="tsx" code={t.code} />
           </Section>
+
+          <Section id="timeline-usage" title={t.timelineCodeCaption}>
+            <CodeBlock lang="tsx" code={t.timelineCode} />
+          </Section>
         </>
       )}
       api={() => (
@@ -64,6 +87,11 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
           <ApiTable name="WaveformProps" title="Waveform" />
           <ApiTable name="ReadAudioPeaksOptions" />
           <ApiTable name="AudioPeaks" />
+          <ApiTable name="MediaTimelineProps" title="MediaTimeline" />
+          <ApiTable name="MediaTrack" />
+          <ApiTable name="MediaClip" />
+          <ApiTable name="MediaClipChange" />
+          <ApiTable name="MediaClipSplit" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

@@ -18,17 +18,17 @@ Line breaking for Japanese, Chinese and Korean and accessibility are written dow
 
 **Documentation site: <https://hiroki-abe-58.github.io/gassan/#/en>**
 — design principles (why modals exist, the 4-layer model, the 5 kinds, accessibility), styles (scrim, color and contrast, theme, sizing, line breaking, motion),
-live demos and the API of every component and form control, the page templates, and the specification of 372 behaviors, laid out like the Material Design 3 guidelines.
+live demos and the API of every component and form control, the page templates, and the specification of 373 behaviors, laid out like the Material Design 3 guidelines.
 The site is available in English, [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [한국어](https://hiroki-abe-58.github.io/gassan/#/ko) and [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) (switch with the globe button in the top bar).
 It has a light / dark theme and a choice of primary colors; whichever color you pick, its text and fills are derived to meet the WCAG contrast ratios.
 Every table, count and API description on the site is generated at build time from the specification and the type definitions; no number is written by hand.
 
-The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 372 behaviors, a decision matrix and a quality rubric).
+The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 373 behaviors, a decision matrix and a quality rubric).
 Put that file in the context when coding with an AI assistant.
 
 | Document | Contents |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 372 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
+| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 373 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | The original requirements broken down, one row each: implemented / achieved by composition / on the roadmap |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | Minimal examples of putting gassan's form controls inside a modal, and notes on wrapping components from other libraries for what gassan does not provide |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | Native `<dialog>` vs Base UI vs React Aria vs Radix (as of 2026-09-29, primary sources only) |
@@ -304,6 +304,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `GenerationStudioPage` | A page for generating images: a form for the prompt and settings (size, count, seed, things to leave out), the queue and the results in one place. The page does not generate anything and holds no API. “Generate” passes the values to `onGenerate`, and your app passes the queue (`jobs`) and the results (`results`). An empty prompt is not sent; focus returns to the field. The prompt and settings stay after sending. Pressing a result opens it in the viewer. Per-image actions come from `resultActions` |
 | `InpaintPage` | A page for redrawing part of an image (inpainting): paint the area on the image, write a prompt and press “Redraw”. The page does not generate anything and holds no API. It passes the prompt and the painted strokes to `onGenerate`, and your app passes the redrawn image (`result`). Nothing is sent without a painted area or (by default) a prompt. When `result` arrives, the page switches to a before/after comparison with “Use this image” and “Go back and edit”; going back keeps the painted area and the prompt |
 | `Waveform` `readAudioPeaks` | An audio waveform with a range selection. `Waveform` draws the peaks (`peaks`, an array of numbers from 0 to 1) as bars and lays the playback position and the selected range over them. Pass `onSeek` and the whole waveform becomes the playback-position slider; pass `selection` or `onSelectionChange` and the two range thumbs appear (all of them move by keyboard and announce times). The part neither plays nor decodes audio; your app passes the position and the peaks. `readAudioPeaks` decodes an audio file in the browser and returns the peaks and the duration |
+| `MediaTimeline` | A multi-track timeline for editing video and audio. Each track (`tracks`) is a list of clips laid out in time order. What you pass decides what it can do: `onSelect` makes clips selectable, `onClipChange` lets them move (drag, drop on another track, or Alt + arrow keys) and lets the selected clip be trimmed with a handle at each end, `onClipSplit` adds splitting at the playhead, and `onSeek` turns the ruler into the playback-position slider. Zoom buttons are included. Clips on one track never overlap (a clip snaps to the nearest free gap). The part never rewrites `tracks`; it only reports the result, and it neither plays nor exports anything |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | Errors, maintenance and public pages |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | The app shell and the pages inside it |
 | `GassanProvider` | Replaces UI strings (Japanese by default; `englishLabels` is bundled) and switches line breaking (`lineBreak`) |

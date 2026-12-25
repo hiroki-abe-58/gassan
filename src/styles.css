@@ -909,7 +909,10 @@
     .g-uploads-name,
     .g-uploads-size,
     .g-uploads-state,
-    .g-image-compare-tag
+    .g-image-compare-tag,
+    .g-media-timeline-head,
+    .g-media-timeline-tick,
+    .g-media-timeline-clip
   ) wbr { display: none; }
 
   /* --- 3.9 focus ---------------------------------------------------------
@@ -1895,9 +1898,9 @@
   }
   .g-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--g-focus); outline-offset: 2px; }
   .g-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--g-focus); outline-offset: 2px; }
-  :is(.g-range-slider, .g-waveform-selection) .g-range { pointer-events: none; }
-  :is(.g-range-slider, .g-waveform-selection) .g-range:not([data-pass])::-webkit-slider-thumb { pointer-events: auto; }
-  :is(.g-range-slider, .g-waveform-selection) .g-range:not([data-pass])::-moz-range-thumb { pointer-events: auto; }
+  :is(.g-range-slider, .g-waveform-selection, .g-media-timeline-trim) .g-range { pointer-events: none; }
+  :is(.g-range-slider, .g-waveform-selection, .g-media-timeline-trim) .g-range:not([data-pass])::-webkit-slider-thumb { pointer-events: auto; }
+  :is(.g-range-slider, .g-waveform-selection, .g-media-timeline-trim) .g-range:not([data-pass])::-moz-range-thumb { pointer-events: auto; }
   .g-slider-value {
     flex: none;
     min-inline-size: 3ch;
@@ -5533,7 +5536,7 @@
   .g-waveform-region::after { content: ""; position: absolute; inset-block: 0; inline-size: 2px; background: var(--g-accent); }
   .g-waveform-region::before { inset-inline-start: -1px; }
   .g-waveform-region::after { inset-inline-end: -1px; }
-  .g-waveform-seek {
+  :is(.g-waveform-seek, .g-media-timeline-seek) {
     position: absolute;
     inset: 0;
     inline-size: 100%;
@@ -5544,14 +5547,187 @@
     cursor: pointer;
     touch-action: pan-y;
   }
-  .g-waveform-seek::-webkit-slider-runnable-track { block-size: 100%; }
-  .g-waveform-seek::-moz-range-track { block-size: 100%; }
-  .g-waveform-seek::-webkit-slider-thumb { appearance: none; inline-size: 2px; block-size: 100%; }
-  .g-waveform-seek::-moz-range-thumb { inline-size: 2px; block-size: 100%; border: 0; }
+  :is(.g-waveform-seek, .g-media-timeline-seek)::-webkit-slider-runnable-track { block-size: 100%; }
+  :is(.g-waveform-seek, .g-media-timeline-seek)::-moz-range-track { block-size: 100%; }
+  :is(.g-waveform-seek, .g-media-timeline-seek)::-webkit-slider-thumb { appearance: none; inline-size: 2px; block-size: 100%; }
+  :is(.g-waveform-seek, .g-media-timeline-seek)::-moz-range-thumb { inline-size: 2px; block-size: 100%; border: 0; }
   .g-waveform-stage:has(> .g-waveform-seek:focus-visible) { outline: 2px solid var(--g-focus); outline-offset: 2px; }
   .g-waveform-selection { position: absolute; inset-block: 0; inset-inline: calc(var(--g-thumb) / -2); display: grid; align-items: center; pointer-events: none; }
   .g-waveform-selection > .g-range { touch-action: pan-y; }
   .g-waveform-times { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+  /* --- 9.64 media timeline（U-70） -------------------------------------------------------------------
+   * 左に見出しの列、右に横へ送る窓。窓の中の面（stage）は、幅が「全体の長さ × 拡大率」（--g-tl-width）で、上に目盛り、
+   * 下にトラックを積む。クリップの位置と幅は、全体の長さに対する割合（--g-clip-start / --g-clip-size）なので、
+   * 拡大しても変わらない。再生位置の range は、波形と同じ作りで目盛りの帯に敷く。
+   * 選んだクリップの両端の摘みは、トラックの幅いっぱいの range で、摘みの中心がクリップの端に来る（面の外の器が、
+   * 摘みの半径ぶんの余白を持つ）。摘みの見える線は、クリップの内側に描く（隣のクリップが上に重なっても、隠れない）。
+   * トラックの高さは --g-media-timeline-track-size で変えられる。時間の向きは左から右（窓が dir="ltr" を持つ）。 */
+  .g-media-timeline {
+    --g-thumb: 20px;
+    --g-tl-track: var(--g-media-timeline-track-size, 3rem);
+    --g-tl-ruler: 1.75rem;
+    --g-tl-grip: var(--g-fg);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    min-inline-size: 0;
+  }
+  .g-media-timeline[data-dragging] { user-select: none; }
+  .g-media-timeline-time { margin-inline-start: auto; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .g-media-timeline-body {
+    display: grid;
+    grid-template-columns: fit-content(30%) minmax(0, 1fr);
+    border: 1px solid var(--g-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .g-media-timeline-heads {
+    display: grid;
+    grid-auto-rows: var(--g-tl-track);
+    align-content: start;
+    min-inline-size: 0;
+    padding-block-start: var(--g-tl-ruler);
+    border-inline-end: 1px solid var(--g-border);
+  }
+  .g-media-timeline-head {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding-inline: 12px;
+    border-block-start: 1px solid var(--g-border);
+    overflow: hidden;
+    font-size: 0.8125rem;
+    line-height: calc(var(--g-tl-track) - 1px);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .g-media-timeline-scroll { overflow-y: hidden; }
+  .g-media-timeline-lanes { box-sizing: border-box; inline-size: max-content; min-inline-size: 100%; padding-inline: calc(var(--g-thumb) / 2); }
+  .g-media-timeline-stage { position: relative; inline-size: var(--g-tl-width); }
+  /* 目盛りの線は、数字を書く間ごとに 1 本（地の絵で描く。数字だけを DOM に置く） */
+  .g-media-timeline-ruler {
+    position: relative;
+    block-size: var(--g-tl-ruler);
+    background: linear-gradient(to right, var(--g-border-strong) 1px, transparent 1px) 0 100% / var(--g-tl-tick) 6px repeat-x;
+  }
+  .g-media-timeline-tick {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: var(--g-clip-start);
+    padding-inline-start: 4px;
+    color: var(--g-fg-muted);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .g-media-timeline-tick-end { padding-inline: 0 4px; translate: -100% 0; }
+  .g-media-timeline-ruler:has(> .g-media-timeline-seek:focus-visible) { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-media-timeline-lane { position: relative; block-size: var(--g-tl-track); margin: 0; padding: 0; list-style: none; }
+  /* トラックの間の線。面の外の余白まで引く */
+  .g-media-timeline-lane::before {
+    content: "";
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: calc(var(--g-thumb) / -2);
+    border-block-start: 1px solid var(--g-border);
+  }
+  /* クリップは、色を薄く敷いて同じ色の細い枠で囲む（予定表の予定と同じ。文字は本文の色のまま） */
+  .g-media-timeline-clip {
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: var(--g-clip-start);
+    box-sizing: border-box;
+    inline-size: var(--g-clip-size);
+    min-inline-size: 2px;
+    margin: 0;
+    padding: 0 8px;
+    border: 1px solid var(--g-clip-color, var(--g-accent));
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--g-clip-color, var(--g-accent)) 18%, var(--g-surface));
+    color: var(--g-fg);
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    text-align: start;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  div.g-media-timeline-clip { align-content: center; }
+  button.g-media-timeline-clip { cursor: pointer; }
+  button.g-media-timeline-clip[aria-describedby] { cursor: grab; }
+  .g-media-timeline[data-dragging] button.g-media-timeline-clip { cursor: grabbing; }
+  .g-media-timeline-clip:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 1px; }
+  /* 選んだクリップは、地を濃くして、枠を 1px 太らせる（色だけに頼らない） */
+  .g-media-timeline-clip[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--g-clip-color, var(--g-accent)) 36%, var(--g-surface));
+    box-shadow: 0 0 0 1px var(--g-clip-color, var(--g-accent));
+  }
+  .g-media-timeline-clip[data-dragging] { opacity: 0.45; }
+  .g-media-timeline-ghost {
+    position: absolute;
+    inset-block: 4px;
+    inset-inline-start: var(--g-clip-start);
+    box-sizing: border-box;
+    inline-size: var(--g-clip-size);
+    border: 2px dashed var(--g-accent);
+    border-radius: 4px;
+    pointer-events: none;
+  }
+  .g-media-timeline-trim { position: absolute; inset-block: 4px; inset-inline: calc(var(--g-thumb) / -2); display: grid; pointer-events: none; }
+  .g-media-timeline-trim > .g-range { block-size: 100%; touch-action: pan-y; }
+  .g-media-timeline-trim > .g-range::-webkit-slider-runnable-track { block-size: 100%; }
+  .g-media-timeline-trim > .g-range::-moz-range-track { block-size: 100%; }
+  /* 摘みは、端を中心にした透明な当たりで、見える線（4px）だけをクリップの内側に描く。始めは右半分、終わりは左半分。
+   * 線は、余白（--g-tl-pad）で狭めた中身の箱を 1 色で塗る（グラデーションで描くと、強制カラーで消える）。
+   * 摘みの幅より細いクリップでは、2 つの当たりが重なり、後ろ（終わり）の摘みが始めの摘みを覆う。クリップの真ん中で当たりを切って、
+   * 左は始め・右は終わりが掴めるようにする（--g-tl-hit。--g-tl-clip はクリップの幅で、部品が書く）。
+   * 次のクリップと接しているときは、終わりの摘みの外側の半分が、次のクリップの下になる（内側の半分は掴める） */
+  .g-media-timeline-trim { --g-tl-cut: calc((var(--g-thumb) - min(var(--g-thumb), var(--g-tl-clip))) / 2); }
+  .g-media-timeline-trim > .g-range {
+    --g-tl-pad: calc(var(--g-thumb) / 2) calc(var(--g-thumb) / 2 - 4px);
+    --g-tl-hit: inset(0 var(--g-tl-cut) 0 0);
+  }
+  .g-media-timeline-trim > .g-range:last-child {
+    --g-tl-pad: calc(var(--g-thumb) / 2 - 4px) calc(var(--g-thumb) / 2);
+    --g-tl-hit: inset(0 0 0 var(--g-tl-cut));
+  }
+  .g-media-timeline-trim > .g-range::-webkit-slider-thumb {
+    box-sizing: border-box;
+    block-size: 100%;
+    margin-block-start: 0;
+    padding-inline: var(--g-tl-pad);
+    border: 0;
+    border-radius: 0;
+    background: var(--g-tl-grip) content-box;
+    box-shadow: none;
+    clip-path: var(--g-tl-hit);
+    cursor: ew-resize;
+  }
+  .g-media-timeline-trim > .g-range::-moz-range-thumb {
+    box-sizing: border-box;
+    block-size: 100%;
+    padding-inline: var(--g-tl-pad);
+    border: 0;
+    border-radius: 0;
+    background: var(--g-tl-grip) content-box;
+    box-shadow: none;
+    clip-path: var(--g-tl-hit);
+    cursor: ew-resize;
+  }
+  /* フォーカスの輪は、当たりの内側に描く（外に描くと、上の切り抜きで消える） */
+  .g-media-timeline-trim > .g-range:focus-visible::-webkit-slider-thumb { outline-offset: -2px; }
+  .g-media-timeline-trim > .g-range:focus-visible::-moz-range-thumb { outline-offset: -2px; }
+  .g-media-timeline-playhead {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc(var(--g-tl-at) - 1px);
+    inline-size: 2px;
+    background: var(--g-fg);
+    pointer-events: none;
+  }
 }
 
 /* ===========================================================================
@@ -6781,6 +6957,17 @@
     .g-waveform-playhead,
     .g-waveform-region::before,
     .g-waveform-region::after { forced-color-adjust: none; background: Highlight; }
+    /* タイムライン（U-70）。クリップの色は消えるので、枠で囲む。選んだクリップは Highlight で塗り、置く先と位置の線も残す */
+    .g-media-timeline { --g-tl-grip: HighlightText; }
+    .g-media-timeline-clip { border-color: CanvasText; }
+    .g-media-timeline-clip[aria-pressed="true"] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; box-shadow: none; }
+    .g-media-timeline-ghost { border-color: Highlight; }
+    .g-media-timeline-playhead { forced-color-adjust: none; background: Highlight; }
+    /* 端の摘みの線は、クリップの端から 3px 内側へ寄せる（端に置くと、HighlightText の線が Canvas の地に溶けて、クリップが細く見えるだけになる） */
+    .g-media-timeline-trim > .g-range { --g-tl-pad: calc(var(--g-thumb) / 2 + 3px) calc(var(--g-thumb) / 2 - 7px); }
+    .g-media-timeline-trim > .g-range:last-child { --g-tl-pad: calc(var(--g-thumb) / 2 - 7px) calc(var(--g-thumb) / 2 + 3px); }
+    .g-media-timeline-trim > .g-range::-webkit-slider-thumb { border: 0; background: var(--g-tl-grip) content-box; }
+    .g-media-timeline-trim > .g-range::-moz-range-thumb { border: 0; background: var(--g-tl-grip) content-box; }
   }
 }
 

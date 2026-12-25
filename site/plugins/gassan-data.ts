@@ -371,6 +371,10 @@ const EXTRA_INTERFACES = new Set([
   'InpaintResult',
   'AudioPeaks',
   'ReadAudioPeaksOptions',
+  'MediaTrack',
+  'MediaClip',
+  'MediaClipChange',
+  'MediaClipSplit',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

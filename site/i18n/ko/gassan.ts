@@ -397,6 +397,10 @@ const labels: GassanLabels = {
   generationRetry: (name) => `${name} 다시 생성`,
   waveformStart: '범위 시작',
   waveformEnd: '범위 끝',
+  timelineTools: '타임라인 조작',
+  timelineSplit: '재생 위치에서 분할',
+  timelineMoveHint: 'Alt와 화살표 키로 옮길 수 있습니다. 선택하면 양쪽 끝의 손잡이로 길이를 바꿀 수 있습니다',
+  timelineChanged: (title, track, range) => `"${title}"을(를) ${track}의 ${range}(으)로 변경했습니다`,
 };
 
 export default labels;

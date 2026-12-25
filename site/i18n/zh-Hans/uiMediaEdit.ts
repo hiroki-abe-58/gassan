@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '用于音频和视频编辑界面的组件。波形，以及选区的选择。组件不播放声音，只是接收峰值数组和时间来绘制，并通知移动后的位置和选区。播放、截取、保存，都由使用方来做。',
+  lead: '用于音频和视频编辑界面的组件。波形和选区的选择，以及多轨道的时间轴。组件既不播放声音，也不播放画面，只是接收时间和排列来绘制，并通知移动后的结果。播放、截取、保存，都由使用方来做。',
   waveform: {
     title: '波形',
     intro: '`Waveform` 用柱条绘制音频的峰值（`peaks`），并在上面叠加播放位置和选区。传入 `onSeek` 后，整个波形会成为播放位置的滑块；传入 `selection`、`defaultSelection`、`onSelectionChange` 中的任意一个后，会出现选区的 2 个手柄。',
@@ -26,7 +26,33 @@ export default {
       '遇到浏览器无法解码的格式或损坏的文件时，会 reject。等待期间和失败时如何呈现，由使用方决定。',
     ],
   },
+  timeline: {
+    title: '时间轴',
+    intro: '`MediaTimeline` 是在多条轨道上排列片段的编辑区域。抓住片段移动、移到别的轨道、拖动两端改变时长、在播放位置分割、放大和缩小、移动播放位置，这些它都具备。组件不会改写 `tracks`。移动后的结果通过 `onClipChange` 通知，分割的位置通过 `onClipSplit` 通知，由使用方重新放置。',
+    exampleTitle: '移动片段，再切开',
+    exampleDescription: '拖动片段时，放置的位置会以虚线框显示。选中后，两端会出现手柄，可以改变时长。按下刻度带，播放位置就会移到那里；再用“在播放位置分割”，把选中的片段在那里分成 2 段。',
+    notes: [
+      '能做什么，取决于传入了什么。传入 `onSelect`，片段会成为按钮；传入 `onClipChange`，就能移动；传入 `onClipSplit`，会出现分割的按钮；传入 `onSeek`，刻度带会成为播放位置的滑块。一个都不传入时，只用于展示。',
+      '同一轨道上的片段不会重叠。拖到的位置已被占用时，会靠到最近的空位。哪里都没有能放下的空位的轨道，片段不会移过去。',
+      '不只依赖拖动操作。用按键也能移动，但要对准精细的值比较费事，所以由使用方附上用数值修改所选片段的起点和时长的输入框（如上面的示例）。传入 `onClipChange` 而不传入 `onSelect` 时，开发时会给出警告。',
+      '两端的手柄在拖动期间只改变外观，松开时只通知 1 次（`kind` 是 `start` 或 `end`）。它会在相邻的片段和整体的两端处停住，也不会短于 1 个步长。',
+      '加上 `locked` 的轨道和片段可以选中，但不能移动、不能分割。其他片段也不能进入已锁定的轨道。',
+      '触摸时，先长按片段（0.3 秒）再拖动。马上移动手指的话，可视区域会横向滚动。拖动途中按 Esc，就会取消。',
+      '缩放比例（`zoom`）是每 1 秒对应的 px。默认是 40，每按一次按钮就变为 2 倍或一半（`minZoom` 默认是 5，`maxZoom` 是 320）。即使放大，可视区域正中间的时间也不会移动。可视区域不会跟着播放位置自行移动。',
+      '步长（`step`）默认是 0.1 秒。移动、改变时长、播放位置，全都对齐到这个步长。轨道的高度是 `--g-media-timeline-track-size`（默认 3rem）。片段的颜色，通过给 `color` 传入 CSS 的颜色来更改。',
+      '时间的方向不遵循文字的方向，所以在从右向左书写的语言中，左边也是起点。',
+    ],
+  },
   keys: {
+    timelineIntro: '时间轴按 Tab 会按“工具栏 → 播放位置 → 片段”的顺序移动（工具栏内用 ← → 移动）。片段从上方的轨道开始，按时间顺序排列。紧跟在选中的片段之后的，是两端的手柄。',
+    timelineCaption: '时间轴的键盘操作',
+    timelineRows: [
+      { key: 'Enter / Space', action: '选中片段 / 取消选中' },
+      { key: 'Alt + ← / →', action: '把片段移动 1 个步长（碰到相邻的片段时，会越过去）' },
+      { key: 'Alt + ↑ / ↓', action: '移到上方 / 下方轨道中最近的空位' },
+      { key: '← / →', action: '把两端的手柄和播放位置移动 1 个步长（与波形相同）' },
+      { key: 'Esc', action: '在拖动途中取消' },
+    ],
     title: '键盘',
     intro: '播放位置，以及选区的 2 个手柄，都是浏览器的滑块。按 Tab 会按“播放位置 → 选区起点 → 选区终点”的顺序移动。',
     tableCaption: '波形的键盘操作',
@@ -43,6 +69,7 @@ export default {
     head: { part: '组件', when: '使用场景' },
     rows: [
       { part: 'Waveform', when: '一边看声音的形状，一边寻找位置、截取选区的地方（音频编辑、核对文字稿、剪辑片段）' },
+      { part: 'MediaTimeline', when: '在多条轨道上排列素材、编排顺序和时长的地方（视频编辑、音频的叠录、字幕的排布）' },
       { part: 'AudioPlayer', when: '只是听音频的地方（播放、音量、速度，一应俱全）' },
       { part: 'RangeSlider', when: '不需要声音的形状、选择数值范围的地方（价格、年龄）' },
     ],
@@ -61,5 +88,20 @@ const { peaks, duration } = await readAudioPeaks(file); // file 是所选的音�
   selection={selection} // [起点, 终点]（秒）
   onSelectionChange={setSelection}
 />`,
-  a11yCaption: '波形的行为',
+  timelineCodeCaption: '时间轴的用法',
+  timelineCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="介绍视频"
+  tracks={tracks} // [{ id, title, clips: [{ id, title, start, duration }] }]（秒）
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  selectedId={selectedId}
+  onSelect={setSelectedId}
+  // 组件不会改写 tracks。收到通知后，由使用方重新放置
+  onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
+  onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  a11yCaption: '波形和时间轴的行为',
 } satisfies typeof ja;

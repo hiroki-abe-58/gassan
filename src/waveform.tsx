@@ -1,7 +1,7 @@
 import { useId, useMemo, type CSSProperties, type ReactNode } from 'react';
 
 import { percentOf, useControllable } from './internal/controllable';
-import { clockOf, spokenTime } from './internal/media';
+import { clockOf, digitsOf, spokenTime } from './internal/media';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { RangePair } from './internal/range-pair';
 import { useLabels } from './labels';
@@ -41,9 +41,6 @@ function barsPath(peaks: readonly number[]): string {
     })
     .join('');
 }
-
-/** 刻みの、小数の桁（0.1 なら 1）。時間の表記に使う。 */
-const digitsOf = (step: number): number => (Number.isInteger(step) ? 0 : Math.min(3, (String(step).split('.')[1] ?? '').length));
 
 /**
  * 波形。U-69。

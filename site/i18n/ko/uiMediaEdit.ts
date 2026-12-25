@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택. 컴포넌트는 소리를 내지 않는다. 봉우리의 배열과 시간을 받아 그리고, 움직인 위치와 범위를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
+  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택, 여러 트랙의 타임라인. 컴포넌트는 소리도 영상도 재생하지 않는다. 시간과 배열을 받아 그리고, 움직인 결과를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
   waveform: {
     title: '파형',
     intro: '`Waveform`은 오디오의 봉우리(`peaks`)를 막대로 그리고, 그 위에 재생 위치와 범위를 겹친다. `onSeek`를 넘기면 파형 전체가 재생 위치 슬라이더가 되고, `selection`·`defaultSelection`·`onSelectionChange` 중 하나를 넘기면 범위의 손잡이 2개가 나온다.',
@@ -26,7 +26,33 @@ export default {
       '브라우저가 디코딩하지 못하는 형식이나 깨진 파일에서는 reject한다. 기다리는 동안과 실패했을 때 어떻게 보여 줄지는 사용하는 쪽이 정한다.',
     ],
   },
+  timeline: {
+    title: '타임라인',
+    intro: '`MediaTimeline`은 여러 트랙에 클립을 늘어놓는 편집 면. 클립을 잡고 옮기기·다른 트랙으로 옮기기·양 끝을 끌어 길이 바꾸기·재생 위치에서 나누기·확대와 축소·재생 위치 이동까지 갖췄다. 컴포넌트는 `tracks`를 고쳐 쓰지 않는다. 움직인 결과를 `onClipChange`로, 나눌 위치를 `onClipSplit`으로 알리므로, 사용하는 쪽이 다시 배치한다.',
+    exampleTitle: '클립을 옮기고 자르기',
+    exampleDescription: '클립을 끌면 놓일 자리가 점선 테두리로 나타난다. 선택하면 양 끝에 손잡이가 나와 길이를 바꿀 수 있다. 눈금 띠를 누르면 재생 위치가 옮겨 가고, “재생 위치에서 분할”로 선택한 클립을 그 자리에서 둘로 나눈다.',
+    notes: [
+      '무엇을 넘기느냐에 따라 할 수 있는 일이 정해진다. `onSelect`로 클립이 버튼이 되고, `onClipChange`로 옮길 수 있게 되고, `onClipSplit`으로 분할 버튼이 나오고, `onSeek`로 눈금 띠가 재생 위치 슬라이더가 된다. 아무것도 넘기지 않으면 보여 주기만 한다.',
+      '같은 트랙의 클립은 겹치지 않는다. 끌어다 놓을 자리가 차 있으면 가장 가까운 빈자리로 붙인다. 들어갈 빈자리가 어디에도 없는 트랙으로는 옮겨 가지 않는다.',
+      '끄는 동작에만 의존하지 않는다. 키로도 옮길 수 있지만 세밀한 값을 맞추기는 번거로우므로, 선택한 클립의 시작과 길이를 숫자로 바꾸는 입력란을 사용하는 쪽에서 곁들인다(위의 견본처럼). `onClipChange`를 넘기고 `onSelect`를 넘기지 않으면 개발 중에 경고한다.',
+      '끝의 손잡이는 끄는 동안에는 모양만 바꾸고, 놓았을 때 한 번만 알린다(`kind`는 `start` 또는 `end`). 옆 클립과 전체의 끝에서 멈추고, 간격 하나보다 짧아지지는 않는다.',
+      '`locked`를 붙인 트랙과 클립은 선택할 수는 있지만, 옮길 수도 나눌 수도 없다. 잠긴 트랙에는 다른 클립도 들어가지 않는다.',
+      '터치에서는 클립을 길게 누른(0.3초) 뒤에 끈다. 바로 손가락을 움직이면 창이 가로로 스크롤된다. 끄는 도중에 Esc를 누르면 취소한다.',
+      '확대율(`zoom`)은 1초당 px. 기본값은 40이고, 버튼을 누를 때마다 2배·절반이 된다(`minZoom`의 기본값은 5, `maxZoom`은 320). 확대해도 창 한가운데의 시간은 움직이지 않는다. 재생 위치를 따라 창이 저절로 움직이는 일은 없다.',
+      '간격(`step`)은 기본값이 0.1초. 옮기기·길이 바꾸기·재생 위치가 모두 이 간격에 맞춰진다. 트랙의 높이는 `--g-media-timeline-track-size`(기본값 3rem). 클립의 색은 `color`에 CSS 색을 넘겨 바꾼다.',
+      '시간의 방향은 글의 방향을 따르지 않으므로, 오른쪽에서 왼쪽으로 쓰는 언어에서도 왼쪽이 시작.',
+    ],
+  },
   keys: {
+    timelineIntro: '타임라인은 Tab으로 “조작 띠 → 재생 위치 → 클립” 순서로 옮겨 간다(조작 띠 안에서는 ← →로 옮긴다). 클립은 위쪽 트랙부터 시간 순서. 선택한 클립 바로 뒤에 양 끝의 손잡이가 이어진다.',
+    timelineCaption: '타임라인의 키 조작',
+    timelineRows: [
+      { key: 'Enter / Space', action: '클립을 선택한다 / 선택을 해제한다' },
+      { key: 'Alt + ← / →', action: '클립을 간격 하나만큼 옮긴다(옆 클립에 닿으면 건너뛴다)' },
+      { key: 'Alt + ↑ / ↓', action: '위 / 아래 트랙의 가장 가까운 빈자리로 옮긴다' },
+      { key: '← / →', action: '양 끝의 손잡이와 재생 위치를 간격 하나만큼 움직인다(파형과 같다)' },
+      { key: 'Esc', action: '끄는 도중에 취소한다' },
+    ],
     title: '키보드',
     intro: '재생 위치와 범위의 손잡이 2개는 모두 브라우저의 슬라이더. Tab으로 “재생 위치 → 범위 시작 → 범위 끝” 순서로 옮겨 간다.',
     tableCaption: '파형의 키 조작',
@@ -43,6 +69,7 @@ export default {
     head: { part: '컴포넌트', when: '쓰는 상황' },
     rows: [
       { part: 'Waveform', when: '소리의 모양을 보면서 위치를 찾고 범위를 잘라 내는 곳(오디오 편집·받아쓰기 확인·클립 잘라 내기)' },
+      { part: 'MediaTimeline', when: '여러 트랙에 소재를 늘어놓고 순서와 길이를 짜는 곳(동영상 편집·오디오 오버더빙·자막 배치)' },
       { part: 'AudioPlayer', when: '오디오를 듣기만 하는 곳(재생·음량·속도까지 한 벌)' },
       { part: 'RangeSlider', when: '소리의 모양이 필요 없고, 숫자의 범위를 고르는 곳(가격·나이)' },
     ],
@@ -61,5 +88,20 @@ const { peaks, duration } = await readAudioPeaks(file); // file은 고른 오디
   selection={selection} // [시작, 끝](초)
   onSelectionChange={setSelection}
 />`,
-  a11yCaption: '파형의 동작',
+  timelineCodeCaption: '타임라인 사용법',
+  timelineCode: `import { MediaTimeline } from '@genelab/gassan';
+
+<MediaTimeline
+  label="소개 동영상"
+  tracks={tracks} // [{ id, title, clips: [{ id, title, start, duration }] }](초)
+  duration={30}
+  currentTime={time}
+  onSeek={setTime}
+  selectedId={selectedId}
+  onSelect={setSelectedId}
+  // 컴포넌트는 tracks를 고쳐 쓰지 않는다. 알림을 받아 사용하는 쪽이 다시 배치한다
+  onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
+  onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
+/>`,
+  a11yCaption: '파형과 타임라인의 동작',
 } satisfies typeof ja;

@@ -628,6 +628,13 @@ describe('sheet detents and handle', () => {
       '--g-wave-at',
       '--g-wave-start',
       '--g-wave-end',
+      // タイムライン（U-70）。面の幅・目盛りの間・再生位置と、クリップの位置と幅
+      '--g-tl-width',
+      '--g-tl-tick',
+      '--g-tl-at',
+      '--g-clip-start',
+      '--g-clip-size',
+      '--g-tl-clip',
     ]);
     const missing = [...sheets.matchAll(/var\((--g-[\w-]+)(\s*,)?/g)]
       .filter((m) => !m[2] && !defined.has(m[1] ?? '') && !setByScript.has(m[1] ?? ''))

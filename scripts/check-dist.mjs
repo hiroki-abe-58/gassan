@@ -285,6 +285,11 @@ import { gzipSync } from 'node:zlib';
  * RangeSlider だけは 11,942 → 12,047 B（摘みを共通の実装に出した）、AudioPlayer だけは 22,529 → 22,614 B（時間の表記を共有）。
  * 引き上げは、続けて足す動画・音楽の部品（タイムライン・ミキサー・字幕とマーカー）のぶんを見込んでいる。
  * 残りは JS が約 7.0 KB（CJS）、styles.css が約 1.2 KB、templates.css が約 400 B。
+ *
+ * 同日、複数トラックのタイムライン（U-70 MediaTimeline）を足した。予算は変えていない（数字は VERIFICATION.md の同じ日の行）。
+ * 名前つき import でだけ使う。ほかの束は、既定の文言に足した 4 語のぶんだけ増える:
+ * Modal だけ 48,326 → 48,421 B・Button だけ 14,694 → 14,785 B。新しい束は MediaTimeline 23,851 B。
+ * 残りは JS が約 2.2 KB（CJS）、styles.css が約 260 B。次の部品（ミキサー・字幕とマーカー）で引き上げが要る。
  */
 const BUDGETS = {
   'dist/index.js': 331 * 1024,
@@ -695,6 +700,7 @@ const REQUIRED_EXPORTS = [
   'InpaintPage',
   'Waveform',
   'readAudioPeaks',
+  'MediaTimeline',
 ];
 
 let failed = false;
