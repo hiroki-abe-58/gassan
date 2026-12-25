@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '用于音频和视频编辑界面的组件。波形和选区的选择、多轨道的时间轴、混音器和电平表。组件既不播放声音，也不播放画面，只是接收时间、排列和数值来绘制，并通知移动后的结果。播放、截取、保存，都由使用方来做。',
+  lead: '用于音频和视频编辑界面的组件。波形和选区的选择、多轨道的时间轴、混音器和电平表、字幕编辑。组件既不播放声音，也不播放画面，只是接收时间、排列和数值来绘制，并通知移动后的结果。播放、截取、保存，都由使用方来做。',
   waveform: {
     title: '波形',
     intro: '`Waveform` 用柱条绘制音频的峰值（`peaks`），并在上面叠加播放位置和选区。传入 `onSeek` 后，整个波形会成为播放位置的滑块；传入 `selection`、`defaultSelection`、`onSelectionChange` 中的任意一个后，会出现选区的 2 个手柄。',
@@ -60,6 +60,24 @@ export default {
       '无论文字的方向如何，声像的左边都是左。',
     ],
   },
+  captions: {
+    title: '字幕编辑',
+    intro: '`CaptionEditor` 以列表的形式修改带时间的字幕行（开始、结束、正文）。用于修订语音转写或视频生成得到的字幕。组件不持有数值。更改后的数组通过 `onCuesChange` 通知，由使用方更新 `cues`。',
+    exampleTitle: '修改字幕',
+    exampleDescription: '修改时间和正文后，下方的 WebVTT 会随即改变。移动播放位置的滑块时，在那个时间显示的行会带上标记。',
+    notes: [
+      '时间的输入框以“1:23.4”的形式显示。输入的文字，在移开焦点或按 Enter 时读取（也接受“83.4”“0:01:23.4”）。无法读取时，恢复为原来的值。↑ 和 ↓ 移动 1 个步长（`step`，默认 0.1 秒）。',
+      '结束不晚于开始的行，会给出错误提示。与上一行重叠的行，只给出提示（重叠的字幕，在格式上是可以写的）。无论哪种，组件都不会修改数值。修改由人来做。',
+      '行按传入的顺序原样绘制，不按时间排序（以免在输入开始时间的途中，行发生移动）。要排序的话，由使用方把 `cues` 排好序再传入。',
+      '传入 `currentTime` 后，在那个时间显示的行会带上标记（背景和边框的颜色改变，序号变粗）。“添加字幕”会在那个位置、按时间顺序合适的地方创建一条 2 秒的行。不传入时，创建在最后一行之后。',
+      '传入 `onSeek` 后，行上会出现“跳到此处”。传回的是行的开始时间，把它设给视频的 `currentTime`。',
+      '传入 `duration` 后，时间会收进这个范围内。',
+      '添加后，焦点移到新行的正文；删除后，焦点移到下一行的正文。添加和删除，读屏都会读出。',
+      '与文件之间的转换，用 `parseCaptions(text)` 和 `formatCaptions(cues, format)`。读取时，会区分 WebVTT 和 SRT。写出时，默认是 WebVTT（传入 `\'srt\'` 则是 SRT），按开始时间从早到晚排列，正文为空的行不写出。',
+      '写出的 WebVTT 可以传给 `VideoPlayer` 的 `tracks`（`URL.createObjectURL(new Blob([vtt], { type: \'text/vtt\' }))`）。',
+      '在较窄的容器中，2 个时间排成一行，正文和按钮放在其下方。',
+    ],
+  },
   keys: {
     timelineIntro: '时间轴按 Tab 会按“工具栏 → 播放位置 → 片段”的顺序移动（工具栏内用 ← → 移动）。片段从上方的轨道开始，按时间顺序排列。紧跟在选中的片段之后的，是两端的手柄。',
     mixerIntro: '混音器按 Tab 会逐个通道按“声像 → 音量 → 静音 → 独奏”的顺序移动。手柄按 → 和 ↑ 增加 1 个步长，按 ← 和 ↓ 减少（Page Up / Page Down 大幅增减，Home / End 移到两端）。按钮用 Enter 或 Space 切换。',
@@ -90,6 +108,7 @@ export default {
       { part: 'MediaTimeline', when: '在多条轨道上排列素材、编排顺序和时长的地方（视频编辑、音频的叠录、字幕的排布）' },
       { part: 'Mixer', when: '决定多个声音的音量和左右的地方（视频的声音调整、音乐制作、直播的声音）' },
       { part: 'LevelMeter', when: '显示当前声音大小的地方（录音的输入、麦克风的确认）' },
+      { part: 'CaptionEditor', when: '修改带时间的字幕行的地方（修订文字稿、制作视频字幕）' },
       { part: 'AudioPlayer', when: '只是听音频的地方（播放、音量、速度，一应俱全）' },
       { part: 'RangeSlider', when: '不需要声音的形状、选择数值范围的地方（价格、年龄）' },
     ],
@@ -137,5 +156,22 @@ for (const channel of channels) {
   nodes[channel.id].gain.gain.value = mixerGain(channel, channels); // 考虑了静音和独奏之后的音量
   nodes[channel.id].pan.pan.value = channel.pan ?? 0;
 }`,
-  a11yCaption: '波形、时间轴和混音器的行为',
+  captionsCodeCaption: '字幕编辑的用法',
+  captionsCode: `import { CaptionEditor, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+// 把语音转写的结果（WebVTT 或 SRT）转成行的数组
+const [cues, setCues] = useState(() => parseCaptions(transcript));
+
+<CaptionEditor
+  label="字幕"
+  cues={cues}
+  onCuesChange={setCues} // 更改后的数组会传回来
+  duration={video.duration}
+  currentTime={time} // 在这个时间显示的行会带上标记
+  onSeek={(at) => (video.currentTime = at)}
+/>
+
+// 保存时
+const vtt = formatCaptions(cues); // 传入 'srt' 则是 SRT`,
+  a11yCaption: '波形、时间轴、混音器和字幕编辑的行为',
 } satisfies typeof ja;

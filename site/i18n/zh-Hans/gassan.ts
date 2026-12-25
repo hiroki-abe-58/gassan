@@ -407,6 +407,18 @@ const labels: GassanLabels = {
   mixerSolo: '独奏',
   mixerLevel: '电平',
   levelOver: '削波',
+  captionRow: (index) => `字幕 ${String(index)}`,
+  captionStart: '开始',
+  captionEnd: '结束',
+  captionText: '正文',
+  captionSeek: '跳到此处',
+  captionRemove: '删除',
+  captionAdd: '添加字幕',
+  captionEmpty: '还没有字幕',
+  captionEndBeforeStart: '结束时间必须晚于开始时间',
+  captionOverlap: '与上一条字幕重叠',
+  captionAdded: (index) => `已添加字幕 ${String(index)}`,
+  captionRemoved: (index) => `已删除字幕 ${String(index)}`,
 };
 
 export default labels;

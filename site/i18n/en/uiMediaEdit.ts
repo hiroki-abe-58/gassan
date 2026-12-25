@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: 'Components for screens that edit audio and video: a waveform with range selection, a multi-track timeline, and a mixer with a level meter. The components play neither sound nor video; they only take the times, the arrangement and the values, draw them, and report the result of what was moved. Playing, cutting out and saving are up to your app.',
+  lead: 'Components for screens that edit audio and video: a waveform with range selection, a multi-track timeline, a mixer with a level meter, and a caption editor. The components play neither sound nor video; they only take the times, the arrangement and the values, draw them, and report the result of what was moved. Playing, cutting out and saving are up to your app.',
   waveform: {
     title: 'Waveform',
     intro: '`Waveform` draws the peaks of the audio (`peaks`) as bars, and lays the playback position and the range over them. Pass `onSeek`, and the whole waveform becomes a slider for the playback position; pass any of `selection`, `defaultSelection` or `onSelectionChange`, and the two range thumbs appear.',
@@ -60,6 +60,24 @@ export default {
       'Pan keeps left on the left, regardless of the direction of the text.',
     ],
   },
+  captions: {
+    title: 'Caption editor',
+    intro: '`CaptionEditor` edits timed caption rows (start, end and text) in a list. Use it to touch up captions that come out of transcription or video generation. The component holds no values. It reports the array after a change through `onCuesChange`, and your app updates `cues`.',
+    exampleTitle: 'Edit captions',
+    exampleDescription: 'Edit the times and the text, and the WebVTT below changes on the spot. Move the playback position slider, and the row showing at that time is marked.',
+    notes: [
+      'The time fields show the time in the form “1:23.4”. What is typed is read on blur or on Enter (“83.4” and “0:01:23.4” are also accepted). If it cannot be read, the field goes back to its previous value. ↑ and ↓ move the time by one step (`step`; 0.1 seconds by default).',
+      'A row whose end is not after its start shows an error message. A row that overlaps the previous row shows only a notice (overlapping captions are valid in the file formats). In neither case does the component fix the values. Fixing them is up to the person.',
+      'Rows are drawn in the order they are passed. They are not sorted by time (so that a row does not move while its start time is being typed). To sort them, sort `cues` in your app before passing it.',
+      'Pass `currentTime`, and the row showing at that time is marked (the background and the border change color, and the number becomes bold). “Add caption” then makes a 2-second row at that position, placed where it fits in order of time. Without it, the row is made after the last row.',
+      'Pass `onSeek`, and each row gets “Go to”. The start time of the row arrives, so set it as the `currentTime` of the video.',
+      'Pass `duration`, and the times are kept within it.',
+      'After a row is added, focus moves to the text of the new row; after one is deleted, to the text of the next row. Adding and deleting are announced to screen readers.',
+      'To go to and from files, use `parseCaptions(text)` and `formatCaptions(cues, format)`. Reading tells WebVTT and SRT apart. Writing defaults to WebVTT (`\'srt\'` for SRT), sorts the rows by start time, earliest first, and leaves out rows whose text is empty.',
+      'The written WebVTT can be passed to `tracks` of `VideoPlayer` (`URL.createObjectURL(new Blob([vtt], { type: \'text/vtt\' }))`).',
+      'In a narrow container, the two times go on one line, and the text and the buttons go below them.',
+    ],
+  },
   keys: {
     timelineIntro: 'In the timeline, Tab moves in the order “toolbar → Seek → clips” (inside the toolbar, ← → move between the controls). Clips come from the top track down, in order of time. The handles at both ends follow right after the selected clip.',
     mixerIntro: 'In the mixer, Tab moves through each channel in the order “Pan → Volume → Mute → Solo”. A thumb goes up by one step with → and ↑, and down with ← and ↓ (Page Up / Page Down for a larger amount, Home / End to go to either end). Enter or Space toggles a button.',
@@ -90,6 +108,7 @@ export default {
       { part: 'MediaTimeline', when: 'Where material is laid out on multiple tracks and its order and lengths are put together (video editing, overdubbing audio, timing subtitles)' },
       { part: 'Mixer', when: 'Where the volume and the left-right position of several sounds are set (adjusting the sound of a video, music production, streaming audio)' },
       { part: 'LevelMeter', when: 'Where the current loudness is shown (the input of a recording, checking a microphone)' },
+      { part: 'CaptionEditor', when: 'Where timed caption rows are edited (touching up a transcript, making captions for a video)' },
       { part: 'AudioPlayer', when: 'Where audio is only listened to (a full set, from play to volume and speed)' },
       { part: 'RangeSlider', when: 'Where a range of numbers is chosen and the shape of the sound is not needed (price, age)' },
     ],
@@ -137,5 +156,22 @@ for (const channel of channels) {
   nodes[channel.id].gain.gain.value = mixerGain(channel, channels); // The volume with mute and solo taken into account
   nodes[channel.id].pan.pan.value = channel.pan ?? 0;
 }`,
-  a11yCaption: 'How the waveform, the timeline and the mixer behave',
+  captionsCodeCaption: 'Caption editor usage',
+  captionsCode: `import { CaptionEditor, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+// Turn the transcription result (WebVTT or SRT) into an array of rows
+const [cues, setCues] = useState(() => parseCaptions(transcript));
+
+<CaptionEditor
+  label="Captions"
+  cues={cues}
+  onCuesChange={setCues} // The array after the change arrives
+  duration={video.duration}
+  currentTime={time} // The row showing at this time is marked
+  onSeek={(at) => (video.currentTime = at)}
+/>
+
+// When saving
+const vtt = formatCaptions(cues); // Pass 'srt' for SRT`,
+  a11yCaption: 'How the waveform, the timeline, the mixer and the caption editor behave',
 } satisfies typeof ja;

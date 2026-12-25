@@ -1,5 +1,5 @@
 export default {
-  lead: '音声と動画を編集する画面のための部品。波形と範囲の選択、複数トラックのタイムライン、ミキサーとレベルメーター。部品は音も映像も流さない。時間・並び・値を受け取って描き、動かした結果を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
+  lead: '音声と動画を編集する画面のための部品。波形と範囲の選択、複数トラックのタイムライン、ミキサーとレベルメーター、字幕の編集。部品は音も映像も流さない。時間・並び・値を受け取って描き、動かした結果を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
   waveform: {
     title: '波形',
     intro: '`Waveform` は、音声の山（`peaks`）を棒で描き、その上に再生位置と範囲を重ねる。`onSeek` を渡すと波形の全体が再生位置のスライダーになり、`selection`・`defaultSelection`・`onSelectionChange` のどれかを渡すと、範囲の 2 つの摘みが出る。',
@@ -58,6 +58,24 @@ export default {
       'パンは、文の向きに関わらず、左が左。',
     ],
   },
+  captions: {
+    title: '字幕の編集',
+    intro: '`CaptionEditor` は、時間つきの字幕の行（開始・終了・本文）を、一覧で直す。文字起こしや動画の生成で出てきた字幕の、手直しに使う。部品は値を持たない。変えた後の並びを `onCuesChange` で知らせるので、利用側が `cues` を更新する。',
+    exampleTitle: '字幕を直す',
+    exampleDescription: '時間と本文を直すと、下の WebVTT がその場で変わる。再生位置のスライダーを動かすと、その時間に出ている行に印が付く。',
+    notes: [
+      '時間の欄は「1:23.4」の形で見せる。打った文字は、フォーカスを外すか Enter で読み取る（「83.4」「0:01:23.4」も受ける）。読めなければ、元の値に戻す。↑ と ↓ は、刻み（`step`。既定 0.1 秒）1 つぶん動かす。',
+      '終了が開始より後でない行には、誤りの知らせを出す。前の行に重なる行には、知らせだけを出す（重なる字幕は、形式の上では書ける）。どちらも、部品は値を直さない。直すのは人。',
+      '行は、渡した順のまま描く。時間で並べ替えない（開始の時間を打っている途中で、行が動かないように）。並べ替えるなら、利用側で `cues` を並べ替えて渡す。',
+      '`currentTime` を渡すと、その時間に出ている行に印が付く（地と枠の色が変わり、番号が太くなる）。「字幕を足す」は、その位置に、時間の順に合う所へ 2 秒の行を作る。渡さなければ、最後の行の後ろに作る。',
+      '`onSeek` を渡すと、行に「ここへ移動」が出る。行の開始の時間が届くので、動画の `currentTime` に入れる。',
+      '`duration` を渡すと、時間をその中に収める。',
+      '足したら新しい行の本文へ、消したら次の行の本文へ、フォーカスが移る。足した・消したは、読み上げる。',
+      'ファイルとの行き来は、`parseCaptions(text)` と `formatCaptions(cues, format)`。読むほうは、WebVTT と SRT を見分ける。書くほうは、既定が WebVTT（`\'srt\'` で SRT）で、開始の早い順に並べ、本文が空の行は書かない。',
+      '書いた WebVTT は、`VideoPlayer` の `tracks` に渡せる（`URL.createObjectURL(new Blob([vtt], { type: \'text/vtt\' }))`）。',
+      '狭い器では、時間の 2 つを 1 段に、本文とボタンをその下に置く。',
+    ],
+  },
   keys: {
     timelineIntro: 'タイムラインは、Tab で「操作の帯 → 再生位置 → クリップ」の順に移る（操作の帯の中は ← → で移る）。クリップは、上のトラックから、時間の順。選んだクリップのすぐ後ろに、両端の摘みが続く。',
     mixerIntro: 'ミキサーは、Tab で、チャンネルごとに「パン → 音量 → ミュート → ソロ」の順に移る。摘みは、→ と ↑ で刻み 1 つぶん増え、← と ↓ で減る（Page Up / Page Down で大きく、Home / End で端へ）。ボタンは、Enter か Space で入れ替える。',
@@ -88,6 +106,7 @@ export default {
       { part: 'MediaTimeline', when: '複数のトラックに素材を並べて、順番と長さを組む所（動画の編集・音声の重ね録り・字幕の割り付け）' },
       { part: 'Mixer', when: '複数の音の、音量と左右を決める所（動画の音の調整・音楽の制作・配信の音）' },
       { part: 'LevelMeter', when: 'いまの音の大きさを見せる所（録音の入力・マイクの確認）' },
+      { part: 'CaptionEditor', when: '時間つきの字幕の行を直す所（文字起こしの手直し・動画の字幕づくり）' },
       { part: 'AudioPlayer', when: '音声を聞くだけの所（再生・音量・速度まで、ひと揃い）' },
       { part: 'RangeSlider', when: '音の形が要らない、数の範囲を選ぶ所（価格・年齢）' },
     ],
@@ -135,5 +154,22 @@ for (const channel of channels) {
   nodes[channel.id].gain.gain.value = mixerGain(channel, channels); // ミュートとソロを踏まえた音量
   nodes[channel.id].pan.pan.value = channel.pan ?? 0;
 }`,
-  a11yCaption: '波形・タイムライン・ミキサーの振る舞い',
+  captionsCodeCaption: '字幕の編集の使い方',
+  captionsCode: `import { CaptionEditor, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+// 文字起こしの結果（WebVTT か SRT）を、行の並びに直す
+const [cues, setCues] = useState(() => parseCaptions(transcript));
+
+<CaptionEditor
+  label="字幕"
+  cues={cues}
+  onCuesChange={setCues} // 変えた後の並びが届く
+  duration={video.duration}
+  currentTime={time} // この時間に出ている行に、印が付く
+  onSeek={(at) => (video.currentTime = at)}
+/>
+
+// 保存するとき
+const vtt = formatCaptions(cues); // 'srt' を渡すと SRT`,
+  a11yCaption: '波形・タイムライン・ミキサー・字幕の編集の振る舞い',
 };

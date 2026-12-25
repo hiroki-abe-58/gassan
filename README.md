@@ -18,17 +18,17 @@ Line breaking for Japanese, Chinese and Korean and accessibility are written dow
 
 **Documentation site: <https://hiroki-abe-58.github.io/gassan/#/en>**
 — design principles (why modals exist, the 4-layer model, the 5 kinds, accessibility), styles (scrim, color and contrast, theme, sizing, line breaking, motion),
-live demos and the API of every component and form control, the page templates, and the specification of 375 behaviors, laid out like the Material Design 3 guidelines.
+live demos and the API of every component and form control, the page templates, and the specification of 376 behaviors, laid out like the Material Design 3 guidelines.
 The site is available in English, [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [한국어](https://hiroki-abe-58.github.io/gassan/#/ko) and [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) (switch with the globe button in the top bar).
 It has a light / dark theme and a choice of primary colors; whichever color you pick, its text and fills are derived to meet the WCAG contrast ratios.
 Every table, count and API description on the site is generated at build time from the specification and the type definitions; no number is written by hand.
 
-The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 375 behaviors, a decision matrix and a quality rubric).
+The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 376 behaviors, a decision matrix and a quality rubric).
 Put that file in the context when coding with an AI assistant.
 
 | Document | Contents |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 375 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
+| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 376 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | The original requirements broken down, one row each: implemented / achieved by composition / on the roadmap |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | Minimal examples of putting gassan's form controls inside a modal, and notes on wrapping components from other libraries for what gassan does not provide |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | Native `<dialog>` vs Base UI vs React Aria vs Radix (as of 2026-09-29, primary sources only) |
@@ -307,6 +307,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `MediaTimeline` | A multi-track timeline for editing video and audio. Each track (`tracks`) is a list of clips laid out in time order. What you pass decides what it can do: `onSelect` makes clips selectable, `onClipChange` lets them move (drag, drop on another track, or Alt + arrow keys) and lets the selected clip be trimmed with a handle at each end, `onClipSplit` adds splitting at the playhead, and `onSeek` turns the ruler into the playback-position slider. Zoom buttons are included. Clips on one track never overlap (a clip snaps to the nearest free gap). The part never rewrites `tracks`; it only reports the result, and it neither plays nor exports anything |
 | `Mixer` | A mixer. Channels (`channels`) sit side by side, each with volume (a vertical fader), pan, mute, solo and a meter. Only the controls you pass values for appear (`pan`, `muted`, `solo`, `level`). Every change is reported through `onChannelsChange(next, { id, kind })`. The part holds no values and makes no sound; `mixerGain(channel, channels)` returns the volume after mute and solo are taken into account |
 | `LevelMeter` | A level meter (`role="meter"`). Converts the amplitude (`level`, 0 to 1) to dB (-60 to 0) for the length of the bar and the announced value. At 1 or above it announces "Clipping" and changes color. Pass two values for a left and a right bar. Can also stand vertically |
+| `CaptionEditor` | A caption editor. Edits timed rows (`cues`: start, end and text) in a list. The time fields show "1:23.4", are read on blur or Enter, and move by one step with ↑↓. A row whose end is not after its start is an error; a row that overlaps the previous one gets a notice. Marks the row showing at `currentTime`, and shows "Go to" with `onSeek`. Reports every change through `onCuesChange(next, { id, kind })`. `parseCaptions(text)` and `formatCaptions(cues, format)` read and write WebVTT and SRT |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | Errors, maintenance and public pages |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | The app shell and the pages inside it |
 | `GassanProvider` | Replaces UI strings (Japanese by default; `englishLabels` is bundled) and switches line breaking (`lineBreak`) |

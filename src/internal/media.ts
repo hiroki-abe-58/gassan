@@ -101,6 +101,19 @@ export function clockOf(seconds: number, withHours: boolean, digits = 0): string
   return `${String(Math.floor(whole / 3600))}:${String(Math.floor(whole / 60) % 60).padStart(2, '0')}${tail}`;
 }
 
+/**
+ * 時間の表記を秒に直す。「83.4」「1:23.4」「0:01:23.4」と、小数点がコンマの形（SRT の「00:01:23,400」）を受ける。
+ * 分と秒は 60 未満。読めなければ null。
+ */
+export function parseClock(text: string): number | null {
+  const match = /^(?:(?:(\d+):)?(\d+):)?(\d+(?:[.,]\d+)?)$/.exec(text.trim());
+  if (!match) return null;
+  const [, hours, minutes, seconds = ''] = match;
+  const tail = Number(seconds.replace(',', '.'));
+  if (minutes !== undefined && (tail >= 60 || (hours !== undefined && Number(minutes) >= 60))) return null;
+  return Number(hours ?? 0) * 3600 + Number(minutes ?? 0) * 60 + tail;
+}
+
 /** 読み上げる時間（「1 分 23 秒」）。digits を渡すと、秒に小数を付ける（「1 分 23.4 秒」）。 */
 export function spokenTime(labels: Pick<GassanLabels, 'mediaTime'>, seconds: number, digits = 0): string {
   const scale = 10 ** digits;

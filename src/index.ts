@@ -286,6 +286,10 @@ export { LevelMeter } from './level-meter';
 export type { LevelMeterProps } from './level-meter';
 export { Mixer, mixerGain } from './mixer';
 export type { MixerProps, MixerChannel, MixerChange } from './mixer';
+export { CaptionEditor } from './caption-editor';
+export type { CaptionEditorProps, CaptionChange } from './caption-editor';
+export { parseCaptions, formatCaptions } from './captions';
+export type { CaptionCue, CaptionFormat } from './captions';
 export { MediaTimeline } from './media-timeline';
 export type { MediaTimelineProps, MediaTrack, MediaClip, MediaClipChange, MediaClipSplit } from './media-timeline';
 // 写真の編集のページ（P-68）。

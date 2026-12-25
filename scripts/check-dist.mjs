@@ -296,6 +296,12 @@ import { gzipSync } from 'node:zlib';
  * どれも名前つき import でだけ使う。ほかの束は、既定の文言に足した 5 語のぶんだけ増える:
  * Modal だけ 48,421 → 48,556 B・Button だけ 14,785 → 14,880 B。新しい束は Mixer 18,417 B・LevelMeter 11,896 B。
  * 引き上げは、続けて足す字幕とマーカーのぶんを見込んでいる。残りは JS が約 8.8 KB（CJS）、styles.css が約 1.8 KB。
+ *
+ * 2026-12-26、字幕の編集（U-73 CaptionEditor・parseCaptions・formatCaptions）を足した。予算は変えていない
+ * （数字は VERIFICATION.md の同じ日の行）。名前つき import でだけ使う。ほかの束は、既定の文言に足した 12 語のぶんだけ増える。
+ * 束を測る台本を作り直したので、前のコミットも同じ手順で測って比べた: Modal だけ 48,626 → 48,769 B・Button だけ 14,380 → 14,526 B。
+ * 新しい束は CaptionEditor 18,451 B、関数だけの束は parseCaptions 10,200 B・formatCaptions 10,161 B。
+ * 残りは JS が約 6.4 KB（CJS）、styles.css が約 1.6 KB。
  */
 const BUDGETS = {
   'dist/index.js': 339 * 1024,
@@ -710,6 +716,9 @@ const REQUIRED_EXPORTS = [
   'Mixer',
   'mixerGain',
   'LevelMeter',
+  'CaptionEditor',
+  'parseCaptions',
+  'formatCaptions',
 ];
 
 let failed = false;

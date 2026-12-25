@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、375項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、376項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（375項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（376項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の375項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の376項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -306,6 +306,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `MediaTimeline` | 複数トラックのタイムライン（動画・音声の編集）。トラック（`tracks`）ごとの一覧にクリップを時間の順に並べる。渡すものでできることが決まる: `onSelect` で選べ、`onClipChange` で動かせ（掴んで引く・別のトラックへ移す・Alt + 矢印）、選んだクリップの両端の摘みで長さを変えられ、`onClipSplit` で再生位置で分けられ、`onSeek` で目盛りの帯が再生位置のスライダーになる。拡大と縮小のボタンつき。同じトラックのクリップは重ならない（いちばん近い空きへ寄せる）。部品は `tracks` を書き換えず、結果を知らせるだけ（再生も、書き出しもしない） |
 | `Mixer` | ミキサー。チャンネル（`channels`）を横に並べ、それぞれに、音量（縦のフェーダー）・パン・ミュート・ソロ・メーターを持たせる。値を渡した操作だけが出る（`pan`・`muted`・`solo`・`level`）。変えるたびに `onChannelsChange(next, { id, kind })` で知らせる。部品は値を持たず、音も鳴らさない。`mixerGain(channel, channels)` が、ミュートとソロを踏まえた音量を返す |
 | `LevelMeter` | レベルメーター（`role="meter"`）。振れ（`level`。0〜1）を dB（-60〜0）に直して、棒の長さと読みにする。1 以上は「音割れ」と読み、色を変える。2 つ渡すと左右の 2 本。縦にも置ける |
+| `CaptionEditor` | 字幕の編集。時間つきの行（`cues`。開始・終了・本文）を一覧で直す。時間の欄は「1:23.4」の形で、フォーカスを外すか Enter で読み取り、↑↓ で刻み 1 つぶん動く。終了が開始より後でない行は誤りに、前の行に重なる行は知らせにする。`currentTime` に出ている行に印を付け、`onSeek` で「ここへ移動」が出る。変えるたびに `onCuesChange(next, { id, kind })` で知らせる。`parseCaptions(text)` と `formatCaptions(cues, format)` が、WebVTT と SRT を読み書きする |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | エラー・メンテナンス・公開ページ |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | アプリの枠と、その中のページ |
 | `GassanProvider` | 文言の差し替え（既定は日本語、`englishLabels` も同梱）と、折り返しの切り替え（`lineBreak`） |

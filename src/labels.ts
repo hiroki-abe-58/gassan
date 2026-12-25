@@ -560,6 +560,22 @@ export interface GassanLabels {
   mixerSolo: string;
   mixerLevel: string;
   levelOver: string;
+  /**
+   * 字幕の編集（U-73）。行の名前（「字幕 3」）・欄の名前・その時間へ動かすボタン・行を消すボタン・足すボタン・空のとき・
+   * 行の下に出す知らせ（終了が開始より前・前の行と重なる）・読み上げ（足した・消した）。
+   */
+  captionRow: (index: number) => string;
+  captionStart: string;
+  captionEnd: string;
+  captionText: string;
+  captionSeek: string;
+  captionRemove: string;
+  captionAdd: string;
+  captionEmpty: string;
+  captionEndBeforeStart: string;
+  captionOverlap: string;
+  captionAdded: (index: number) => string;
+  captionRemoved: (index: number) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -945,6 +961,18 @@ export const japaneseLabels: GassanLabels = {
   mixerSolo: 'ソロ',
   mixerLevel: 'レベル',
   levelOver: '音割れ',
+  captionRow: (index) => `字幕 ${String(index)}`,
+  captionStart: '開始',
+  captionEnd: '終了',
+  captionText: '本文',
+  captionSeek: 'ここへ移動',
+  captionRemove: '削除',
+  captionAdd: '字幕を足す',
+  captionEmpty: '字幕はまだありません',
+  captionEndBeforeStart: '終了は、開始より後にしてください',
+  captionOverlap: '前の字幕と重なっています',
+  captionAdded: (index) => `字幕 ${String(index)} を足しました`,
+  captionRemoved: (index) => `字幕 ${String(index)} を削除しました`,
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1335,6 +1363,18 @@ export const englishLabels: GassanLabels = {
   mixerSolo: 'Solo',
   mixerLevel: 'Level',
   levelOver: 'Clipping',
+  captionRow: (index) => `Caption ${String(index)}`,
+  captionStart: 'Start',
+  captionEnd: 'End',
+  captionText: 'Text',
+  captionSeek: 'Go to',
+  captionRemove: 'Delete',
+  captionAdd: 'Add caption',
+  captionEmpty: 'No captions yet',
+  captionEndBeforeStart: 'The end must be after the start',
+  captionOverlap: 'Overlaps the previous caption',
+  captionAdded: (index) => `Added caption ${String(index)}`,
+  captionRemoved: (index) => `Deleted caption ${String(index)}`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

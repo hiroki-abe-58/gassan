@@ -5,6 +5,7 @@
 import bodyScroll from './bodyScroll';
 import bookingCalendar from './bookingCalendar';
 import bottomNavApp from './bottomNavApp';
+import captionEdit from './captionEdit';
 import carouselCases from './carouselCases';
 import carouselNews from './carouselNews';
 import chartFeatures from './chartFeatures';
@@ -127,6 +128,7 @@ export default {
   bodyScroll,
   bookingCalendar,
   bottomNavApp,
+  captionEdit,
   carouselCases,
   carouselNews,
   chartFeatures,

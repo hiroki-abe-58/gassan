@@ -18,17 +18,17 @@
 
 **文档站点：<https://hiroki-abe-58.github.io/gassan/#/zh-Hans>**
 — 以类似 Material Design 3 指南的形式，阅读设计理念（模态框存在的理由、四层模型、五种类型、无障碍）、
-样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 375 项行为规范。
+样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 376 项行为规范。
 站点提供简体中文、[English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 和 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用顶栏的地球图标切换）。
 站点还支持切换浅色 / 深色显示和主色。无论选择哪种颜色，文字与填充色都会被推导为满足 WCAG 对比度要求的颜色。
 站点上的表格、数量和 API 说明全部在构建时从规范文档和类型定义生成，没有任何手写的数字。
 
-完整设计见 [`modal.skill.md`](./modal.skill.md)（375 项行为表、决策矩阵、质量评分标准）。
+完整设计见 [`modal.skill.md`](./modal.skill.md)（376 项行为表、决策矩阵、质量评分标准）。
 使用 AI 编程时，请把这个文件放进上下文。
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 375 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 376 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 拆解原始需求，逐行标明“已实现 / 通过组合实现 / 在路线图中”的审计表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在模态框中放置 gassan 表单部件的最小示例，以及用其他库的组件补足 gassan 没有的部件时需要注意的地方 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>` / Base UI / React Aria / Radix 的比较（截至 2026-09-29，仅引用一手资料） |
@@ -307,6 +307,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `MediaTimeline` | 多轨道的时间线（视频与音频的编辑）。每条轨道（`tracks`）是一个列表，片段按时间顺序排列。传入什么，就能做什么：传入 `onSelect` 可以选中片段；传入 `onClipChange` 可以移动（拖动、移到别的轨道、Alt + 方向键），并用选中片段两端的手柄改变长度；传入 `onClipSplit` 可以在播放位置分割；传入 `onSeek` 后，刻度带成为播放位置的滑块。带有放大和缩小的按钮。同一条轨道上的片段不会重叠（会靠到最近的空位）。部件不改写 `tracks`，只通知结果（不播放，也不导出） |
 | `Mixer` | 混音器。把通道（`channels`）横向排开，每个通道带音量（纵向推子）、声像、静音、独奏和电平表。只显示传入了值的操作（`pan`、`muted`、`solo`、`level`）。每次改动都通过 `onChannelsChange(next, { id, kind })` 通知。部件不保存值，也不发声。`mixerGain(channel, channels)` 返回考虑了静音与独奏之后的音量 |
 | `LevelMeter` | 电平表（`role="meter"`）。把振幅（`level`，0～1）换算成 dB（-60～0），作为条的长度和朗读的值。1 及以上读作“削波”，并改变颜色。传入两个值时画左右两条。也可以纵向放置 |
+| `CaptionEditor` | 字幕编辑。在列表里修改带时间的行（`cues`：开始、结束、正文）。时间栏以“1:23.4”的形式显示，在失去焦点或按 Enter 时读取，用 ↑↓ 移动一个步长。结束不晚于开始的行算作错误，与上一行重叠的行只给出提示。给 `currentTime` 所在的行加上标记，传入 `onSeek` 后显示“跳到此处”。每次改动都通过 `onCuesChange(next, { id, kind })` 通知。`parseCaptions(text)` 和 `formatCaptions(cues, format)` 读写 WebVTT 与 SRT |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 错误、维护与公开页面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 应用外框及其中的页面 |
 | `GassanProvider` | 替换界面文案（默认日语，随附 `englishLabels`），并切换换行方式（`lineBreak`） |

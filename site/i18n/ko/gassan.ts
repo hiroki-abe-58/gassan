@@ -406,6 +406,18 @@ const labels: GassanLabels = {
   mixerSolo: '솔로',
   mixerLevel: '레벨',
   levelOver: '클리핑',
+  captionRow: (index) => `자막 ${String(index)}`,
+  captionStart: '시작',
+  captionEnd: '종료',
+  captionText: '본문',
+  captionSeek: '여기로 이동',
+  captionRemove: '삭제',
+  captionAdd: '자막 추가',
+  captionEmpty: '아직 자막이 없습니다',
+  captionEndBeforeStart: '종료는 시작보다 뒤여야 합니다',
+  captionOverlap: '앞 자막과 겹칩니다',
+  captionAdded: (index) => `자막 ${String(index)}을(를) 추가했습니다`,
+  captionRemoved: (index) => `자막 ${String(index)}을(를) 삭제했습니다`,
 };
 
 export default labels;

@@ -196,6 +196,9 @@ import {
   MediaTimeline,
   Mixer,
   LevelMeter,
+  CaptionEditor,
+  parseCaptions,
+  formatCaptions,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2795,6 +2798,50 @@ if (
   ok('Modal.Slider with orientation="vertical" marks the root and the native range as vertical on the server');
 } else {
   fail('Modal.Slider with orientation="vertical" marks the root and the native range as vertical on the server');
+}
+
+// 字幕の編集（U-73）。行ごとの名前のあるまとまりに、ラベルの付いた欄が並ぶ。いま出ている行に印、終了が開始より前の行に誤りの印と説明
+const captionCues = [
+  { id: 'c1', start: 0.5, end: 3, text: 'こんにちは' },
+  { id: 'c2', start: 2, end: 1, text: '' },
+];
+const captionsHtml = render(h(CaptionEditor, { label: '字幕', cues: captionCues, currentTime: 1, onSeek: () => undefined, onCuesChange: () => undefined }));
+if (
+  /^<div class="g-captions" role="group" aria-label="字幕"><ol class="g-captions-list"><li><div class="g-caption" role="group" aria-label="字幕 1" aria-current="true"><span class="g-caption-index" aria-hidden="true">1<\/span><div class="g-caption-field"><label class="g-caption-label" for="([^"]+)-0-start">開始<\/label><div class="g-input g-caption-time"><input id="\1-0-start" autoComplete="off" class="g-bare" value="0:00\.5"\/><\/div><\/div>/.test(
+    captionsHtml,
+  ) &&
+  /<label class="g-caption-label" for="([^"]+)">本文<\/label><div class="g-textarea"><textarea id="\1" rows="2" class="g-bare">こんにちは<\/textarea>/.test(captionsHtml) &&
+  // 2 行目は、いまの行ではなく、2 つの時間の欄が誤りで、行の下の知らせを説明にする
+  /<div class="g-caption" role="group" aria-label="字幕 2"><span class="g-caption-index" aria-hidden="true">2<\/span>/.test(captionsHtml) &&
+  /<input id="[^"]+-1-start" autoComplete="off" aria-invalid="true" aria-describedby="([^"]+)" class="g-bare" value="0:02\.0"\/>.*<input id="[^"]+-1-end" autoComplete="off" aria-invalid="true" aria-describedby="\1" class="g-bare" value="0:01\.0"\/>.*<p id="\1" class="g-error g-caption-note">終了は、開始より後にしてください<\/p>/.test(
+    captionsHtml,
+  ) &&
+  (captionsHtml.match(/aria-current/g) ?? []).length === 1 &&
+  (captionsHtml.match(/ここへ<wbr aria-hidden="true"\/>移動/g) ?? []).length === 2 &&
+  captionsHtml.endsWith('字幕を<wbr aria-hidden="true"/>足す</span></span></span></button></div><span class="g-sr-only" role="status"></span></div>')
+) {
+  ok('CaptionEditor renders a named group per row with labelled start, end and text fields, marks the row at the current time, and ties the error note to both time fields on the server');
+} else {
+  fail('CaptionEditor renders a named group per row with labelled start, end and text fields, marks the row at the current time, and ties the error note to both time fields on the server');
+}
+
+const noCaptionsHtml = render(h(CaptionEditor, { label: '字幕', cues: [], onCuesChange: () => undefined }));
+if (noCaptionsHtml.startsWith('<div class="g-captions" role="group" aria-label="字幕"><p class="g-help">字幕はまだありません</p><div><button type="button" class="g-btn" data-variant="secondary">') && !noCaptionsHtml.includes('<ol')) {
+  ok('CaptionEditor without rows says so and keeps the add button on the server');
+} else {
+  fail('CaptionEditor without rows says so and keeps the add button on the server');
+}
+
+// 字幕のファイル。Node の上でも読み書きできる（DOM に触れない）
+const captionFile = formatCaptions(captionCues.slice(0, 1), 'srt');
+if (
+  captionFile === '1\n00:00:00,500 --> 00:00:03,000\nこんにちは\n' &&
+  JSON.stringify(parseCaptions(captionFile)) === JSON.stringify(captionCues.slice(0, 1)) &&
+  formatCaptions(captionCues) === 'WEBVTT\n\n00:00:00.500 --> 00:00:03.000\nこんにちは\n'
+) {
+  ok('formatCaptions writes SRT and WebVTT (dropping the row without text) and parseCaptions reads it back without a DOM');
+} else {
+  fail('formatCaptions writes SRT and WebVTT (dropping the row without text) and parseCaptions reads it back without a DOM');
 }
 
 if (failed) {

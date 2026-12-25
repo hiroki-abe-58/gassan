@@ -5813,6 +5813,45 @@
   .g-mixer-toggles > .g-btn[data-size="sm"] { padding-inline: 4px; }
   /* 鳴っていないチャンネル（ミュート、またはほかのソロで黙っている）は、フェーダーの色を落とす */
   .g-mixer-strip[data-silent] .g-mixer-fader > .g-slider { --g-accent: var(--g-fg-muted); }
+
+  /* --- 9.66 caption editor（U-73） -----------------------------------------------------------------
+   * 行は「番号・開始・終了・本文・ボタン」の格子。狭い器では、時間の 2 つを 1 段に、本文とボタンをその下に置く
+   * （DOM の順のまま。段を分けるだけ）。いま出ている行は、地と枠の色を変え、番号を太くする（色だけに頼らない。
+   * 太い横の線は使わない。§5 の 21）。 */
+  .g-captions { display: grid; gap: 12px; container-type: inline-size; }
+  .g-captions-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .g-caption {
+    display: grid;
+    grid-template-columns: 1.5rem 7.5rem 7.5rem minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    align-items: start;
+    padding: 12px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+  }
+  .g-caption[aria-current="true"] { border-color: var(--g-accent); background: color-mix(in srgb, var(--g-accent) 9%, var(--g-surface)); }
+  .g-caption[aria-current="true"] > .g-caption-index { color: var(--g-fg); font-weight: 650; }
+  .g-caption-index {
+    padding-block-start: calc(0.75rem * 1.5 + 4px + (var(--g-tap) - 1.5em) / 2);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--g-fg-muted);
+    text-align: end;
+  }
+  .g-caption-field { display: grid; gap: 4px; min-inline-size: 0; }
+  .g-caption-label { font-size: 0.75rem; line-height: 1.5; color: var(--g-fg-muted); }
+  .g-caption-time .g-bare { font-variant-numeric: tabular-nums; }
+  /* 本文は 2 行ぶんから。打つと伸びる（既定の 96px は、行を並べるには高い） */
+  .g-caption-body .g-textarea > .g-bare { min-block-size: 4rem; }
+  .g-caption-actions { display: flex; flex-wrap: wrap; gap: 4px; padding-block-start: calc(0.75rem * 1.5 + 4px); }
+  .g-caption-note { grid-column: 2 / -1; }
+  @container (max-width: 36rem) {
+    .g-caption { grid-template-columns: 1.5rem minmax(0, 1fr) minmax(0, 1fr); }
+    .g-caption-body,
+    .g-caption-actions { grid-column: 2 / -1; }
+    .g-caption-actions { justify-content: end; padding-block-start: 0; }
+  }
 }
 
 /* ===========================================================================
@@ -7056,6 +7095,8 @@
     /* メーター（U-72）。地と塗りを、スライダーの線と同じ 2 色で残す */
     .g-level-bar { forced-color-adjust: none; background: GrayText; }
     .g-level-bar::before { background: Highlight; }
+    /* 字幕の編集（U-73）。いま出ている行の枠（地の色は消える。番号の太さは残る） */
+    .g-caption[aria-current="true"] { border-color: Highlight; }
   }
 }
 

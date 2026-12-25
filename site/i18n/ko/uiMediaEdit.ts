@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택, 여러 트랙의 타임라인, 믹서와 레벨 미터. 컴포넌트는 소리도 영상도 재생하지 않는다. 시간·배열·값을 받아 그리고, 움직인 결과를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
+  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택, 여러 트랙의 타임라인, 믹서와 레벨 미터, 자막 편집. 컴포넌트는 소리도 영상도 재생하지 않는다. 시간·배열·값을 받아 그리고, 움직인 결과를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
   waveform: {
     title: '파형',
     intro: '`Waveform`은 오디오의 봉우리(`peaks`)를 막대로 그리고, 그 위에 재생 위치와 범위를 겹친다. `onSeek`를 넘기면 파형 전체가 재생 위치 슬라이더가 되고, `selection`·`defaultSelection`·`onSelectionChange` 중 하나를 넘기면 범위의 손잡이 2개가 나온다.',
@@ -60,6 +60,24 @@ export default {
       '팬은 글의 방향과 관계없이 왼쪽이 왼쪽.',
     ],
   },
+  captions: {
+    title: '자막 편집',
+    intro: '`CaptionEditor`는 시간이 붙은 자막의 행(시작·종료·본문)을 목록에서 고친다. 받아쓰기나 동영상 생성에서 나온 자막을 손보는 데 쓴다. 컴포넌트는 값을 갖지 않는다. 바꾼 뒤의 배열을 `onCuesChange`로 알리므로, 사용하는 쪽이 `cues`를 갱신한다.',
+    exampleTitle: '자막 고치기',
+    exampleDescription: '시간과 본문을 고치면 아래의 WebVTT가 그 자리에서 바뀐다. 재생 위치 슬라이더를 움직이면 그 시간에 나와 있는 행에 표시가 붙는다.',
+    notes: [
+      '시간 입력란은 “1:23.4” 형태로 보여 준다. 입력한 글자는 포커스를 옮기거나 Enter를 누를 때 읽는다(“83.4”, “0:01:23.4”도 받는다). 읽을 수 없으면 원래 값으로 되돌린다. ↑와 ↓는 간격(`step`. 기본값 0.1초) 하나만큼 움직인다.',
+      '종료가 시작보다 뒤가 아닌 행에는 오류 알림을 낸다. 앞 행과 겹치는 행에는 알림만 낸다(겹치는 자막은 형식상으로는 쓸 수 있다). 어느 쪽이든 컴포넌트는 값을 고치지 않는다. 고치는 것은 사람이다.',
+      '행은 넘긴 순서 그대로 그린다. 시간으로 정렬하지 않는다(시작 시간을 입력하는 도중에 행이 움직이지 않도록). 정렬하려면 사용하는 쪽에서 `cues`를 정렬해서 넘긴다.',
+      '`currentTime`을 넘기면 그 시간에 나와 있는 행에 표시가 붙는다(바탕과 테두리의 색이 바뀌고 번호가 굵어진다). “자막 추가”는 그 위치에, 시간 순서에 맞는 자리에 2초짜리 행을 만든다. 넘기지 않으면 마지막 행 뒤에 만든다.',
+      '`onSeek`를 넘기면 행에 “여기로 이동”이 나온다. 행의 시작 시간이 오므로, 동영상의 `currentTime`에 넣는다.',
+      '`duration`을 넘기면 시간을 그 안으로 맞춘다.',
+      '추가하면 새 행의 본문으로, 삭제하면 다음 행의 본문으로 포커스가 옮겨 간다. 추가와 삭제는 읽어 준다.',
+      '파일과 주고받기는 `parseCaptions(text)`와 `formatCaptions(cues, format)`. 읽는 쪽은 WebVTT와 SRT를 구분한다. 쓰는 쪽은 기본값이 WebVTT(`\'srt\'`로 SRT)이고, 시작이 빠른 순서로 늘어놓으며, 본문이 빈 행은 쓰지 않는다.',
+      '쓴 WebVTT는 `VideoPlayer`의 `tracks`에 넘길 수 있다(`URL.createObjectURL(new Blob([vtt], { type: \'text/vtt\' }))`).',
+      '좁은 컨테이너에서는 시간 2개를 한 줄에, 본문과 버튼을 그 아래에 둔다.',
+    ],
+  },
   keys: {
     timelineIntro: '타임라인은 Tab으로 “조작 띠 → 재생 위치 → 클립” 순서로 옮겨 간다(조작 띠 안에서는 ← →로 옮긴다). 클립은 위쪽 트랙부터 시간 순서. 선택한 클립 바로 뒤에 양 끝의 손잡이가 이어진다.',
     mixerIntro: '믹서는 Tab으로 채널마다 “팬 → 음량 → 음소거 → 솔로” 순서로 옮겨 간다. 손잡이는 →와 ↑로 간격 하나만큼 늘고, ←와 ↓로 줄어든다(Page Up / Page Down으로 크게, Home / End로 끝까지). 버튼은 Enter나 Space로 전환한다.',
@@ -90,6 +108,7 @@ export default {
       { part: 'MediaTimeline', when: '여러 트랙에 소재를 늘어놓고 순서와 길이를 짜는 곳(동영상 편집·오디오 오버더빙·자막 배치)' },
       { part: 'Mixer', when: '여러 소리의 음량과 좌우를 정하는 곳(동영상의 소리 조정·음악 제작·스트리밍의 소리)' },
       { part: 'LevelMeter', when: '지금 소리의 크기를 보여 주는 곳(녹음 입력·마이크 확인)' },
+      { part: 'CaptionEditor', when: '시간이 붙은 자막의 행을 고치는 곳(받아쓰기 손보기·동영상 자막 만들기)' },
       { part: 'AudioPlayer', when: '오디오를 듣기만 하는 곳(재생·음량·속도까지 한 벌)' },
       { part: 'RangeSlider', when: '소리의 모양이 필요 없고, 숫자의 범위를 고르는 곳(가격·나이)' },
     ],
@@ -137,5 +156,22 @@ for (const channel of channels) {
   nodes[channel.id].gain.gain.value = mixerGain(channel, channels); // 음소거와 솔로를 반영한 음량
   nodes[channel.id].pan.pan.value = channel.pan ?? 0;
 }`,
-  a11yCaption: '파형·타임라인·믹서의 동작',
+  captionsCodeCaption: '자막 편집 사용법',
+  captionsCode: `import { CaptionEditor, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+// 받아쓰기 결과(WebVTT 또는 SRT)를 행의 배열로 바꾼다
+const [cues, setCues] = useState(() => parseCaptions(transcript));
+
+<CaptionEditor
+  label="자막"
+  cues={cues}
+  onCuesChange={setCues} // 바꾼 뒤의 배열이 온다
+  duration={video.duration}
+  currentTime={time} // 이 시간에 나와 있는 행에 표시가 붙는다
+  onSeek={(at) => (video.currentTime = at)}
+/>
+
+// 저장할 때
+const vtt = formatCaptions(cues); // 'srt'를 넘기면 SRT`,
+  a11yCaption: '파형·타임라인·믹서·자막 편집의 동작',
 } satisfies typeof ja;

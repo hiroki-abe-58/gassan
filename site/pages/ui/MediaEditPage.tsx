@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { PageProps } from '../../routes';
+import CaptionEdit from '../../demos/CaptionEdit';
+import captionEditSource from '../../demos/CaptionEdit.tsx?raw';
 import MixerLive from '../../demos/MixerLive';
 import mixerLiveSource from '../../demos/MixerLive.tsx?raw';
 import TimelineEdit from '../../demos/TimelineEdit';
@@ -17,7 +19,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-69', 'U-70', 'U-71', 'U-72'];
+const IDS = ['U-69', 'U-70', 'U-71', 'U-72', 'U-73'];
 
 export function UiMediaEditPage({ rest }: PageProps): ReactNode {
   const { nav, uiMediaEdit: t } = useT();
@@ -64,6 +66,15 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
             </Prose>
           </Section>
 
+          <Section id="captions" title={t.captions.title} intro={md(t.captions.intro)}>
+            <Example title={t.captions.exampleTitle} description={t.captions.exampleDescription} code={captionEditSource} demo="captionEdit">
+              <CaptionEdit />
+            </Example>
+            <Prose>
+              <Paras items={t.captions.notes} />
+            </Prose>
+          </Section>
+
           <Section id="keys" title={t.keys.title} intro={t.keys.intro}>
             <DataTable
               caption={t.keys.tableCaption}
@@ -98,6 +109,10 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
           <Section id="mixer-usage" title={t.mixerCodeCaption}>
             <CodeBlock lang="tsx" code={t.mixerCode} />
           </Section>
+
+          <Section id="captions-usage" title={t.captionsCodeCaption}>
+            <CodeBlock lang="tsx" code={t.captionsCode} />
+          </Section>
         </>
       )}
       api={() => (
@@ -114,6 +129,9 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
           <ApiTable name="MixerChannel" />
           <ApiTable name="MixerChange" />
           <ApiTable name="LevelMeterProps" title="LevelMeter" />
+          <ApiTable name="CaptionEditorProps" title="CaptionEditor" />
+          <ApiTable name="CaptionCue" />
+          <ApiTable name="CaptionChange" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

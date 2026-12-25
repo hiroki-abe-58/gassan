@@ -414,6 +414,18 @@ const labels: GassanLabels = {
   mixerSolo: 'โซโล',
   mixerLevel: 'ระดับสัญญาณ',
   levelOver: 'เสียงแตก',
+  captionRow: (index) => `คำบรรยาย ${String(index)}`,
+  captionStart: 'เริ่ม',
+  captionEnd: 'สิ้นสุด',
+  captionText: 'ข้อความ',
+  captionSeek: 'ไปที่ตำแหน่งนี้',
+  captionRemove: 'ลบ',
+  captionAdd: 'เพิ่มคำบรรยาย',
+  captionEmpty: 'ยังไม่มีคำบรรยาย',
+  captionEndBeforeStart: 'เวลาสิ้นสุดต้องอยู่หลังเวลาเริ่ม',
+  captionOverlap: 'ซ้อนทับกับคำบรรยายก่อนหน้า',
+  captionAdded: (index) => `เพิ่มคำบรรยาย ${String(index)} แล้ว`,
+  captionRemoved: (index) => `ลบคำบรรยาย ${String(index)} แล้ว`,
 };
 
 export default labels;
