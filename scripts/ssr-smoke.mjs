@@ -194,6 +194,7 @@ import {
   GenerationStudioPage,
   InpaintPage,
   VideoEditorPage,
+  AudioEditorPage,
   Waveform,
   MediaTimeline,
   Mixer,
@@ -2995,12 +2996,47 @@ if (
     ['字幕', '映像', '音楽'].map((name) => `<ol class="g-media-timeline-lane" role="list" aria-label="${name}">`).join('|') &&
   videoEditorHtml.includes('data-clip="caption:c1" aria-label="こんにちは、1 秒〜3 秒"') &&
   videoEditorHtml.includes('data-marker="marker-1" aria-label="章 1、5 秒"') &&
-  /<div class="g-video-editor-inspector" role="group" aria-labelledby="([^"]+)" tabindex="-1"><h2 id="\1" class="g-video-editor-heading">選んでいる物<\/h2><p class="g-video-editor-hint">/.test(videoEditorHtml) &&
+  /<div class="g-edit-inspector" role="group" aria-labelledby="([^"]+)" tabindex="-1"><h2 id="\1" class="g-edit-heading">選んでいる物<\/h2><p class="g-edit-hint">/.test(videoEditorHtml) &&
   !videoEditorHtml.includes('role="alert"')
 ) {
   ok('VideoEditorPage renders the preview, the media and captions tabs, the timeline with the caption lane first, the marker and the empty inspector, without a text track or an error on the server');
 } else {
   fail('VideoEditorPage renders the preview, the media and captions tabs, the timeline with the caption lane first, the marker and the empty inspector, without a text track or an error on the server');
+}
+
+// 音の編集（P-72）。再生の操作・タイムライン・ミキサー（トラックと全体）・素材の一覧・選んだ物を直す所。メーターは、渡した全体にだけ
+const audioEditorHtml = render(
+  h(AudioEditorPage, {
+    title: '番組の音',
+    duration: 30,
+    media: [{ id: 'rain', title: '雨の音', duration: 8, peaks: [0, 0.5, 1, 0.5] }],
+    defaultValue: {
+      tracks: [{ id: 'voice', title: '語り', volume: 0.8, pan: 0, muted: false, solo: false, clips: [{ id: 'a', title: '前口上', start: 0, duration: 4, mediaId: 'rain', offset: 2 }] }],
+      markers: [{ id: 'marker-1', time: 5, title: 'サビ' }],
+      volume: 0.9,
+    },
+    levels: { master: [0.5, 0.25] },
+    onPlayingChange: () => undefined,
+    onSave: () => undefined,
+  }),
+);
+if (
+  audioEditorHtml.includes('<div class="g-audio-editor"><div class="g-page-header">') &&
+  audioEditorHtml.includes('<div class="g-audio-editor-transport" role="group" aria-label="再生の操作">') &&
+  audioEditorHtml.includes('<ol class="g-media-timeline-lane" role="list" aria-label="語り">') &&
+  audioEditorHtml.includes('data-clip="a" aria-label="前口上、0 秒〜4 秒"') &&
+  (audioEditorHtml.match(/<svg class="g-media-timeline-wave"/g) ?? []).length === 1 &&
+  audioEditorHtml.includes('data-marker="marker-1" aria-label="サビ、5 秒"') &&
+  (audioEditorHtml.match(/<div class="g-mixer-strip" role="group"/g) ?? []).length === 2 &&
+  (audioEditorHtml.match(/role="meter"/g) ?? []).length === 1 &&
+  /<div class="g-audio-editor-side"><section class="g-audio-editor-bin" aria-labelledby="([^"]+)"><h2 id="\1" class="g-edit-heading">素材<\/h2>/.test(audioEditorHtml) &&
+  audioEditorHtml.includes('<button aria-label="「雨の音」をタイムラインに足す" type="button" class="g-btn" data-variant="secondary" data-size="sm">') &&
+  /<div class="g-edit-inspector" role="group" aria-labelledby="([^"]+)" tabindex="-1"><h2 id="\1" class="g-edit-heading">選んでいる物<\/h2><p class="g-edit-hint">/.test(audioEditorHtml) &&
+  !audioEditorHtml.includes('role="alert"')
+) {
+  ok('AudioEditorPage renders the transport, the timeline with the clip waveform and the marker, the mixer with the tracks and the master, a meter only for the level that was passed, the media list and the empty inspector on the server');
+} else {
+  fail('AudioEditorPage renders the transport, the timeline with the clip waveform and the marker, the mixer with the tracks and the master, a meter only for the level that was passed, the media list and the empty inspector on the server');
 }
 
 if (failed) {

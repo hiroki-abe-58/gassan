@@ -1341,6 +1341,46 @@ export interface TemplateLabels {
     undone: string;
     redone: string;
   };
+  /** 音の編集。P-72。 */
+  audioEditor: {
+    /** タイムラインの名前（読み上げ）。 */
+    timeline: string;
+    /** 再生の操作のまとまりの名前（読み上げ）。 */
+    transport: string;
+    /** 再生位置を、先頭へ戻すボタン。 */
+    toStart: string;
+    /** ミキサーの名前（読み上げ）。 */
+    mixer: string;
+    /** 全体の音量のチャンネルの名前。 */
+    master: string;
+    /** 素材の一覧の見出し。 */
+    media: string;
+    /** 素材をタイムラインに足すボタン（見える字）。 */
+    add: string;
+    /** 素材をタイムラインに足すボタンの名前（読み上げ。見える字を含む）。 */
+    addMedia: (title: string) => string;
+    /** 素材を足したときに読み上げる。 */
+    added: (title: string, track: string) => string;
+    /** 素材を置ける空きが、どのトラックにも無いとき。 */
+    noRoom: (title: string) => string;
+    /** 選んだクリップ・マーカーを直す所の見出し。 */
+    inspector: string;
+    inspectorEmpty: string;
+    clipTitle: string;
+    markerTitle: string;
+    markerTime: string;
+    /** 時間の欄の単位。 */
+    seconds: string;
+    /** 足したマーカーの名前（番号から作る）。 */
+    markerName: (serial: number) => string;
+    removeMarker: string;
+    markerRemoved: (title: string) => string;
+    save: string;
+    saveFailed: string;
+    /** 元に戻した・やり直したときに読み上げる。 */
+    undone: string;
+    redone: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3968,6 +4008,59 @@ export const videoEditorLabels: TemplateLabelPair<'videoEditor'> = {
   },
 };
 
+export const audioEditorLabels: TemplateLabelPair<'audioEditor'> = {
+  ja: {
+    timeline: 'タイムライン',
+    transport: '再生の操作',
+    toStart: '先頭へ戻る',
+    mixer: 'ミキサー',
+    master: '全体',
+    media: '素材',
+    add: '足す',
+    addMedia: (title) => `「${title}」をタイムラインに足す`,
+    added: (title, track) => `「${title}」を ${track} に足しました`,
+    noRoom: (title) => `「${title}」を置ける空きがありません。クリップを動かすか、短くしてください。`,
+    inspector: '選んでいる物',
+    inspectorEmpty: 'クリップかマーカーを選ぶと、ここで直せます。',
+    clipTitle: 'クリップの名前',
+    markerTitle: 'マーカーの名前',
+    markerTime: '時間',
+    seconds: '秒',
+    markerName: (serial) => `マーカー ${String(serial)}`,
+    removeMarker: 'マーカーを削除',
+    markerRemoved: (title) => `「${title}」を削除しました`,
+    save: '保存',
+    saveFailed: '保存できませんでした。もう一度お試しください。',
+    undone: '元に戻しました',
+    redone: 'やり直しました',
+  },
+  en: {
+    timeline: 'Timeline',
+    transport: 'Transport',
+    toStart: 'Back to start',
+    mixer: 'Mixer',
+    master: 'Master',
+    media: 'Media',
+    add: 'Add',
+    addMedia: (title) => `Add ${title} to the timeline`,
+    added: (title, track) => `Added ${title} to ${track}`,
+    noRoom: (title) => `There is no room for ${title}. Move or shorten a clip.`,
+    inspector: 'Selection',
+    inspectorEmpty: 'Select a clip or a marker to edit it here.',
+    clipTitle: 'Clip name',
+    markerTitle: 'Marker name',
+    markerTime: 'Time',
+    seconds: 's',
+    markerName: (serial) => `Marker ${String(serial)}`,
+    removeMarker: 'Delete marker',
+    markerRemoved: (title) => `Deleted ${title}`,
+    save: 'Save',
+    saveFailed: 'Could not save. Try again.',
+    undone: 'Undone',
+    redone: 'Redone',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -4045,6 +4138,7 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     generationStudio: generationStudioLabels[lang],
     inpaint: inpaintLabels[lang],
     videoEditor: videoEditorLabels[lang],
+    audioEditor: audioEditorLabels[lang],
   };
 }
 

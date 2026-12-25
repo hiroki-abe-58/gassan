@@ -373,6 +373,8 @@ const EXTRA_INTERFACES = new Set([
   'VideoEditorTrack',
   'VideoEditorClip',
   'VideoEditorMedia',
+  'AudioProject',
+  'AudioEditorTrack',
   'AudioPeaks',
   'ReadAudioPeaksOptions',
   'MediaTrack',

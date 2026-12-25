@@ -305,6 +305,8 @@ export type { InpaintPageProps, InpaintRequest, InpaintResult } from './template
 // 動画の編集のページ（P-71）。
 export { VideoEditorPage } from './templates/video-editor';
 export type { VideoEditorPageProps, VideoProject, VideoEditorTrack, VideoEditorClip, VideoEditorMedia } from './templates/video-editor';
+export { AudioEditorPage } from './templates/audio-editor';
+export type { AudioEditorPageProps, AudioProject, AudioEditorTrack, AudioEditorClip, AudioEditorMedia } from './templates/audio-editor';
 export type {
   HelpCenterPageProps,
   HelpCategory,

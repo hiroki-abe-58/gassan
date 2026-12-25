@@ -1,29 +1,14 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '../button';
 import { CaptionEditor } from '../caption-editor';
 import type { CaptionCue } from '../captions';
 import { ModalField } from '../fields';
-import { ModalInput, ModalNumberField, ModalTextarea } from '../inputs';
-import { useUndoHistory } from '../internal/history';
-import { clockOf, spokenTime } from '../internal/media';
+import { ModalTextarea } from '../inputs';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
-import {
-  addMarker,
-  addMedia,
-  bindMedia,
-  cueClips,
-  moveCue,
-  placeClip,
-  removeClip,
-  splitClip,
-  splitCue,
-  type VideoEditorMedia,
-  type VideoEditorTrack,
-} from '../internal/video-project';
-import { useLabels } from '../labels';
+import { cueClips, moveCue, splitCue, type VideoEditorMedia, type VideoEditorTrack } from '../internal/video-project';
 import { VideoPlayer, type VideoPlayerProps } from '../media-player';
-import { MediaTimeline, type MediaClip, type MediaClipChange, type MediaMarker, type MediaTrack } from '../media-timeline';
+import { MediaTimeline, type MediaClip, type MediaMarker, type MediaTrack } from '../media-timeline';
 import { type BreadcrumbItem } from '../navigation';
 import { PageHeader } from '../page-header';
 import { ScrollArea } from '../scroll-area';
@@ -32,6 +17,7 @@ import { FormError, runAction, type SubmitResult } from './form';
 import { HistoryButtons } from './history-buttons';
 import { videoEditorLabels } from './labels';
 import { useTemplateLabels } from './site';
+import { clipTag, MediaBin, SelectionInspector, STEP, useTimelineProject } from './timeline-project';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
@@ -70,17 +56,10 @@ export interface VideoEditorPageProps extends DataAttributes {
 
 const VIDEO_EDITOR_LABELS = { videoEditor: videoEditorLabels } as const;
 
-/** 時間の刻み（秒）。タイムライン・字幕・マーカーで揃える。 */
-const STEP = 0.1;
 /** 字幕のトラックの id と組。字幕のクリップは、ほかのトラックへ移せない（ほかのクリップも、入って来ない）。 */
 const CAPTIONS = 'gassan:captions';
 /** 字幕のクリップの id に付ける頭（素材のクリップの id と分ける）。 */
 const CUE = 'caption:';
-
-type Selection = { kind: 'clip' | 'marker'; id: string } | null;
-
-/** キーで 1 刻み動かしただけか（続けた分を、1 回で戻す。引いて動かした分は、1 回ずつ戻す）。 */
-const nudged = (from: number, to: number): boolean => Math.abs(to - from) <= STEP + 1e-6;
 
 /**
  * 動画の編集。P-71。AppShell の中に置く中身。
@@ -108,43 +87,32 @@ export function VideoEditorPage({
   ...rest
 }: VideoEditorPageProps): ReactNode {
   const { videoEditor: l } = useTemplateLabels(VIDEO_EDITOR_LABELS);
-  const gassan = useLabels();
-  const headingId = useId();
-  const [project, setProject] = useState<VideoProject>(() => ({ tracks: defaultValue?.tracks ?? [], captions: defaultValue?.captions ?? [], markers: defaultValue?.markers ?? [] }));
-  const history = useUndoHistory<VideoProject>();
   const [time, setTime] = useState(0);
-  const [selection, setSelection] = useState<Selection>(null);
-  const [status, setStatus] = useState('');
-  const [error, setError] = useState<ReactNode>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const cueTrack = useRef<TextTrack | null>(null);
-  const inspectorRef = useRef<HTMLDivElement>(null);
-
-  const lanes: MediaTrack[] = [{ id: CAPTIONS, title: l.captions, group: CAPTIONS, clips: cueClips(project.captions, CUE, l.captionEmpty) }, ...bindMedia(project.tracks, media)];
-  const homeOf = (id: string): MediaTrack | undefined => lanes.find((track) => track.clips.some((clip) => clip.id === id));
-  const cueId = (clip: Pick<MediaClip, 'id'>): string => clip.id.slice(CUE.length);
-
-  const adopt = (next: VideoProject): void => {
-    setProject(next);
-    setStatus('');
-    setError(null);
-    onValueChange?.(next);
-  };
-  const change = (next: VideoProject, tag?: string): void => {
-    history.record(project, tag);
-    adopt(next);
-  };
-  const step = (direction: 'undo' | 'redo'): void => {
-    const target = history[direction](project);
-    if (!target) return;
-    adopt(target);
-    setStatus(direction === 'undo' ? l.undone : l.redone);
-  };
 
   const seek = (to: number): void => {
     setTime(to);
     if (videoRef.current) videoRef.current.currentTime = to;
   };
+
+  const session = useTimelineProject<VideoEditorTrack, VideoProject>({
+    initial: () => ({ tracks: defaultValue?.tracks ?? [], captions: defaultValue?.captions ?? [], markers: defaultValue?.markers ?? [] }),
+    onValueChange,
+    media,
+    duration,
+    time,
+    seek,
+    words: l,
+  });
+  const { project, change, selection, setSelection, setError } = session;
+
+  // 字幕は、タイムラインの先頭の 1 本のトラックにもなる（クリップの id に頭を付けて、素材のクリップと分ける）
+  const cues: MediaClip[] = cueClips(project.captions, CUE, l.captionEmpty);
+  const lanes: MediaTrack[] = [{ id: CAPTIONS, title: l.captions, group: CAPTIONS, clips: cues }, ...session.tracks];
+  const cueId = (clip: Pick<MediaClip, 'id'>): string => clip.id.slice(CUE.length);
+  const chosenCueClip = selection?.kind === 'clip' ? cues.find((clip) => clip.id === selection.id) : undefined;
+  const chosenCue = chosenCueClip ? project.captions.find((cue) => cue.id === cueId(chosenCueClip)) : undefined;
 
   // 試写に、いまの字幕を重ねる。字幕は video のテキストトラックに書く（全画面でも出て、字幕の見た目は利用者の設定に従う）。
   // jsdom は、テキストトラックを持たない
@@ -158,44 +126,10 @@ export function VideoEditorPage({
     for (const cue of project.captions) if (cue.end > cue.start && cue.text.trim() !== '') track.addCue(new VTTCue(cue.start, cue.end, cue.text));
   }, [project.captions, l.captions]);
 
-  const changeClip = (moved: MediaClipChange): void => {
-    const { clip } = moved;
-    const small = homeOf(clip.id)?.id === moved.trackId && nudged(clip.start, moved.start) && nudged(clip.duration, moved.duration);
-    const tag = small ? `clip:${clip.id}:${moved.kind}` : undefined;
-    if (moved.trackId === CAPTIONS) change({ ...project, captions: moveCue(project.captions, cueId(clip), moved.start, moved.duration) }, tag);
-    else change({ ...project, tracks: placeClip(project.tracks, moved) }, tag);
-  };
-
-  const add = (item: VideoEditorMedia): void => {
-    const placed = addMedia(project.tracks, item, time, duration);
-    if (!placed) {
-      setError(l.noRoom(item.title));
-      return;
-    }
-    change({ ...project, tracks: placed.tracks });
-    setSelection({ kind: 'clip', id: placed.id });
-    setStatus(l.added(item.title, placed.track.title));
-  };
-
-  const patchMarker = (id: string, patch: Partial<MediaMarker>, tag?: string): void =>
-    change({ ...project, markers: project.markers.map((marker) => (marker.id === id ? { ...marker, ...patch } : marker)) }, tag);
-  const removeMarker = (marker: MediaMarker): void => {
-    change({ ...project, markers: project.markers.filter((candidate) => candidate.id !== marker.id) });
-    setSelection(null);
-    setStatus(l.markerRemoved(marker.title));
-    // ボタンは消えるので、フォーカスを「選んでいる物」の枠へ移す（body に落とさない）
-    inspectorRef.current?.focus();
-  };
-
   const save = async (): Promise<void> => {
     setError(null);
     setError(await runAction(() => onSave(project), l.saveFailed));
   };
-
-  const chosenTrack = selection?.kind === 'clip' ? homeOf(selection.id) : undefined;
-  const chosenClip = chosenTrack?.clips.find((clip) => clip.id === selection?.id);
-  const chosenCue = chosenTrack?.id === CAPTIONS && chosenClip ? project.captions.find((cue) => cue.id === cueId(chosenClip)) : undefined;
-  const chosenMarker = selection?.kind === 'marker' ? project.markers.find((marker) => marker.id === selection.id) : undefined;
 
   const captions = (
     <CaptionEditor
@@ -208,22 +142,6 @@ export function VideoEditorPage({
       step={STEP}
     />
   );
-  const bin = (
-    <ul className="g-video-editor-media">
-      {media.map((item) => (
-        <li key={item.id}>
-          <span className="g-video-editor-media-title">{item.title}</span>
-          <span className="g-video-editor-media-time" aria-hidden="true">
-            {clockOf(item.duration, item.duration >= 3600)}
-          </span>
-          <span className="g-sr-only">{spokenTime(gassan, item.duration)}</span>
-          <Button size="sm" aria-label={l.addMedia(item.title)} onClick={() => add(item)}>
-            {l.add}
-          </Button>
-        </li>
-      ))}
-    </ul>
-  );
 
   return (
     <div {...domPassthrough(rest, 'VideoEditorPage')} className={cx('g-video-editor', className)}>
@@ -234,16 +152,16 @@ export function VideoEditorPage({
         actions={
           <>
             {actions}
-            <HistoryButtons history={history} onStep={step} />
+            <HistoryButtons history={session.history} onStep={session.step} />
             <Button variant="primary" onAction={save}>
               {l.save}
             </Button>
           </>
         }
       />
-      <FormError>{error}</FormError>
+      <FormError>{session.error}</FormError>
       <p className="g-sr-only" role="status">
-        {status}
+        {session.status}
       </p>
       <div className="g-video-editor-body">
         <VideoPlayer className="g-video-editor-preview" label={l.preview} src={src} poster={poster} crossOrigin={crossOrigin} mediaRef={videoRef} onTimeUpdate={setTime} />
@@ -252,7 +170,7 @@ export function VideoEditorPage({
             <Tabs
               label={l.panels}
               items={[
-                { value: 'media', label: l.media, content: bin },
+                { value: 'media', label: l.media, content: <MediaBin media={media} words={l} onAdd={session.add} /> },
                 { value: 'captions', label: l.captions, content: captions },
               ]}
             />
@@ -268,31 +186,23 @@ export function VideoEditorPage({
         step={STEP}
         currentTime={time}
         onSeek={seek}
-        selectedId={chosenClip ? chosenClip.id : null}
+        selectedId={(chosenCueClip ?? session.chosenClip)?.id ?? null}
         onSelect={(id) => setSelection(id === null ? null : { kind: 'clip', id })}
-        onClipChange={changeClip}
-        onClipSplit={({ clip, trackId, at }) =>
-          change(trackId === CAPTIONS ? { ...project, captions: splitCue(project.captions, cueId(clip), at) } : { ...project, tracks: splitClip(project.tracks, { clip, trackId, at }) })
-        }
-        onClipRemove={({ clip, trackId }) =>
-          change(trackId === CAPTIONS ? { ...project, captions: project.captions.filter((cue) => cue.id !== cueId(clip)) } : { ...project, tracks: removeClip(project.tracks, clip.id) })
-        }
-        markers={project.markers}
-        onMarkerSelect={(marker) => {
-          seek(marker.time);
-          setSelection({ kind: 'marker', id: marker.id });
+        onClipChange={(moved) => {
+          if (moved.trackId === CAPTIONS) change({ ...project, captions: moveCue(project.captions, cueId(moved.clip), moved.start, moved.duration) }, clipTag(moved, CAPTIONS));
+          else session.changeClip(moved);
         }}
-        onMarkerChange={({ marker, time: to }) => patchMarker(marker.id, { time: to }, nudged(marker.time, to) ? `marker:${marker.id}:time` : undefined)}
-        onMarkerAdd={(at) => {
-          const added = addMarker(project.markers, at, l.markerName);
-          change({ ...project, markers: added.markers });
-          setSelection({ kind: 'marker', id: added.id });
+        onClipSplit={(split) => {
+          if (split.trackId === CAPTIONS) change({ ...project, captions: splitCue(project.captions, cueId(split.clip), split.at) });
+          else session.splitClip(split);
         }}
+        onClipRemove={(remove) => {
+          if (remove.trackId === CAPTIONS) change({ ...project, captions: project.captions.filter((cue) => cue.id !== cueId(remove.clip)) });
+          else session.removeClip(remove);
+        }}
+        {...session.markerProps}
       />
-      <div ref={inspectorRef} className="g-video-editor-inspector" role="group" aria-labelledby={headingId} tabIndex={-1}>
-        <h2 id={headingId} className="g-video-editor-heading">
-          {l.inspector}
-        </h2>
+      <SelectionInspector {...session.inspectorProps}>
         {chosenCue ? (
           <ModalField label={l.captionText}>
             {(control) => (
@@ -306,53 +216,8 @@ export function VideoEditorPage({
               />
             )}
           </ModalField>
-        ) : chosenClip && chosenTrack ? (
-          <ModalField label={l.clipTitle}>
-            {(control) => (
-              <ModalInput
-                {...control}
-                value={chosenClip.title}
-                onChange={(event) =>
-                  change(
-                    {
-                      ...project,
-                      tracks: project.tracks.map((track) => ({ ...track, clips: track.clips.map((clip) => (clip.id === chosenClip.id ? { ...clip, title: event.target.value } : clip)) })),
-                    },
-                    `clip:${chosenClip.id}:title`,
-                  )
-                }
-              />
-            )}
-          </ModalField>
-        ) : chosenMarker ? (
-          <>
-            <ModalField label={l.markerTitle}>
-              {(control) => <ModalInput {...control} value={chosenMarker.title} onChange={(event) => patchMarker(chosenMarker.id, { title: event.target.value }, `marker:${chosenMarker.id}:title`)} />}
-            </ModalField>
-            {/* 空にはできない（空の間は、前の時間のまま）ので、「任意」は出さない */}
-            <ModalField label={l.markerTime} required requiredBadge={false}>
-              {(control) => (
-                <ModalNumberField
-                  {...control}
-                  min={0}
-                  max={duration}
-                  step={STEP}
-                  unit={l.seconds}
-                  value={chosenMarker.time}
-                  onValueChange={(value) => {
-                    if (value !== null) patchMarker(chosenMarker.id, { time: Math.min(duration, Math.max(0, value)) }, `marker:${chosenMarker.id}:time`);
-                  }}
-                />
-              )}
-            </ModalField>
-            <Button variant="danger" onClick={() => removeMarker(chosenMarker)}>
-              {l.removeMarker}
-            </Button>
-          </>
-        ) : (
-          <p className="g-video-editor-hint">{l.inspectorEmpty}</p>
-        )}
-      </div>
+        ) : undefined}
+      </SelectionInspector>
     </div>
   );
 }

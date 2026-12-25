@@ -10,7 +10,7 @@ import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { TemplateFrame } from '../../ui/TemplateFrame';
 
-const IDS = ['P-68', 'P-69', 'P-70', 'P-71'];
+const IDS = ['P-68', 'P-69', 'P-70', 'P-71', 'P-72'];
 
 export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
   const { nav, creative: t } = useT();
@@ -60,6 +60,15 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
               <Paras items={t.videoBehavior.body} />
             </Prose>
           </Section>
+          <Section id="audio" title={t.audio.title} intro={md(t.audio.intro)}>
+            <TemplateFrame title={t.audio.title} height={1180} variants={[{ name: 'app-audio-editor', label: t.audio.title }]} />
+            <CodeBlock lang="tsx" code={t.audio.code} />
+          </Section>
+          <Section id="audio-behavior" title={t.audioBehavior.title}>
+            <Prose>
+              <Paras items={t.audioBehavior.body} />
+            </Prose>
+          </Section>
         </>
       )}
       api={() => (
@@ -79,6 +88,9 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
           <ApiTable name="VideoEditorTrack" />
           <ApiTable name="VideoEditorClip" />
           <ApiTable name="VideoEditorMedia" />
+          <ApiTable name="AudioEditorPageProps" title="AudioEditorPage" />
+          <ApiTable name="AudioProject" />
+          <ApiTable name="AudioEditorTrack" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

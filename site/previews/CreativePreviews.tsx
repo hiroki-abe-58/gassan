@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import {
+  AudioEditorPage,
   Button,
   GenerationStudioPage,
   InpaintPage,
   PhotoEditorPage,
   VideoEditorPage,
+  mixerGain,
   renderMask,
   toast,
+  type AudioEditorPageProps,
+  type AudioProject,
   type GenerationJob,
   type GenerationRequest,
   type InpaintRequest,
@@ -88,6 +92,119 @@ export function VideoEditorContent(): ReactNode {
         captions: s.captions.map((text, index) => ({ id: `c${String(index + 1)}`, start: CAPTION_TIMES[index]?.[0] ?? 0, end: CAPTION_TIMES[index]?.[1] ?? 0, text })),
         markers: [{ id: 'marker-1', time: 6, title: s.marker }],
       }}
+      onSave={async () => {
+        await wait(600);
+        toast.success(s.saved);
+      }}
+    />
+  );
+}
+
+/** 音の編集の見本の長さ（秒）と、素材の音の山。 */
+const AUDIO_LENGTH = 24;
+const AUDIO_PEAKS = {
+  voice: { duration: 8, peaks: wavePeaks(96, true) },
+  music: { duration: 24, peaks: wavePeaks(288, false) },
+  // 鳴って、消えていく
+  chime: { duration: 2, peaks: Array.from({ length: 24 }, (_, index) => 0.9 * Math.exp(-index / 6) * (0.7 + 0.3 * Math.abs(Math.sin(index * 1.3)))) },
+};
+/** 素材の id から引く（知らない id は、山なし）。 */
+const AUDIO_SOURCES: Readonly<Record<string, { duration: number; peaks: readonly number[] }>> = AUDIO_PEAKS;
+
+/** 再生位置の音の大きさ（見本。音は鳴らさないので、波形の山から作る）。ミュート・ソロ・音量・パンを掛ける。 */
+function audioLevels(project: AudioProject, time: number): NonNullable<AudioEditorPageProps['levels']> {
+  const tracks: Record<string, number> = {};
+  let left = 0;
+  let right = 0;
+  for (const track of project.tracks) {
+    const clip = track.clips.find((candidate) => time >= candidate.start && time < candidate.start + candidate.duration);
+    const source = clip?.mediaId === undefined ? undefined : AUDIO_SOURCES[clip.mediaId];
+    const peak = clip && source ? (source.peaks[Math.floor((((clip.offset ?? 0) + time - clip.start) / source.duration) * source.peaks.length)] ?? 0) : 0;
+    const level = peak * mixerGain(track, project.tracks);
+    tracks[track.id] = level;
+    left = Math.max(left, level * Math.min(1, 1 - track.pan));
+    right = Math.max(right, level * Math.min(1, 1 + track.pan));
+  }
+  return { tracks, master: [left * project.volume, right * project.volume] };
+}
+
+/** 音の編集。クリップを動かす・切る・足す、音量の釣り合いを取る、を試せる。音は鳴らさない（再生を押すと、再生位置が進み、メーターが振れる）。 */
+export function AudioEditorContent(): ReactNode {
+  const s = useT().creative.samples.audio;
+  const mixed = { pan: 0, muted: false, solo: false };
+  const [project, setProject] = useState<AudioProject>(() => ({
+    tracks: [
+      {
+        id: 'voice',
+        title: s.tracks.voice,
+        volume: 0.9,
+        ...mixed,
+        clips: [
+          { id: 'intro', title: s.clips.intro, start: 2, duration: 6, mediaId: 'voice', offset: 0 },
+          { id: 'outro', title: s.clips.outro, start: 14, duration: 5, mediaId: 'voice', offset: 3 },
+        ],
+      },
+      { id: 'music', title: s.tracks.music, volume: 0.5, ...mixed, clips: [{ id: 'bgm', title: s.media.music, start: 0, duration: 24, mediaId: 'music', offset: 0 }] },
+      {
+        id: 'effects',
+        title: s.tracks.effects,
+        volume: 0.7,
+        ...mixed,
+        pan: 0.3,
+        clips: [
+          { id: 'chime-a', title: s.media.chime, start: 0.5, duration: 2, mediaId: 'chime', offset: 0 },
+          { id: 'chime-b', title: s.media.chime, start: 12, duration: 2, mediaId: 'chime', offset: 0 },
+        ],
+      },
+    ],
+    markers: [{ id: 'marker-1', time: 12, title: s.marker }],
+    volume: 0.8,
+  }));
+  const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const clock = useRef(0);
+
+  // 再生している間、時計を進める（終わりまで来たら、止める）
+  useEffect(() => {
+    if (!playing) return undefined;
+    let last = performance.now();
+    let frame = requestAnimationFrame(function tick(now) {
+      clock.current = Math.min(AUDIO_LENGTH, clock.current + (now - last) / 1000);
+      last = now;
+      setTime(clock.current);
+      if (clock.current >= AUDIO_LENGTH) setPlaying(false);
+      else frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+
+  const seek = (to: number): void => {
+    clock.current = to;
+    setTime(to);
+  };
+
+  return (
+    <AudioEditorPage
+      title={s.title}
+      description={s.description}
+      breadcrumbs={[{ label: s.crumb, href: preview('app-audio-editor') }, { label: s.title }]}
+      duration={AUDIO_LENGTH}
+      media={[
+        { id: 'voice', title: s.media.voice, ...AUDIO_PEAKS.voice },
+        { id: 'music', title: s.media.music, ...AUDIO_PEAKS.music },
+        { id: 'chime', title: s.media.chime, ...AUDIO_PEAKS.chime },
+      ]}
+      defaultValue={project}
+      onValueChange={setProject}
+      currentTime={time}
+      onSeek={seek}
+      playing={playing}
+      onPlayingChange={(next) => {
+        // 終わりで再生を押したら、先頭から
+        if (next && clock.current >= AUDIO_LENGTH) seek(0);
+        setPlaying(next);
+      }}
+      levels={playing ? audioLevels(project, time) : audioLevels(project, -1)}
       onSave={async () => {
         await wait(600);
         toast.success(s.saved);

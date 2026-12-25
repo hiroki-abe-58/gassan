@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。图片生成是把提示词和设置的表单、队列、结果列表组合在一起。重绘是在图片上涂抹范围，只让那一部分重新绘制，再对比前后（生成本身，两者都由使用方调用）。视频编辑是用 1 个值和历史记录，把预览、素材和字幕的面板、时间轴（`MediaTimeline`）、字幕编辑（`CaptionEditor`）组合在一起（视频的合成和导出，由使用方进行）。它们都放在应用外框（`AppShell`）里。',
+  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。图片生成是把提示词和设置的表单、队列、结果列表组合在一起。重绘是在图片上涂抹范围，只让那一部分重新绘制，再对比前后（生成本身，两者都由使用方调用）。视频编辑是用 1 个值和历史记录，把预览、素材和字幕的面板、时间轴（`MediaTimeline`）、字幕编辑（`CaptionEditor`）组合在一起（视频的合成和导出，由使用方进行）。音频编辑同样是用 1 个值和历史记录，把时间轴、混音器（`Mixer`）、素材列表组合在一起（播放声音和导出，由使用方进行）。它们都放在应用外框（`AppShell`）里。',
   editor: {
     title: '照片编辑',
     intro:
@@ -174,7 +174,82 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       '撤销和重做是标题旁边的按钮。用按键 1 个步长 1 个步长连续移动的部分、在同一个输入栏里连续输入的部分，1 次就能撤销。拖动移动的部分、分割、删除、添加，每次撤销 1 步。撤销了、重做了，都会读出。',
       '播放位置可以从预览、时间轴、字幕行的“跳到此处”、标记中的任何一处移动，各处都显示相同的位置。播放期间，它会跟着视频的进度（每秒数次）移动。',
       '保存时，在按下按钮期间会显示为处理中，使其不能重复按下。`onSave` 返回 `error`，或者失败时，会把原因显示在页面上方，编辑则原样保留。保存之后跳转到哪里、是否显示通知，由使用方决定（页面不会跳转）。',
-      '这个页面不合成视频。如果想在预览中确认转场效果、音量、叠加，就由使用方制作临时的视频，传给 `src`。调节声音平衡的画面，要组合 `Mixer` 和 `Waveform` 来制作。',
+      '这个页面不合成视频。如果想在预览中确认转场效果、音量、叠加，就由使用方制作临时的视频，传给 `src`。调节声音平衡的画面，在下面的“音频编辑”一节。',
+    ],
+  },
+  audio: {
+    title: '音频编辑',
+    intro:
+      '`AudioEditorPage` 把音频的编辑保存为值（`AudioProject`：轨道和片段、每条轨道的音量和声像、静音、独奏、总音量、标记）。页面不播放声音。值是一张“哪个素材、从哪里到哪里、在什么时候、以多大的音量播放”的表，每次改变时通过 `onValueChange` 通知，保存时会传给 `onSave`。播放声音和导出的是使用方（Web Audio 等），再由使用方把播放位置、是否正在播放、当前声音的大小重新传给页面。示例不播放声音。按下“播放”后，播放位置会前进，电平表会随着波形的高度跳动。',
+    code: `import { useState } from 'react';
+import { AudioEditorPage, mixerGain, readAudioPeaks, type AudioProject } from '@genelab/gassan';
+
+// 波形在读取素材时先生成好（也可以在服务器上生成后传入）
+const { peaks, duration } = await readAudioPeaks(voiceFile, { count: 600 });
+
+const [time, setTime] = useState(0);
+const [playing, setPlaying] = useState(false);
+
+<AudioEditorPage
+  title="节目的音频"
+  duration={project.duration} // 时间轴的总时长（秒）
+  media={[
+    { id: 'voice', title: '旁白', duration, peaks },
+    { id: 'song', title: '曲子', duration: 180, peaks: songPeaks },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'voice',
+        title: '旁白',
+        volume: 0.9,
+        pan: 0,
+        muted: false,
+        solo: false,
+        // 从素材的第 3 秒开始，使用 6 秒
+        clips: [{ id: 'intro', title: '前半段', start: 2, duration: 6, mediaId: 'voice', offset: 3 }],
+      },
+      { id: 'music', title: '音乐', volume: 0.5, pan: 0, muted: false, solo: false, clips: [] },
+    ],
+    markers: [{ id: 'marker-1', time: 12, title: '后半段' }],
+    volume: 0.8, // 总音量
+  }}
+  onValueChange={(next: AudioProject) => {
+    // 应用到正在播放的声音上。静音和独奏，由 mixerGain 汇总成音量
+    for (const track of next.tracks) engine.setGain(track.id, mixerGain(track, next.tracks), track.pan);
+    engine.setMasterGain(next.volume);
+    engine.setClips(next.tracks);
+  }}
+  currentTime={time} // 播放期间，由使用方推进
+  onSeek={(to) => {
+    engine.seek(to);
+    setTime(to);
+  }}
+  playing={playing}
+  onPlayingChange={(next) => {
+    if (next) engine.play(setTime); // 每前进一次，就让它通知位置
+    else engine.pause();
+    setPlaying(next);
+  }}
+  levels={meters} // { tracks: { voice: 0.4, music: 0.2 }, master: [0.5, 0.45] }
+  onSave={async (value) => {
+    await api.saveProject(project.id, value); // 保留值。导出成音频的是使用方
+  }}
+/>`,
+  },
+  audioBehavior: {
+    title: '音频编辑的设计思路',
+    body: [
+      '从上到下依次是播放控制、时间轴、混音器、素材列表、修改所选项目的地方。容器较宽时，素材列表和修改所选项目的地方会排到混音器的旁边。DOM 的顺序在任何宽度下都相同。',
+      '时间轴是 `MediaTimeline`。片段的移动方式、两端的拖动方式、分割、删除、标记，都与视频编辑相同（重新生成值的机制和历史记录，用的也是同一套）。片段可以带有素材的 id（`mediaId`）和起始偏移（`offset`），素材（`media`）已知的片段，不能延长到素材之外。',
+      '给素材传入音频的峰值（`peaks`。可以用 `readAudioPeaks` 生成）后，会在片段里面绘制所使用部分的波形。切开、拖动两端、添加之后，显示的也是该片段所在部分的波形。波形只是装饰，不会读出（片段的名称和时间会读出）。',
+      '混音器是 `Mixer`。每条轨道都有声像、音量、静音、独奏，最后排着总音量的通道（总音量的通道不显示声像、静音、独奏。其他轨道独奏时，它也不会停止发声）。值可以直接传给 `mixerGain`（静音时是 0；只要有任意一条轨道处于独奏，没有独奏的轨道就是 0）。',
+      '电平表只在传入了 `levels` 的轨道和总输出上显示。页面不测量声音。由使用方从正在播放的声音中测量后传入（传入 2 个值时，是左右）。',
+      '播放控制（播放、暂停、回到开头）只在传入 `onPlayingChange` 时才显示。是否正在播放，以及播放位置，页面都按传入的值来绘制（省略 `currentTime` 时，只有播放位置由页面持有）。用刻度、标记、“回到开头”移动位置时，会通过 `onSeek` 通知。',
+      '素材列表的“添加”，会把片段添加到同一组的轨道上离播放位置最近的空位，并选中它。哪里都没有能放下的空位时，会把原因显示在页面上方。不传入 `media` 时，不显示列表。',
+      '撤销和重做是标题旁边的按钮。连续移动同一个手柄（音量、声像）的部分、用按键 1 个步长 1 个步长连续移动的部分、在同一个输入栏里连续输入的部分，1 次就能撤销。静音、独奏、拖动移动的部分、分割、删除、添加，每次撤销 1 步。撤销了、重做了，都会读出。',
+      '保存时，在按下按钮期间会显示为处理中，使其不能重复按下。`onSave` 返回 `error`，或者失败时，会把原因显示在页面上方，编辑则原样保留。保存之后跳转到哪里、是否显示通知，由使用方决定（页面不会跳转）。',
+      '每个片段的音量、淡入淡出、效果，没有放进这个页面。从 1 段音频中选择范围并截取的画面，用 `Waveform` 来制作。',
     ],
   },
   a11yCaption: '创作工具页面的规范',
@@ -216,6 +291,17 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       media: { footage: '拍摄的视频', logo: '标志', voice: '旁白', music: '曲子' },
       captions: ['这是字幕的示例。', '移动播放位置，就会显示那个位置的字幕。', '字幕也可以在时间轴上移动。'],
       marker: '正片',
+    },
+    audio: {
+      nav: '音频编辑',
+      title: '编辑音频',
+      description: '排列片段，调节音量的平衡（这个示例不会播放声音）。',
+      crumb: '音频',
+      saved: '已保存（在这个示例中，不会发送到任何地方）',
+      tracks: { voice: '旁白', music: '音乐', effects: '音效' },
+      clips: { intro: '前半段', outro: '后半段' },
+      media: { voice: '旁白', music: '曲子', chime: '提示音' },
+      marker: '后半段',
     },
   },
 } satisfies typeof ja;

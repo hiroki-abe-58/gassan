@@ -299,7 +299,7 @@ describe('描き直しのページ / P-70', () => {
   });
 
   it('P-70 器が広いときだけ、フォームを絵の横に置く。比較は、塗る面と同じ大きさにする（幅は器で決め、画面の幅では決めない）', () => {
-    expect(templatesCss).toMatch(/:is\(\.g-photo-editor, \.g-generation, \.g-inpaint, \.g-video-editor\) \{[^}]*container-type: inline-size/);
+    expect(templatesCss).toMatch(/:is\([^)]*\.g-inpaint\b[^)]*\) \{[^}]*container-type: inline-size/);
     expect(templatesCss).toMatch(/:is\(\.g-photo-editor-body, \.g-generation-body, \.g-inpaint-body\) \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
     expect(templatesCss).toMatch(/@container \(min-width: 52rem\) \{\s*\.g-inpaint-body \{ grid-template-columns: minmax\(0, 1fr\) 20rem; \}/);
     expect(templatesCss).toMatch(/\.g-inpaint-compare > \.g-image-compare \{ inline-size: min\(100%, calc\(var\(--g-mask-max-block-size, 26rem\) \* var\(--g-ratio\)\)\); margin-inline: auto; \}/);

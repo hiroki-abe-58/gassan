@@ -44,12 +44,17 @@ const freshId = (base: string, used: ReadonlySet<string>): string => `${base}-${
 
 const clipIds = (tracks: readonly VideoEditorTrack[]): Set<string> => new Set(tracks.flatMap((track) => track.clips.map((clip) => clip.id)));
 
+/*
+ * ここから下の、tracks を作り直す関数は、トラックの型（T）をそのまま返す。
+ * 音の編集のトラック（音量・パン・ミュート・ソロを持つ）も、同じ関数で作り直す。
+ */
+
 /**
  * 素材の分かっているクリップ（mediaId）に、素材から決まる物を付ける。
  * 端を伸ばせる長さ（MediaClip の trimLimit）: 始めは頭出しのぶんだけ前へ、終わりは素材の残りのぶんだけ後ろへ伸ばせる（素材の外へは伸ばせない）。
  * 波形（MediaClip の peaks）: 素材が山を持っていれば、クリップが使っている所だけを切り出す。
  */
-export const bindMedia = (tracks: readonly VideoEditorTrack[], media: readonly VideoEditorMedia[]): VideoEditorTrack[] =>
+export const bindMedia = <T extends VideoEditorTrack>(tracks: readonly T[], media: readonly VideoEditorMedia[]): T[] =>
   tracks.map((track) => ({
     ...track,
     clips: track.clips.map((clip) => {
@@ -65,7 +70,7 @@ export const bindMedia = (tracks: readonly VideoEditorTrack[], media: readonly V
   }));
 
 /** クリップを動かした・端を引いた結果を、tracks に書く。始めの端を引くと、素材の頭出しも同じだけ動く。 */
-export function placeClip(tracks: readonly VideoEditorTrack[], change: Pick<MediaClipChange, 'trackId' | 'start' | 'duration' | 'kind'> & { clip: Pick<MediaClip, 'id'> }): VideoEditorTrack[] {
+export function placeClip<T extends VideoEditorTrack>(tracks: readonly T[], change: Pick<MediaClipChange, 'trackId' | 'start' | 'duration' | 'kind'> & { clip: Pick<MediaClip, 'id'> }): T[] {
   return tracks.map((track) => {
     const rest = track.clips.filter((clip) => clip.id !== change.clip.id);
     if (track.id !== change.trackId) return rest.length === track.clips.length ? track : { ...track, clips: rest };
@@ -77,7 +82,7 @@ export function placeClip(tracks: readonly VideoEditorTrack[], change: Pick<Medi
 }
 
 /** クリップを at で 2 つに分ける。後ろの半分は、新しい id と、進めた頭出しを持つ。 */
-export function splitClip(tracks: readonly VideoEditorTrack[], split: Pick<MediaClipSplit, 'trackId' | 'at'> & { clip: Pick<MediaClip, 'id'> }): VideoEditorTrack[] {
+export function splitClip<T extends VideoEditorTrack>(tracks: readonly T[], split: Pick<MediaClipSplit, 'trackId' | 'at'> & { clip: Pick<MediaClip, 'id'> }): T[] {
   const id = freshId(split.clip.id, clipIds(tracks));
   return tracks.map((track) =>
     track.id === split.trackId
@@ -96,14 +101,17 @@ export function splitClip(tracks: readonly VideoEditorTrack[], split: Pick<Media
   );
 }
 
-export const removeClip = (tracks: readonly VideoEditorTrack[], id: string): VideoEditorTrack[] => tracks.map((track) => ({ ...track, clips: track.clips.filter((clip) => clip.id !== id) }));
+export const removeClip = <T extends VideoEditorTrack>(tracks: readonly T[], id: string): T[] => tracks.map((track) => ({ ...track, clips: track.clips.filter((clip) => clip.id !== id) }));
+
+export const renameClip = <T extends VideoEditorTrack>(tracks: readonly T[], id: string, title: string): T[] =>
+  tracks.map((track) => ({ ...track, clips: track.clips.map((clip) => (clip.id === id ? { ...clip, title } : clip)) }));
 
 /**
  * 素材を、at（再生位置）にいちばん近い空きへ足す。置けるトラック（同じ組で、鍵が無い）のうち、いちばん近くに置ける所を選ぶ。
  * 置ける所が無ければ null。
  */
-export function addMedia(tracks: readonly VideoEditorTrack[], item: VideoEditorMedia, at: number, total: number): { tracks: VideoEditorTrack[]; track: VideoEditorTrack; id: string } | null {
-  let best: { track: VideoEditorTrack; start: number } | null = null;
+export function addMedia<T extends VideoEditorTrack>(tracks: readonly T[], item: VideoEditorMedia, at: number, total: number): { tracks: T[]; track: T; id: string } | null {
+  let best: { track: T; start: number } | null = null;
   for (const track of tracks) {
     if (track.locked === true || track.group !== item.group) continue;
     const start = placeSpan(track.clips, item.duration, at, total);

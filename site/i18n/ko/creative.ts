@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 이미지 생성은 프롬프트와 설정의 폼·대기열·결과 목록을 묶은 것. 다시 그리기는 이미지 위에서 영역을 칠해 그곳만 다시 그리게 하고, 전후를 비교하는 것(생성 자체는 둘 다 사용하는 쪽이 호출한다). 동영상 편집은 미리 보기·소재와 자막의 면·타임라인(`MediaTimeline`)·자막 편집(`CaptionEditor`)을 하나의 값과 작업 내역으로 묶은 것(동영상의 합성과 내보내기는 사용하는 쪽이 한다). 모두 앱 셸(`AppShell`) 안에 둔다.',
+  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 이미지 생성은 프롬프트와 설정의 폼·대기열·결과 목록을 묶은 것. 다시 그리기는 이미지 위에서 영역을 칠해 그곳만 다시 그리게 하고, 전후를 비교하는 것(생성 자체는 둘 다 사용하는 쪽이 호출한다). 동영상 편집은 미리 보기·소재와 자막의 면·타임라인(`MediaTimeline`)·자막 편집(`CaptionEditor`)을 하나의 값과 작업 내역으로 묶은 것(동영상의 합성과 내보내기는 사용하는 쪽이 한다). 오디오 편집은 타임라인·믹서(`Mixer`)·소재 목록을 마찬가지로 하나의 값과 작업 내역으로 묶은 것(소리를 내고 내보내는 것은 사용하는 쪽이 한다). 모두 앱 셸(`AppShell`) 안에 둔다.',
   editor: {
     title: '사진 편집',
     intro:
@@ -174,7 +174,82 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       '실행 취소·다시 실행은 제목 옆의 버튼. 키로 한 간격씩 이어서 움직인 만큼, 같은 입력란에 이어서 입력한 만큼은 한 번에 되돌아간다. 끌어서 움직인 것·분할·삭제·추가는 한 번씩 되돌아간다. 실행 취소한 것·다시 실행한 것은 읽어 준다.',
       '재생 위치는 미리 보기·타임라인·자막 행의 “여기로 이동”·마커 어디에서든 옮길 수 있고, 어디에나 같은 위치가 나온다. 재생하는 동안에는 동영상의 진행(1초에 몇 번)에 맞춰 움직인다.',
       '저장은 버튼을 누른 뒤 처리 중인 동안 처리 중 표시로 바꿔, 두 번 누를 수 없게 한다. `onSave`가 `error`를 돌려주거나 실패하면, 이유를 페이지 위쪽에 보여 주고 편집은 그대로 남긴다. 저장한 뒤에 어디로 이동할지, 알림을 띄울지는 사용하는 쪽이 정한다(페이지는 이동하지 않는다).',
-      '이 페이지는 동영상을 합성하지 않는다. 전환 효과·음량·겹치기를 미리 보기에서 확인하고 싶다면, 사용하는 쪽에서 임시 동영상을 만들어 `src`에 넘긴다. 소리의 균형을 맞추는 화면은 `Mixer`와 `Waveform`을 조합해서 만든다.',
+      '이 페이지는 동영상을 합성하지 않는다. 전환 효과·음량·겹치기를 미리 보기에서 확인하고 싶다면, 사용하는 쪽에서 임시 동영상을 만들어 `src`에 넘긴다. 소리의 균형을 맞추는 화면은 아래의 “오디오 편집”에 있다.',
+    ],
+  },
+  audio: {
+    title: '오디오 편집',
+    intro:
+      '`AudioEditorPage`는 오디오 편집을 값(`AudioProject`: 트랙과 클립·트랙별 음량과 팬·음소거·솔로·전체 음량·마커)으로 가진다. 페이지는 소리를 내지 않는다. 값은 “어느 소재의 어디부터 어디까지를 언제, 어느 음량으로 소리 낼지”를 적은 표이며, 바뀔 때마다 `onValueChange`로 알리고, 저장할 때 `onSave`에 넘긴다. 소리를 내고 내보내는 것은 사용하는 쪽(Web Audio 등)이며, 재생 위치·재생 중인지·지금 소리의 크기를 페이지에 다시 넘긴다. 견본은 소리를 내지 않는다. 재생을 누르면 재생 위치가 나아가고, 파형의 높이에 맞춰 미터가 움직인다.',
+    code: `import { useState } from 'react';
+import { AudioEditorPage, mixerGain, readAudioPeaks, type AudioProject } from '@genelab/gassan';
+
+// 파형은 소재를 읽어 들일 때 만들어 둔다(서버에서 만들어 넘겨도 된다)
+const { peaks, duration } = await readAudioPeaks(voiceFile, { count: 600 });
+
+const [time, setTime] = useState(0);
+const [playing, setPlaying] = useState(false);
+
+<AudioEditorPage
+  title="방송 오디오"
+  duration={project.duration} // 타임라인 전체의 길이(초)
+  media={[
+    { id: 'voice', title: '내레이션', duration, peaks },
+    { id: 'song', title: '곡', duration: 180, peaks: songPeaks },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'voice',
+        title: '내레이션',
+        volume: 0.9,
+        pan: 0,
+        muted: false,
+        solo: false,
+        // 소재의 3초 지점부터 6초만큼 쓴다
+        clips: [{ id: 'intro', title: '전반부', start: 2, duration: 6, mediaId: 'voice', offset: 3 }],
+      },
+      { id: 'music', title: '음악', volume: 0.5, pan: 0, muted: false, solo: false, clips: [] },
+    ],
+    markers: [{ id: 'marker-1', time: 12, title: '후반부' }],
+    volume: 0.8, // 전체 음량
+  }}
+  onValueChange={(next: AudioProject) => {
+    // 내고 있는 소리에 적용한다. 음소거와 솔로는 mixerGain이 음량에 반영해 준다
+    for (const track of next.tracks) engine.setGain(track.id, mixerGain(track, next.tracks), track.pan);
+    engine.setMasterGain(next.volume);
+    engine.setClips(next.tracks);
+  }}
+  currentTime={time} // 재생하는 동안에는 사용하는 쪽이 나아가게 한다
+  onSeek={(to) => {
+    engine.seek(to);
+    setTime(to);
+  }}
+  playing={playing}
+  onPlayingChange={(next) => {
+    if (next) engine.play(setTime); // 나아갈 때마다 위치를 알려 받는다
+    else engine.pause();
+    setPlaying(next);
+  }}
+  levels={meters} // { tracks: { voice: 0.4, music: 0.2 }, master: [0.5, 0.45] }
+  onSave={async (value) => {
+    await api.saveProject(project.id, value); // 값을 남긴다. 소리로 내보내는 것은 사용하는 쪽
+  }}
+/>`,
+  },
+  audioBehavior: {
+    title: '오디오 편집의 설계 방침',
+    body: [
+      '위에서부터 재생 조작·타임라인·믹서·소재 목록·선택한 항목을 고치는 곳. 컨테이너가 넓을 때는 소재 목록과 선택한 항목을 고치는 곳이 믹서 옆에 온다. DOM의 순서는 어느 폭에서든 같다.',
+      '타임라인은 `MediaTimeline`. 클립을 옮기는 법·끝을 끄는 법·분할·삭제·마커는 동영상 편집과 같다(값을 다시 만드는 구조도, 작업 내역도 같은 것을 쓰고 있다). 클립은 소재의 id(`mediaId`)와 소재 안의 시작 지점(`offset`)을 가질 수 있고, 소재(`media`)를 알 수 있는 클립은 소재 밖으로는 늘일 수 없다.',
+      '소재에 소리의 봉우리(`peaks`. `readAudioPeaks`로 만들 수 있다)를 넘기면 클립 안에 그 클립이 쓰는 부분의 파형을 그린다. 자르거나, 끝을 끌거나, 추가한 뒤에도 그 클립에 해당하는 부분의 파형이 된다. 파형은 장식이므로 읽어 주지 않는다(클립의 이름과 시간은 읽어 준다).',
+      '믹서는 `Mixer`. 트랙마다 팬·음량·음소거·솔로를 가지며, 마지막에 전체 음량의 채널이 놓인다(전체에는 팬·음소거·솔로를 표시하지 않는다. 다른 트랙의 솔로로도 소리가 꺼지지 않는다). 값은 그대로 `mixerGain`에 넘길 수 있다(음소거이면 0, 어느 하나라도 솔로이면 솔로가 아닌 트랙은 0).',
+      '미터는 `levels`를 넘긴 트랙과 전체에만 표시한다. 페이지는 소리를 측정하지 않는다. 사용하는 쪽이 내고 있는 소리에서 측정해서 넘긴다(2개를 넘기면 좌우).',
+      '재생 조작(재생·일시정지·처음으로)은 `onPlayingChange`를 넘겼을 때에만 표시한다. 페이지는 재생 중인지도, 재생 위치도 넘겨받은 값으로 그린다(`currentTime`을 생략하면 재생 위치만은 페이지가 가진다). 눈금·마커·“처음으로”로 위치를 옮기면 `onSeek`로 알린다.',
+      '소재 목록의 “추가”는 같은 그룹의 트랙에서 재생 위치에 가장 가까운 빈자리에 클립을 추가하고 선택한다. 놓을 빈자리가 어디에도 없으면 이유를 페이지 위쪽에 보여 준다. `media`를 넘기지 않으면 목록을 표시하지 않는다.',
+      '실행 취소·다시 실행은 제목 옆의 버튼. 같은 손잡이(음량·팬)를 이어서 움직인 만큼, 키로 한 간격씩 이어서 움직인 만큼, 같은 입력란에 이어서 입력한 만큼은 한 번에 되돌아간다. 음소거·솔로·끌어서 움직인 것·분할·삭제·추가는 한 번씩 되돌아간다. 실행 취소한 것·다시 실행한 것은 읽어 준다.',
+      '저장은 버튼을 누른 뒤 처리 중인 동안 처리 중 표시로 바꿔, 두 번 누를 수 없게 한다. `onSave`가 `error`를 돌려주거나 실패하면, 이유를 페이지 위쪽에 보여 주고 편집은 그대로 남긴다. 저장한 뒤에 어디로 이동할지, 알림을 띄울지는 사용하는 쪽이 정한다(페이지는 이동하지 않는다).',
+      '클립별 음량·페이드·이펙트는 이 페이지에 넣지 않았다. 소리 하나의 범위를 골라 잘라 내는 화면은 `Waveform`으로 만든다.',
     ],
   },
   a11yCaption: '제작 도구 페이지의 명세',
@@ -216,6 +291,17 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       media: { footage: '촬영한 영상', logo: '로고', voice: '내레이션', music: '곡' },
       captions: ['이것은 자막 샘플입니다.', '재생 위치를 옮기면 그 위치의 자막이 나옵니다.', '자막은 타임라인 위에서도 옮길 수 있습니다.'],
       marker: '본편',
+    },
+    audio: {
+      nav: '오디오 편집',
+      title: '오디오 편집',
+      description: '클립을 늘어놓고, 음량의 균형을 맞춘다(이 견본은 소리를 내지 않습니다).',
+      crumb: '오디오',
+      saved: '저장했습니다(이 견본에서는 어디에도 보내지 않습니다)',
+      tracks: { voice: '내레이션', music: '음악', effects: '효과음' },
+      clips: { intro: '전반부', outro: '후반부' },
+      media: { voice: '내레이션', music: '곡', chime: '차임' },
+      marker: '후반부',
     },
   },
 } satisfies typeof ja;

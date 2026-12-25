@@ -330,6 +330,12 @@ import { gzipSync } from 'node:zlib';
  * Modal だけ 48,902 B・Button だけ 14,655 B は変わらない（切り出した山を覚える WeakMap は PURE を付け、使わない束に残さない）。
  * MediaTimeline だけの束は 25,274 → 25,529 B、VideoEditorPage は 38,834 → 39,233 B、Waveform は 12,262 B。
  * 残りは JS が約 6.5 KB（CJS）、templates.css が約 1.3 KB、styles.css が約 0.9 KB。
+ * 同日、音の編集のページ（P-72 AudioEditorPage、文言はテンプレート 1 組 23 語）を足した。予算は変えていない。
+ * 新しい部品は無い（タイムライン・ミキサーは、既にある部品を組んでいる）。クリップ・マーカー・履歴の仕組みは、
+ * 動画の編集のページと共有する（templates/timeline-project）。名前つき import でだけ使う:
+ * Modal だけ 48,902 B・Button だけ 14,655 B・MediaTimeline だけ 25,529 B・Mixer だけ 18,270 B は変わらない。
+ * VideoEditorPage だけの束は 39,233 → 39,581 B、新しい束は AudioEditorPage 33,802 B。
+ * 残りは JS が約 5.3 KB（CJS）、templates.css が約 1.2 KB、styles.css が約 0.9 KB。
  */
 const BUDGETS = {
   'dist/index.js': 347 * 1024,
@@ -751,6 +757,8 @@ const REQUIRED_EXPORTS = [
   'Tour',
   // 動画の編集のページ。P-71。
   'VideoEditorPage',
+  // 音の編集のページ。P-72。
+  'AudioEditorPage',
 ];
 
 let failed = false;

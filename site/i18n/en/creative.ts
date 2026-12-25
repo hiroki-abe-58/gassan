@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. The image generation page brings together a form for the prompt and settings, a queue and a list of results. The redraw page lets people paint an area on an image, have only that area redrawn, and compare before and after (for both of these, your app calls the generation itself). The video editor brings a preview, the Media and Captions panel, a timeline (`MediaTimeline`) and a caption editor (`CaptionEditor`) together with one value and a history (compositing and exporting the video is done by your app). Place all of them inside the app shell (`AppShell`).',
+  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. The image generation page brings together a form for the prompt and settings, a queue and a list of results. The redraw page lets people paint an area on an image, have only that area redrawn, and compare before and after (for both of these, your app calls the generation itself). The video editor brings a preview, the Media and Captions panel, a timeline (`MediaTimeline`) and a caption editor (`CaptionEditor`) together with one value and a history (compositing and exporting the video is done by your app). The audio editor brings a timeline, a mixer (`Mixer`) and the media list together in the same way, with one value and a history (playing and exporting the sound is done by your app). Place all of them inside the app shell (`AppShell`).',
   editor: {
     title: 'Photo editor',
     intro:
@@ -174,7 +174,82 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       'Undo and Redo are buttons beside the heading. Moving one step at a time with the keys several times in a row, or typing in the same field several times in a row, is undone in one step. A drag, a split, a delete and an add are undone one at a time. An undo or a redo is announced.',
       'The playback position can be moved from the preview, the timeline, “Go to” on a caption row or a marker, and all of them show the same position. During playback, it follows the progress of the video (a few times a second).',
       'While saving, the button shows a busy state so that it cannot be pressed twice. When `onSave` returns `error` or fails, the reason is shown at the top of the page and the edits are kept as they are. Where to go after saving, and whether to show a notification, is up to your app (the page does not navigate).',
-      'This page does not composite the video. To check transitions, volume and overlays in the preview, make a draft video in your app and pass it to `src`. Build a screen for balancing the sound by combining `Mixer` and `Waveform`.',
+      'This page does not composite the video. To check transitions, volume and overlays in the preview, make a draft video in your app and pass it to `src`. The screen for balancing the sound is below, under “Audio editor”.',
+    ],
+  },
+  audio: {
+    title: 'Audio editor',
+    intro:
+      '`AudioEditorPage` holds the audio edit as a value (`AudioProject`: tracks and clips, the volume, pan, mute and solo of each track, the master volume and markers). The page does not play any sound. The value is a table of “which media, from where to where, played when and at what volume”; every change is reported through `onValueChange`, and the value is passed to `onSave` on save. Playing and exporting the sound is up to your app (with Web Audio, for example), which passes the playback position, whether it is playing and the current levels back in to the page. The sample plays no sound. Press Play, and the playback position advances and the meters move with the height of the waveform.',
+    code: `import { useState } from 'react';
+import { AudioEditorPage, mixerGain, readAudioPeaks, type AudioProject } from '@genelab/gassan';
+
+// make the waveform when the media is loaded (it can also be made on the server and passed in)
+const { peaks, duration } = await readAudioPeaks(voiceFile, { count: 600 });
+
+const [time, setTime] = useState(0);
+const [playing, setPlaying] = useState(false);
+
+<AudioEditorPage
+  title="Episode audio"
+  duration={project.duration} // the length of the whole timeline (seconds)
+  media={[
+    { id: 'voice', title: 'Narration', duration, peaks },
+    { id: 'song', title: 'Song', duration: 180, peaks: songPeaks },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'voice',
+        title: 'Narration',
+        volume: 0.9,
+        pan: 0,
+        muted: false,
+        solo: false,
+        // use 6 seconds of the media, starting at its 3-second mark
+        clips: [{ id: 'intro', title: 'First half', start: 2, duration: 6, mediaId: 'voice', offset: 3 }],
+      },
+      { id: 'music', title: 'Music', volume: 0.5, pan: 0, muted: false, solo: false, clips: [] },
+    ],
+    markers: [{ id: 'marker-1', time: 12, title: 'Second half' }],
+    volume: 0.8, // the master volume
+  }}
+  onValueChange={(next: AudioProject) => {
+    // apply it to the sound that is playing. mixerGain folds mute and solo into the volume
+    for (const track of next.tracks) engine.setGain(track.id, mixerGain(track, next.tracks), track.pan);
+    engine.setMasterGain(next.volume);
+    engine.setClips(next.tracks);
+  }}
+  currentTime={time} // during playback, your app advances it
+  onSeek={(to) => {
+    engine.seek(to);
+    setTime(to);
+  }}
+  playing={playing}
+  onPlayingChange={(next) => {
+    if (next) engine.play(setTime); // have it report the position each time it advances
+    else engine.pause();
+    setPlaying(next);
+  }}
+  levels={meters} // { tracks: { voice: 0.4, music: 0.2 }, master: [0.5, 0.45] }
+  onSave={async (value) => {
+    await api.saveProject(project.id, value); // keep the value. Exporting it to audio is up to your app
+  }}
+/>`,
+  },
+  audioBehavior: {
+    title: 'Design decisions for the audio editor',
+    body: [
+      'From the top: the transport, the timeline, the mixer, the media list and the place to edit what is selected. When the container is wide, the media list and the place to edit what is selected come beside the mixer. The DOM order is the same at every width.',
+      'The timeline is a `MediaTimeline`. Moving a clip, dragging its ends, splitting, deleting and markers all work the same as in the video editor (the logic that rebuilds the value and the history are the same ones too). A clip can hold the id of its media (`mediaId`) and an offset into it (`offset`), and a clip whose media (`media`) is known cannot be extended beyond the media.',
+      'Pass the media its audio peaks (`peaks`; `readAudioPeaks` can make them), and each clip draws the waveform of the part it uses. After a cut, a drag on an end or an add, it is still the waveform of the part that clip uses. The waveform is decorative and is not read out (the name and the times of a clip are).',
+      'The mixer is a `Mixer`. Each track has pan, volume, mute and solo, and the channel for the master volume comes last (the master shows no pan, mute or solo, and is not silenced by another solo). The values can be passed to `mixerGain` as they are (0 when muted; when any track is soloed, the tracks that are not soloed are 0).',
+      'A meter is shown only for the tracks, and the master, that `levels` has a value for. The page does not measure the sound. Your app measures it from the sound that is playing and passes it in (pass two values, and they are left and right).',
+      'The transport (Play, Pause and “Back to start”) is shown only when `onPlayingChange` is passed. The page draws both whether it is playing and the playback position from the values it is passed (leave `currentTime` out, and the page holds the playback position, and only that, itself). Moving the position with the ruler, a marker or “Back to start” is reported through `onSeek`.',
+      '“Add” in the media list adds a clip to the gap nearest the playback position on a track in the same group, and selects it. When there is no gap anywhere that it fits in, the reason is shown at the top of the page. When `media` is not passed, the list is not shown.',
+      'Undo and Redo are buttons beside the heading. Moving the same thumb (volume or pan) several times in a row, moving one step at a time with the keys several times in a row, or typing in the same field several times in a row, is undone in one step. A mute, a solo, a drag, a split, a delete and an add are undone one at a time. An undo or a redo is announced.',
+      'While saving, the button shows a busy state so that it cannot be pressed twice. When `onSave` returns `error` or fails, the reason is shown at the top of the page and the edits are kept as they are. Where to go after saving, and whether to show a notification, is up to your app (the page does not navigate).',
+      'Per-clip volume, fades and effects are not part of this page. To build a screen that selects a range of a single piece of audio and cuts it out, use `Waveform`.',
     ],
   },
   a11yCaption: 'How the creative tool pages behave',
@@ -216,6 +291,17 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       media: { footage: 'Footage', logo: 'Logo', voice: 'Narration', music: 'Song' },
       captions: ['This is a sample caption.', 'Move the playback position, and the caption at that position appears.', 'Captions can also be moved on the timeline.'],
       marker: 'Main part',
+    },
+    audio: {
+      nav: 'Audio editor',
+      title: 'Edit audio',
+      description: 'Arrange clips and balance the volume (this sample plays no sound).',
+      crumb: 'Audio',
+      saved: 'Saved (this sample does not send it anywhere)',
+      tracks: { voice: 'Narration', music: 'Music', effects: 'Sound effects' },
+      clips: { intro: 'First half', outro: 'Second half' },
+      media: { voice: 'Narration', music: 'Song', chime: 'Chime' },
+      marker: 'Second half',
     },
   },
 } satisfies typeof ja;

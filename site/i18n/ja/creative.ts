@@ -1,5 +1,5 @@
 export default {
-  lead: '制作ツールのページ。写真の編集は、切り抜き・色の調整・フィルターを 1 枚の写真に掛けて、保存する。部品（`ImageCropper`・`ImageAdjustPanel`・`ImageFilterPicker`・`ImagePreview`・`ImageHistogram`）を、タブと履歴でまとめたもの。画像の生成は、プロンプトと設定のフォーム・待ち行列・結果の一覧をまとめたもの。描き直しは、絵の上で範囲を塗って、そこだけを描き直させ、前後を見比べるもの（生成そのものは、どちらも利用側が呼ぶ）。動画の編集は、試写・素材と字幕の面・タイムライン（`MediaTimeline`）・字幕の編集（`CaptionEditor`）を、1 つの値と履歴でまとめたもの（動画の合成と書き出しは、利用側が行う）。どれも、アプリの枠（`AppShell`）の中に置く。',
+  lead: '制作ツールのページ。写真の編集は、切り抜き・色の調整・フィルターを 1 枚の写真に掛けて、保存する。部品（`ImageCropper`・`ImageAdjustPanel`・`ImageFilterPicker`・`ImagePreview`・`ImageHistogram`）を、タブと履歴でまとめたもの。画像の生成は、プロンプトと設定のフォーム・待ち行列・結果の一覧をまとめたもの。描き直しは、絵の上で範囲を塗って、そこだけを描き直させ、前後を見比べるもの（生成そのものは、どちらも利用側が呼ぶ）。動画の編集は、試写・素材と字幕の面・タイムライン（`MediaTimeline`）・字幕の編集（`CaptionEditor`）を、1 つの値と履歴でまとめたもの（動画の合成と書き出しは、利用側が行う）。音の編集は、タイムライン・ミキサー（`Mixer`）・素材の一覧を、同じように 1 つの値と履歴でまとめたもの（音を鳴らす・書き出すのは、利用側が行う）。どれも、アプリの枠（`AppShell`）の中に置く。',
   editor: {
     title: '写真の編集',
     intro:
@@ -172,7 +172,82 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       '元に戻す・やり直すは、見出しの横のボタン。キーで 1 刻みずつ続けて動かした分・同じ欄に続けて打った分は、1 回で戻る。引いて動かした分・分割・削除・足したことは、1 回ずつ戻る。戻した・やり直したことは、読み上げる。',
       '再生位置は、試写・タイムライン・字幕の行の「ここへ移動」・マーカーのどれからでも動かせ、どれにも同じ位置が出る。再生している間は、動画の進み（1 秒に数回）に合わせて動く。',
       '保存は、ボタンを押している間、処理中の表示にして、二重に押せないようにする。`onSave` が `error` を返すか、失敗したら、理由をページの上に出して、編集はそのまま残す。保存した後にどこへ移るか・知らせを出すかは、利用側が決める（ページは移動しない）。',
-      'このページは、動画を合成しない。切り替えの効果・音量・重ね合わせを試写で確かめたいなら、利用側で仮の動画を作って `src` に渡す。音の釣り合いを取る画面は、`Mixer` と `Waveform` を組み合わせて作る。',
+      'このページは、動画を合成しない。切り替えの効果・音量・重ね合わせを試写で確かめたいなら、利用側で仮の動画を作って `src` に渡す。音の釣り合いを取る画面は、下の「音の編集」にある。',
+    ],
+  },
+  audio: {
+    title: '音の編集',
+    intro:
+      '`AudioEditorPage` は、音の編集を値（`AudioProject`: トラックとクリップ・トラックごとの音量とパン・ミュート・ソロ・全体の音量・マーカー）で持つ。ページは、音を鳴らさない。値は「どの素材の、どこからどこまでを、いつ、どの音量で鳴らすか」の表で、変わるたびに `onValueChange` で知らせ、保存のときに `onSave` に渡す。鳴らす・書き出すのは利用側（Web Audio など）で、再生位置・再生しているか・いまの音の大きさを、ページに渡し直す。見本は、音を鳴らさない。再生を押すと、再生位置が進み、波形の高さに合わせてメーターが振れる。',
+    code: `import { useState } from 'react';
+import { AudioEditorPage, mixerGain, readAudioPeaks, type AudioProject } from '@genelab/gassan';
+
+// 波形は、素材を読み込んだときに作っておく（サーバーで作って渡してもよい）
+const { peaks, duration } = await readAudioPeaks(voiceFile, { count: 600 });
+
+const [time, setTime] = useState(0);
+const [playing, setPlaying] = useState(false);
+
+<AudioEditorPage
+  title="番組の音"
+  duration={project.duration} // タイムラインの全体の長さ（秒）
+  media={[
+    { id: 'voice', title: 'ナレーション', duration, peaks },
+    { id: 'song', title: '曲', duration: 180, peaks: songPeaks },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'voice',
+        title: 'ナレーション',
+        volume: 0.9,
+        pan: 0,
+        muted: false,
+        solo: false,
+        // 素材の 3 秒目から、6 秒ぶんを使う
+        clips: [{ id: 'intro', title: '前半', start: 2, duration: 6, mediaId: 'voice', offset: 3 }],
+      },
+      { id: 'music', title: '音楽', volume: 0.5, pan: 0, muted: false, solo: false, clips: [] },
+    ],
+    markers: [{ id: 'marker-1', time: 12, title: '後半' }],
+    volume: 0.8, // 全体の音量
+  }}
+  onValueChange={(next: AudioProject) => {
+    // 鳴らしている音に当てる。ミュートとソロは、mixerGain が音量にまとめる
+    for (const track of next.tracks) engine.setGain(track.id, mixerGain(track, next.tracks), track.pan);
+    engine.setMasterGain(next.volume);
+    engine.setClips(next.tracks);
+  }}
+  currentTime={time} // 再生している間は、利用側が進める
+  onSeek={(to) => {
+    engine.seek(to);
+    setTime(to);
+  }}
+  playing={playing}
+  onPlayingChange={(next) => {
+    if (next) engine.play(setTime); // 進むたびに、位置を知らせてもらう
+    else engine.pause();
+    setPlaying(next);
+  }}
+  levels={meters} // { tracks: { voice: 0.4, music: 0.2 }, master: [0.5, 0.45] }
+  onSave={async (value) => {
+    await api.saveProject(project.id, value); // 値を残す。音に書き出すのは、利用側
+  }}
+/>`,
+  },
+  audioBehavior: {
+    title: '音の編集の、作りの考え方',
+    body: [
+      '上から、再生の操作・タイムライン・ミキサー・素材の一覧・選んだ物を直す所。器が広いときは、素材の一覧と、選んだ物を直す所が、ミキサーの横に来る。DOM の順は、どの幅でも同じ。',
+      'タイムラインは `MediaTimeline`。クリップの動かし方・端の引き方・分割・削除・マーカーは、動画の編集と同じ（値を作り直す仕組みも、履歴も、同じものを使っている）。クリップは、素材の id（`mediaId`）と頭出し（`offset`）を持て、素材（`media`）が分かっているクリップは、素材の外へは伸ばせない。',
+      '素材に音の山（`peaks`。`readAudioPeaks` で作れる）を渡すと、クリップの中に、使っている所の波形を描く。切る・端を引く・足すの後も、そのクリップの所の波形になる。波形は飾りで、読み上げない（クリップの名前と時間は、読み上げる）。',
+      'ミキサーは `Mixer`。トラックごとに、パン・音量・ミュート・ソロを持ち、最後に、全体の音量のチャンネルが並ぶ（全体には、パン・ミュート・ソロを出さない。ほかのソロでも黙らない）。値は、そのまま `mixerGain` に渡せる（ミュートなら 0、どれかがソロなら、ソロでないトラックは 0）。',
+      'メーターは、`levels` を渡したトラックと全体にだけ出す。ページは音を測らない。利用側が、鳴らしている音から測って渡す（2 つ渡すと、左右）。',
+      '再生の操作（再生・一時停止・先頭へ戻る）は、`onPlayingChange` を渡したときだけ出す。ページは、再生しているかも、再生位置も、渡された値で描く（`currentTime` を省くと、再生位置だけはページが持つ）。目盛り・マーカー・「先頭へ戻る」で位置を動かすと、`onSeek` で知らせる。',
+      '素材の一覧の「足す」は、同じ組のトラックの、再生位置にいちばん近い空きへクリップを足して、選ぶ。置ける空きがどこにも無ければ、理由をページの上に出す。`media` を渡さなければ、一覧を出さない。',
+      '元に戻す・やり直すは、見出しの横のボタン。同じ摘み（音量・パン）を続けて動かした分・キーで 1 刻みずつ続けて動かした分・同じ欄に続けて打った分は、1 回で戻る。ミュート・ソロ・引いて動かした分・分割・削除・足したことは、1 回ずつ戻る。戻した・やり直したことは、読み上げる。',
+      '保存は、ボタンを押している間、処理中の表示にして、二重に押せないようにする。`onSave` が `error` を返すか、失敗したら、理由をページの上に出して、編集はそのまま残す。保存した後にどこへ移るか・知らせを出すかは、利用側が決める（ページは移動しない）。',
+      'クリップごとの音量・フェード・エフェクトは、このページには入れていない。1 本の音の範囲を選んで切り出す画面は、`Waveform` で作る。',
     ],
   },
   a11yCaption: '制作ツールのページの仕様',
@@ -214,6 +289,17 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       media: { footage: '撮った映像', logo: 'ロゴ', voice: 'ナレーション', music: '曲' },
       captions: ['これは字幕のサンプルです。', '再生位置を動かすと、その位置の字幕が出ます。', '字幕は、タイムラインの上でも動かせます。'],
       marker: '本編',
+    },
+    audio: {
+      nav: '音の編集',
+      title: '音を編集',
+      description: 'クリップを並べて、音量の釣り合いを取る（この見本は、音を鳴らしません）。',
+      crumb: '音',
+      saved: '保存しました（この見本では、どこにも送りません）',
+      tracks: { voice: 'ナレーション', music: '音楽', effects: '効果音' },
+      clips: { intro: '前半', outro: '後半' },
+      media: { voice: 'ナレーション', music: '曲', chime: 'チャイム' },
+      marker: '後半',
     },
   },
 };

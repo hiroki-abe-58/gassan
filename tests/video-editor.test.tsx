@@ -583,14 +583,14 @@ describe('動画の編集 / P-71', () => {
   });
 
   it('P-71 器が広いときだけ、面を試写の横に置いて、高さを試写に合わせる（狭いときは、高さに上限を付けて、中を送る）', () => {
-    expect(templatesCss).toMatch(/:is\(\.g-photo-editor, \.g-generation, \.g-inpaint, \.g-video-editor\) \{ container-type: inline-size; display: grid; grid-template-columns: minmax\(0, 1fr\);/);
+    expect(templatesCss).toMatch(/:is\([^)]*\.g-video-editor\b[^)]*\) \{ container-type: inline-size; display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     expect(templatesCss).toMatch(/\.g-video-editor-body \{ display: grid; grid-template-columns: minmax\(0, 1fr\); gap: 16px; \}/);
     expect(templatesCss).toMatch(/\.g-video-editor-panel \{ max-block-size: 26rem; border: 1px solid var\(--g-border\);/);
     expect(templatesCss).toMatch(
       /@container \(min-width: 52rem\) \{\s*\.g-video-editor-body \{ grid-template-columns: minmax\(0, 1fr\) 22rem; \}\s*\.g-video-editor-panel \{ block-size: 0; min-block-size: 100%; max-block-size: none; \}\s*\}/,
     );
     // フォーカスを受ける枠には、輪を出す。面は、自作のスクロールバーの窓
-    expect(templatesCss).toMatch(/\.g-video-editor-inspector:focus-visible \{ outline: 2px solid var\(--g-focus\); outline-offset: 2px; \}/);
+    expect(templatesCss).toMatch(/\.g-edit-inspector:focus-visible \{ outline: 2px solid var\(--g-focus\); outline-offset: 2px; \}/);
     mount();
     const panel = document.querySelector('.g-video-editor-panel');
     expect(panel).toHaveClass('g-scroll');
@@ -602,7 +602,7 @@ describe('動画の編集 / P-71', () => {
       'g-sr-only',
       'g-video-editor-body',
       'g-media-timeline',
-      'g-video-editor-inspector',
+      'g-edit-inspector',
     ]);
   });
 });

@@ -481,7 +481,7 @@ describe('画像の生成のページ / P-69', () => {
   });
 
   it('P-69 器が広いときだけ、フォームと結果を 2 列にする（幅は器で決め、画面の幅では決めない）', () => {
-    expect(templatesCss).toMatch(/:is\(\.g-photo-editor, \.g-generation, \.g-inpaint, \.g-video-editor\) \{[^}]*container-type: inline-size/);
+    expect(templatesCss).toMatch(/:is\([^)]*\.g-generation\b[^)]*\) \{[^}]*container-type: inline-size/);
     expect(templatesCss).toMatch(/@container \(min-width: 52rem\) \{\s*\.g-generation-body \{ grid-template-columns: 22rem minmax\(0, 1fr\); \}/);
     // 狭い器では 1 列（中身の最小幅に押し広げられない）
     expect(templatesCss).toMatch(/:is\(\.g-photo-editor-body, \.g-generation-body, \.g-inpaint-body\) \{[^}]*grid-template-columns: minmax\(0, 1fr\)/);
