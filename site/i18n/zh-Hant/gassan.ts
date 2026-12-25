@@ -398,6 +398,11 @@ const labels: GassanLabels = {
   timelineSplit: '在播放位置分割',
   timelineMoveHint: '可用 Alt 加方向鍵移動。選取後，可用兩端的把手改變長度',
   timelineChanged: (title, track, range) => `已將「${title}」改為 ${track} 的 ${range}`,
+  mixerPan: '聲像',
+  mixerPanValue: (percent) => (percent === 0 ? '置中' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
+  mixerSolo: '獨奏',
+  mixerLevel: '電平',
+  levelOver: '削波',
 };
 
 export default labels;

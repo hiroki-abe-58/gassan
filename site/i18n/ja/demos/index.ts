@@ -58,6 +58,7 @@ import kindForm from './kindForm';
 import kindView from './kindView';
 import lineBreakModal from './lineBreakModal';
 import memberTable from './memberTable';
+import mixerLive from './mixerLive';
 import multiSelectTeam from './multiSelectTeam';
 import notifyBell from './notifyBell';
 import paymentCardForm from './paymentCardForm';
@@ -179,6 +180,7 @@ export default {
   kindView,
   lineBreakModal,
   memberTable,
+  mixerLive,
   multiSelectTeam,
   notifyBell,
   paymentCardForm,

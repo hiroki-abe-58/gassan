@@ -34,6 +34,8 @@ export interface ModalSliderProps extends SliderBase, ControlAria {
   onValueChange?: (value: number) => void;
   /** 塗りの起点。既定は min。0 を中心にした値（-100〜100 の調整・左右のバランス）では 0 を渡すと、0 から値までを塗る。 */
   origin?: number;
+  /** 向き。'vertical' は縦に置き、下が min（音量のフェーダーなど）。高さは器（className）で決める。既定は 10rem。 */
+  orientation?: 'horizontal' | 'vertical';
 }
 
 /**
@@ -43,6 +45,7 @@ export interface ModalSliderProps extends SliderBase, ControlAria {
  * 摘みと、値までの塗りはテーマのアクセント色（--g-accent）で描く。
  * accent-color に任せないのは、描き方（明るい色に足される縁取り、摘みの形）がブラウザごとに違い、
  * ほかの部品とそろわないため（§10-32）。
+ * 縦向きは、線の器の書字方向を縦にして、ネイティブの range ごと立てる（↑→ で増え、↓← で減るのもブラウザが持つ）。
  */
 export function ModalSlider({
   value,
@@ -52,6 +55,7 @@ export function ModalSlider({
   max = 100,
   step = 1,
   origin = min,
+  orientation = 'horizontal',
   formatValue,
   showValue = false,
   disabled = false,
@@ -74,6 +78,7 @@ export function ModalSlider({
       {...domPassthrough(rest, 'Modal.Slider')}
       className={className ? `g-slider ${className}` : 'g-slider'}
       data-disabled={disabled ? '' : undefined}
+      data-orientation={orientation === 'vertical' ? 'vertical' : undefined}
     >
       <div className="g-slider-track" style={fill(Math.min(from, to), Math.max(from, to))}>
         <input
@@ -91,6 +96,7 @@ export function ModalSlider({
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}
+          aria-orientation={orientation === 'vertical' ? 'vertical' : undefined}
           aria-valuetext={formatValue ? text : undefined}
           onChange={(event) => setCurrent(event.target.valueAsNumber)}
         />

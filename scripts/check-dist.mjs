@@ -290,11 +290,17 @@ import { gzipSync } from 'node:zlib';
  * 名前つき import でだけ使う。ほかの束は、既定の文言に足した 4 語のぶんだけ増える:
  * Modal だけ 48,326 → 48,421 B・Button だけ 14,694 → 14,785 B。新しい束は MediaTimeline 23,851 B。
  * 残りは JS が約 2.2 KB（CJS）、styles.css が約 260 B。次の部品（ミキサー・字幕とマーカー）で引き上げが要る。
+ *
+ * 同日、JS を 331 → 339 KB、styles.css を 40 → 42 KB に引き上げた。ミキサー（U-71 Mixer・mixerGain）、レベルメーター（U-72 LevelMeter）、
+ * スライダーの縦の向き（I-10）を足した（数字は VERIFICATION.md の同じ日の行）。styles.css は、引き上げる前の予算を約 190 B 越えた。
+ * どれも名前つき import でだけ使う。ほかの束は、既定の文言に足した 5 語のぶんだけ増える:
+ * Modal だけ 48,421 → 48,556 B・Button だけ 14,785 → 14,880 B。新しい束は Mixer 18,417 B・LevelMeter 11,896 B。
+ * 引き上げは、続けて足す字幕とマーカーのぶんを見込んでいる。残りは JS が約 8.8 KB（CJS）、styles.css が約 1.8 KB。
  */
 const BUDGETS = {
-  'dist/index.js': 331 * 1024,
-  'dist/index.cjs': 331 * 1024,
-  'dist/styles.css': 40 * 1024,
+  'dist/index.js': 339 * 1024,
+  'dist/index.cjs': 339 * 1024,
+  'dist/styles.css': 42 * 1024,
   'dist/templates.css': 14 * 1024,
 };
 
@@ -701,6 +707,9 @@ const REQUIRED_EXPORTS = [
   'Waveform',
   'readAudioPeaks',
   'MediaTimeline',
+  'Mixer',
+  'mixerGain',
+  'LevelMeter',
 ];
 
 let failed = false;

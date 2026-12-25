@@ -409,6 +409,11 @@ const labels: GassanLabels = {
   timelineSplit: 'แบ่งที่ตำแหน่งการเล่น',
   timelineMoveHint: 'ใช้ Alt กับปุ่มลูกศรเพื่อย้าย เมื่อเลือกแล้ว ใช้หัวเลื่อนที่ปลายทั้งสองข้างเพื่อเปลี่ยนความยาวได้',
   timelineChanged: (title, track, range) => `เปลี่ยน "${title}" เป็น ${range} ใน ${track} แล้ว`,
+  mixerPan: 'แพน',
+  mixerPanValue: (percent) => (percent === 0 ? 'กึ่งกลาง' : `${percent < 0 ? 'ซ้าย' : 'ขวา'} ${String(Math.abs(percent))}%`),
+  mixerSolo: 'โซโล',
+  mixerLevel: 'ระดับสัญญาณ',
+  levelOver: 'เสียงแตก',
 };
 
 export default labels;

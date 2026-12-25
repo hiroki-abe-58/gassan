@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택, 여러 트랙의 타임라인. 컴포넌트는 소리도 영상도 재생하지 않는다. 시간과 배열을 받아 그리고, 움직인 결과를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
+  lead: '오디오와 동영상을 편집하는 화면을 위한 컴포넌트. 파형과 범위 선택, 여러 트랙의 타임라인, 믹서와 레벨 미터. 컴포넌트는 소리도 영상도 재생하지 않는다. 시간·배열·값을 받아 그리고, 움직인 결과를 알릴 뿐이다. 소리 내기·잘라 내기·저장은 사용하는 쪽의 몫이다.',
   waveform: {
     title: '파형',
     intro: '`Waveform`은 오디오의 봉우리(`peaks`)를 막대로 그리고, 그 위에 재생 위치와 범위를 겹친다. `onSeek`를 넘기면 파형 전체가 재생 위치 슬라이더가 되고, `selection`·`defaultSelection`·`onSelectionChange` 중 하나를 넘기면 범위의 손잡이 2개가 나온다.',
@@ -43,8 +43,26 @@ export default {
       '시간의 방향은 글의 방향을 따르지 않으므로, 오른쪽에서 왼쪽으로 쓰는 언어에서도 왼쪽이 시작.',
     ],
   },
+  mixer: {
+    title: '믹서',
+    intro: '`Mixer`는 채널을 가로로 늘어놓고, 채널마다 음량(세로 페이더)·좌우 위치(팬)·음소거·솔로·미터를 갖게 한다. 컴포넌트는 소리를 내지 않고, 값도 갖지 않는다. 바꾼 뒤의 배열을 `onChannelsChange`로 알리므로, 사용하는 쪽이 `channels`를 갱신해 소리에 적용한다.',
+    exampleTitle: '세 가지 소리 섞기',
+    exampleDescription: '“소리 내기”를 누르면 Web Audio로 세 가지 소리가 나고 미터가 움직인다. 페이더로 음량을, 팬으로 좌우를, 음소거와 솔로로 소리를 낼 채널을 정한다. “전체”는 합친 뒤의 음량.',
+    notes: [
+      '값을 넘긴 조작만 나온다. `pan`을 넘긴 채널에는 팬 손잡이가, `muted`·`solo`를 넘긴 채널에는 각각의 버튼이, `level`을 넘긴 채널에는 미터가 나온다. 누르지 않은 동안의 `muted`·`solo`에는 `false`를 넘긴다(생략하면 버튼이 나오지 않는다). 전체 음량처럼 음량만 있는 채널도 만들 수 있다.',
+      '음량은 0~1(`HTMLMediaElement.volume`·`GainNode.gain`과 같은 방향), 팬은 -1(왼쪽)~1(오른쪽)(`StereoPannerNode.pan`과 같다). 범위 밖의 값은 범위 안으로 맞춰서 그린다.',
+      '음소거와 솔로를 반영한 음량은 `mixerGain(channel, channels)`가 돌려준다. 음소거이면 0. 어느 하나라도 솔로이면, 솔로가 아닌 채널은 0. 솔로는 하나로 한정되지 않는다. `solo`를 넘기지 않은 채널은 다른 채널의 솔로로 소리가 꺼지지 않는다.',
+      '소리가 나지 않는 채널(음소거이거나, 다른 채널의 솔로로 꺼져 있다)은 페이더의 색을 흐리게 한다.',
+      '미터는 지금의 진폭(0~1)을 받아 dB(-60~0) 눈금으로 그린다. 2개를 넘기면 좌우 2개의 막대. 1 이상은 클리핑으로, 막대의 색이 바뀌고 “클리핑”이라고 읽는다. 컴포넌트는 소리를 측정하지 않으므로, 진폭은 사용하는 쪽이 넘긴다(Web Audio의 `AnalyserNode` 등).',
+      '미터만 쓰려면 `LevelMeter`(녹음 입력·읽어 준 음성의 크기). 기본값은 가로이고, `orientation="vertical"`로 세로가 된다.',
+      '페이더는 `Modal.Slider`의 `orientation="vertical"`. 믹서 밖에서도 세로 슬라이더로 쓸 수 있다(아래가 최솟값).',
+      '채널이 컨테이너에 다 들어가지 않으면 가로로 스크롤한다. 채널의 너비는 5.5rem. 이름이 다 들어가지 않으면 말줄임표로 자른다(읽어 줄 때는 이름 전체).',
+      '팬은 글의 방향과 관계없이 왼쪽이 왼쪽.',
+    ],
+  },
   keys: {
     timelineIntro: '타임라인은 Tab으로 “조작 띠 → 재생 위치 → 클립” 순서로 옮겨 간다(조작 띠 안에서는 ← →로 옮긴다). 클립은 위쪽 트랙부터 시간 순서. 선택한 클립 바로 뒤에 양 끝의 손잡이가 이어진다.',
+    mixerIntro: '믹서는 Tab으로 채널마다 “팬 → 음량 → 음소거 → 솔로” 순서로 옮겨 간다. 손잡이는 →와 ↑로 간격 하나만큼 늘고, ←와 ↓로 줄어든다(Page Up / Page Down으로 크게, Home / End로 끝까지). 버튼은 Enter나 Space로 전환한다.',
     timelineCaption: '타임라인의 키 조작',
     timelineRows: [
       { key: 'Enter / Space', action: '클립을 선택한다 / 선택을 해제한다' },
@@ -70,6 +88,8 @@ export default {
     rows: [
       { part: 'Waveform', when: '소리의 모양을 보면서 위치를 찾고 범위를 잘라 내는 곳(오디오 편집·받아쓰기 확인·클립 잘라 내기)' },
       { part: 'MediaTimeline', when: '여러 트랙에 소재를 늘어놓고 순서와 길이를 짜는 곳(동영상 편집·오디오 오버더빙·자막 배치)' },
+      { part: 'Mixer', when: '여러 소리의 음량과 좌우를 정하는 곳(동영상의 소리 조정·음악 제작·스트리밍의 소리)' },
+      { part: 'LevelMeter', when: '지금 소리의 크기를 보여 주는 곳(녹음 입력·마이크 확인)' },
       { part: 'AudioPlayer', when: '오디오를 듣기만 하는 곳(재생·음량·속도까지 한 벌)' },
       { part: 'RangeSlider', when: '소리의 모양이 필요 없고, 숫자의 범위를 고르는 곳(가격·나이)' },
     ],
@@ -103,5 +123,19 @@ const { peaks, duration } = await readAudioPeaks(file); // file은 고른 오디
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
 />`,
-  a11yCaption: '파형과 타임라인의 동작',
+  mixerCodeCaption: '믹서 사용법',
+  mixerCode: `import { Mixer, mixerGain } from '@genelab/gassan';
+
+<Mixer
+  label="믹서"
+  channels={channels} // [{ id, title, volume, pan, muted, solo, level }]
+  onChannelsChange={setChannels} // 바꾼 뒤의 배열이 온다
+/>
+
+// 소리에 적용한다(Web Audio의 예)
+for (const channel of channels) {
+  nodes[channel.id].gain.gain.value = mixerGain(channel, channels); // 음소거와 솔로를 반영한 음량
+  nodes[channel.id].pan.pan.value = channel.pan ?? 0;
+}`,
+  a11yCaption: '파형·타임라인·믹서의 동작',
 } satisfies typeof ja;

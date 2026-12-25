@@ -1,5 +1,5 @@
 export default {
-  lead: '音声と動画を編集する画面のための部品。波形と範囲の選択、複数トラックのタイムライン。部品は音も映像も流さない。時間と並びを受け取って描き、動かした結果を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
+  lead: '音声と動画を編集する画面のための部品。波形と範囲の選択、複数トラックのタイムライン、ミキサーとレベルメーター。部品は音も映像も流さない。時間・並び・値を受け取って描き、動かした結果を知らせるだけ。鳴らす・切り出す・保存するのは、利用側。',
   waveform: {
     title: '波形',
     intro: '`Waveform` は、音声の山（`peaks`）を棒で描き、その上に再生位置と範囲を重ねる。`onSeek` を渡すと波形の全体が再生位置のスライダーになり、`selection`・`defaultSelection`・`onSelectionChange` のどれかを渡すと、範囲の 2 つの摘みが出る。',
@@ -41,8 +41,26 @@ export default {
       '時間の向きは文の向きに従わないので、右から左の言語でも、左が始め。',
     ],
   },
+  mixer: {
+    title: 'ミキサー',
+    intro: '`Mixer` は、チャンネルを横に並べて、それぞれに、音量（縦のフェーダー）・左右の位置（パン）・ミュート・ソロ・メーターを持たせる。部品は音を鳴らさず、値も持たない。変えた後の並びを `onChannelsChange` で知らせるので、利用側が `channels` を更新して、音に当てる。',
+    exampleTitle: '3 つの音を混ぜる',
+    exampleDescription: '「音を鳴らす」を押すと、Web Audio で 3 つの音が鳴り、メーターが動く。フェーダーで音量、パンで左右、ミュートとソロで鳴らすチャンネルを決める。「全体」は、まとめた後の音量。',
+    notes: [
+      '値を渡した操作だけが出る。`pan` を渡したチャンネルにパンの摘みが、`muted`・`solo` を渡したチャンネルにそれぞれのボタンが、`level` を渡したチャンネルにメーターが出る。押していない間の `muted`・`solo` には `false` を渡す（省くと、ボタンが出ない）。全体の音量のように、音量だけのチャンネルも作れる。',
+      '音量は 0〜1（`HTMLMediaElement.volume`・`GainNode.gain` と同じ向き）、パンは -1（左）〜 1（右）（`StereoPannerNode.pan` と同じ）。範囲の外の値は、中に収めて描く。',
+      'ミュートとソロを踏まえた音量は、`mixerGain(channel, channels)` が返す。ミュートなら 0。どれかがソロなら、ソロでないチャンネルは 0。ソロは 1 つに限らない。`solo` を渡していないチャンネルは、ほかのソロで黙らない。',
+      '鳴っていないチャンネル（ミュート、または、ほかのソロで黙っている）は、フェーダーの色を落とす。',
+      'メーターは、いまの振れ（0〜1）を受け取り、dB（-60〜0）の目盛りで描く。2 つ渡すと、左右の 2 本。1 以上は音割れで、棒の色が替わり、「音割れ」と読む。部品は音を測らないので、振れは利用側が渡す（Web Audio の `AnalyserNode` など）。',
+      'メーターだけを使うなら、`LevelMeter`（録音の入力・読み上げた音声の大きさ）。既定は横で、`orientation="vertical"` で縦になる。',
+      'フェーダーは、`Modal.Slider` の `orientation="vertical"`。ミキサーの外でも、縦のスライダーとして使える（下が最小）。',
+      'チャンネルが器に入りきらないときは、横に送る。チャンネルの幅は 5.5rem。名前が入りきらないときは、省略記号で切る（読み上げは、名前の全部）。',
+      'パンは、文の向きに関わらず、左が左。',
+    ],
+  },
   keys: {
     timelineIntro: 'タイムラインは、Tab で「操作の帯 → 再生位置 → クリップ」の順に移る（操作の帯の中は ← → で移る）。クリップは、上のトラックから、時間の順。選んだクリップのすぐ後ろに、両端の摘みが続く。',
+    mixerIntro: 'ミキサーは、Tab で、チャンネルごとに「パン → 音量 → ミュート → ソロ」の順に移る。摘みは、→ と ↑ で刻み 1 つぶん増え、← と ↓ で減る（Page Up / Page Down で大きく、Home / End で端へ）。ボタンは、Enter か Space で入れ替える。',
     timelineCaption: 'タイムラインのキー操作',
     timelineRows: [
       { key: 'Enter / Space', action: 'クリップを選ぶ / 選ぶのをやめる' },
@@ -68,6 +86,8 @@ export default {
     rows: [
       { part: 'Waveform', when: '音の形を見ながら、位置を探す・範囲を切り出す所（音声の編集・文字起こしの確認・切り抜き）' },
       { part: 'MediaTimeline', when: '複数のトラックに素材を並べて、順番と長さを組む所（動画の編集・音声の重ね録り・字幕の割り付け）' },
+      { part: 'Mixer', when: '複数の音の、音量と左右を決める所（動画の音の調整・音楽の制作・配信の音）' },
+      { part: 'LevelMeter', when: 'いまの音の大きさを見せる所（録音の入力・マイクの確認）' },
       { part: 'AudioPlayer', when: '音声を聞くだけの所（再生・音量・速度まで、ひと揃い）' },
       { part: 'RangeSlider', when: '音の形が要らない、数の範囲を選ぶ所（価格・年齢）' },
     ],
@@ -101,5 +121,19 @@ const { peaks, duration } = await readAudioPeaks(file); // file は、選んだ�
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
 />`,
-  a11yCaption: '波形とタイムラインの振る舞い',
+  mixerCodeCaption: 'ミキサーの使い方',
+  mixerCode: `import { Mixer, mixerGain } from '@genelab/gassan';
+
+<Mixer
+  label="ミキサー"
+  channels={channels} // [{ id, title, volume, pan, muted, solo, level }]
+  onChannelsChange={setChannels} // 変えた後の並びが届く
+/>
+
+// 音に当てる（Web Audio の例）
+for (const channel of channels) {
+  nodes[channel.id].gain.gain.value = mixerGain(channel, channels); // ミュートとソロを踏まえた音量
+  nodes[channel.id].pan.pan.value = channel.pan ?? 0;
+}`,
+  a11yCaption: '波形・タイムライン・ミキサーの振る舞い',
 };

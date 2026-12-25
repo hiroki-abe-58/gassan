@@ -912,7 +912,8 @@
     .g-image-compare-tag,
     .g-media-timeline-head,
     .g-media-timeline-tick,
-    .g-media-timeline-clip
+    .g-media-timeline-clip,
+    .g-mixer-title
   ) wbr { display: none; }
 
   /* --- 3.9 focus ---------------------------------------------------------
@@ -1840,6 +1841,10 @@
     min-block-size: var(--g-tap);
   }
   .g-slider:dir(rtl) { --g-fill-dir: to left; }
+  /* 縦向き。線の器の書字方向を縦にすると、range も、線も、摘みも、論理プロパティのまま立つ。
+   * direction: rtl で下を min にする（:dir() は HTML の向きを見るので、この指定には反応しない）。 */
+  .g-slider[data-orientation="vertical"] { --g-fill-dir: to top; flex-direction: column; inline-size: var(--g-tap); block-size: 10rem; }
+  .g-slider[data-orientation="vertical"] > .g-slider-track { writing-mode: vertical-lr; direction: rtl; }
   .g-slider[data-disabled] { opacity: 0.55; }
   .g-slider-track {
     position: relative;
@@ -3896,12 +3901,13 @@
     border-inline-start: 0;
     border-block-start: 1px solid var(--g-border);
   }
-  .g-toolbar :is(.g-btn, .g-iconbtn)[aria-pressed="true"] {
+  /* 押したままのボタン。ミキサーのミュートとソロ（U-71）も同じ見た目 */
+  :is(.g-toolbar, .g-mixer-toggles) :is(.g-btn, .g-iconbtn)[aria-pressed="true"] {
     background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface));
     color: color-mix(in srgb, var(--g-accent) 82%, var(--g-fg));
   }
   @media (forced-colors: active) {
-    .g-toolbar :is(.g-btn, .g-iconbtn)[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    :is(.g-toolbar, .g-mixer-toggles) :is(.g-btn, .g-iconbtn)[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   }
 
   /* --- 9.32 split pane（U-37） ----------------------------------------------------------------
@@ -5728,6 +5734,85 @@
     background: var(--g-fg);
     pointer-events: none;
   }
+
+  /* --- 9.65 level meter（U-72）と mixer（U-71） ------------------------------------------------------
+   * メーターの棒は、地の上に、長さ（--g-level。0〜1。JS が書く）のぶんだけ塗る。動きは付けない（来た値をそのまま描く）。
+   * ミキサーは、チャンネルを横に並べた格子で、行（名前・パン・音量・数字・ボタン）を subgrid でそろえる。
+   * 操作の無いチャンネルがあっても、ほかのチャンネルと高さがずれない。行の間は、gap ではなく上の余白で空ける
+   * （どのチャンネルにも無い行が、隙間だけ残さないように）。 */
+  .g-level { display: grid; gap: 2px; inline-size: 100%; }
+  .g-level[data-orientation="vertical"] { grid-auto-flow: column; inline-size: auto; block-size: 100%; }
+  .g-level-bar {
+    position: relative;
+    display: block;
+    block-size: 6px;
+    border-radius: 3px;
+    /* 地は --g-border。--g-border-strong だと、ダークで音割れの色（--g-danger）との比が 2.26:1 しか無い（実測） */
+    background: var(--g-border);
+    overflow: hidden;
+  }
+  .g-level[data-orientation="vertical"] > .g-level-bar { inline-size: 6px; block-size: 100%; }
+  .g-level-bar::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: calc(var(--g-level) * 100%);
+    background: var(--g-success);
+  }
+  .g-level[data-orientation="vertical"] > .g-level-bar::before {
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: auto;
+    block-size: calc(var(--g-level) * 100%);
+  }
+  .g-level-bar[data-over]::before { background: var(--g-danger); }
+
+  .g-mixer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+  }
+  .g-mixer-strips {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 5.5rem;
+    grid-template-rows: repeat(5, auto);
+    justify-content: start;
+  }
+  .g-mixer-strip {
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: 12px 8px;
+  }
+  .g-mixer-strip + .g-mixer-strip { border-inline-start: 1px solid var(--g-border); }
+  .g-mixer-title {
+    grid-row: 1;
+    max-inline-size: 100%;
+    overflow: hidden;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .g-mixer-pan { grid-row: 2; display: grid; justify-items: center; inline-size: 100%; margin-block-start: 8px; }
+  .g-mixer-pan > div { inline-size: 100%; }
+  .g-mixer-caption { font-size: 0.75rem; color: var(--g-fg-muted); }
+  /* メーターの上下の端を、フェーダーの線の端（摘みの半径ぶん内側）にそろえる */
+  .g-mixer-fader { grid-row: 3; display: flex; gap: 6px; block-size: 10rem; margin-block-start: 8px; }
+  .g-mixer-fader > .g-slider { block-size: 100%; }
+  .g-mixer-fader > .g-level { padding-block: 10px; }
+  .g-mixer-value { grid-row: 4; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--g-fg-muted); }
+  .g-mixer-toggles { grid-row: 5; display: grid; gap: 6px; align-content: start; inline-size: 100%; margin-block-start: 8px; }
+  /* 幅 72px のボタン。既定の余白（左右 14px）だと、タイ語の「ปิดเสียง」が 2 行に折れる（実測） */
+  .g-mixer-toggles > .g-btn[data-size="sm"] { padding-inline: 4px; }
+  /* 鳴っていないチャンネル（ミュート、またはほかのソロで黙っている）は、フェーダーの色を落とす */
+  .g-mixer-strip[data-silent] .g-mixer-fader > .g-slider { --g-accent: var(--g-fg-muted); }
 }
 
 /* ===========================================================================
@@ -6968,6 +7053,9 @@
     .g-media-timeline-trim > .g-range:last-child { --g-tl-pad: calc(var(--g-thumb) / 2 - 7px) calc(var(--g-thumb) / 2 + 3px); }
     .g-media-timeline-trim > .g-range::-webkit-slider-thumb { border: 0; background: var(--g-tl-grip) content-box; }
     .g-media-timeline-trim > .g-range::-moz-range-thumb { border: 0; background: var(--g-tl-grip) content-box; }
+    /* メーター（U-72）。地と塗りを、スライダーの線と同じ 2 色で残す */
+    .g-level-bar { forced-color-adjust: none; background: GrayText; }
+    .g-level-bar::before { background: Highlight; }
   }
 }
 

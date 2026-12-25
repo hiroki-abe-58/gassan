@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { PageProps } from '../../routes';
+import MixerLive from '../../demos/MixerLive';
+import mixerLiveSource from '../../demos/MixerLive.tsx?raw';
 import TimelineEdit from '../../demos/TimelineEdit';
 import timelineEditSource from '../../demos/TimelineEdit.tsx?raw';
 import WaveformTrim from '../../demos/WaveformTrim';
@@ -15,7 +17,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-69', 'U-70'];
+const IDS = ['U-69', 'U-70', 'U-71', 'U-72'];
 
 export function UiMediaEditPage({ rest }: PageProps): ReactNode {
   const { nav, uiMediaEdit: t } = useT();
@@ -53,6 +55,15 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
             </Prose>
           </Section>
 
+          <Section id="mixer" title={t.mixer.title} intro={md(t.mixer.intro)}>
+            <Example title={t.mixer.exampleTitle} description={t.mixer.exampleDescription} code={mixerLiveSource} demo="mixerLive">
+              <MixerLive />
+            </Example>
+            <Prose>
+              <Paras items={t.mixer.notes} />
+            </Prose>
+          </Section>
+
           <Section id="keys" title={t.keys.title} intro={t.keys.intro}>
             <DataTable
               caption={t.keys.tableCaption}
@@ -67,6 +78,9 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
               head={[t.keys.head.key, t.keys.head.action]}
               rows={t.keys.timelineRows.map((row) => [<kbd key="key">{row.key}</kbd>, row.action])}
             />
+            <Prose>
+              <Paras items={[t.keys.mixerIntro]} />
+            </Prose>
           </Section>
 
           <Section id="choose" title={t.choose.title}>
@@ -80,6 +94,10 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
           <Section id="timeline-usage" title={t.timelineCodeCaption}>
             <CodeBlock lang="tsx" code={t.timelineCode} />
           </Section>
+
+          <Section id="mixer-usage" title={t.mixerCodeCaption}>
+            <CodeBlock lang="tsx" code={t.mixerCode} />
+          </Section>
         </>
       )}
       api={() => (
@@ -92,6 +110,10 @@ export function UiMediaEditPage({ rest }: PageProps): ReactNode {
           <ApiTable name="MediaClip" />
           <ApiTable name="MediaClipChange" />
           <ApiTable name="MediaClipSplit" />
+          <ApiTable name="MixerProps" title="Mixer" />
+          <ApiTable name="MixerChannel" />
+          <ApiTable name="MixerChange" />
+          <ApiTable name="LevelMeterProps" title="LevelMeter" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

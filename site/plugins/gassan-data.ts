@@ -375,6 +375,8 @@ const EXTRA_INTERFACES = new Set([
   'MediaClip',
   'MediaClipChange',
   'MediaClipSplit',
+  'MixerChannel',
+  'MixerChange',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

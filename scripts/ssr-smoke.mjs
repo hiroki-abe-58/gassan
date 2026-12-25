@@ -194,6 +194,8 @@ import {
   InpaintPage,
   Waveform,
   MediaTimeline,
+  Mixer,
+  LevelMeter,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2736,6 +2738,63 @@ if (
   ok('MediaTimeline with every handler renders pressable clips, a seek range over the ruler, trim ranges on the selected clip only, the split button, and the hint the movable clip points at on the server');
 } else {
   fail('MediaTimeline with every handler renders pressable clips, a seek range over the ruler, trim ranges on the selected clip only, the split button, and the hint the movable clip points at on the server');
+}
+
+// ミキサー（U-71）。値を渡した操作だけが出る。音量は縦の range、パンは 0 を中心に塗る range、ミュートとソロは押したままになるボタン
+const mixerHtml = render(
+  h(Mixer, {
+    label: 'ミキサー',
+    channels: [
+      { id: 'voice', title: '声', volume: 0.8, pan: -0.3, muted: false, solo: true, level: 0.5 },
+      { id: 'master', title: '全体', volume: 1, level: [1.2, 0] },
+    ],
+    onChannelsChange: () => undefined,
+  }),
+);
+if (
+  /^<div class="g-mixer" role="group" aria-label="ミキサー"><div class="g-scroll" data-orientation="horizontal"><div class="g-scroll-viewport g-mixer-strips"><div class="g-mixer-strip" role="group" aria-labelledby="([^"]+)"><span id="\1" class="g-mixer-title">声<\/span>/.test(mixerHtml) &&
+  mixerHtml.includes(
+    '<div class="g-mixer-pan"><span class="g-mixer-caption" aria-hidden="true">パン</span><div dir="ltr"><div class="g-slider"><div class="g-slider-track" style="--g-fill-start:35%;--g-fill-end:50%"><input type="range" class="g-range" min="-1" max="1" step="0.05" aria-label="パン" aria-valuetext="左 30%" value="-0.3"/></div></div></div></div>',
+  ) &&
+  mixerHtml.includes(
+    '<div class="g-mixer-fader"><div class="g-slider" data-orientation="vertical"><div class="g-slider-track" style="--g-fill-start:0%;--g-fill-end:80%"><input type="range" class="g-range" min="0" max="1" step="0.01" aria-label="音量" aria-orientation="vertical" aria-valuetext="80%" value="0.8"/></div></div><div class="g-level" role="meter" aria-label="レベル" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-6" aria-valuetext="-6 dB" data-orientation="vertical"><span class="g-level-bar" style="--g-level:0.8997"></span></div></div><span class="g-mixer-value" aria-hidden="true">80%</span>',
+  ) &&
+  mixerHtml.includes(
+    '<div class="g-mixer-toggles"><button aria-pressed="false" type="button" class="g-btn" data-variant="secondary" data-size="sm" data-block=""><span class="g-btn-body"><span class="g-btn-label"><span class="g-phrase">ミュート</span></span></span></button><button aria-pressed="true" type="button" class="g-btn" data-variant="secondary" data-size="sm" data-block=""><span class="g-btn-body"><span class="g-btn-label"><span class="g-phrase">ソロ</span></span></span></button></div>',
+  ) &&
+  // 全体は、音量とメーターだけ（パンとボタンは無い）。左だけが割れている
+  /<span id="[^"]+" class="g-mixer-title">全体<\/span><div class="g-mixer-fader">/.test(mixerHtml) &&
+  mixerHtml.includes(
+    'aria-valuenow="0" aria-valuetext="音割れ" data-orientation="vertical" data-over=""><span class="g-level-bar" data-over="" style="--g-level:1"></span><span class="g-level-bar" style="--g-level:0"></span></div></div><span class="g-mixer-value" aria-hidden="true">100%</span></div></div>',
+  ) &&
+  (mixerHtml.match(/g-mixer-pan/g) ?? []).length === 1 &&
+  (mixerHtml.match(/<button/g) ?? []).length === 2
+) {
+  ok('Mixer renders a named group per channel with only the controls each channel has values for: a vertical volume range, a pan range filled from the centre, pressed-state mute and solo buttons, and a meter on the server');
+} else {
+  fail('Mixer renders a named group per channel with only the controls each channel has values for: a vertical volume range, a pan range filled from the centre, pressed-state mute and solo buttons, and a meter on the server');
+}
+
+// レベルメーター（U-72）。振れを dB に直して読む。既定は横
+const levelHtml = render(h(LevelMeter, { label: 'レベル', level: 0.25 }));
+if (
+  levelHtml ===
+  '<div class="g-level" role="meter" aria-label="レベル" aria-valuemin="-60" aria-valuemax="0" aria-valuenow="-12" aria-valuetext="-12 dB" data-orientation="horizontal"><span class="g-level-bar" style="--g-level:0.7993"></span></div>'
+) {
+  ok('LevelMeter renders a named meter that reads the amplitude in dB and sizes the bar on the dB scale on the server');
+} else {
+  fail('LevelMeter renders a named meter that reads the amplitude in dB and sizes the bar on the dB scale on the server');
+}
+
+// 縦のスライダー（I-10）。器に縦の印、range に aria-orientation が付く
+const verticalHtml = render(h(Modal.Slider, { 'aria-label': '音量', orientation: 'vertical', defaultValue: 30 }));
+if (
+  verticalHtml ===
+  '<div class="g-slider" data-orientation="vertical"><div class="g-slider-track" style="--g-fill-start:0%;--g-fill-end:30%"><input type="range" class="g-range" min="0" max="100" step="1" aria-label="音量" aria-orientation="vertical" value="30"/></div></div>'
+) {
+  ok('Modal.Slider with orientation="vertical" marks the root and the native range as vertical on the server');
+} else {
+  fail('Modal.Slider with orientation="vertical" marks the root and the native range as vertical on the server');
 }
 
 if (failed) {

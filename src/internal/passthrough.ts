@@ -151,6 +151,9 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-fit',
   // タイムライン（U-70）
   'data-clip',
+  // ミキサー（U-71）とレベルメーター（U-72）
+  'data-silent',
+  'data-over',
 ]);
 
 /**

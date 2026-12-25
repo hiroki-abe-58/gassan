@@ -282,6 +282,10 @@ export { Waveform } from './waveform';
 export type { WaveformProps } from './waveform';
 export { readAudioPeaks } from './audio-peaks';
 export type { AudioPeaks, ReadAudioPeaksOptions } from './audio-peaks';
+export { LevelMeter } from './level-meter';
+export type { LevelMeterProps } from './level-meter';
+export { Mixer, mixerGain } from './mixer';
+export type { MixerProps, MixerChannel, MixerChange } from './mixer';
 export { MediaTimeline } from './media-timeline';
 export type { MediaTimelineProps, MediaTrack, MediaClip, MediaClipChange, MediaClipSplit } from './media-timeline';
 // 写真の編集のページ（P-68）。

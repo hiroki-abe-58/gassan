@@ -401,6 +401,11 @@ const labels: GassanLabels = {
   timelineSplit: '재생 위치에서 분할',
   timelineMoveHint: 'Alt와 화살표 키로 옮길 수 있습니다. 선택하면 양쪽 끝의 손잡이로 길이를 바꿀 수 있습니다',
   timelineChanged: (title, track, range) => `"${title}"을(를) ${track}의 ${range}(으)로 변경했습니다`,
+  mixerPan: '팬',
+  mixerPanValue: (percent) => (percent === 0 ? '가운데' : `${percent < 0 ? '왼쪽' : '오른쪽'} ${String(Math.abs(percent))}%`),
+  mixerSolo: '솔로',
+  mixerLevel: '레벨',
+  levelOver: '클리핑',
 };
 
 export default labels;

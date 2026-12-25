@@ -1,7 +1,7 @@
 import type ja from '../ja/uiMediaEdit';
 
 export default {
-  lead: '用于音频和视频编辑界面的组件。波形和选区的选择，以及多轨道的时间轴。组件既不播放声音，也不播放画面，只是接收时间和排列来绘制，并通知移动后的结果。播放、截取、保存，都由使用方来做。',
+  lead: '用于音频和视频编辑界面的组件。波形和选区的选择、多轨道的时间轴、混音器和电平表。组件既不播放声音，也不播放画面，只是接收时间、排列和数值来绘制，并通知移动后的结果。播放、截取、保存，都由使用方来做。',
   waveform: {
     title: '波形',
     intro: '`Waveform` 用柱条绘制音频的峰值（`peaks`），并在上面叠加播放位置和选区。传入 `onSeek` 后，整个波形会成为播放位置的滑块；传入 `selection`、`defaultSelection`、`onSelectionChange` 中的任意一个后，会出现选区的 2 个手柄。',
@@ -43,8 +43,26 @@ export default {
       '时间的方向不遵循文字的方向，所以在从右向左书写的语言中，左边也是起点。',
     ],
   },
+  mixer: {
+    title: '混音器',
+    intro: '`Mixer` 把通道横向排列，并让每个通道具备音量（纵向的推子）、左右位置（声像）、静音、独奏和电平表。组件不播放声音，也不持有数值。更改后的数组通过 `onChannelsChange` 通知，由使用方更新 `channels`，并应用到声音上。',
+    exampleTitle: '混合 3 个声音',
+    exampleDescription: '按下“播放声音”后，会用 Web Audio 播放 3 个声音，电平表随之跳动。用推子决定音量，用声像决定左右，用静音和独奏决定让哪些通道发声。“总输出”是汇总之后的音量。',
+    notes: [
+      '只有传入了值的操作才会出现。传入 `pan` 的通道会出现声像的手柄，传入 `muted`、`solo` 的通道会出现各自的按钮，传入 `level` 的通道会出现电平表。未按下时，给 `muted`、`solo` 传入 `false`（省略的话，按钮不会出现）。也可以像总音量那样，做出只有音量的通道。',
+      '音量是 0〜1（与 `HTMLMediaElement.volume`、`GainNode.gain` 方向相同），声像是 -1（左）〜 1（右）（与 `StereoPannerNode.pan` 相同）。范围之外的值，会收进范围内再绘制。',
+      '考虑了静音和独奏之后的音量，由 `mixerGain(channel, channels)` 返回。静音时是 0。只要有任意一个通道处于独奏，没有独奏的通道就是 0。独奏不限于 1 个。没有传入 `solo` 的通道，不会因其他通道的独奏而停止发声。',
+      '没有发声的通道（静音，或因其他通道的独奏而不发声），推子的颜色会变淡。',
+      '电平表接收当前的振幅（0〜1），按 dB（-60〜0）的刻度绘制。传入 2 个值时，是左右 2 条。1 及以上是削波，柱条的颜色会改变，读屏会读作“削波”。组件不测量声音，所以振幅由使用方传入（Web Audio 的 `AnalyserNode` 等）。',
+      '只使用电平表的话，用 `LevelMeter`（录音的输入、朗读语音的音量）。默认是横向，用 `orientation="vertical"` 变为纵向。',
+      '推子是 `Modal.Slider` 的 `orientation="vertical"`。在混音器之外，也能作为纵向的滑块使用（下方是最小值）。',
+      '通道在容器里放不下时，会横向滚动。通道的宽度是 5.5rem。名称放不下时，用省略号截断（读屏会读出完整的名称）。',
+      '无论文字的方向如何，声像的左边都是左。',
+    ],
+  },
   keys: {
     timelineIntro: '时间轴按 Tab 会按“工具栏 → 播放位置 → 片段”的顺序移动（工具栏内用 ← → 移动）。片段从上方的轨道开始，按时间顺序排列。紧跟在选中的片段之后的，是两端的手柄。',
+    mixerIntro: '混音器按 Tab 会逐个通道按“声像 → 音量 → 静音 → 独奏”的顺序移动。手柄按 → 和 ↑ 增加 1 个步长，按 ← 和 ↓ 减少（Page Up / Page Down 大幅增减，Home / End 移到两端）。按钮用 Enter 或 Space 切换。',
     timelineCaption: '时间轴的键盘操作',
     timelineRows: [
       { key: 'Enter / Space', action: '选中片段 / 取消选中' },
@@ -70,6 +88,8 @@ export default {
     rows: [
       { part: 'Waveform', when: '一边看声音的形状，一边寻找位置、截取选区的地方（音频编辑、核对文字稿、剪辑片段）' },
       { part: 'MediaTimeline', when: '在多条轨道上排列素材、编排顺序和时长的地方（视频编辑、音频的叠录、字幕的排布）' },
+      { part: 'Mixer', when: '决定多个声音的音量和左右的地方（视频的声音调整、音乐制作、直播的声音）' },
+      { part: 'LevelMeter', when: '显示当前声音大小的地方（录音的输入、麦克风的确认）' },
       { part: 'AudioPlayer', when: '只是听音频的地方（播放、音量、速度，一应俱全）' },
       { part: 'RangeSlider', when: '不需要声音的形状、选择数值范围的地方（价格、年龄）' },
     ],
@@ -103,5 +123,19 @@ const { peaks, duration } = await readAudioPeaks(file); // file 是所选的音�
   onClipChange={({ clip, trackId, start, duration }) => moveClip(clip.id, trackId, start, duration)}
   onClipSplit={({ clip, trackId, at }) => splitClip(clip.id, trackId, at)}
 />`,
-  a11yCaption: '波形和时间轴的行为',
+  mixerCodeCaption: '混音器的用法',
+  mixerCode: `import { Mixer, mixerGain } from '@genelab/gassan';
+
+<Mixer
+  label="混音器"
+  channels={channels} // [{ id, title, volume, pan, muted, solo, level }]
+  onChannelsChange={setChannels} // 更改后的数组会传回来
+/>
+
+// 应用到声音上（Web Audio 的示例）
+for (const channel of channels) {
+  nodes[channel.id].gain.gain.value = mixerGain(channel, channels); // 考虑了静音和独奏之后的音量
+  nodes[channel.id].pan.pan.value = channel.pan ?? 0;
+}`,
+  a11yCaption: '波形、时间轴和混音器的行为',
 } satisfies typeof ja;

@@ -554,6 +554,12 @@ export interface GassanLabels {
   timelineSplit: string;
   timelineMoveHint: string;
   timelineChanged: (title: string, track: string, range: string) => string;
+  /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
+  mixerPan: string;
+  mixerPanValue: (percent: number) => string;
+  mixerSolo: string;
+  mixerLevel: string;
+  levelOver: string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -934,6 +940,11 @@ export const japaneseLabels: GassanLabels = {
   timelineSplit: '再生位置で分割',
   timelineMoveHint: 'Alt と矢印キーで動かせます。選ぶと、両端の摘みで長さを変えられます',
   timelineChanged: (title, track, range) => `「${title}」を ${track} の ${range} に変えました`,
+  mixerPan: 'パン',
+  mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
+  mixerSolo: 'ソロ',
+  mixerLevel: 'レベル',
+  levelOver: '音割れ',
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1319,6 +1330,11 @@ export const englishLabels: GassanLabels = {
   timelineSplit: 'Split at playhead',
   timelineMoveHint: 'Use Alt and the arrow keys to move. Select it to change its length with the handles at both ends.',
   timelineChanged: (title, track, range) => `Changed ${title} to ${range} on ${track}`,
+  mixerPan: 'Pan',
+  mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
+  mixerSolo: 'Solo',
+  mixerLevel: 'Level',
+  levelOver: 'Clipping',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

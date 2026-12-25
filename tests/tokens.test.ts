@@ -635,6 +635,8 @@ describe('sheet detents and handle', () => {
       '--g-clip-start',
       '--g-clip-size',
       '--g-tl-clip',
+      // レベルメーター（U-72）。棒の長さ
+      '--g-level',
     ]);
     const missing = [...sheets.matchAll(/var\((--g-[\w-]+)(\s*,)?/g)]
       .filter((m) => !m[2] && !defined.has(m[1] ?? '') && !setByScript.has(m[1] ?? ''))
