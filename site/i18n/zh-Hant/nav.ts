@@ -73,6 +73,7 @@ export default {
     uiSupport: '「有幫助嗎」與問卷',
     uiPhoto: '照片編輯',
     uiGeneration: '生成佇列與縮圖',
+    uiMediaEdit: '音訊與影片編輯',
     templatesAuth: '登入與註冊',
     templatesAuthPatterns: '登入與註冊的模式',
     templatesRegistrationPresets: '各產業的註冊',

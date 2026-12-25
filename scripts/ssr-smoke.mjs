@@ -192,6 +192,7 @@ import {
   ThumbnailGrid,
   GenerationStudioPage,
   InpaintPage,
+  Waveform,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2666,6 +2667,32 @@ if (
   ok('InpaintPage with a result renders the comparison under a focusable heading, shaped by the pixel size, with two buttons and neither the mask painter nor the form');
 } else {
   fail('InpaintPage with a result renders the comparison under a focusable heading, shaped by the pixel size, with two buttons and neither the mask painter nor the form');
+}
+
+// 波形（U-69）。山だけなら 1 枚の絵。操作も、範囲の印も出さない
+const wavePeaks = [0.2, 0.8, 0];
+const waveHtml = render(h(Waveform, { label: '音声', peaks: wavePeaks, duration: 12 }));
+if (
+  /^<div class="g-waveform" role="img" aria-label="音声" dir="ltr"><div class="g-waveform-stage"><svg class="g-waveform-peaks" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path id="[^"]+" d="M0\.15 0\.8h0\.7v0\.4h-0\.7zM1\.15 0\.2h0\.7v1\.6h-0\.7zM2\.15 0\.98h0\.7v0\.04h-0\.7z"><\/path><\/svg><\/div><\/div>$/.test(waveHtml)
+) {
+  ok('Waveform with peaks alone renders one named picture with a bar per peak (a thin line where it is silent) and no control on the server');
+} else {
+  fail('Waveform with peaks alone renders one named picture with a bar per peak (a thin line where it is silent) and no control on the server');
+}
+
+// 再生位置と範囲を渡すと、位置は CSS の変数で、操作は「再生位置 → 始め → 終わり」の 3 本の range で出る
+const waveFullHtml = render(h(Waveform, { label: '音声', peaks: wavePeaks, duration: 12, currentTime: 3, onSeek: () => undefined, selection: [3, 9] }));
+if (
+  waveFullHtml.startsWith('<div class="g-waveform" role="group" aria-label="音声" dir="ltr" data-range=""><div class="g-waveform-stage" style="--g-wave-at:25%;--g-wave-start:25%;--g-wave-end:75%">') &&
+  /<path id="([^"]+)" d="[^"]+"><\/path><\/svg><svg class="g-waveform-peaks g-waveform-played" viewBox="0 0 3 2" preserveAspectRatio="none" aria-hidden="true" focusable="false"><use href="#\1"><\/use><\/svg><span class="g-waveform-playhead" aria-hidden="true"><\/span><span class="g-waveform-region" aria-hidden="true"><\/span>/.test(waveFullHtml) &&
+  waveFullHtml.includes(
+    '<input type="range" class="g-waveform-seek" min="0" max="12" step="0.1" aria-label="再生位置" aria-valuetext="12 秒のうち 3 秒" value="3"/><div class="g-waveform-selection"><input type="range" class="g-range" min="0" max="12" step="0.1" aria-label="範囲の始め" aria-valuetext="3 秒" value="3"/><input type="range" class="g-range" min="0" max="12" step="0.1" aria-label="範囲の終わり" aria-valuetext="9 秒" value="9"/></div></div>',
+  ) &&
+  /<p class="g-waveform-times" aria-hidden="true">0:03\.0(<!-- -->)? – (<!-- -->)?0:09\.0<\/p><\/div>$/.test(waveFullHtml)
+) {
+  ok('Waveform with a position and a selection renders a group whose stage carries the three positions, the played copy, and three ranges in the order seek, start, end with spoken times on the server');
+} else {
+  fail('Waveform with a position and a selection renders a group whose stage carries the three positions, the played copy, and three ranges in the order seek, start, end with spoken times on the server');
 }
 
 if (failed) {

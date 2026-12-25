@@ -39,6 +39,7 @@ import uiCommunity from './uiCommunity';
 import uiSupport from './uiSupport';
 import uiPhoto from './uiPhoto';
 import uiGeneration from './uiGeneration';
+import uiMediaEdit from './uiMediaEdit';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -151,6 +152,7 @@ export default {
   uiSupport,
   uiPhoto,
   uiGeneration,
+  uiMediaEdit,
   templates,
   templateDocs,
   templateSamples,

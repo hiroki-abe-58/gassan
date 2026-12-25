@@ -119,6 +119,7 @@ import toolbarEditor from './toolbarEditor';
 import treeFiles from './treeFiles';
 import uploadListBasic from './uploadListBasic';
 import virtualOrders from './virtualOrders';
+import waveformTrim from './waveformTrim';
 
 export default {
   bodyScroll,
@@ -238,4 +239,5 @@ export default {
   treeFiles,
   uploadListBasic,
   virtualOrders,
+  waveformTrim,
 };

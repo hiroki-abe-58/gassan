@@ -4,9 +4,9 @@ import { Button, IconButton } from './button';
 import { Spinner } from './feedback';
 import { mergeRefs, percentOf } from './internal/controllable';
 import { Icon, PathIcon } from './internal/icons';
-import { clockOf, useMediaState, type MediaState } from './internal/media';
+import { clockOf, spokenTime, useMediaState, type MediaState } from './internal/media';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
-import { useLabels, type GassanLabels } from './labels';
+import { useLabels } from './labels';
 import { Menu, type MenuItem } from './overlay';
 import { ModalSlider } from './slider';
 
@@ -192,12 +192,6 @@ function useSources(ref: RefObject<HTMLMediaElement | null>, src: string | reado
   };
 }
 
-/** 読み上げる時間（「1 分 23 秒」）。 */
-function spoken(labels: GassanLabels, seconds: number): string {
-  const whole = Math.max(0, Math.floor(seconds));
-  return labels.mediaTime(Math.floor(whole / 3600), Math.floor(whole / 60) % 60, whole % 60);
-}
-
 /* -------------------------------------------------------------------------- */
 /* 操作の帯                                                                   */
 /* -------------------------------------------------------------------------- */
@@ -241,7 +235,7 @@ function PlayerBar({ kind, player, rates, children }: PlayerBarProps): ReactNode
         value={Math.min(state.time, state.duration)}
         onValueChange={player.seekTo}
         // 長さが分からない間（と、終わりの無い配信）は、経った時間だけを読み上げる
-        formatValue={(value) => (state.duration > 0 ? labels.mediaPosition(spoken(labels, value), spoken(labels, state.duration)) : spoken(labels, state.time))}
+        formatValue={(value) => (state.duration > 0 ? labels.mediaPosition(spokenTime(labels, value), spokenTime(labels, state.duration)) : spokenTime(labels, state.time))}
         disabled={state.duration === 0}
       />
       <span className="g-player-time" aria-hidden="true">

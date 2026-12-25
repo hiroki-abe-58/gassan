@@ -546,6 +546,9 @@ export interface GassanLabels {
   /** やめる・やり直すボタンの名前。 */
   generationCancel: (name: string) => string;
   generationRetry: (name: string) => string;
+  /** 波形の、範囲の 2 つの摘みの名前（U-69）。 */
+  waveformStart: string;
+  waveformEnd: string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
@@ -920,6 +923,8 @@ export const japaneseLabels: GassanLabels = {
   generationStatus: (status) => ({ queued: '待機中', running: '生成中', done: '完了', error: '失敗' })[status],
   generationCancel: (name) => `${name} の生成をやめる`,
   generationRetry: (name) => `${name} をもう一度生成`,
+  waveformStart: '範囲の始め',
+  waveformEnd: '範囲の終わり',
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1299,6 +1304,8 @@ export const englishLabels: GassanLabels = {
   generationStatus: (status) => ({ queued: 'Waiting', running: 'Generating', done: 'Done', error: 'Failed' })[status],
   generationCancel: (name) => `Cancel generation of ${name}`,
   generationRetry: (name) => `Retry generation of ${name}`,
+  waveformStart: 'Selection start',
+  waveformEnd: 'Selection end',
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

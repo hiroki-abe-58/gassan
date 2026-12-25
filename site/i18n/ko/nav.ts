@@ -73,6 +73,7 @@ export default {
     uiSupport: '“도움이 되었나요”·설문',
     uiPhoto: '사진 편집',
     uiGeneration: '생성 대기열과 썸네일',
+    uiMediaEdit: '오디오와 동영상 편집',
     templatesAuth: '로그인과 가입',
     templatesAuthPatterns: '로그인과 가입 패턴',
     templatesRegistrationPresets: '업종별 가입',

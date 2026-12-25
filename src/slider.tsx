@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import type { ControlAria } from './fields';
 import { percentOf, useControllable } from './internal/controllable';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
+import { RangePair } from './internal/range-pair';
 import { useLabels } from './labels';
 
 interface SliderBase extends DataAttributes {
@@ -153,29 +154,6 @@ export function ModalRangeSlider({
     (next) => onValueChange?.([next[0], next[1]]),
   );
   const show = formatValue ?? String;
-  const thumb = (which: 0 | 1): ReactNode => {
-    const own = which === 0 ? low : high;
-    return (
-      <input
-        type="range"
-        className="g-range"
-        name={name}
-        min={min}
-        max={max}
-        step={step}
-        value={own}
-        disabled={disabled}
-        aria-label={which === 0 ? labels.rangeStart : labels.rangeEnd}
-        aria-describedby={ariaDescribedBy}
-        aria-valuetext={formatValue ? formatValue(own) : undefined}
-        data-pass={which === 1 && low === high && low > (min + max) / 2 ? '' : undefined}
-        onChange={(event) => {
-          const next = event.target.valueAsNumber;
-          setRange(which === 0 ? [Math.min(next, high), high] : [low, Math.max(next, low)]);
-        }}
-      />
-    );
-  };
   return (
     <div
       {...domPassthrough(rest, 'Modal.RangeSlider')}
@@ -186,8 +164,19 @@ export function ModalRangeSlider({
       data-disabled={disabled ? '' : undefined}
     >
       <div className="g-slider-track" style={fill(percentOf(low, min, max), percentOf(high, min, max))}>
-        {thumb(0)}
-        {thumb(1)}
+        <RangePair
+          min={min}
+          max={max}
+          step={step}
+          low={low}
+          high={high}
+          onChange={setRange}
+          names={[labels.rangeStart, labels.rangeEnd]}
+          valueText={formatValue}
+          disabled={disabled}
+          name={name}
+          describedBy={ariaDescribedBy}
+        />
       </div>
       {showValue ? (
         <span className="g-slider-value" aria-hidden="true">

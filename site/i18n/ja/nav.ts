@@ -72,6 +72,7 @@ export default {
     uiSupport: '「役に立ちましたか」・アンケート',
     uiPhoto: '写真の編集',
     uiGeneration: '生成の待ち行列とサムネイル',
+    uiMediaEdit: '音声と動画の編集',
     templatesAuth: 'ログインと登録',
     templatesAuthPatterns: 'ログインと登録の形',
     templatesRegistrationPresets: '業種ごとの登録',

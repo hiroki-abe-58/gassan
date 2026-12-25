@@ -1,5 +1,7 @@
 import { useEffect, useState, type RefObject } from 'react';
 
+import type { GassanLabels } from '../labels';
+
 /** 動画・音声の要素から読んだ状態。プレーヤー（U-46 / U-47）の操作の部品が、これだけを見て描く。 */
 export interface MediaState {
   paused: boolean;
@@ -83,10 +85,23 @@ export function useMediaState(ref: RefObject<HTMLMediaElement | null>): MediaSta
   return state;
 }
 
-/** 秒を「分:秒」（withHours なら「時:分:秒」）にする。目に見える時間の表記。 */
-export function clockOf(seconds: number, withHours: boolean): string {
-  const whole = Math.max(0, Math.floor(seconds));
-  const tail = `:${String(whole % 60).padStart(2, '0')}`;
+/** 秒を、小数 digits 桁の刻みの数に直す（0.1 を足し重ねた 12.299999 を、123 にする）。 */
+const unitsOf = (seconds: number, digits: number): number => Math.max(0, Math.floor(seconds * 10 ** digits + 1e-6));
+
+/** 秒を「分:秒」（withHours なら「時:分:秒」）にする。目に見える時間の表記。digits を渡すと、秒に小数を付ける（「1:23.4」）。 */
+export function clockOf(seconds: number, withHours: boolean, digits = 0): string {
+  const scale = 10 ** digits;
+  const units = unitsOf(seconds, digits);
+  const whole = Math.floor(units / scale);
+  const tail = `:${String(whole % 60).padStart(2, '0')}${digits > 0 ? `.${String(units % scale).padStart(digits, '0')}` : ''}`;
   if (!withHours) return `${String(Math.floor(whole / 60))}${tail}`;
   return `${String(Math.floor(whole / 3600))}:${String(Math.floor(whole / 60) % 60).padStart(2, '0')}${tail}`;
+}
+
+/** 読み上げる時間（「1 分 23 秒」）。digits を渡すと、秒に小数を付ける（「1 分 23.4 秒」）。 */
+export function spokenTime(labels: Pick<GassanLabels, 'mediaTime'>, seconds: number, digits = 0): string {
+  const scale = 10 ** digits;
+  const units = unitsOf(seconds, digits);
+  const whole = Math.floor(units / scale);
+  return labels.mediaTime(Math.floor(whole / 3600), Math.floor(whole / 60) % 60, (units % (60 * scale)) / scale);
 }

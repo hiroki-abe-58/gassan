@@ -73,6 +73,7 @@ export default {
     uiSupport: '“有帮助吗”与问卷',
     uiPhoto: '照片编辑',
     uiGeneration: '生成队列与缩略图',
+    uiMediaEdit: '音频与视频编辑',
     templatesAuth: '登录与注册',
     templatesAuthPatterns: '登录与注册的模式',
     templatesRegistrationPresets: '按行业注册',

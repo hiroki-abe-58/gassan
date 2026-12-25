@@ -395,6 +395,8 @@ const labels: GassanLabels = {
   generationStatus: (status) => ({ queued: '대기 중', running: '생성 중', done: '완료', error: '실패' })[status],
   generationCancel: (name) => `${name} 생성 취소`,
   generationRetry: (name) => `${name} 다시 생성`,
+  waveformStart: '범위 시작',
+  waveformEnd: '범위 끝',
 };
 
 export default labels;

@@ -73,6 +73,7 @@ export default {
     uiSupport: '“Was this helpful?” and surveys',
     uiPhoto: 'Photo editing',
     uiGeneration: 'Generation queue and thumbnails',
+    uiMediaEdit: 'Audio and video editing',
     templatesAuth: 'Sign-in and sign-up',
     templatesAuthPatterns: 'Sign-in and sign-up patterns',
     templatesRegistrationPresets: 'Registration by industry',

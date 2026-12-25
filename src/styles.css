@@ -1895,9 +1895,9 @@
   }
   .g-range:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--g-focus); outline-offset: 2px; }
   .g-range:focus-visible::-moz-range-thumb { outline: 2px solid var(--g-focus); outline-offset: 2px; }
-  .g-range-slider .g-range { pointer-events: none; }
-  .g-range-slider .g-range:not([data-pass])::-webkit-slider-thumb { pointer-events: auto; }
-  .g-range-slider .g-range:not([data-pass])::-moz-range-thumb { pointer-events: auto; }
+  :is(.g-range-slider, .g-waveform-selection) .g-range { pointer-events: none; }
+  :is(.g-range-slider, .g-waveform-selection) .g-range:not([data-pass])::-webkit-slider-thumb { pointer-events: auto; }
+  :is(.g-range-slider, .g-waveform-selection) .g-range:not([data-pass])::-moz-range-thumb { pointer-events: auto; }
   .g-slider-value {
     flex: none;
     min-inline-size: 3ch;
@@ -5502,6 +5502,56 @@
   .g-thumbnails[data-fit="contain"] .g-thumbnail-media > img { object-fit: contain; }
   .g-thumbnail-caption { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
   .g-thumbnail-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  /* --- 9.63 waveform（U-69） -------------------------------------------------------------------------
+   * 山は SVG（升目を面いっぱいに引き伸ばす）。再生した所は、同じ形を色違いで重ねて、位置までで切る。
+   * 再生位置の range は見えないまま面の全体に敷き、摘みを細くして、押した所へそのまま飛ぶようにする。
+   * 範囲の 2 本の range は、面から摘みの半径ぶん外へ出して、摘みの中心を範囲の端にそろえる。範囲を使うときは、
+   * 面をそのぶん内側へ寄せて、端の摘みが部品の外へはみ出さないようにする（長さが分かる前から寄せておく。後で動かさない）。
+   * 高さは --g-waveform-block-size で変えられる。時間の向きは左から右（部品が dir="ltr" を持つ）。 */
+  .g-waveform { --g-thumb: 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-inline-size: 0; }
+  .g-waveform[data-range] { padding-inline: calc(var(--g-thumb) / 2); }
+  .g-waveform-stage {
+    position: relative;
+    display: grid;
+    block-size: var(--g-waveform-block-size, 6rem);
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--g-fg) 5%, transparent);
+  }
+  .g-waveform-stage[data-empty]::before { content: ""; align-self: center; grid-area: 1 / 1; block-size: 1px; background: var(--g-border-strong); }
+  .g-waveform-peaks { grid-area: 1 / 1; inline-size: 100%; block-size: 100%; fill: var(--g-fg-muted); }
+  .g-waveform-played { fill: var(--g-accent); clip-path: inset(0 calc(100% - var(--g-wave-at)) 0 0); }
+  .g-waveform-playhead { position: absolute; inset-block: 0; inset-inline-start: calc(var(--g-wave-at) - 1px); inline-size: 2px; background: var(--g-fg); }
+  .g-waveform-region {
+    position: absolute;
+    inset-block: 0;
+    inset-inline: var(--g-wave-start) calc(100% - var(--g-wave-end));
+    background: color-mix(in srgb, var(--g-accent) 16%, transparent);
+  }
+  /* 範囲の両端の線。線の中心を端に置いて、摘みの中心とそろえる */
+  .g-waveform-region::before,
+  .g-waveform-region::after { content: ""; position: absolute; inset-block: 0; inline-size: 2px; background: var(--g-accent); }
+  .g-waveform-region::before { inset-inline-start: -1px; }
+  .g-waveform-region::after { inset-inline-end: -1px; }
+  .g-waveform-seek {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    appearance: none;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .g-waveform-seek::-webkit-slider-runnable-track { block-size: 100%; }
+  .g-waveform-seek::-moz-range-track { block-size: 100%; }
+  .g-waveform-seek::-webkit-slider-thumb { appearance: none; inline-size: 2px; block-size: 100%; }
+  .g-waveform-seek::-moz-range-thumb { inline-size: 2px; block-size: 100%; border: 0; }
+  .g-waveform-stage:has(> .g-waveform-seek:focus-visible) { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-waveform-selection { position: absolute; inset-block: 0; inset-inline: calc(var(--g-thumb) / -2); display: grid; align-items: center; pointer-events: none; }
+  .g-waveform-selection > .g-range { touch-action: pan-y; }
+  .g-waveform-times { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
 }
 
 /* ===========================================================================
@@ -6723,6 +6773,14 @@
     }
     .g-range::-webkit-slider-thumb { forced-color-adjust: none; background: Highlight; border-color: Canvas; }
     .g-range::-moz-range-thumb { forced-color-adjust: none; background: Highlight; border-color: Canvas; }
+    /* 波形（U-69）。山は SVG の塗りなので、強制カラーでも塗り替わらない。山は文字の色、再生した所と範囲の端は Highlight で描く */
+    .g-waveform-stage { border: 1px solid CanvasText; }
+    .g-waveform-peaks { fill: CanvasText; }
+    .g-waveform-played { fill: Highlight; }
+    /* 擬似要素は :is() の中に書けない（書くと、その分だけ黙って落ちる）ので、並べて書く */
+    .g-waveform-playhead,
+    .g-waveform-region::before,
+    .g-waveform-region::after { forced-color-adjust: none; background: Highlight; }
   }
 }
 

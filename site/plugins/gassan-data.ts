@@ -369,6 +369,8 @@ const EXTRA_INTERFACES = new Set([
   'GenerationSize',
   'InpaintRequest',
   'InpaintResult',
+  'AudioPeaks',
+  'ReadAudioPeaksOptions',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

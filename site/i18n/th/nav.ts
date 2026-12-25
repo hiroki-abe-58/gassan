@@ -73,6 +73,7 @@ export default {
     uiSupport: '“มีประโยชน์หรือไม่” และแบบสำรวจ',
     uiPhoto: 'การแก้ไขภาพถ่าย',
     uiGeneration: 'คิวการสร้างและภาพขนาดย่อ',
+    uiMediaEdit: 'การแก้ไขเสียงและวิดีโอ',
     templatesAuth: 'เข้าสู่ระบบและสมัครสมาชิก',
     templatesAuthPatterns: 'รูปแบบการเข้าสู่ระบบและสมัครสมาชิก',
     templatesRegistrationPresets: 'การลงทะเบียนตามประเภทธุรกิจ',

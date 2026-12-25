@@ -276,11 +276,20 @@ import { gzipSync } from 'node:zlib';
  * 同日、描き直しのページ（P-70 InpaintPage、文言はテンプレート 1 組 12 語）を足した。新しい部品は無い（塗る面と比較は、
  * 今ある部品を使う）ので、予算の中に収まった。引き上げていない（数字は VERIFICATION.md の同じ日の行）。
  * 残りは JS が約 770 B（CJS）、styles.css が約 600 B、templates.css が約 400 B。次に足すときは、足すものに合わせて引き上げる。
+ *
+ * 同日、JS を 323 → 331 KB、styles.css を 39 → 40 KB に引き上げた。波形と範囲の選択（U-69 Waveform・readAudioPeaks）、
+ * 範囲の 2 本の摘みの共通の実装（RangeSlider と共有）、小数つきの時間の表記、日本語・英語の文言（部品 2 語）を足したため
+ * （数字は VERIFICATION.md の同じ日の行）。templates.css は変わらない。
+ * どちらも名前つき import でだけ使う。ほかの束は、既定の文言に足した 2 語のぶんだけ増える:
+ * Modal だけ 48,202 → 48,326 B・Button だけ 14,667 → 14,694 B。新しい束は Waveform 12,686 B・readAudioPeaks 10,799 B。
+ * RangeSlider だけは 11,942 → 12,047 B（摘みを共通の実装に出した）、AudioPlayer だけは 22,529 → 22,614 B（時間の表記を共有）。
+ * 引き上げは、続けて足す動画・音楽の部品（タイムライン・ミキサー・字幕とマーカー）のぶんを見込んでいる。
+ * 残りは JS が約 7.0 KB（CJS）、styles.css が約 1.2 KB、templates.css が約 400 B。
  */
 const BUDGETS = {
-  'dist/index.js': 323 * 1024,
-  'dist/index.cjs': 323 * 1024,
-  'dist/styles.css': 39 * 1024,
+  'dist/index.js': 331 * 1024,
+  'dist/index.cjs': 331 * 1024,
+  'dist/styles.css': 40 * 1024,
   'dist/templates.css': 14 * 1024,
 };
 
@@ -684,6 +693,8 @@ const REQUIRED_EXPORTS = [
   'ThumbnailGrid',
   'GenerationStudioPage',
   'InpaintPage',
+  'Waveform',
+  'readAudioPeaks',
 ];
 
 let failed = false;

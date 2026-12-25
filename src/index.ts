@@ -278,6 +278,10 @@ export { GenerationQueue } from './generation-queue';
 export type { GenerationQueueProps, GenerationJob, GenerationStatus } from './generation-queue';
 export { ThumbnailGrid } from './thumbnail-grid';
 export type { ThumbnailGridProps, ThumbnailItem } from './thumbnail-grid';
+export { Waveform } from './waveform';
+export type { WaveformProps } from './waveform';
+export { readAudioPeaks } from './audio-peaks';
+export type { AudioPeaks, ReadAudioPeaksOptions } from './audio-peaks';
 // 写真の編集のページ（P-68）。
 export { PhotoEditorPage } from './templates/photo-editor';
 export type { PhotoEditorPageProps, PhotoEdits, PhotoAspect } from './templates/photo-editor';

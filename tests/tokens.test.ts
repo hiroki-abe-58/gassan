@@ -624,6 +624,10 @@ describe('sheet detents and handle', () => {
       '--g-zoom-ratio',
       '--g-zoom-scale',
       '--g-compare-at',
+      // 波形（U-69）の再生位置と、範囲の両端。
+      '--g-wave-at',
+      '--g-wave-start',
+      '--g-wave-end',
     ]);
     const missing = [...sheets.matchAll(/var\((--g-[\w-]+)(\s*,)?/g)]
       .filter((m) => !m[2] && !defined.has(m[1] ?? '') && !setByScript.has(m[1] ?? ''))
