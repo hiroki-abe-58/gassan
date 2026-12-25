@@ -39,6 +39,7 @@ import floatingSignIn from './floatingSignIn';
 import floatingStates from './floatingStates';
 import footerButtons from './footerButtons';
 import gateCustom from './gateCustom';
+import generationQueueBasic from './generationQueueBasic';
 import imperativeConfirm from './imperativeConfirm';
 import japaneseAddress from './japaneseAddress';
 import dateTimeEvent from './dateTimeEvent';
@@ -108,6 +109,7 @@ import sortableColumns from './sortableColumns';
 import sortableSteps from './sortableSteps';
 import splitWorkspace from './splitWorkspace';
 import textForm from './textForm';
+import thumbnailGridBasic from './thumbnailGridBasic';
 import titleClamp from './titleClamp';
 import toastInModal from './toastInModal';
 import toastPromise from './toastPromise';
@@ -156,6 +158,7 @@ export default {
   floatingStates,
   footerButtons,
   gateCustom,
+  generationQueueBasic,
   imperativeConfirm,
   dateTimeEvent,
   inlineEditProject,
@@ -225,6 +228,7 @@ export default {
   sortableSteps,
   splitWorkspace,
   textForm,
+  thumbnailGridBasic,
   titleClamp,
   toastInModal,
   toastPromise,

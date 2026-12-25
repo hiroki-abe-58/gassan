@@ -5481,6 +5481,27 @@
   .g-mask-stage[data-active] > .g-mask-cursor,
   .g-mask-surface:focus-visible ~ .g-mask-cursor { visibility: visible; }
   .g-mask-stage[data-active] > .g-mask-surface { cursor: none; }
+
+  /* --- 9.62 thumbnail grid（U-68） ------------------------------------------------------------------
+   * 升は、器の幅に入るだけ並べる（最小 9rem。器がそれより狭ければ 1 列）。説明と操作は、絵の下に置く。 */
+  .g-thumbnails { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .g-thumbnail { display: grid; align-content: start; gap: 6px; min-inline-size: 0; }
+  .g-thumbnail-media {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: var(--g-ratio, 1 / 1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--g-radius-control);
+    background: var(--g-hover);
+    overflow: hidden;
+  }
+  button.g-thumbnail-media { cursor: pointer; }
+  :is(.g-thumbnails, .g-thumbnail-media):focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-thumbnail-media > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-thumbnails[data-fit="contain"] .g-thumbnail-media > img { object-fit: contain; }
+  .g-thumbnail-caption { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; overflow-wrap: anywhere; }
+  .g-thumbnail-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 }
 
 /* ===========================================================================

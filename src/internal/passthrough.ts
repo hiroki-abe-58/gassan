@@ -147,6 +147,8 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-aside',
   // 写真の編集（P-68）
   'data-tool',
+  // サムネイルの一覧（U-68）
+  'data-fit',
 ]);
 
 /**

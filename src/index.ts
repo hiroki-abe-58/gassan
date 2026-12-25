@@ -273,9 +273,17 @@ export { ImagePreview } from './image-preview';
 export type { ImagePreviewProps } from './image-preview';
 export { IMAGE_FILTERS, NO_ADJUSTMENTS, imageColorMatrix } from './internal/color-matrix';
 export type { ColorMatrix, ImageAdjustmentKey, ImageAdjustments, ImageFilter, ImageFilterId, ImageHistogramData } from './internal/color-matrix';
+// 生成の待ち行列（U-67）・サムネイルの一覧（U-68）。
+export { GenerationQueue } from './generation-queue';
+export type { GenerationQueueProps, GenerationJob, GenerationStatus } from './generation-queue';
+export { ThumbnailGrid } from './thumbnail-grid';
+export type { ThumbnailGridProps, ThumbnailItem } from './thumbnail-grid';
 // 写真の編集のページ（P-68）。
 export { PhotoEditorPage } from './templates/photo-editor';
 export type { PhotoEditorPageProps, PhotoEdits, PhotoAspect } from './templates/photo-editor';
+// 画像の生成のページ（P-69）。
+export { GenerationStudioPage } from './templates/generation-studio';
+export type { GenerationStudioPageProps, GenerationRequest, GenerationResult, GenerationSize } from './templates/generation-studio';
 export type {
   HelpCenterPageProps,
   HelpCategory,

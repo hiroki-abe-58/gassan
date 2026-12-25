@@ -188,6 +188,9 @@ import {
   renderMask,
   flattenLayers,
   PhotoEditorPage,
+  GenerationQueue,
+  ThumbnailGrid,
+  GenerationStudioPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2535,6 +2538,88 @@ if (
   ok('PhotoEditorPage renders the heading, unavailable undo and redo, save, the named tool tabs with crop chosen, the aspect choices and the cropper without a frame before the image loads, and no panel or alert, on the server');
 } else {
   fail('PhotoEditorPage renders the heading, unavailable undo and redo, save, the named tool tabs with crop chosen, the aspect choices and the cropper without a frame before the image loads, and no panel or alert, on the server');
+}
+
+// 生成の待ち行列（U-67）。まとめは残りと失敗の数。進捗の線は、作っている行にだけ出す
+const generationQueueHtml = renderToString(
+  h(GenerationQueue, {
+    items: [
+      { id: 'a', name: '夜の港', detail: '4 枚', status: 'running', progress: 0.4 },
+      { id: 'b', name: '朝の森', status: 'error', error: '混み合っています' },
+    ],
+    onCancel: () => undefined,
+    onRetry: () => undefined,
+    onRemove: () => undefined,
+  }),
+);
+if (
+  generationQueueHtml.startsWith('<div class="g-uploads" role="group" aria-label="生成の待ち行列" tabindex="-1"><p class="g-uploads-summary" role="status">') &&
+  generationQueueHtml.replace(/<[^>]+>/g, '').startsWith('残り 1 件、1 件が失敗') &&
+  (generationQueueHtml.match(/role="progressbar"/g) ?? []).length === 1 &&
+  generationQueueHtml.includes('<span class="g-uploads-name">夜の港</span><span class="g-uploads-size">4 枚</span><span class="g-uploads-state">40%</span>') &&
+  generationQueueHtml.includes('aria-valuenow="40"') &&
+  generationQueueHtml.includes('aria-label="夜の港 の生成をやめる"') &&
+  generationQueueHtml.includes('aria-label="朝の森 をもう一度生成"') &&
+  generationQueueHtml.includes('aria-label="朝の森 を取り除く"') &&
+  generationQueueHtml.includes('<li class="g-uploads-item" data-status="error">')
+) {
+  ok('GenerationQueue renders the remaining and failed counts in a status region, a named progress bar only for the running row, and buttons named after the row on the server');
+} else {
+  fail('GenerationQueue renders the remaining and failed counts in a status region, a named progress bar only for the running row, and buttons named after the row on the server');
+}
+
+// サムネイルの一覧（U-68）。onOpen があれば絵はボタン。無ければ、ただの絵
+const thumbnailItems = [{ id: '1', src: '/a.png', alt: '夜の港', caption: 'シード 12' }];
+const thumbnailButtonHtml = renderToString(h(ThumbnailGrid, { label: '結果', items: thumbnailItems, onOpen: () => undefined, fit: 'contain', ratio: 1.5 }));
+const thumbnailPlainHtml = renderToString(h(ThumbnailGrid, { label: '結果', items: thumbnailItems }));
+if (
+  thumbnailButtonHtml.startsWith(
+    '<ul class="g-thumbnails" aria-label="結果" data-fit="contain" style="--g-ratio:1.5" tabindex="-1"><li class="g-thumbnail"><button type="button" class="g-thumbnail-media"><img src="/a.png" alt="夜の港" loading="lazy" decoding="async"/></button><p class="g-thumbnail-caption">',
+  ) &&
+  thumbnailPlainHtml.includes('<li class="g-thumbnail"><span class="g-thumbnail-media"><img src="/a.png" alt="夜の港" loading="lazy" decoding="async"/></span>') &&
+  !thumbnailPlainHtml.includes('<button')
+) {
+  ok('ThumbnailGrid renders a named list with lazy images, as buttons only when onOpen is given, on the server');
+} else {
+  fail('ThumbnailGrid renders a named list with lazy images, as buttons only when onOpen is given, on the server');
+}
+
+// 画像の生成（P-69）。待ち行列は空でも読み上げの領域を置く。結果が無ければ、空の状態。ビューアは閉じたまま
+const generationHtml = render(
+  h(GenerationStudioPage, {
+    title: '画像を作る',
+    sizes: [
+      { id: 's', label: '正方形' },
+      { id: 'w', label: '横長' },
+    ],
+    onGenerate: () => undefined,
+    jobs: [],
+    results: [],
+  }),
+);
+if (
+  generationHtml.includes('<div class="g-generation"><div class="g-page-header">') &&
+  generationHtml.includes('<h1 class="g-page-header-title">') &&
+  generationHtml.includes('<div class="g-generation-body"><form class="g-generation-form" aria-label="生成の設定" noValidate=""><div class="g-field">') &&
+  /<textarea id="[^"]+" aria-required="true" rows="4" class="g-bare"><\/textarea>/.test(generationHtml) &&
+  (generationHtml.match(/<fieldset class="g-field g-fieldset">/g) ?? []).length === 2 &&
+  (generationHtml.match(/class="g-tile-input"/g) ?? []).length === 6 &&
+  /<input type="radio" class="g-tile-input" id="[^"]+" name="[^"]+" checked="" value="s"\/>/.test(generationHtml) &&
+  /<input type="radio" class="g-tile-input" id="[^"]+" name="[^"]+" checked="" value="1"\/>/.test(generationHtml) &&
+  /<input type="number" id="[^"]+" class="g-bare" inputMode="decimal" min="0" step="1" placeholder="ランダム" aria-describedby="[^"]+-help" value=""\/>/.test(generationHtml) &&
+  generationHtml.includes('<button type="submit" class="g-btn" data-variant="primary">') &&
+  generationHtml.includes('<div class="g-generation-output"><div class="g-uploads" role="group" aria-label="生成の待ち行列" tabindex="-1"><p class="g-uploads-summary" role="status"></p></div><section class="g-generation-results" aria-labelledby="') &&
+  /<h2 id="[^"]+" class="g-generation-heading">結果<\/h2><\/div><div class="g-empty">/.test(generationHtml) &&
+  generationHtml.includes('<h3 class="g-empty-title">') &&
+  !generationHtml.includes('g-thumbnails') &&
+  !generationHtml.includes('g-generation-count') &&
+  generationHtml.includes('<dialog id="') &&
+  !/<dialog[^>]*\sopen/.test(generationHtml) &&
+  !generationHtml.includes('role="alert"')
+) {
+  ok('GenerationStudioPage renders the heading, the named settings form with the prompt, size, count and seed, the empty queue with its status region and the empty results, a closed viewer and no error on the server');
+} else {
+  fail('GenerationStudioPage renders the heading, the named settings form with the prompt, size, count and seed, the empty queue with its status region and the empty results, a closed viewer and no error on the server');
 }
 
 if (failed) {

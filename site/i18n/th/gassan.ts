@@ -395,6 +395,14 @@ const labels: GassanLabels = {
   maskSize: 'ขนาด',
   maskClear: 'ลบทั้งหมด',
   maskStatus: (strokes) => (strokes === 0 ? 'มาสก์ว่างเปล่า' : `${String(strokes)} เส้น`),
+  generations: 'คิวการสร้าง',
+  generationSummary: (remaining, failed) =>
+    remaining + failed === 0
+      ? 'เสร็จทั้งหมดแล้ว'
+      : [remaining > 0 ? `เหลืออีก ${String(remaining)} รายการ` : '', failed > 0 ? `ไม่สำเร็จ ${String(failed)} รายการ` : ''].filter(Boolean).join(' '),
+  generationStatus: (status) => ({ queued: 'รอคิว', running: 'กำลังสร้าง', done: 'เสร็จแล้ว', error: 'ไม่สำเร็จ' })[status],
+  generationCancel: (name) => `ยกเลิกการสร้าง ${name}`,
+  generationRetry: (name) => `สร้าง ${name} อีกครั้ง`,
 };
 
 export default labels;

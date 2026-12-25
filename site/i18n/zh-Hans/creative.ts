@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。放在应用外框（`AppShell`）里。',
+  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。图片生成是把提示词和设置的表单、队列、结果列表组合在一起（生成本身由使用方调用）。两者都放在应用外框（`AppShell`）里。',
   editor: {
     title: '照片编辑',
     intro:
@@ -36,7 +36,54 @@ export default {
       '图层（`LayerPanel`）和蒙版（`MaskPainter`）没有放进这个页面。处理叠加图片的画面，以及涂抹要重绘的范围的画面，要组合组件来制作。',
     ],
   },
-  a11yCaption: '照片编辑页面的规范',
+  generation: {
+    title: '图片生成',
+    intro:
+      '`GenerationStudioPage` 把提示词和设置（尺寸、张数、种子）的表单、队列（`GenerationQueue`）、结果列表（`ThumbnailGrid`）组合在 1 个页面里。页面不做生成。按下“生成”后，会把值（`GenerationRequest`）传给 `onGenerate`，由使用方调用自己的 API，再重新传入队列（`jobs`）和结果（`results`）。示例并不会真的生成。提交后队列会推进，并把准备好的图添加到结果里。',
+    code: `import { Button, GenerationStudioPage } from '@genelab/gassan';
+
+<GenerationStudioPage
+  title="生成图片"
+  sizes={[
+    { id: '1024x1024', label: '正方形' },
+    { id: '1536x1024', label: '横向' },
+    { id: '1024x1536', label: '纵向' },
+  ]}
+  maxCount={4}
+  onGenerate={async (request) => {
+    // request: { prompt, negativePrompt, size, count, seed }。受理后即返回（不等待生成完成）
+    const job = await api.generate(request);
+    if (!job.ok) return { error: job.message };
+    addJob(job);
+  }}
+  jobs={jobs} // [{ id, name, detail, status: 'running', progress: 0.3 }, ...]
+  onCancel={cancel}
+  onRetry={retry}
+  onRemove={dismiss}
+  results={images} // [{ id, src, fullSrc, alt, caption: '种子 1201' }, ...]
+  resultActions={(image) => (
+    <Button size="sm" aria-label={\`删除“\${image.alt}”\`} onClick={() => remove(image.id)}>
+      删除
+    </Button>
+  )}
+/>`,
+  },
+  generationBehavior: {
+    title: '图片生成的设计思路',
+    body: [
+      '从上到下依次是设置的表单、队列、结果。容器较宽时，表单排在起始一侧，队列和结果排在它的旁边。DOM 的顺序在任何宽度下都相同。',
+      '提示词为空（只有空白）时，不会提交，而是把焦点移回输入栏，并在输入栏上显示需要修改的地方。提交之前不会先责备用户。也可以用 ⌘ / Ctrl + Enter 提交。',
+      '提示词和设置在提交之后也会保留。这是为了稍作修改后再次生成。',
+      '尺寸的选项通过 `sizes` 传入（模型能生成哪些尺寸，组件库无从知道）。省略或只有 1 个时，不显示输入栏。张数最多到 `maxCount`（默认 4）。为 1 时，不显示输入栏。',
+      '种子的输入栏留空时，表示“不指定”（`seed: null`）。输入相同的数字，可以重新生成相同的图片。如果模型不支持种子，用 `seed={false}` 去掉输入栏。“不希望出现的内容”（反向提示词）的输入栏，只在传入 `negativePrompt` 时才显示。',
+      '`onGenerate` 只要在受理后返回即可（不必等待生成完成）。返回之前，按钮会显示为处理中，使其不能重复提交。返回 `error` 时，会把原因显示在表单上方。',
+      '进度在队列中显示。生成完成的通知（“剩余 1 个”“全部完成”）由队列的摘要读出。`jobs` 在为空时也要传入（为了让实时播报区域从一开始就存在）。',
+      '结果的图片会在格子中完整显示（不裁掉边缘）。按下图片，可以在查看器（`ImageViewer`）中查看大图。传入 `fullSrc` 后，查看器会使用它。正在查看的图片是用 id 记住的，所以即使查看期间有新的图片添加到前面，图片也不会换掉。',
+      '针对每张图片的操作（保存、删除、以此为基础生成）通过 `resultActions` 传入。页面没有规定任何操作。',
+      '涂抹要重绘的范围（`MaskPainter`）、前后对比（`ImageCompare`），没有放进这个页面。',
+    ],
+  },
+  a11yCaption: '创作工具页面的规范',
   samples: {
     nav: '照片编辑',
     title: '编辑照片',
@@ -44,5 +91,16 @@ export default {
     crumb: '照片',
     alt: '正在编辑的图。旋涡状的花纹',
     saved: '已保存（在这个示例中，不会发送到任何地方）',
+    generation: {
+      nav: '图片生成',
+      title: '生成图片',
+      description: '根据提示词生成图（这个示例并不会真的生成）。',
+      prompt: '曼德博集合，海马谷，蓝色与金色',
+      sizes: { square: '正方形', wide: '横向', tall: '纵向' },
+      alts: ['集合的全貌', '海马谷', '分叉的末端', '象谷'],
+      seed: '种子',
+      remove: '删除',
+      removeNames: ['删除“集合的全貌”', '删除“海马谷”', '删除“分叉的末端”', '删除“象谷”'],
+    },
   },
 } satisfies typeof ja;

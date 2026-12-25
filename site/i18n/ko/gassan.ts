@@ -389,6 +389,12 @@ const labels: GassanLabels = {
   maskSize: '굵기',
   maskClear: '모두 지우기',
   maskStatus: (strokes) => (strokes === 0 ? '마스크가 비어 있습니다' : `선 ${String(strokes)}개`),
+  generations: '생성 대기열',
+  generationSummary: (remaining, failed) =>
+    remaining + failed === 0 ? '모두 완료' : [remaining > 0 ? `${String(remaining)}개 남음` : '', failed > 0 ? `${String(failed)}개 실패` : ''].filter(Boolean).join(', '),
+  generationStatus: (status) => ({ queued: '대기 중', running: '생성 중', done: '완료', error: '실패' })[status],
+  generationCancel: (name) => `${name} 생성 취소`,
+  generationRetry: (name) => `${name} 다시 생성`,
 };
 
 export default labels;

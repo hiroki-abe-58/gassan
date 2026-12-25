@@ -267,6 +267,11 @@ import { gzipSync } from 'node:zlib';
  * ImageCropper だけは 24,578 → 24,632 B（知らせの 2 つ目の引数）、MaskPainter だけは 21,699 → 21,815 B（履歴をフックに出した）。
  * 残りは JS が約 4.4 KB（CJS）、styles.css が約 700 B、templates.css が約 650 B。次に部品を足すときは styles.css を、
  * ページを足すときは templates.css を引き上げる。
+ *
+ * 同日、生成 AI の制作画面（U-67 GenerationQueue・U-68 ThumbnailGrid・P-69 GenerationStudioPage、文言は部品 5 語と
+ * テンプレート 1 組 15 語）を足した。予算は引き上げていない（数字は VERIFICATION.md の同じ日の行）。
+ * 待ち行列の行は、アップロードの一覧と同じ実装（internal/job-list）を共有する。
+ * 残りは JS が約 1.6 KB（CJS）、styles.css が約 600 B、templates.css が約 540 B。次に足すときは、3 つとも引き上げる。
  */
 const BUDGETS = {
   'dist/index.js': 323 * 1024,
@@ -671,6 +676,9 @@ const REQUIRED_EXPORTS = [
   'renderMask',
   'flattenLayers',
   'PhotoEditorPage',
+  'GenerationQueue',
+  'ThumbnailGrid',
+  'GenerationStudioPage',
 ];
 
 let failed = false;

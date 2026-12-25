@@ -1,5 +1,5 @@
 export default {
-  lead: '制作ツールのページ。写真の編集は、切り抜き・色の調整・フィルターを 1 枚の写真に掛けて、保存する。部品（`ImageCropper`・`ImageAdjustPanel`・`ImageFilterPicker`・`ImagePreview`・`ImageHistogram`）を、タブと履歴でまとめたもの。アプリの枠（`AppShell`）の中に置く。',
+  lead: '制作ツールのページ。写真の編集は、切り抜き・色の調整・フィルターを 1 枚の写真に掛けて、保存する。部品（`ImageCropper`・`ImageAdjustPanel`・`ImageFilterPicker`・`ImagePreview`・`ImageHistogram`）を、タブと履歴でまとめたもの。画像の生成は、プロンプトと設定のフォーム・待ち行列・結果の一覧をまとめたもの（生成そのものは、利用側が呼ぶ）。どちらも、アプリの枠（`AppShell`）の中に置く。',
   editor: {
     title: '写真の編集',
     intro:
@@ -34,7 +34,54 @@ export default {
       'レイヤー（`LayerPanel`）とマスク（`MaskPainter`）は、このページには入れていない。重ねた絵を扱う画面や、描き直す範囲を塗る画面は、部品を組み合わせて作る。',
     ],
   },
-  a11yCaption: '写真の編集のページの仕様',
+  generation: {
+    title: '画像の生成',
+    intro:
+      '`GenerationStudioPage` は、プロンプトと設定（大きさ・枚数・シード）のフォーム、待ち行列（`GenerationQueue`）、結果の一覧（`ThumbnailGrid`）を 1 つのページにまとめる。ページは生成しない。「生成する」で値（`GenerationRequest`）を `onGenerate` に渡すので、利用側が自分の API を呼び、待ち行列（`jobs`）と結果（`results`）を渡し直す。見本は、本当には生成しない。頼むと待ち行列が進み、用意した図が結果に足される。',
+    code: `import { Button, GenerationStudioPage } from '@genelab/gassan';
+
+<GenerationStudioPage
+  title="画像を作る"
+  sizes={[
+    { id: '1024x1024', label: '正方形' },
+    { id: '1536x1024', label: '横長' },
+    { id: '1024x1536', label: '縦長' },
+  ]}
+  maxCount={4}
+  onGenerate={async (request) => {
+    // request: { prompt, negativePrompt, size, count, seed }。受け付けたら戻る（でき上がりは待たない）
+    const job = await api.generate(request);
+    if (!job.ok) return { error: job.message };
+    addJob(job);
+  }}
+  jobs={jobs} // [{ id, name, detail, status: 'running', progress: 0.3 }, ...]
+  onCancel={cancel}
+  onRetry={retry}
+  onRemove={dismiss}
+  results={images} // [{ id, src, fullSrc, alt, caption: 'シード 1201' }, ...]
+  resultActions={(image) => (
+    <Button size="sm" aria-label={\`「\${image.alt}」を削除\`} onClick={() => remove(image.id)}>
+      削除
+    </Button>
+  )}
+/>`,
+  },
+  generationBehavior: {
+    title: '画像の生成の、作りの考え方',
+    body: [
+      '上から、設定のフォーム・待ち行列・結果。器が広いときは、フォームが始めの側に来て、待ち行列と結果が横に並ぶ。DOM の順は、どの幅でも同じ。',
+      'プロンプトが空（空白だけ）なら、送らずに欄へフォーカスを戻して、直す所を欄に出す。送る前から責めることはしない。⌘ / Ctrl + Enter でも送れる。',
+      'プロンプトと設定は、送った後も残す。少し変えて、また作るため。',
+      '大きさの選択肢は `sizes` で渡す（モデルが作れる大きさは、ライブラリには分からない）。省くか 1 つだけなら、欄を出さない。枚数は `maxCount`（既定 4）まで。1 なら、欄を出さない。',
+      'シードの欄は、空のままなら「決めない」（`seed: null`）。同じ数を入れると、同じ絵を作り直せる。シードを扱わないモデルなら、`seed={false}` で欄を外す。「入れたくないもの」（ネガティブプロンプト）の欄は、`negativePrompt` を渡したときだけ出す。',
+      '`onGenerate` は、受け付けたら戻ればよい（でき上がりを待たなくてよい）。戻るまでは、ボタンを処理中の表示にして、二重に送れないようにする。`error` を返すと、理由をフォームの上に出す。',
+      '進み具合は、待ち行列で見せる。でき上がりの知らせ（「残り 1 件」「すべて完了」）は、待ち行列のまとめが読み上げる。`jobs` は、空のときも渡しておく（読み上げの領域を、初めから置いておくため）。',
+      '結果の絵は、升の中に全体を見せる（端を切らない）。絵を押すと、ビューア（`ImageViewer`）で大きく見られる。`fullSrc` を渡すと、ビューアではそちらを使う。見ている絵は id で覚えるので、見ている間に新しい絵が前に足されても、絵は替わらない。',
+      '絵ごとの操作（保存・削除・これを元に作る）は、`resultActions` で渡す。ページは、どの操作も決めていない。',
+      '描き直す範囲を塗る（`MaskPainter`）・前後を見比べる（`ImageCompare`）は、このページには入れていない。',
+    ],
+  },
+  a11yCaption: '制作ツールのページの仕様',
   samples: {
     nav: '写真の編集',
     title: '写真を編集',
@@ -42,5 +89,16 @@ export default {
     crumb: '写真',
     alt: '編集している図。渦を巻く模様',
     saved: '保存しました（この見本では、どこにも送りません）',
+    generation: {
+      nav: '画像の生成',
+      title: '画像を作る',
+      description: 'プロンプトから図を作る（この見本は、本当には生成しません）。',
+      prompt: 'マンデルブロ集合、タツノオトシゴの谷、青と金',
+      sizes: { square: '正方形', wide: '横長', tall: '縦長' },
+      alts: ['集合の全体', 'タツノオトシゴの谷', '枝分かれの先', 'ゾウの谷'],
+      seed: 'シード',
+      remove: '削除',
+      removeNames: ['「集合の全体」を削除', '「タツノオトシゴの谷」を削除', '「枝分かれの先」を削除', '「ゾウの谷」を削除'],
+    },
   },
 };

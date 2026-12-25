@@ -539,10 +539,20 @@ export interface GassanLabels {
   maskClear: string;
   /** 線を足した・戻した・消した後の読み上げ（線の本数）。 */
   maskStatus: (strokes: number) => string;
+  /** 生成の待ち行列の名前と、進み具合のまとめ（「残り 3 件、1 件が失敗」。残りも失敗も無ければ「すべて完了」）。U-67。 */
+  generations: string;
+  generationSummary: (remaining: number, failed: number) => string;
+  generationStatus: (status: GenerationStatus) => string;
+  /** やめる・やり直すボタンの名前。 */
+  generationCancel: (name: string) => string;
+  generationRetry: (name: string) => string;
 }
 
 /** アップロードの段階。待機中・送っている途中・完了・失敗。 */
 export type UploadStatus = 'queued' | 'uploading' | 'done' | 'error';
+
+/** 生成の段階。待機中・作っている途中・完了・失敗。 */
+export type GenerationStatus = 'queued' | 'running' | 'done' | 'error';
 
 export const japaneseLabels: GassanLabels = {
   close: '閉じる',
@@ -904,6 +914,12 @@ export const japaneseLabels: GassanLabels = {
   maskSize: '太さ',
   maskClear: 'すべて消す',
   maskStatus: (strokes) => (strokes === 0 ? 'マスクは空です' : `線は ${String(strokes)} 本`),
+  generations: '生成の待ち行列',
+  generationSummary: (remaining, failed) =>
+    remaining + failed === 0 ? 'すべて完了' : [remaining > 0 ? `残り ${String(remaining)} 件` : '', failed > 0 ? `${String(failed)} 件が失敗` : ''].filter(Boolean).join('、'),
+  generationStatus: (status) => ({ queued: '待機中', running: '生成中', done: '完了', error: '失敗' })[status],
+  generationCancel: (name) => `${name} の生成をやめる`,
+  generationRetry: (name) => `${name} をもう一度生成`,
 };
 
 /** 英語の、数と単位（「1 minute」「2 minutes」）。 */
@@ -1277,6 +1293,12 @@ export const englishLabels: GassanLabels = {
   maskSize: 'Size',
   maskClear: 'Clear all',
   maskStatus: (strokes) => (strokes === 0 ? 'The mask is empty' : strokes === 1 ? '1 stroke' : `${String(strokes)} strokes`),
+  generations: 'Generation queue',
+  generationSummary: (remaining, failed) =>
+    remaining + failed === 0 ? 'All done' : [remaining > 0 ? `${String(remaining)} remaining` : '', failed > 0 ? `${String(failed)} failed` : ''].filter(Boolean).join(', '),
+  generationStatus: (status) => ({ queued: 'Waiting', running: 'Generating', done: 'Done', error: 'Failed' })[status],
+  generationCancel: (name) => `Cancel generation of ${name}`,
+  generationRetry: (name) => `Retry generation of ${name}`,
 };
 
 const LabelsContext = createContext<GassanLabels>(japaneseLabels);

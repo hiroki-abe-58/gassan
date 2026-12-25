@@ -1259,6 +1259,28 @@ export interface TemplateLabels {
     undone: string;
     redone: string;
   };
+  /** 画像の生成。P-69。 */
+  generationStudio: {
+    /** 設定のフォームの名前（読み上げ）。 */
+    settings: string;
+    prompt: string;
+    promptRequired: string;
+    /** 絵に入れたくないものを書く欄（ネガティブプロンプト）。 */
+    negativePrompt: string;
+    size: string;
+    count: string;
+    seed: string;
+    /** シードの欄が空のときに見せる語。 */
+    seedRandom: string;
+    seedHelp: string;
+    generate: string;
+    generateFailed: string;
+    /** 結果の見出しと、一覧・ビューアの名前。 */
+    results: string;
+    resultsCount: (count: string) => string;
+    empty: string;
+    emptyDescription: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3763,6 +3785,43 @@ export const photoEditorLabels: TemplateLabelPair<'photoEditor'> = {
   },
 };
 
+export const generationStudioLabels: TemplateLabelPair<'generationStudio'> = {
+  ja: {
+    settings: '生成の設定',
+    prompt: 'プロンプト',
+    promptRequired: 'プロンプトを入力してください。',
+    negativePrompt: '入れたくないもの',
+    size: '大きさ',
+    count: '枚数',
+    seed: 'シード',
+    seedRandom: 'ランダム',
+    seedHelp: '空のままなら、毎回ちがう絵になります。同じ数を入れると、同じ絵を作り直せます。',
+    generate: '生成する',
+    generateFailed: '生成を始められませんでした。もう一度お試しください。',
+    results: '結果',
+    resultsCount: (count) => `${count} 枚`,
+    empty: 'まだ絵がありません',
+    emptyDescription: 'プロンプトを入れて「生成する」を押すと、ここに並びます。',
+  },
+  en: {
+    settings: 'Generation settings',
+    prompt: 'Prompt',
+    promptRequired: 'Enter a prompt.',
+    negativePrompt: 'Things to leave out',
+    size: 'Size',
+    count: 'Number of images',
+    seed: 'Seed',
+    seedRandom: 'Random',
+    seedHelp: 'Leave it empty to get a different image each time. Enter the same number to make the same image again.',
+    generate: 'Generate',
+    generateFailed: 'Could not start generating. Try again.',
+    results: 'Results',
+    resultsCount: (count) => (count === '1' ? '1 image' : `${count} images`),
+    empty: 'No images yet',
+    emptyDescription: 'Enter a prompt and press Generate. The images will appear here.',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3837,6 +3896,7 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     tickets: ticketsLabels[lang],
     ticketDetail: ticketDetailLabels[lang],
     photoEditor: photoEditorLabels[lang],
+    generationStudio: generationStudioLabels[lang],
   };
 }
 

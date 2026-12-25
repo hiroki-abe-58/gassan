@@ -1666,8 +1666,8 @@
   /* --- T34 写真の編集（P-68） ----------------------------------------------------------------
    * 上から、見出しの帯（道具のタブを含む）・絵・道具の面。器が広いときは、調整とフィルターの面を絵の横に置く
    * （切り抜きは、絵の下に数値の欄を持つので、1 列のまま）。DOM の順は、どの幅でも同じ。 */
-  .g-photo-editor { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
-  .g-photo-editor-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
+  :is(.g-photo-editor, .g-generation) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
+  :is(.g-photo-editor-body, .g-generation-body) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
   :is(.g-photo-editor-stage, .g-photo-editor-panel) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
   .g-photo-editor-stage > :is(.g-segmented, .g-btn) { justify-self: center; }
   .g-photo-editor-stage > .g-segmented { inline-size: min(100%, 26rem); }
@@ -1681,6 +1681,20 @@
   }
   @container (min-width: 52rem) {
     .g-photo-editor-body:not([data-tool="crop"]) { grid-template-columns: minmax(0, 1fr) 20rem; }
+  }
+
+  /* --- T35 画像の生成（P-69） ----------------------------------------------------------------
+   * 上から、設定のフォーム・待ち行列・結果。器が広いときは、フォームを始めの側に置き、待ち行列と結果を横に並べる
+   * （根と、2 列になる器の形は、T34 と同じ規則）。DOM の順は、どの幅でも同じ。 */
+  :is(.g-generation-form, .g-generation-output, .g-generation-results) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
+  .g-generation-form > .g-btn { justify-self: start; }
+  /* 空の待ち行列は、場所も隙間も取らない（読み上げの領域は残すので、display: none にはしない） */
+  .g-generation-output > .g-uploads:not(:has(.g-uploads-item)) { position: absolute; }
+  .g-generation-results-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .g-generation-heading { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  .g-generation-count { color: var(--g-fg-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  @container (min-width: 52rem) {
+    .g-generation-body { grid-template-columns: 22rem minmax(0, 1fr); }
   }
 }
 

@@ -38,6 +38,7 @@ import uiReading from './uiReading';
 import uiCommunity from './uiCommunity';
 import uiSupport from './uiSupport';
 import uiPhoto from './uiPhoto';
+import uiGeneration from './uiGeneration';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -149,6 +150,7 @@ export default {
   uiCommunity,
   uiSupport,
   uiPhoto,
+  uiGeneration,
   templates,
   templateDocs,
   templateSamples,

@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 앱 셸(`AppShell`) 안에 둔다.',
+  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 이미지 생성은 프롬프트와 설정의 폼·대기열·결과 목록을 묶은 것(생성 자체는 사용하는 쪽이 호출한다). 둘 다 앱 셸(`AppShell`) 안에 둔다.',
   editor: {
     title: '사진 편집',
     intro:
@@ -36,7 +36,54 @@ export default {
       '레이어(`LayerPanel`)와 마스크(`MaskPainter`)는 이 페이지에 넣지 않았다. 겹친 이미지를 다루는 화면이나 다시 그릴 영역을 칠하는 화면은 컴포넌트를 조합해서 만든다.',
     ],
   },
-  a11yCaption: '사진 편집 페이지의 명세',
+  generation: {
+    title: '이미지 생성',
+    intro:
+      '`GenerationStudioPage`는 프롬프트와 설정(크기·장수·시드)의 폼, 대기열(`GenerationQueue`), 결과 목록(`ThumbnailGrid`)을 하나의 페이지로 묶는다. 페이지는 생성하지 않는다. “생성하기”를 누르면 값(`GenerationRequest`)을 `onGenerate`에 넘기므로, 사용하는 쪽이 자신의 API를 호출하고 대기열(`jobs`)과 결과(`results`)를 다시 넘긴다. 견본은 실제로는 생성하지 않는다. 요청하면 대기열이 진행되고, 준비해 둔 그림이 결과에 추가된다.',
+    code: `import { Button, GenerationStudioPage } from '@genelab/gassan';
+
+<GenerationStudioPage
+  title="이미지 만들기"
+  sizes={[
+    { id: '1024x1024', label: '정사각형' },
+    { id: '1536x1024', label: '가로형' },
+    { id: '1024x1536', label: '세로형' },
+  ]}
+  maxCount={4}
+  onGenerate={async (request) => {
+    // request: { prompt, negativePrompt, size, count, seed }. 접수되면 돌아온다(완성은 기다리지 않는다)
+    const job = await api.generate(request);
+    if (!job.ok) return { error: job.message };
+    addJob(job);
+  }}
+  jobs={jobs} // [{ id, name, detail, status: 'running', progress: 0.3 }, ...]
+  onCancel={cancel}
+  onRetry={retry}
+  onRemove={dismiss}
+  results={images} // [{ id, src, fullSrc, alt, caption: '시드 1201' }, ...]
+  resultActions={(image) => (
+    <Button size="sm" aria-label={\`“\${image.alt}” 삭제\`} onClick={() => remove(image.id)}>
+      삭제
+    </Button>
+  )}
+/>`,
+  },
+  generationBehavior: {
+    title: '이미지 생성의 설계 방침',
+    body: [
+      '위에서부터 설정 폼·대기열·결과. 컨테이너가 넓을 때는 폼이 시작 쪽에 오고, 대기열과 결과가 그 옆에 늘어선다. DOM의 순서는 어느 폭에서든 같다.',
+      '프롬프트가 비어 있으면(공백뿐이어도) 보내지 않고 입력란으로 포커스를 되돌려, 고칠 곳을 입력란에 표시한다. 보내기 전부터 나무라지는 않는다. ⌘ / Ctrl + Enter로도 보낼 수 있다.',
+      '프롬프트와 설정은 보낸 뒤에도 남긴다. 조금 바꿔서 다시 만들기 위해서다.',
+      '크기의 선택지는 `sizes`로 넘긴다(모델이 만들 수 있는 크기는 라이브러리가 알 수 없다). 생략하거나 하나뿐이면 입력란을 표시하지 않는다. 장수는 `maxCount`(기본값 4)까지. 1이면 입력란을 표시하지 않는다.',
+      '시드 입력란은 비워 두면 “정하지 않음”(`seed: null`). 같은 숫자를 넣으면 같은 이미지를 다시 만들 수 있다. 시드를 다루지 않는 모델이라면 `seed={false}`로 입력란을 뺀다. “넣고 싶지 않은 것”(네거티브 프롬프트) 입력란은 `negativePrompt`를 넘겼을 때에만 표시한다.',
+      '`onGenerate`는 접수되면 돌아오면 된다(완성을 기다리지 않아도 된다). 돌아올 때까지는 버튼을 처리 중 표시로 바꿔, 두 번 보낼 수 없게 한다. `error`를 돌려주면 이유를 폼 위쪽에 보여 준다.',
+      '진행 상황은 대기열에서 보여 준다. 완성 알림(“1개 남음”, “모두 완료”)은 대기열의 요약이 읽어 준다. `jobs`는 비어 있을 때도 넘겨 둔다(라이브 리전을 처음부터 놓아 두기 위해서다).',
+      '결과 이미지는 칸 안에 전체를 보여 준다(가장자리를 자르지 않는다). 이미지를 누르면 뷰어(`ImageViewer`)에서 크게 볼 수 있다. `fullSrc`를 넘기면 뷰어에서는 그쪽을 쓴다. 보고 있는 이미지는 id로 기억하므로, 보는 동안 새 이미지가 앞에 추가되어도 이미지가 바뀌지 않는다.',
+      '이미지별 작업(저장·삭제·이것을 바탕으로 만들기)은 `resultActions`로 넘긴다. 페이지는 어떤 작업도 정해 두지 않았다.',
+      '다시 그릴 영역을 칠하기(`MaskPainter`)·전후를 비교하기(`ImageCompare`)는 이 페이지에 넣지 않았다.',
+    ],
+  },
+  a11yCaption: '제작 도구 페이지의 명세',
   samples: {
     nav: '사진 편집',
     title: '사진 편집',
@@ -44,5 +91,16 @@ export default {
     crumb: '사진',
     alt: '편집 중인 그림. 소용돌이치는 무늬',
     saved: '저장했습니다(이 견본에서는 어디에도 보내지 않습니다)',
+    generation: {
+      nav: '이미지 생성',
+      title: '이미지 만들기',
+      description: '프롬프트로 그림을 만든다(이 견본은 실제로는 생성하지 않습니다).',
+      prompt: '망델브로 집합, 해마 계곡, 파랑과 금색',
+      sizes: { square: '정사각형', wide: '가로형', tall: '세로형' },
+      alts: ['집합 전체', '해마 계곡', '갈라진 가지의 끝', '코끼리 계곡'],
+      seed: '시드',
+      remove: '삭제',
+      removeNames: ['“집합 전체” 삭제', '“해마 계곡” 삭제', '“갈라진 가지의 끝” 삭제', '“코끼리 계곡” 삭제'],
+    },
   },
 } satisfies typeof ja;

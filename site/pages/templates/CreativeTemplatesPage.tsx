@@ -10,7 +10,7 @@ import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { TemplateFrame } from '../../ui/TemplateFrame';
 
-const IDS = ['P-68'];
+const IDS = ['P-68', 'P-69'];
 
 export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
   const { nav, creative: t } = useT();
@@ -33,6 +33,15 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
               <Paras items={t.behavior.body} />
             </Prose>
           </Section>
+          <Section id="generation" title={t.generation.title} intro={md(t.generation.intro)}>
+            <TemplateFrame title={t.generation.title} height={980} variants={[{ name: 'app-generation', label: t.generation.title }]} />
+            <CodeBlock lang="tsx" code={t.generation.code} />
+          </Section>
+          <Section id="generation-behavior" title={t.generationBehavior.title}>
+            <Prose>
+              <Paras items={t.generationBehavior.body} />
+            </Prose>
+          </Section>
         </>
       )}
       api={() => (
@@ -40,6 +49,10 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
           <ApiTable name="PhotoEditorPageProps" title="PhotoEditorPage" />
           <ApiTable name="PhotoEdits" />
           <ApiTable name="PhotoAspect" />
+          <ApiTable name="GenerationStudioPageProps" title="GenerationStudioPage" />
+          <ApiTable name="GenerationRequest" />
+          <ApiTable name="GenerationResult" />
+          <ApiTable name="GenerationSize" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

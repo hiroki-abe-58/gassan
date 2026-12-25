@@ -390,6 +390,12 @@ const labels: GassanLabels = {
   maskSize: '粗细',
   maskClear: '全部清除',
   maskStatus: (strokes) => (strokes === 0 ? '蒙版为空' : `${String(strokes)} 条笔画`),
+  generations: '生成队列',
+  generationSummary: (remaining, failed) =>
+    remaining + failed === 0 ? '全部完成' : [remaining > 0 ? `剩余 ${String(remaining)} 个` : '', failed > 0 ? `${String(failed)} 个失败` : ''].filter(Boolean).join('，'),
+  generationStatus: (status) => ({ queued: '等待中', running: '生成中', done: '已完成', error: '失败' })[status],
+  generationCancel: (name) => `取消生成 ${name}`,
+  generationRetry: (name) => `重新生成 ${name}`,
 };
 
 export default labels;

@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. Place it inside the app shell (`AppShell`).',
+  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. The image generation page brings together a form for the prompt and settings, a queue and a list of results (your app calls the generation itself). Place both inside the app shell (`AppShell`).',
   editor: {
     title: 'Photo editor',
     intro:
@@ -36,7 +36,54 @@ export default {
       'Layers (`LayerPanel`) and masks (`MaskPainter`) are not part of this page. Build a screen that handles stacked images, or one for painting the area to redraw, by combining the components.',
     ],
   },
-  a11yCaption: 'How the photo editor page behaves',
+  generation: {
+    title: 'Image generation',
+    intro:
+      '`GenerationStudioPage` brings a form for the prompt and settings (size, number of images and seed), a queue (`GenerationQueue`) and a list of results (`ThumbnailGrid`) together in one page. The page does not generate anything. On “Generate”, it passes the value (`GenerationRequest`) to `onGenerate`, so your app calls its own API and passes the queue (`jobs`) and the results (`results`) back in. The sample does not really generate anything. Request a generation, and the queue advances and prepared images are added to the results.',
+    code: `import { Button, GenerationStudioPage } from '@genelab/gassan';
+
+<GenerationStudioPage
+  title="Create images"
+  sizes={[
+    { id: '1024x1024', label: 'Square' },
+    { id: '1536x1024', label: 'Landscape' },
+    { id: '1024x1536', label: 'Portrait' },
+  ]}
+  maxCount={4}
+  onGenerate={async (request) => {
+    // request: { prompt, negativePrompt, size, count, seed }. Return once it is accepted (do not wait for the result)
+    const job = await api.generate(request);
+    if (!job.ok) return { error: job.message };
+    addJob(job);
+  }}
+  jobs={jobs} // [{ id, name, detail, status: 'running', progress: 0.3 }, ...]
+  onCancel={cancel}
+  onRetry={retry}
+  onRemove={dismiss}
+  results={images} // [{ id, src, fullSrc, alt, caption: 'Seed 1201' }, ...]
+  resultActions={(image) => (
+    <Button size="sm" aria-label={\`Delete “\${image.alt}”\`} onClick={() => remove(image.id)}>
+      Delete
+    </Button>
+  )}
+/>`,
+  },
+  generationBehavior: {
+    title: 'Design decisions for image generation',
+    body: [
+      'From the top: the settings form, the queue and the results. When the container is wide, the form comes on the start side, and the queue and the results sit beside it. The DOM order is the same at every width.',
+      'When the prompt is empty (only whitespace), the form is not submitted: focus returns to the field, and what to fix is shown on the field. Nothing is flagged before a submit. ⌘ / Ctrl + Enter also submits.',
+      'The prompt and the settings stay after a submit, so that they can be changed a little and generated again.',
+      'Pass the size choices with `sizes` (the library cannot know which sizes a model can produce). When it is omitted or has only one choice, the field is not shown. The number of images goes up to `maxCount` (4 by default). When it is 1, the field is not shown.',
+      'The seed field means “not set” while it is left empty (`seed: null`). Entering the same number makes the same image again. For a model that does not take a seed, remove the field with `seed={false}`. The “Things to leave out” field (the negative prompt) is shown only when `negativePrompt` is passed.',
+      '`onGenerate` only needs to return once the request is accepted (it does not have to wait for the result). Until it returns, the button shows a busy state so that the form cannot be submitted twice. When it returns `error`, the reason is shown above the form.',
+      'Progress is shown in the queue. The news that something has finished (“1 remaining”, “All done”) is announced by the queue’s summary. Pass `jobs` even when it is empty (so that the live region is in place from the start).',
+      'A result image is shown whole inside its cell (the edges are not cropped). Press an image to view it large in the viewer (`ImageViewer`). When `fullSrc` is passed, the viewer uses it instead. The image being viewed is remembered by id, so it does not change even when new images are added in front of it while it is being viewed.',
+      'Pass the actions for each image (save, delete, generate from this one) with `resultActions`. The page does not decide any of them.',
+      'Painting the area to redraw (`MaskPainter`) and comparing before and after (`ImageCompare`) are not part of this page.',
+    ],
+  },
+  a11yCaption: 'How the creative tool pages behave',
   samples: {
     nav: 'Photo editor',
     title: 'Edit photo',
@@ -44,5 +91,16 @@ export default {
     crumb: 'Photos',
     alt: 'The image being edited. A swirling pattern',
     saved: 'Saved (this sample does not send it anywhere)',
+    generation: {
+      nav: 'Image generation',
+      title: 'Create images',
+      description: 'Create images from a prompt (this sample does not really generate anything).',
+      prompt: 'Mandelbrot set, seahorse valley, blue and gold',
+      sizes: { square: 'Square', wide: 'Landscape', tall: 'Portrait' },
+      alts: ['The whole set', 'Seahorse valley', 'A branching tip', 'Elephant valley'],
+      seed: 'Seed',
+      remove: 'Delete',
+      removeNames: ['Delete “The whole set”', 'Delete “Seahorse valley”', 'Delete “A branching tip”', 'Delete “Elephant valley”'],
+    },
   },
 } satisfies typeof ja;
