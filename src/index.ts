@@ -146,6 +146,8 @@ export { TreeView } from './tree-view';
 export { NotificationCenter } from './notification-center';
 export { Checklist } from './checklist';
 export { Tour } from './tour';
+export { QrCode } from './qr-code';
+export { qrMatrix } from './internal/qr';
 export { Badge, Avatar, AvatarGroup, Kbd, Divider, Card, Stat, EmptyState, DescriptionList, Timeline } from './display';
 export { Progress, Spinner, Skeleton, Banner } from './feedback';
 export { Tabs } from './tabs';
@@ -488,6 +490,8 @@ export type { TreeViewProps, TreeNode } from './tree-view';
 export type { NotificationCenterProps, NotificationEntry } from './notification-center';
 export type { ChecklistProps, ChecklistItem } from './checklist';
 export type { TourProps, TourStep } from './tour';
+export type { QrCodeProps } from './qr-code';
+export type { QrLevel } from './internal/qr';
 export type {
   StatusTone,
   BadgeProps,

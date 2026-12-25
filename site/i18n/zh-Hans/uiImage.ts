@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom、ImageViewer 和 ImageCompare 是用来放大查看图片、翻看多张图片、对比两张图片的组件。适合商品照片、图纸、检测图像、处理前后的对比这类需要展示图片细节的界面。',
+  lead: 'ImageZoom、ImageViewer 和 ImageCompare 是用来放大查看图片、翻看多张图片、对比两张图片的组件。适合商品照片、图纸、检测图像、处理前后的对比这类需要展示图片细节的界面。QrCode 把字符串当场变成二维码的图片。',
   zoom: {
     title: '可放大的图片',
     intro: '`ImageZoom` 把图片放在可滚动的区域里。可以用按钮、按键、双击、Ctrl 加滚轮、双指来放大。放大后的图片靠滚动来移动（手指、滚轮、按键、滚动条都照常可用）。',
@@ -19,6 +19,22 @@ export default {
     intro: '`ImageCompare` 把两张图片叠在一起，在分隔线的两侧分别显示。适合照片修图、修复、设计改动这类需要对比前后的界面。',
     exampleTitle: '调色前后',
     exampleDescription: '按下图片的任意位置，分隔线都会移到那里。标签的文字可以按图片分别更改。',
+  },
+  qr: {
+    title: '二维码',
+    intro: '`QrCode` 把字符串（URL、身份验证器应用的设置、票券的编号等）当场变成二维码的图片。不需要图片文件，也不需要生成图片的外部服务。像身份验证器应用的密钥这样的机密，不必发送到页面之外。',
+    exampleTitle: '把输入的字符串变成二维码',
+    exampleDescription: '更改字符串和纠错的强度，图片就会改变。下方的文字，是给无法扫码的人看的同样内容。',
+    notes: [
+      '无论显示是深色，还是强制颜色模式，颜色始终是白底黑色。明暗反转的二维码，有些扫码器读不出来。四周按规范留出 4 个模块宽的留白（静区）。留白不够时，不容易扫出来。',
+      '大小由 `size`（px，默认 200）决定。容器较窄时，会缩小到容器的宽度。值越长、纠错越强，模块就越细。要显示得小，就把值缩短（改用短 URL）。',
+      '纠错（`level`）指的是有污损或缺失时仍能读出的比例。`L` 最多可恢复约 7%，`M` 约 15%（默认），`Q` 约 25%，`H` 约 30%。只在屏幕上显示的话，`M` 就够了。要打印出来张贴的，就调强一些。',
+      '图片一定要加上名称（`label`）。像“车票的二维码”这样，写明是什么的二维码。内容的字符串不会被朗读（不让读屏把很长的 URL 或密钥逐字读出来）。',
+      '不要只放二维码。为了无法使用摄像头的人，以及正在同一台设备上查看的人，要在旁边用文字给出同样的内容（URL 就用链接，密钥就用文字加复制按钮）。',
+      '字符串按 UTF-8 的字节序列写入（中文和表情符号也能放进去）。容量在 `L` 下最多 2,953 字节。值放不下时，什么也不绘制，并在开发时给出警告。',
+      '想自己绘制时（canvas 或 PDF），使用 `qrMatrix(value, level)`。它返回按行排列的数组，深色模块为 `true`（不含留白）。放不下时返回 `null`。',
+    ],
+    code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 让身份验证器应用读取的设置。密钥（secret）由服务器生成\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"用于身份验证器应用的二维码\" />\n<p>\n  无法扫码时，请输入这个密钥：<code>{secret}</code>\n  <CopyButton value={secret} label=\"复制密钥\" />\n</p>\n\n// 自己绘制（canvas 等）。按行排列，深色模块为 true。放不下时为 null\nconst cells = qrMatrix('https://example.com', 'H');",
   },
   keys: {
     title: '键盘操作',

@@ -5953,6 +5953,18 @@
   .g-tour .g-footer-actions { flex: none; flex-direction: row; align-items: center; inline-size: auto; }
   .g-tour .g-footer-actions > .g-btn { inline-size: auto; }
   .g-tour .g-footer-actions > .g-btn[data-variant="tertiary"]:first-child { margin-inline-end: 0; }
+
+  /* --- 9.68 qr code（U-78） -----------------------------------------------------------------------
+   * 正方形の絵。大きさは --g-qr-size（JS が書く）で、器が狭ければ器の幅まで縮む。
+   * 色は絵が自分で持つ（白の地に黒）。配色がダークでも、強制カラーでも、塗り替えない（反転すると、読めない読み取り機がある）。 */
+  .g-qr {
+    display: block;
+    inline-size: var(--g-qr-size, 200px);
+    max-inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 1;
+    forced-color-adjust: none;
+  }
 }
 
 /* ===========================================================================

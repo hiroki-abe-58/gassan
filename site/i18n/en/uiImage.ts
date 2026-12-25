@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom, ImageViewer and ImageCompare are components for looking at an image up close, paging through several, and comparing two. Use them on screens that need to show the detail of an image, such as product photos, drawings, inspection images and before-and-after edits.',
+  lead: 'ImageZoom, ImageViewer and ImageCompare are components for looking at an image up close, paging through several, and comparing two. Use them on screens that need to show the detail of an image, such as product photos, drawings, inspection images and before-and-after edits. QrCode turns a string into a QR code image on the spot.',
   zoom: {
     title: 'Zoomable image',
     intro: '`ImageZoom` puts the image inside a scrollable viewport. Zoom with the buttons, the keys, a double-click or double-tap, Ctrl and the wheel, or two fingers. A zoomed image is moved by scrolling (touch, the wheel, the keys and the scrollbar all work as they are).',
@@ -19,6 +19,22 @@ export default {
     intro: '`ImageCompare` stacks two images and shows one on each side of a divider. It suits screens that compare a before and an after, such as photo correction, restoration and design changes.',
     exampleTitle: 'Before and after color grading',
     exampleDescription: 'Press anywhere on the image, and the divider moves there. The text of the tags can be changed for each image.',
+  },
+  qr: {
+    title: 'QR code',
+    intro: '`QrCode` turns a string (a URL, an authenticator app setup, a ticket number and so on) into a QR code image on the spot. It needs no image file and no outside service to make the image. A secret such as the key for an authenticator app does not have to be sent anywhere outside the page.',
+    exampleTitle: 'Turn a typed string into a QR code',
+    exampleDescription: 'Change the string or the error correction level, and the image changes. The text below it is the same content, for people who cannot scan the code.',
+    notes: [
+      'The colors stay black on white, in a dark color scheme and in forced colors mode alike. Some scanners cannot read a QR code whose light and dark are inverted. Around the code there is a margin (quiet zone) of 4 cells, as the specification requires (with too little margin, the code is hard to scan).',
+      'The size is set with `size` (in px; 200 by default). When the container is narrow, the code shrinks to the width of the container. The longer the value, and the stronger the error correction, the finer the cells become. To show the code small, shorten the value (use a short URL).',
+      'Error correction (`level`) is how much of the code can be dirty or missing and still be read. `L` recovers up to about 7%, `M` about 15% (the default), `Q` about 25% and `H` about 30%. `M` is enough for a code that is only shown on a screen. Use a stronger level for one that is printed and posted.',
+      'Always give the image a name (`label`). Say what the QR code is for, as in “QR code for the train ticket”. Screen readers do not read out the string inside it (a long URL or a key should not be read one character at a time).',
+      'Do not offer the QR code alone. For people who cannot use a camera, and for people viewing the page on the same device, show the same content as text nearby too (a link for a URL; the text and a copy button for a key).',
+      'The string is encoded as UTF-8 bytes (Japanese text and emoji fit too). The capacity is 2,953 bytes at `L`. When a value does not fit, nothing is drawn and a warning is logged in development.',
+      'To draw the image yourself (on a canvas or in a PDF), use `qrMatrix(value, level)`. It returns an array of rows in which the dark cells are `true` (the margin is not included). When the value does not fit, it returns `null`.',
+    ],
+    code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// The setup an authenticator app scans. The key (secret) is made by the server\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"QR code for the authenticator app\" />\n<p>\n  If you cannot scan it, enter this key: <code>{secret}</code>\n  <CopyButton value={secret} label=\"Copy key\" />\n</p>\n\n// Draw it yourself (on a canvas, for example). Rows in which the dark cells are true; null when the value does not fit\nconst cells = qrMatrix('https://example.com', 'H');",
   },
   keys: {
     title: 'Keyboard interaction',

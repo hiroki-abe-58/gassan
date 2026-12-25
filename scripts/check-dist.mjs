@@ -336,6 +336,10 @@ import { gzipSync } from 'node:zlib';
  * Modal だけ 48,902 B・Button だけ 14,655 B・MediaTimeline だけ 25,529 B・Mixer だけ 18,270 B は変わらない。
  * VideoEditorPage だけの束は 39,233 → 39,581 B、新しい束は AudioEditorPage 33,802 B。
  * 残りは JS が約 5.3 KB（CJS）、templates.css が約 1.2 KB、styles.css が約 0.9 KB。
+ * 同日、QR コード（U-78 QrCode・qrMatrix）を足した。予算は変えていない。符号器は自作（依存なし）。
+ * 誤り訂正の表は、数字だけの配列にしてある（呼び出しを含まないので、使わない束に残らない）。名前つき import でだけ使う:
+ * Modal だけ 48,902 B・Button だけ 14,655 B は変わらない。新しい束は QrCode 13,542 B。
+ * 残りは JS が約 1.4 KB（CJS）、templates.css が約 1.2 KB、styles.css が約 0.8 KB。次に足すときは、予算を上げる。
  */
 const BUDGETS = {
   'dist/index.js': 347 * 1024,
@@ -759,6 +763,9 @@ const REQUIRED_EXPORTS = [
   'VideoEditorPage',
   // 音の編集のページ。P-72。
   'AudioEditorPage',
+  // QR コード。U-78。
+  'QrCode',
+  'qrMatrix',
 ];
 
 let failed = false;

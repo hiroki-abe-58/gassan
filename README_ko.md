@@ -18,17 +18,17 @@
 
 **문서 사이트: <https://hiroki-abe-58.github.io/gassan/#/ko>**
 — 설계 원칙(모달이 존재하는 이유, 4층 모델, 5가지 유형, 접근성), 스타일(스크림, 색과 대비, 테마, 크기, 줄바꿈, 모션),
-모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 382개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
+모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 383개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
 사이트는 한국어, [English](https://hiroki-abe-58.github.io/gassan/#/en), [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [ไทย](https://hiroki-abe-58.github.io/gassan/#/th)로 읽을 수 있다(상단 바의 지구본 버튼으로 전환한다).
 라이트 / 다크 테마와 기본 색상(primary color)을 고를 수 있고, 어떤 색을 고르든 글자와 채움 색이 WCAG 대비율을 충족하도록 도출된다.
 사이트의 모든 표, 개수, API 설명은 빌드 시 사양서와 타입 정의에서 생성되며, 손으로 쓴 숫자는 하나도 없다.
 
-전체 설계는 [`modal.skill.md`](./modal.skill.md)(382개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
+전체 설계는 [`modal.skill.md`](./modal.skill.md)(383개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
 AI 어시스턴트와 함께 코딩할 때는 이 파일을 컨텍스트에 넣는다.
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 382개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 383개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 원래 요구 사항을 분해해 한 줄씩 정리한 표: 구현됨 / 조합으로 달성 / 로드맵에 있음 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan의 폼 요소를 모달 안에 넣는 최소 예제와, gassan에 없는 컴포넌트를 다른 라이브러리에서 가져와 감쌀 때의 주의점 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 네이티브 `<dialog>` vs Base UI vs React Aria vs Radix(2026-09-29 기준, 1차 자료만 사용) |
@@ -278,6 +278,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `Carousel` | 손가락으로도, 이전·다음·점으로도 넘길 수 있는 캐러셀. 자동 재생은 정지 버튼을 맨 앞에 두고, 포인터나 포커스가 올라가면 멈춘다 |
 | `ChatThread` `ChatComposer` `TypingIndicator` `ChatSuggestions` | 사람끼리의 채팅과 AI와의 대화. 위를 읽는 동안에는 위치를 움직이지 않고, 입력기로 변환 중인 Enter로는 보내지 않으며, 생성하면서 쓰는 답변은 다 쓴 뒤에 읽어 준다 |
 | `Tour` | 화면의 요소를 하나씩 가리키며 사용법을 차례로 보여 주는 투어. 스크림에 구멍을 내어 대상을 보여 주고, 패널을 대상 옆에 두며, 단계가 바뀔 때마다 읽어 준다. 모달 위에 만들었으므로 열려 있는 동안 페이지는 멈추고 포커스는 안에서만 돈다 |
+| `QrCode` | 문자열(URL, 인증 앱의 설정, 티켓 번호 등)을 그 자리에서 QR 코드 이미지로 만든다. 의존성이 없고, 내용을 외부 서비스로 보내지 않는다. 버전 1〜40, 오류 정정은 4단계. 색은 다크 모드에서도 강제 색상 모드에서도 흰 바탕에 검정 그대로다(반전하면 읽지 못하는 스캐너가 있다). `qrMatrix`는 어두운 셀의 배열을 돌려준다(canvas나 PDF에 직접 그릴 때) |
 | `CodeBlock` `TreeView` `NotificationCenter` `Checklist` | 복사 버튼이 달린 코드 블록, 화살표 키와 문자 입력으로 움직이는 트리 뷰, 종 모양 버튼으로 여는 알림 목록, 단계를 끝내면 다음 단계로 포커스를 옮기는 시작하기 체크리스트 |
 | `ScrollArea` `PageScrollbar` | 직접 그리는 스크롤바. 브라우저와 OS마다 다른 모양을 테마에 맞춰 통일한다(스크롤 자체는 브라우저 그대로). 모달 본문·목록·채팅·표 등 컴포넌트 안의 스크롤도 같은 막대로 그린다 |
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | 앱 화면의 토대. 화살표 키로 이동하는 툴바, 구분선을 끌거나 키로 움직이고 접을 수 있는 패널 분할, 스마트폰용 하단 내비게이션, 수천 건이어도 보이는 행만 그리는 목록 |

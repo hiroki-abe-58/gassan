@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom、ImageViewer 與 ImageCompare 是用來放大檢視圖片、翻閱多張圖片、比較兩張圖片的元件。適合用在商品照片、工程圖、檢查影像、加工前後這類想讓人看清圖片細節的畫面。',
+  lead: 'ImageZoom、ImageViewer 與 ImageCompare 是用來放大檢視圖片、翻閱多張圖片、比較兩張圖片的元件。適合用在商品照片、工程圖、檢查影像、加工前後這類想讓人看清圖片細節的畫面。QrCode 則把字串當場轉成 QR 碼的圖片。',
   zoom: {
     title: '可放大的圖片',
     intro: '`ImageZoom` 把圖片放在可捲動的區域中。放大可以用按鈕、按鍵、按兩下、Ctrl 加滾輪、雙指捏合來進行。放大後的圖片以捲動來移動（手指、滾輪、按鍵、捲軸都照常有效）。',
@@ -19,6 +19,22 @@ export default {
     intro: '`ImageCompare` 把兩張圖片疊在一起，在分隔線的兩側分別顯示。適合用在照片調色、修復、設計變更這類要對照前後的畫面。',
     exampleTitle: '調色前後',
     exampleDescription: '按下圖片的任何位置，分隔線都會移到那裡。標籤的文字可以依圖片個別變更。',
+  },
+  qr: {
+    title: 'QR 碼',
+    intro: '`QrCode` 把字串（URL、驗證器應用程式的設定、票券號碼等）當場轉成 QR 碼的圖片。不需要圖片檔，也不需要產生圖片的外部服務。像驗證器應用程式的金鑰這類機密，不必送到畫面以外的地方。',
+    exampleTitle: '把輸入的字串轉成 QR 碼',
+    exampleDescription: '變更字串與錯誤修正的強度，圖片就會跟著變。下方的文字，是給無法掃描的人看的相同內容。',
+    notes: [
+      '不論是深色模式還是強制色彩模式，顏色都維持白底黑色。明暗反轉的 QR 碼，有些掃描器讀不出來。四周依規格保留 4 個模組寬的留白（靜區）。留白不足就不容易掃描。',
+      '大小以 `size`（px，預設 200）決定。容器較窄時，會縮到容器的寬度。值越長，或錯誤修正越強，模組就越細小。要顯示得小一點，就把值縮短（改用短網址）。',
+      '錯誤修正（`level`）是指即使有髒污或缺損仍能讀取的比例。`L` 最多可修正約 7%，`M` 約 15%（預設），`Q` 約 25%，`H` 約 30%。只顯示在畫面上的話，`M` 就夠了。要印出來張貼的，就調強一點。',
+      '圖片務必加上名稱（`label`）。像「車票的 QR 碼」這樣，寫出是什麼的 QR 碼。內容的字串不會被朗讀（避免把長長的 URL 或金鑰逐字讀出來）。',
+      '不要只放 QR 碼。為了無法使用相機的人，以及正用同一台裝置觀看的人，請在附近也以文字顯示相同的內容（URL 就放連結，金鑰就放文字與複製按鈕）。',
+      '字串會以 UTF-8 的位元組序列寫入（日文與表情符號也放得進去）。最多可放入 `L` 等級的 2,953 位元組。值放不下時，不會畫出任何東西，開發環境會出現警告。',
+      '想自己繪製時（canvas 或 PDF），請使用 `qrMatrix(value, level)`。它會傳回各列的陣列，其中深色的模組為 `true`（不含留白）。放不下時傳回 `null`。',
+    ],
+    code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 給驗證器應用程式掃描的設定。金鑰（secret）由伺服器產生\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"驗證器應用程式用的 QR 碼\" />\n<p>\n  無法掃描時，請輸入這組金鑰：<code>{secret}</code>\n  <CopyButton value={secret} label=\"複製金鑰\" />\n</p>\n\n// 自己繪製（canvas 等）。深色模組為 true 的各列陣列，放不下時為 null\nconst cells = qrMatrix('https://example.com', 'H');",
   },
   keys: {
     title: '鍵盤操作',

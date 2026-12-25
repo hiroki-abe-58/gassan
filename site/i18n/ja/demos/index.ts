@@ -74,6 +74,7 @@ import imageZoomPhoto from './imageZoomPhoto';
 import layerPanelBasic from './layerPanelBasic';
 import maskPainterBasic from './maskPainterBasic';
 import playerAudio from './playerAudio';
+import qrCodeBasic from './qrCodeBasic';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
 import priceAndRating from './priceAndRating';
@@ -215,6 +216,7 @@ export default {
   playground,
   projectSettings,
   providerEnglish,
+  qrCodeBasic,
   quickStart,
   rangeReport,
   registrationDeclarations,

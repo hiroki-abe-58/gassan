@@ -195,6 +195,8 @@ import {
   InpaintPage,
   VideoEditorPage,
   AudioEditorPage,
+  QrCode,
+  qrMatrix,
   Waveform,
   MediaTimeline,
   Mixer,
@@ -3037,6 +3039,19 @@ if (
   ok('AudioEditorPage renders the transport, the timeline with the clip waveform and the marker, the mixer with the tracks and the master, a meter only for the level that was passed, the media list and the empty inspector on the server');
 } else {
   fail('AudioEditorPage renders the transport, the timeline with the clip waveform and the marker, the mixer with the tracks and the master, a meter only for the level that was passed, the media list and the empty inspector on the server');
+}
+
+// QR コード（U-78）。サーバーでも、名前のある絵と、白の地・黒のセルを描く。入らない値では、何も描かない
+const qrHtml = render(h(QrCode, { value: 'gassan', label: '月山の QR コード' }));
+if (
+  qrHtml.startsWith('<svg class="g-qr" role="img" aria-label="月山の QR コード" viewBox="0 0 29 29" shape-rendering="crispEdges" style="--g-qr-size:200px">') &&
+  qrHtml.includes('<path fill="#fff" d="M0 0h29v29h-29z"></path><path fill="#000" d="M4 4h7v1h-7zM13 4h3v1h-3zM18 4h7v1h-7z') &&
+  render(h(QrCode, { value: 'a'.repeat(3000), label: '月山の QR コード' })) === '' &&
+  qrMatrix('gassan')?.length === 21
+) {
+  ok('QrCode renders a named image with a white plate and black cells on the server, and nothing for a value that does not fit');
+} else {
+  fail('QrCode renders a named image with a white plate and black cells on the server, and nothing for a value that does not fit');
 }
 
 if (failed) {
