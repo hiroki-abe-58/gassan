@@ -10,7 +10,7 @@ import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { TemplateFrame } from '../../ui/TemplateFrame';
 
-const IDS = ['P-68', 'P-69'];
+const IDS = ['P-68', 'P-69', 'P-70'];
 
 export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
   const { nav, creative: t } = useT();
@@ -42,6 +42,15 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
               <Paras items={t.generationBehavior.body} />
             </Prose>
           </Section>
+          <Section id="inpaint" title={t.inpaint.title} intro={md(t.inpaint.intro)}>
+            <TemplateFrame title={t.inpaint.title} height={980} variants={[{ name: 'app-inpaint', label: t.inpaint.title }]} />
+            <CodeBlock lang="tsx" code={t.inpaint.code} />
+          </Section>
+          <Section id="inpaint-behavior" title={t.inpaintBehavior.title}>
+            <Prose>
+              <Paras items={t.inpaintBehavior.body} />
+            </Prose>
+          </Section>
         </>
       )}
       api={() => (
@@ -53,6 +62,9 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
           <ApiTable name="GenerationRequest" />
           <ApiTable name="GenerationResult" />
           <ApiTable name="GenerationSize" />
+          <ApiTable name="InpaintPageProps" title="InpaintPage" />
+          <ApiTable name="InpaintRequest" />
+          <ApiTable name="InpaintResult" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

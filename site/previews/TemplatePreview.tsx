@@ -167,6 +167,7 @@ export const PREVIEWS = [
   'app-ticket',
   'app-photo-editor',
   'app-generation',
+  'app-inpaint',
   'shop-list',
   'shop-product',
   'shop-cart',
@@ -476,6 +477,7 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'app-ticket':
       case 'app-photo-editor':
       case 'app-generation':
+      case 'app-inpaint':
         return <AtlasApp page={name} />;
       case 'onboarding':
         return <OnboardingSample />;

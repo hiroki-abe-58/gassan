@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。图片生成是把提示词和设置的表单、队列、结果列表组合在一起（生成本身由使用方调用）。两者都放在应用外框（`AppShell`）里。',
+  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。图片生成是把提示词和设置的表单、队列、结果列表组合在一起。重绘是在图片上涂抹范围，只让那一部分重新绘制，再对比前后（生成本身，两者都由使用方调用）。三者都放在应用外框（`AppShell`）里。',
   editor: {
     title: '照片编辑',
     intro:
@@ -33,7 +33,7 @@ export default {
       '直方图只在打开调整的标签页期间，从应用了编辑的图片来统计。对于无法读取像素的图片（其他源，且没有 CORS），图会保持为空。',
       '保存时，在按下按钮期间会显示为处理中，使其不能重复按下。`onSave` 返回 `error`，或者图片无法导出时，会把原因显示在页面上方，编辑则原样保留。',
       '保存之后跳转到哪里、是否显示通知，由使用方决定（页面不会跳转）。',
-      '图层（`LayerPanel`）和蒙版（`MaskPainter`）没有放进这个页面。处理叠加图片的画面，以及涂抹要重绘的范围的画面，要组合组件来制作。',
+      '图层（`LayerPanel`）没有放进这个页面。处理叠加图片的画面，要组合组件来制作。涂抹要重绘的范围的画面，在下面的“重绘”一节。',
     ],
   },
   generation: {
@@ -80,7 +80,51 @@ export default {
       '进度在队列中显示。生成完成的通知（“剩余 1 个”“全部完成”）由队列的摘要读出。`jobs` 在为空时也要传入（为了让实时播报区域从一开始就存在）。',
       '结果的图片会在格子中完整显示（不裁掉边缘）。按下图片，可以在查看器（`ImageViewer`）中查看大图。传入 `fullSrc` 后，查看器会使用它。正在查看的图片是用 id 记住的，所以即使查看期间有新的图片添加到前面，图片也不会换掉。',
       '针对每张图片的操作（保存、删除、以此为基础生成）通过 `resultActions` 传入。页面没有规定任何操作。',
-      '涂抹要重绘的范围（`MaskPainter`）、前后对比（`ImageCompare`），没有放进这个页面。',
+      '涂抹要重绘的范围（`MaskPainter`）、前后对比（`ImageCompare`），没有放进这个页面。它们在下面的“重绘”一节。',
+    ],
+  },
+  inpaint: {
+    title: '重绘',
+    intro:
+      '`InpaintPage` 是重绘图片的一部分（inpainting）的页面。在图片上涂抹范围，写好提示词并按下“重绘”后，会把值（`InpaintRequest`：提示词和涂抹的范围）传给 `onGenerate`。页面不做生成。由使用方调用自己的 API，再通过 `result` 传入重绘后的图片，页面就会换成前后对比，可以选择采用，还是返回修改。示例并不会真的生成。只把涂抹的地方换成另一张图。',
+    code: `import { useState } from 'react';
+import { InpaintPage, renderMask, type InpaintResult } from '@genelab/gassan';
+
+const [result, setResult] = useState<InpaintResult | null>(null);
+
+<InpaintPage
+  title="局部重绘"
+  src={photo.url}
+  alt={photo.alt}
+  width={photo.width} // 图片的像素数
+  height={photo.height}
+  onGenerate={async ({ prompt, strokes }) => {
+    // 如果 API 需要蒙版图片，就把涂抹的范围转成图片（涂抹的地方为白色，其余为黑色）
+    const mask = await renderMask(strokes, { width: photo.width, height: photo.height });
+    const redrawn = await api.inpaint(photo.id, { prompt, mask });
+    if (!redrawn.ok) return { error: redrawn.message };
+    setResult({ src: redrawn.url, alt: redrawn.alt });
+  }}
+  result={result}
+  onAccept={async () => {
+    await api.replace(photo.id, result?.src);
+    navigate('/photos');
+  }}
+  onDiscard={() => setResult(null)} // 涂抹的范围和提示词会保留
+/>`,
+  },
+  inpaintBehavior: {
+    title: '重绘的设计思路',
+    body: [
+      '从上到下依次是涂抹区域、指示的表单。容器较宽时，表单会排到图片的旁边。DOM 的顺序在任何宽度下都相同。',
+      '范围用 `MaskPainter` 涂抹（画笔、橡皮擦、粗细、撤销、重做。用键盘也能涂抹）。页面只把涂抹的笔画（`MaskStroke[]`）作为值来保存，不生成像素。需要蒙版图片时，在 `onGenerate` 里传给 `renderMask`。接收方的约定（黑白、透明、反转）在那里对齐。',
+      '没有涂抹范围（只有橡皮擦的笔画也一样），或者提示词为空时，不会提交。会把焦点移到缺少的项里排在前面的那一个（涂抹区域在前），并显示原因。尝试提交之前不会先责备用户。也可以用 ⌘ / Ctrl + Enter 提交。',
+      '提示词默认必填。如果像只是擦除涂抹的地方那样，只有范围就足够，就设为 `promptRequired={false}`。',
+      '`onGenerate` 可以等到生成完成再返回。返回之前，按钮会显示为处理中，并且不能涂抹范围（以免提交的范围和看到的范围不一致）。返回 `error` 时，会把原因显示在表单上方。范围和提示词会保留。',
+      '通过 `result` 传入重绘后的图片后，会显示前后对比（`ImageCompare`），取代涂抹区域和表单。对比的形状由图片的像素数（`width`、`height`）决定，与涂抹区域大小相同。即使显示的内容换了，图片的位置和大小也不会变。',
+      '显示的内容一换，按下的按钮就会消失。换成对比后，把焦点移到标题；回到涂抹区域后，把焦点移到提示词。',
+      '“返回修改”只调用 `onDiscard`。去掉 `result` 的是使用方，去掉后，会保留涂抹的范围和提示词，回到涂抹区域。可以把范围稍微扩大，再重绘一次。它和涂抹组件的“重做”（恢复已撤销的笔画）在用词上作了区分。',
+      '“使用这张图片”会调用 `onAccept`。保存之后跳转到哪里、是否显示通知，由使用方决定（页面不会跳转）。返回 `error` 时，会把原因显示在对比的上方。',
     ],
   },
   a11yCaption: '创作工具页面的规范',
@@ -101,6 +145,15 @@ export default {
       seed: '种子',
       remove: '删除',
       removeNames: ['删除“集合的全貌”', '删除“海马谷”', '删除“分叉的末端”', '删除“象谷”'],
+    },
+    inpaint: {
+      nav: '重绘',
+      title: '局部重绘',
+      description: '只重绘涂抹的地方（这个示例并不会真的生成）。',
+      prompt: '把涂抹的地方变成海马谷的花纹',
+      alt: '要重绘的图。集合的全貌',
+      resultAlt: '重绘后的图。只有涂抹的地方是海马谷的花纹',
+      accepted: '已使用这张图片（在这个示例中，不会发送到任何地方）',
     },
   },
 } satisfies typeof ja;

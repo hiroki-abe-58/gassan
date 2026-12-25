@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { Button, GenerationStudioPage, PhotoEditorPage, toast, type GenerationJob, type GenerationRequest } from '@genelab/gassan';
+import {
+  Button,
+  GenerationStudioPage,
+  InpaintPage,
+  PhotoEditorPage,
+  renderMask,
+  toast,
+  type GenerationJob,
+  type GenerationRequest,
+  type InpaintRequest,
+} from '@genelab/gassan';
 
 import { useT } from '../i18n';
 import { preview, wait } from './shared';
@@ -121,6 +131,63 @@ export function GenerationStudioContent(): ReactNode {
           {s.remove}
         </Button>
       )}
+    />
+  );
+}
+
+/** 描き直しの見本の絵（どちらも 1280 × 960）。塗った所だけ、2 枚目の図に替える。 */
+const INPAINT = { before: 'media/photo-1.jpg', other: 'media/photo-2.jpg', width: 1280, height: 960 };
+
+const picture = async (url: string): Promise<ImageBitmap> => createImageBitmap(await (await fetch(url)).blob());
+
+/** 生成の代わり。マスクの絵（塗った所だけが白で、ほかは透ける）で 2 枚目を切り抜いて、元の絵の上に重ねる。 */
+async function redraw(strokes: InpaintRequest['strokes']): Promise<Blob> {
+  const { width, height } = INPAINT;
+  const mask = await renderMask(strokes, { width, height, alpha: true });
+  const [before, other, shape] = await Promise.all([picture(INPAINT.before), picture(INPAINT.other), createImageBitmap(mask)]);
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('2D canvas is not available');
+  context.drawImage(shape, 0, 0);
+  context.globalCompositeOperation = 'source-in';
+  context.drawImage(other, 0, 0, width, height);
+  context.globalCompositeOperation = 'destination-over';
+  context.drawImage(before, 0, 0, width, height);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The canvas could not be exported'))), 'image/jpeg', 0.9);
+  });
+}
+
+/** 描き直し。本当には生成しない。塗った所だけを、別の図に替えて、前後を見比べる。 */
+export function InpaintContent(): ReactNode {
+  const s = useT().creative.samples.inpaint;
+  const [result, setResult] = useState<string | null>(null);
+
+  // 作った絵の URL は、替わるとき・離れるときに手放す
+  useEffect(() => (result ? () => URL.revokeObjectURL(result) : undefined), [result]);
+
+  return (
+    <InpaintPage
+      title={s.title}
+      description={s.description}
+      src={INPAINT.before}
+      alt={s.alt}
+      width={INPAINT.width}
+      height={INPAINT.height}
+      maxLength={400}
+      defaultValue={{ prompt: s.prompt }}
+      onGenerate={async ({ strokes }) => {
+        await wait(900);
+        setResult(URL.createObjectURL(await redraw(strokes)));
+      }}
+      result={result ? { src: result, alt: s.resultAlt } : null}
+      onAccept={async () => {
+        await wait(400);
+        toast.success(s.accepted);
+      }}
+      onDiscard={() => setResult(null)}
     />
   );
 }

@@ -284,6 +284,9 @@ export type { PhotoEditorPageProps, PhotoEdits, PhotoAspect } from './templates/
 // 画像の生成のページ（P-69）。
 export { GenerationStudioPage } from './templates/generation-studio';
 export type { GenerationStudioPageProps, GenerationRequest, GenerationResult, GenerationSize } from './templates/generation-studio';
+// 描き直しのページ（P-70）。
+export { InpaintPage } from './templates/inpaint';
+export type { InpaintPageProps, InpaintRequest, InpaintResult } from './templates/inpaint';
 export type {
   HelpCenterPageProps,
   HelpCategory,

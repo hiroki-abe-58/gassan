@@ -1156,4 +1156,18 @@ export default {
     empty: 'ยังไม่มีภาพ',
     emptyDescription: 'ป้อนพรอมต์แล้วกด "สร้างภาพ" ภาพจะแสดงที่นี่',
   },
+  inpaint: {
+    mask: 'บริเวณที่จะวาดใหม่',
+    maskHelp: 'ใช้แปรงระบายบริเวณที่ต้องการให้วาดใหม่',
+    maskRequired: 'โปรดระบายบริเวณที่จะวาดใหม่',
+    form: 'คำสั่งวาดใหม่',
+    prompt: 'พรอมต์',
+    promptRequired: 'โปรดป้อนพรอมต์',
+    generate: 'วาดใหม่',
+    generateFailed: 'วาดใหม่ไม่สำเร็จ โปรดลองอีกครั้ง',
+    compare: 'ก่อนและหลังวาดใหม่',
+    accept: 'ใช้ภาพนี้',
+    acceptFailed: 'บันทึกไม่สำเร็จ โปรดลองอีกครั้ง',
+    discard: 'กลับไปแก้ไข',
+  },
 } satisfies typeof ja;

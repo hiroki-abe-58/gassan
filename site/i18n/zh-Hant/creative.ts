@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '創作工具的頁面。照片編輯是把裁切、色彩調整與濾鏡套用到 1 張照片上，再儲存。這是把元件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）以頁籤與歷史紀錄整合起來的頁面。圖片生成是把提示詞與設定的表單、佇列、結果清單整合起來的頁面（生成本身由使用端呼叫）。兩者都放在應用程式外框（`AppShell`）之中。',
+  lead: '創作工具的頁面。照片編輯是把裁切、色彩調整與濾鏡套用到 1 張照片上，再儲存。這是把元件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）以頁籤與歷史紀錄整合起來的頁面。圖片生成是把提示詞與設定的表單、佇列、結果清單整合起來的頁面。重繪是在圖片上塗抹範圍，只讓那個地方重新繪製，再比較前後的頁面（這兩個頁面的生成本身，都由使用端呼叫）。這些頁面都放在應用程式外框（`AppShell`）之中。',
   editor: {
     title: '照片編輯',
     intro:
@@ -33,7 +33,7 @@ export default {
       '直方圖只在開啟調整的頁籤期間，以套用編輯後的圖片來計數。無法讀取像素的圖片（不同來源，且沒有 CORS），圖表會維持空白。',
       '儲存時，在按鈕處理的期間會顯示為處理中，讓它無法重複按下。`onSave` 回傳 `error`，或是無法匯出圖片時，會把原因顯示在頁面的上方，編輯內容原樣保留。',
       '儲存之後要前往哪裡、要不要顯示通知，由使用端決定（頁面不會移動）。',
-      '圖層（`LayerPanel`）與遮罩（`MaskPainter`）沒有放進這個頁面。處理疊合圖片的畫面，或是塗抹重繪範圍的畫面，請組合元件來製作。',
+      '圖層（`LayerPanel`）沒有放進這個頁面。處理疊合圖片的畫面，請組合元件來製作。塗抹重繪範圍的畫面，在下方的「重繪」。',
     ],
   },
   generation: {
@@ -80,7 +80,51 @@ export default {
       '進度在佇列中顯示。完成的通知（「剩餘 1 個」「全部完成」）由佇列的摘要朗讀。`jobs` 在空的時候也要傳入（為了從一開始就放好即時區域）。',
       '結果的圖片會在格子中完整顯示（不裁掉邊緣）。按下圖片後，可以在檢視器（`ImageViewer`）中放大檢視。傳入 `fullSrc` 後，檢視器會改用它。正在檢視的圖片以 id 記住，所以檢視期間即使有新的圖片加到前面，圖片也不會被換掉。',
       '各張圖片的操作（儲存、刪除、以此為基礎生成）用 `resultActions` 傳入。頁面沒有決定任何操作。',
-      '塗抹重繪範圍（`MaskPainter`）與前後比較（`ImageCompare`），沒有放進這個頁面。',
+      '塗抹重繪範圍（`MaskPainter`）與前後比較（`ImageCompare`），沒有放進這個頁面。它們在下方的「重繪」。',
+    ],
+  },
+  inpaint: {
+    title: '重繪',
+    intro:
+      '`InpaintPage` 是重繪圖片局部（inpainting）的頁面。在圖片上塗抹範圍、寫下提示詞並按下「重繪」後，會把值（`InpaintRequest`：提示詞與塗抹的範圍）傳給 `onGenerate`。頁面不負責生成。由使用端呼叫自己的 API，再用 `result` 傳入重繪後的圖片，畫面就會換成前後比較，可以選擇採用，或是返回修改。範例不會真的生成。只會把塗抹的地方換成另一張圖片。',
+    code: `import { useState } from 'react';
+import { InpaintPage, renderMask, type InpaintResult } from '@genelab/gassan';
+
+const [result, setResult] = useState<InpaintResult | null>(null);
+
+<InpaintPage
+  title="重繪局部"
+  src={photo.url}
+  alt={photo.alt}
+  width={photo.width} // 圖片的像素數
+  height={photo.height}
+  onGenerate={async ({ prompt, strokes }) => {
+    // API 需要遮罩圖片時，把塗抹的範圍轉成圖片（塗抹的地方是白色，其餘是黑色）
+    const mask = await renderMask(strokes, { width: photo.width, height: photo.height });
+    const redrawn = await api.inpaint(photo.id, { prompt, mask });
+    if (!redrawn.ok) return { error: redrawn.message };
+    setResult({ src: redrawn.url, alt: redrawn.alt });
+  }}
+  result={result}
+  onAccept={async () => {
+    await api.replace(photo.id, result?.src);
+    navigate('/photos');
+  }}
+  onDiscard={() => setResult(null)} // 塗抹的範圍與提示詞會保留
+/>`,
+  },
+  inpaintBehavior: {
+    title: '重繪在設計上的考量',
+    body: [
+      '由上而下是塗抹區域、指示的表單。容器較寬時，表單會排到圖片的旁邊。DOM 的順序在任何寬度下都相同。',
+      '範圍用 `MaskPainter` 塗抹（筆刷、橡皮擦、粗細、復原、重做。也可以用按鍵塗抹）。頁面只以值保存塗抹的筆畫（`MaskStroke[]`），不產生像素。需要遮罩圖片時，在 `onGenerate` 之中傳給 `renderMask`。接收端的規定（黑白、透明、反轉），在那裡配合。',
+      '沒有塗抹範圍（只有橡皮擦的筆畫也一樣），或是提示詞是空的時，不會送出。會把焦點移到缺少的那一項（兩項都缺時，移到排在前面的塗抹區域），並顯示原因。不會在嘗試送出之前就先指責。也可以用 ⌘ / Ctrl + Enter 送出。',
+      '提示詞預設為必填。像是只要消除塗抹的地方那樣，只靠範圍就足夠時，設為 `promptRequired={false}`。',
+      '`onGenerate` 可以等到完成才返回。返回之前，按鈕會顯示為處理中，並讓範圍無法塗抹（避免送出的範圍與畫面上看到的範圍不一致）。回傳 `error` 時，會把原因顯示在表單的上方。範圍與提示詞會保留。',
+      '用 `result` 傳入重繪後的圖片後，會顯示前後比較（`ImageCompare`），取代塗抹區域與表單。比較的形狀由圖片的像素數（`width`、`height`）決定，大小與塗抹區域相同。即使區域切換，圖片的位置與大小也不會改變。',
+      '區域切換後，按下的按鈕會消失。換成比較時，把焦點移到標題；回到塗抹區域時，把焦點移到提示詞。',
+      '「返回修改」只會呼叫 `onDiscard`。移除 `result` 的是使用端，移除後，會保留塗抹的範圍與提示詞，回到塗抹區域。可以把範圍稍微擴大，再重繪一次。這個用語與塗抹元件的「重做」（恢復已取消的筆畫）有所區分。',
+      '「使用這張圖片」會呼叫 `onAccept`。儲存之後要前往哪裡、要不要顯示通知，由使用端決定（頁面不會移動）。回傳 `error` 時，會把原因顯示在比較的上方。',
     ],
   },
   a11yCaption: '創作工具頁面的規格',
@@ -101,6 +145,15 @@ export default {
       seed: '種子',
       remove: '刪除',
       removeNames: ['刪除「集合的全貌」', '刪除「海馬谷」', '刪除「分枝的末端」', '刪除「象谷」'],
+    },
+    inpaint: {
+      nav: '重繪',
+      title: '重繪局部',
+      description: '只重繪塗抹的地方（這個範例不會真的生成）。',
+      prompt: '把塗抹的地方換成海馬谷的圖樣',
+      alt: '要重繪的圖片。集合的全貌',
+      resultAlt: '重繪後的圖片。只有塗抹的地方是海馬谷的圖樣',
+      accepted: '已使用這張圖片（在這個範例中，不會送到任何地方）',
     },
   },
 } satisfies typeof ja;

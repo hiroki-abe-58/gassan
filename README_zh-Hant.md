@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 370 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 371 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（370 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（371 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 370 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 371 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -302,6 +302,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `PhotoEditorPage` | 照片編輯頁面。以頁籤切換裁切（旋轉、翻轉）、色彩調整與濾鏡，套用到 1 張照片上。編輯以值（`PhotoEdits`）保存，只在儲存時才產生像素，所以看到的圖片就是儲存的圖片。內建復原與重做：連續拖動同一個滑桿或裁切框的部分，一次復原就能回去；選擇比例會和因此改變的裁切框一起復原。「查看原本的顏色」會在保留裁切的情況下，與套用調整和濾鏡之前的圖片比較。儲存時，把匯出的圖片（`Blob`）和編輯的值交給 `onSave`。如果傳回 `error` 或圖片無法匯出，會在頁面上方顯示原因，並保留編輯 |
 | `GenerationQueue` `ThumbnailGrid` | 生成式 AI 創作介面的元件。`GenerationQueue` 是把送出的生成逐列列出的佇列。顯示名稱、補充說明、階段（等待中、百分比、完成、失敗）與進度條，並朗讀整體摘要（「剩餘 2 個，1 個失敗」）。取消、重新生成、移除按鈕的名稱裡帶有該列的名稱。元件本身不生成（內容與進度由使用端傳入）。`ThumbnailGrid` 把圖片排成格狀。格子的數量由容器的寬度決定，說明與每張圖片的操作放在圖片下方。傳入 `onOpen` 後，圖片會變成可以按下的按鈕。操作讓圖片消失時，焦點會移到同一位置的圖片 |
 | `GenerationStudioPage` | 圖片生成頁面。把提示詞與設定（尺寸、張數、種子、不希望出現的內容）的表單、佇列與結果清單合在一個頁面裡。頁面本身不生成（不帶 API）。按「生成」時把值交給 `onGenerate`，佇列（`jobs`）與結果（`results`）由使用端傳入。提示詞為空時不會送出，而是回到輸入欄。提示詞與設定在送出後仍然保留。按下結果圖片，可以在檢視器裡放大查看。每張圖片的操作透過 `resultActions` 傳入 |
+| `InpaintPage` | 重繪圖片局部的頁面（局部重繪）。在圖片上塗抹範圍，寫下提示詞，然後按「重繪」。頁面本身不生成（不持有 API）。它把提示詞與塗抹的範圍交給 `onGenerate`，重繪後的圖片（`result`）由使用端傳入。沒有塗抹範圍，或（預設情況下）提示詞為空時，不會送出。`result` 到來後，頁面會切換為前後對比，以及「使用這張圖片」與「返回修改」。返回後，塗抹的範圍與提示詞仍然保留 |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | 錯誤、維護與公開頁面 |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | 應用程式外框及其中的頁面 |
 | `GassanProvider` | 替換 UI 字串（預設為日文，內附 `englishLabels`），並切換換行方式（`lineBreak`） |

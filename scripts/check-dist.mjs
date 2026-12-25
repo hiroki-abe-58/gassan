@@ -272,6 +272,10 @@ import { gzipSync } from 'node:zlib';
  * テンプレート 1 組 15 語）を足した。予算は引き上げていない（数字は VERIFICATION.md の同じ日の行）。
  * 待ち行列の行は、アップロードの一覧と同じ実装（internal/job-list）を共有する。
  * 残りは JS が約 1.6 KB（CJS）、styles.css が約 600 B、templates.css が約 540 B。次に足すときは、3 つとも引き上げる。
+ *
+ * 同日、描き直しのページ（P-70 InpaintPage、文言はテンプレート 1 組 12 語）を足した。新しい部品は無い（塗る面と比較は、
+ * 今ある部品を使う）ので、予算の中に収まった。引き上げていない（数字は VERIFICATION.md の同じ日の行）。
+ * 残りは JS が約 770 B（CJS）、styles.css が約 600 B、templates.css が約 400 B。次に足すときは、足すものに合わせて引き上げる。
  */
 const BUDGETS = {
   'dist/index.js': 323 * 1024,
@@ -679,6 +683,7 @@ const REQUIRED_EXPORTS = [
   'GenerationQueue',
   'ThumbnailGrid',
   'GenerationStudioPage',
+  'InpaintPage',
 ];
 
 let failed = false;

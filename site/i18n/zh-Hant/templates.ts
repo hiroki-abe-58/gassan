@@ -1151,4 +1151,18 @@ export default {
     empty: '還沒有圖片',
     emptyDescription: '輸入提示詞並按下「生成」，圖片會顯示在這裡。',
   },
+  inpaint: {
+    mask: '重繪範圍',
+    maskHelp: '請用筆刷塗抹想要重繪的地方。',
+    maskRequired: '請塗抹要重繪的範圍。',
+    form: '重繪指示',
+    prompt: '提示詞',
+    promptRequired: '請輸入提示詞。',
+    generate: '重繪',
+    generateFailed: '無法重繪，請再試一次。',
+    compare: '重繪前後',
+    accept: '使用這張圖片',
+    acceptFailed: '無法儲存，請再試一次。',
+    discard: '返回修改',
+  },
 } satisfies typeof ja;

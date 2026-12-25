@@ -1151,4 +1151,18 @@ export default {
     empty: '还没有图片',
     emptyDescription: '输入提示词并点击“生成”，图片会显示在这里。',
   },
+  inpaint: {
+    mask: '重绘范围',
+    maskHelp: '请用画笔涂抹想要重绘的地方。',
+    maskRequired: '请涂抹要重绘的范围。',
+    form: '重绘指示',
+    prompt: '提示词',
+    promptRequired: '请输入提示词。',
+    generate: '重绘',
+    generateFailed: '无法重绘，请重试。',
+    compare: '重绘前后',
+    accept: '使用这张图片',
+    acceptFailed: '无法保存，请重试。',
+    discard: '返回修改',
+  },
 } satisfies typeof ja;

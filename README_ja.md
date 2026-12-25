@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、370項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、371項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（370項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（371項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の370項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の371項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -301,6 +301,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `PhotoEditorPage` | 写真の編集のページ。切り抜き（回転・反転）・色の調整・フィルターを、タブで切り替えて 1 枚の写真に掛ける。編集は値（`PhotoEdits`）で持ち、画素は保存のときにだけ作るので、見えている絵が、そのまま保存される。元に戻す・やり直すを持ち、同じスライダーや枠を続けて動かした分は 1 回で戻る。比率の選択は、それで変わった枠と一緒に戻る。「元の色を見る」は、切り抜きを残したまま、調整とフィルターを掛ける前の絵と見比べる。保存のときに、書き出した絵（`Blob`）と編集の値を `onSave` に渡す。`error` が返るか、絵を書き出せなかったら、理由をページの上に出して、編集は残す |
 | `GenerationQueue` `ThumbnailGrid` | 生成 AI の制作画面の部品。`GenerationQueue` は、頼んだ生成を 1 行ずつ並べる待ち行列。名前・補足・段階（待機中・割合・完了・失敗）と進捗の線を出し、全体のまとめ（「残り 2 件、1 件が失敗」）を読み上げる。やめる・やり直す・取り除くのボタンは、名前に行の名前を持つ。部品は生成しない（中身と進み具合は利用側が渡す）。`ThumbnailGrid` は、絵を升目に並べる一覧。升の数は器の幅で決まり、説明と絵ごとの操作は絵の下に置く。`onOpen` を渡すと、絵は押せるボタンになる。操作で絵が消えたら、フォーカスを同じ位置の絵へ移す |
 | `GenerationStudioPage` | 画像の生成のページ。プロンプトと設定（大きさ・枚数・シード・入れたくないもの）のフォーム、待ち行列、結果の一覧を 1 つにまとめる。ページは生成しない（API を持たない）。「生成する」で値を `onGenerate` に渡し、待ち行列（`jobs`）と結果（`results`）は利用側が渡す。プロンプトが空なら、送らずに欄へ戻す。プロンプトと設定は、送った後も残す。結果の絵を押すと、ビューアで大きく見られる。絵ごとの操作は `resultActions` で渡す |
+| `InpaintPage` | 絵の一部を描き直すページ（インペイント）。絵の上で範囲を塗り、プロンプトを書いて「描き直す」。ページは生成しない（API を持たない）。プロンプトと塗った範囲を `onGenerate` に渡し、描き直した絵（`result`）は利用側が渡す。範囲を塗っていないとき・（既定では）プロンプトが空のときは、送らない。`result` が届くと、前後の比較と「この絵にする」「戻って直す」に替わる。戻っても、塗った範囲とプロンプトは残る |
 | `ErrorPage` `MaintenancePage` `ServiceStatusPage` `DocumentPage` `FaqPage` `PricingPage` `ContactPage` `ChangelogPage` `SearchPage` | エラー・メンテナンス・公開ページ |
 | `AppShell` `SettingsPage` `MembersPage` `BillingPage` `OnboardingPage` `InviteAcceptPage` `ChatPage` `AssistantPage` `MailboxPage` `ApiKeysPage` `AuditLogPage` `NotificationSettingsPage` `ResourceListPage` `ResourceDetailPage` `ResourceFormPage` `DashboardPage` `FileManagerPage` `ImportPage` | アプリの枠と、その中のページ |
 | `GassanProvider` | 文言の差し替え（既定は日本語、`englishLabels` も同梱）と、折り返しの切り替え（`lineBreak`） |

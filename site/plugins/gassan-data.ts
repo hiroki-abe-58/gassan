@@ -367,6 +367,8 @@ const EXTRA_INTERFACES = new Set([
   'GenerationRequest',
   'GenerationResult',
   'GenerationSize',
+  'InpaintRequest',
+  'InpaintResult',
   // 業務アプリの土台（P-41〜P-44）。
   'ResourceQuery',
   'ResourceView',

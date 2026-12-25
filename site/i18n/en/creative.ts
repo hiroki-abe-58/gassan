@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. The image generation page brings together a form for the prompt and settings, a queue and a list of results (your app calls the generation itself). Place both inside the app shell (`AppShell`).',
+  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. The image generation page brings together a form for the prompt and settings, a queue and a list of results. The redraw page lets people paint an area on an image, have only that area redrawn, and compare before and after (for both of these, your app calls the generation itself). Place all of them inside the app shell (`AppShell`).',
   editor: {
     title: 'Photo editor',
     intro:
@@ -33,7 +33,7 @@ export default {
       'The histogram is counted from the image with the edits applied, only while the Adjust tab is open. For an image whose pixels cannot be read (on another origin, without CORS), the chart is left empty.',
       'While saving, the button shows a busy state so that it cannot be pressed twice. When `onSave` returns `error`, or the image could not be exported, the reason is shown at the top of the page and the edits are kept as they are.',
       'Where to go after saving, and whether to show a notification, is up to your app (the page does not navigate).',
-      'Layers (`LayerPanel`) and masks (`MaskPainter`) are not part of this page. Build a screen that handles stacked images, or one for painting the area to redraw, by combining the components.',
+      'Layers (`LayerPanel`) are not part of this page. Build a screen that handles stacked images by combining the components. The screen for painting the area to redraw is below, under “Redraw”.',
     ],
   },
   generation: {
@@ -80,7 +80,51 @@ export default {
       'Progress is shown in the queue. The news that something has finished (“1 remaining”, “All done”) is announced by the queue’s summary. Pass `jobs` even when it is empty (so that the live region is in place from the start).',
       'A result image is shown whole inside its cell (the edges are not cropped). Press an image to view it large in the viewer (`ImageViewer`). When `fullSrc` is passed, the viewer uses it instead. The image being viewed is remembered by id, so it does not change even when new images are added in front of it while it is being viewed.',
       'Pass the actions for each image (save, delete, generate from this one) with `resultActions`. The page does not decide any of them.',
-      'Painting the area to redraw (`MaskPainter`) and comparing before and after (`ImageCompare`) are not part of this page.',
+      'Painting the area to redraw (`MaskPainter`) and comparing before and after (`ImageCompare`) are not part of this page. They are below, under “Redraw”.',
+    ],
+  },
+  inpaint: {
+    title: 'Redraw',
+    intro:
+      '`InpaintPage` is a page for redrawing part of an image (inpainting). Paint an area on the image, write a prompt and press “Redraw”, and it passes the value (`InpaintRequest`: the prompt and the painted area) to `onGenerate`. The page does not generate anything. Your app calls its own API and passes the redrawn image with `result`; the page then switches to a before-and-after comparison, where people choose to use the image or to go back and edit. The sample does not really generate anything. It only replaces the painted part with another image.',
+    code: `import { useState } from 'react';
+import { InpaintPage, renderMask, type InpaintResult } from '@genelab/gassan';
+
+const [result, setResult] = useState<InpaintResult | null>(null);
+
+<InpaintPage
+  title="Redraw part of the image"
+  src={photo.url}
+  alt={photo.alt}
+  width={photo.width} // the pixel size of the image
+  height={photo.height}
+  onGenerate={async ({ prompt, strokes }) => {
+    // if the API needs a mask image, render the painted area as an image (white where painted, black elsewhere)
+    const mask = await renderMask(strokes, { width: photo.width, height: photo.height });
+    const redrawn = await api.inpaint(photo.id, { prompt, mask });
+    if (!redrawn.ok) return { error: redrawn.message };
+    setResult({ src: redrawn.url, alt: redrawn.alt });
+  }}
+  result={result}
+  onAccept={async () => {
+    await api.replace(photo.id, result?.src);
+    navigate('/photos');
+  }}
+  onDiscard={() => setResult(null)} // the painted area and the prompt are kept
+/>`,
+  },
+  inpaintBehavior: {
+    title: 'Design decisions for redraw',
+    body: [
+      'From the top: the painting surface and the instructions form. When the container is wide, the form comes beside the image. The DOM order is the same at every width.',
+      'The area is painted with `MaskPainter` (brush, eraser, size, Undo and Redo; it can also be painted with the keyboard). The page only holds the painted strokes (`MaskStroke[]`) as a value and does not build any pixels. When a mask image is needed, pass the strokes to `renderMask` inside `onGenerate`. That is also the place to match what the receiving side expects (black and white, transparency, inverted).',
+      'When no area is painted (eraser strokes alone count as none) or the prompt is empty, the form is not submitted. Focus moves to what is missing (to the painting surface, which comes first, when both are), and the reason is shown. Nothing is flagged before a submit is attempted. ⌘ / Ctrl + Enter also submits.',
+      'The prompt is required by default. When the area alone is enough, as when the painted part is simply to be erased, set `promptRequired={false}`.',
+      '`onGenerate` may wait until the result is ready. Until it returns, the button shows a busy state and the area cannot be painted (so that the area that was sent and the area on screen do not drift apart). When it returns `error`, the reason is shown above the form. The area and the prompt are kept.',
+      'When the redrawn image is passed with `result`, a before-and-after comparison (`ImageCompare`) is shown in place of the painting surface and the form. The shape of the comparison is decided from the pixel size of the image (`width` and `height`), so that it is the same size as the painting surface. The position and the size of the image do not change when the view is swapped.',
+      'When the view is swapped, the button that was pressed disappears. Focus moves to the heading when the comparison appears, and to the prompt when the painting surface comes back.',
+      '“Go back and edit” only calls `onDiscard`. Removing `result` is up to your app; once it is removed, the page returns to the painting surface with the painted area and the prompt kept. The area can be widened a little and redrawn again. The wording is kept distinct from “Redo” in the painting component (which restores a stroke that was undone).',
+      '“Use this image” calls `onAccept`. Where to go after saving, and whether to show a notification, is up to your app (the page does not navigate). When it returns `error`, the reason is shown above the comparison.',
     ],
   },
   a11yCaption: 'How the creative tool pages behave',
@@ -101,6 +145,15 @@ export default {
       seed: 'Seed',
       remove: 'Delete',
       removeNames: ['Delete “The whole set”', 'Delete “Seahorse valley”', 'Delete “A branching tip”', 'Delete “Elephant valley”'],
+    },
+    inpaint: {
+      nav: 'Redraw',
+      title: 'Redraw part of the image',
+      description: 'Redraw only the painted part (this sample does not really generate anything).',
+      prompt: 'Turn the painted part into the seahorse valley pattern',
+      alt: 'The image to redraw. The whole set',
+      resultAlt: 'The redrawn image. Only the painted part has the seahorse valley pattern',
+      accepted: 'Now using this image (this sample does not send it anywhere)',
     },
   },
 } satisfies typeof ja;

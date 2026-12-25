@@ -1,5 +1,5 @@
 export default {
-  lead: '制作ツールのページ。写真の編集は、切り抜き・色の調整・フィルターを 1 枚の写真に掛けて、保存する。部品（`ImageCropper`・`ImageAdjustPanel`・`ImageFilterPicker`・`ImagePreview`・`ImageHistogram`）を、タブと履歴でまとめたもの。画像の生成は、プロンプトと設定のフォーム・待ち行列・結果の一覧をまとめたもの（生成そのものは、利用側が呼ぶ）。どちらも、アプリの枠（`AppShell`）の中に置く。',
+  lead: '制作ツールのページ。写真の編集は、切り抜き・色の調整・フィルターを 1 枚の写真に掛けて、保存する。部品（`ImageCropper`・`ImageAdjustPanel`・`ImageFilterPicker`・`ImagePreview`・`ImageHistogram`）を、タブと履歴でまとめたもの。画像の生成は、プロンプトと設定のフォーム・待ち行列・結果の一覧をまとめたもの。描き直しは、絵の上で範囲を塗って、そこだけを描き直させ、前後を見比べるもの（生成そのものは、どちらも利用側が呼ぶ）。どれも、アプリの枠（`AppShell`）の中に置く。',
   editor: {
     title: '写真の編集',
     intro:
@@ -31,7 +31,7 @@ export default {
       'ヒストグラムは、調整のタブを開いている間だけ、編集を掛けた絵から数える。画素を読めない絵（別のオリジンで、CORS が無い）では、図を空のままにする。',
       '保存は、ボタンを押している間、処理中の表示にして、二重に押せないようにする。`onSave` が `error` を返すか、絵を書き出せなかったら、理由をページの上に出して、編集はそのまま残す。',
       '保存した後にどこへ移るか・知らせを出すかは、利用側が決める（ページは移動しない）。',
-      'レイヤー（`LayerPanel`）とマスク（`MaskPainter`）は、このページには入れていない。重ねた絵を扱う画面や、描き直す範囲を塗る画面は、部品を組み合わせて作る。',
+      'レイヤー（`LayerPanel`）は、このページには入れていない。重ねた絵を扱う画面は、部品を組み合わせて作る。描き直す範囲を塗る画面は、下の「描き直し」にある。',
     ],
   },
   generation: {
@@ -78,7 +78,51 @@ export default {
       '進み具合は、待ち行列で見せる。でき上がりの知らせ（「残り 1 件」「すべて完了」）は、待ち行列のまとめが読み上げる。`jobs` は、空のときも渡しておく（読み上げの領域を、初めから置いておくため）。',
       '結果の絵は、升の中に全体を見せる（端を切らない）。絵を押すと、ビューア（`ImageViewer`）で大きく見られる。`fullSrc` を渡すと、ビューアではそちらを使う。見ている絵は id で覚えるので、見ている間に新しい絵が前に足されても、絵は替わらない。',
       '絵ごとの操作（保存・削除・これを元に作る）は、`resultActions` で渡す。ページは、どの操作も決めていない。',
-      '描き直す範囲を塗る（`MaskPainter`）・前後を見比べる（`ImageCompare`）は、このページには入れていない。',
+      '描き直す範囲を塗る（`MaskPainter`）・前後を見比べる（`ImageCompare`）は、このページには入れていない。下の「描き直し」にある。',
+    ],
+  },
+  inpaint: {
+    title: '描き直し',
+    intro:
+      '`InpaintPage` は、絵の一部を描き直す（インペイント）ページ。絵の上で範囲を塗り、プロンプトを書いて「描き直す」と、値（`InpaintRequest`: プロンプトと塗った範囲）を `onGenerate` に渡す。ページは生成しない。利用側が自分の API を呼び、描き直した絵を `result` で渡すと、前後の比較に替わって、採るか、戻って直すかを選べる。見本は、本当には生成しない。塗った所だけを、別の図に替える。',
+    code: `import { useState } from 'react';
+import { InpaintPage, renderMask, type InpaintResult } from '@genelab/gassan';
+
+const [result, setResult] = useState<InpaintResult | null>(null);
+
+<InpaintPage
+  title="一部を描き直す"
+  src={photo.url}
+  alt={photo.alt}
+  width={photo.width} // 絵の画素数
+  height={photo.height}
+  onGenerate={async ({ prompt, strokes }) => {
+    // マスクの絵が要る API なら、塗った範囲を絵にする（塗った所が白・ほかが黒）
+    const mask = await renderMask(strokes, { width: photo.width, height: photo.height });
+    const redrawn = await api.inpaint(photo.id, { prompt, mask });
+    if (!redrawn.ok) return { error: redrawn.message };
+    setResult({ src: redrawn.url, alt: redrawn.alt });
+  }}
+  result={result}
+  onAccept={async () => {
+    await api.replace(photo.id, result?.src);
+    navigate('/photos');
+  }}
+  onDiscard={() => setResult(null)} // 塗った範囲とプロンプトは残る
+/>`,
+  },
+  inpaintBehavior: {
+    title: '描き直しの、作りの考え方',
+    body: [
+      '上から、塗る面・指示のフォーム。器が広いときは、フォームが絵の横に来る。DOM の順は、どの幅でも同じ。',
+      '範囲は `MaskPainter` で塗る（ブラシ・消しゴム・太さ・元に戻す・やり直す。キーでも塗れる）。ページは、塗った線（`MaskStroke[]`）を値として持つだけで、画素は作らない。マスクの絵が要るなら、`onGenerate` の中で `renderMask` に渡す。受け取る側の決まり（白黒・透け・反転）は、そこで合わせる。',
+      '範囲を塗っていない（消しゴムの線だけも同じ）か、プロンプトが空なら、送らない。足りない所へフォーカスを移して（両方とも足りなければ、先にある塗る面へ）、理由を出す。送ろうとする前から責めることはしない。⌘ / Ctrl + Enter でも送れる。',
+      'プロンプトは、既定で必須。塗った所を消すだけのように、範囲だけで足りるなら、`promptRequired={false}` にする。',
+      '`onGenerate` は、でき上がるまで待ってよい。戻るまでは、ボタンを処理中の表示にして、範囲を塗れなくする（送った範囲と、見えている範囲がずれないように）。`error` を返すと、理由をフォームの上に出す。範囲とプロンプトは残る。',
+      '描き直した絵を `result` で渡すと、塗る面とフォームの代わりに、前後の比較（`ImageCompare`）を出す。比較の形は、絵の画素数（`width`・`height`）から決めて、塗る面と同じ大きさにする。面が替わっても、絵の位置と大きさが変わらない。',
+      '面が替わると、押したボタンが消える。比較に替わったら見出しへ、塗る面に戻ったらプロンプトへ、フォーカスを移す。',
+      '「戻って直す」は `onDiscard` を呼ぶだけ。`result` を外すのは利用側で、外すと、塗った範囲とプロンプトを残したまま、塗る面に戻る。範囲を少し広げて、もう一度描き直せる。塗る部品の「やり直す」（取り消した線を戻す）とは、語を分けている。',
+      '「この絵にする」は `onAccept` を呼ぶ。保存した後にどこへ移るか・知らせを出すかは、利用側が決める（ページは移動しない）。`error` を返すと、理由を比較の上に出す。',
     ],
   },
   a11yCaption: '制作ツールのページの仕様',
@@ -99,6 +143,15 @@ export default {
       seed: 'シード',
       remove: '削除',
       removeNames: ['「集合の全体」を削除', '「タツノオトシゴの谷」を削除', '「枝分かれの先」を削除', '「ゾウの谷」を削除'],
+    },
+    inpaint: {
+      nav: '描き直し',
+      title: '一部を描き直す',
+      description: '塗った所だけを描き直す（この見本は、本当には生成しません）。',
+      prompt: '塗った所を、タツノオトシゴの谷の模様にする',
+      alt: '描き直す図。集合の全体',
+      resultAlt: '描き直した図。塗った所だけ、タツノオトシゴの谷の模様',
+      accepted: 'この絵にしました（この見本では、どこにも送りません）',
     },
   },
 };

@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 이미지 생성은 프롬프트와 설정의 폼·대기열·결과 목록을 묶은 것(생성 자체는 사용하는 쪽이 호출한다). 둘 다 앱 셸(`AppShell`) 안에 둔다.',
+  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 이미지 생성은 프롬프트와 설정의 폼·대기열·결과 목록을 묶은 것. 다시 그리기는 이미지 위에서 영역을 칠해 그곳만 다시 그리게 하고, 전후를 비교하는 것(생성 자체는 둘 다 사용하는 쪽이 호출한다). 모두 앱 셸(`AppShell`) 안에 둔다.',
   editor: {
     title: '사진 편집',
     intro:
@@ -33,7 +33,7 @@ export default {
       '히스토그램은 조정 탭을 열고 있는 동안에만, 편집을 적용한 이미지로 센다. 픽셀을 읽을 수 없는 이미지(다른 출처이고 CORS가 없다)에서는 그림을 빈 채로 둔다.',
       '저장은 버튼을 누른 뒤 처리 중인 동안 처리 중 표시로 바꿔, 두 번 누를 수 없게 한다. `onSave`가 `error`를 돌려주거나 이미지를 내보내지 못했으면, 이유를 페이지 위쪽에 보여 주고 편집은 그대로 남긴다.',
       '저장한 뒤에 어디로 이동할지, 알림을 띄울지는 사용하는 쪽이 정한다(페이지는 이동하지 않는다).',
-      '레이어(`LayerPanel`)와 마스크(`MaskPainter`)는 이 페이지에 넣지 않았다. 겹친 이미지를 다루는 화면이나 다시 그릴 영역을 칠하는 화면은 컴포넌트를 조합해서 만든다.',
+      '레이어(`LayerPanel`)는 이 페이지에 넣지 않았다. 겹친 이미지를 다루는 화면은 컴포넌트를 조합해서 만든다. 다시 그릴 영역을 칠하는 화면은 아래의 “다시 그리기”에 있다.',
     ],
   },
   generation: {
@@ -80,7 +80,51 @@ export default {
       '진행 상황은 대기열에서 보여 준다. 완성 알림(“1개 남음”, “모두 완료”)은 대기열의 요약이 읽어 준다. `jobs`는 비어 있을 때도 넘겨 둔다(라이브 리전을 처음부터 놓아 두기 위해서다).',
       '결과 이미지는 칸 안에 전체를 보여 준다(가장자리를 자르지 않는다). 이미지를 누르면 뷰어(`ImageViewer`)에서 크게 볼 수 있다. `fullSrc`를 넘기면 뷰어에서는 그쪽을 쓴다. 보고 있는 이미지는 id로 기억하므로, 보는 동안 새 이미지가 앞에 추가되어도 이미지가 바뀌지 않는다.',
       '이미지별 작업(저장·삭제·이것을 바탕으로 만들기)은 `resultActions`로 넘긴다. 페이지는 어떤 작업도 정해 두지 않았다.',
-      '다시 그릴 영역을 칠하기(`MaskPainter`)·전후를 비교하기(`ImageCompare`)는 이 페이지에 넣지 않았다.',
+      '다시 그릴 영역을 칠하기(`MaskPainter`)·전후를 비교하기(`ImageCompare`)는 이 페이지에 넣지 않았다. 아래의 “다시 그리기”에 있다.',
+    ],
+  },
+  inpaint: {
+    title: '다시 그리기',
+    intro:
+      '`InpaintPage`는 이미지의 일부를 다시 그리는(인페인팅) 페이지. 이미지 위에서 영역을 칠하고 프롬프트를 써서 “다시 그리기”를 누르면, 값(`InpaintRequest`: 프롬프트와 칠한 영역)을 `onGenerate`에 넘긴다. 페이지는 생성하지 않는다. 사용하는 쪽이 자신의 API를 호출하고 다시 그린 이미지를 `result`로 넘기면, 전후 비교로 바뀌어 그 이미지를 받아들일지, 돌아가서 고칠지를 고를 수 있다. 견본은 실제로는 생성하지 않는다. 칠한 곳만 다른 그림으로 바꾼다.',
+    code: `import { useState } from 'react';
+import { InpaintPage, renderMask, type InpaintResult } from '@genelab/gassan';
+
+const [result, setResult] = useState<InpaintResult | null>(null);
+
+<InpaintPage
+  title="일부를 다시 그리기"
+  src={photo.url}
+  alt={photo.alt}
+  width={photo.width} // 이미지의 픽셀 수
+  height={photo.height}
+  onGenerate={async ({ prompt, strokes }) => {
+    // 마스크 이미지가 필요한 API라면 칠한 영역을 이미지로 만든다(칠한 곳이 흰색, 나머지가 검은색)
+    const mask = await renderMask(strokes, { width: photo.width, height: photo.height });
+    const redrawn = await api.inpaint(photo.id, { prompt, mask });
+    if (!redrawn.ok) return { error: redrawn.message };
+    setResult({ src: redrawn.url, alt: redrawn.alt });
+  }}
+  result={result}
+  onAccept={async () => {
+    await api.replace(photo.id, result?.src);
+    navigate('/photos');
+  }}
+  onDiscard={() => setResult(null)} // 칠한 영역과 프롬프트는 남는다
+/>`,
+  },
+  inpaintBehavior: {
+    title: '다시 그리기의 설계 방침',
+    body: [
+      '위에서부터 칠하는 면·지시 폼. 컨테이너가 넓을 때는 폼이 이미지 옆에 온다. DOM의 순서는 어느 폭에서든 같다.',
+      '영역은 `MaskPainter`로 칠한다(브러시·지우개·굵기·실행 취소·다시 실행. 키로도 칠할 수 있다). 페이지는 칠한 선(`MaskStroke[]`)을 값으로 가질 뿐, 픽셀은 만들지 않는다. 마스크 이미지가 필요하면 `onGenerate` 안에서 `renderMask`에 넘긴다. 받는 쪽의 규칙(흑백·투명·반전)은 거기에서 맞춘다.',
+      '영역을 칠하지 않았거나(지우개 선뿐이어도 같다) 프롬프트가 비어 있으면 보내지 않는다. 모자란 곳으로 포커스를 옮기고(둘 다 모자라면 앞에 있는 칠하는 면으로) 이유를 보여 준다. 보내려고 하기 전부터 나무라지는 않는다. ⌘ / Ctrl + Enter로도 보낼 수 있다.',
+      '프롬프트는 기본적으로 필수. 칠한 곳을 지우기만 할 때처럼 영역만으로 충분하다면 `promptRequired={false}`로 한다.',
+      '`onGenerate`는 완성될 때까지 기다려도 된다. 돌아올 때까지는 버튼을 처리 중 표시로 바꾸고, 영역을 칠할 수 없게 한다(보낸 영역과 보이는 영역이 어긋나지 않도록). `error`를 돌려주면 이유를 폼 위쪽에 보여 준다. 영역과 프롬프트는 남는다.',
+      '다시 그린 이미지를 `result`로 넘기면, 칠하는 면과 폼 대신 전후 비교(`ImageCompare`)를 표시한다. 비교의 모양은 이미지의 픽셀 수(`width`·`height`)로 정해, 칠하는 면과 같은 크기로 한다. 면이 바뀌어도 이미지의 위치와 크기가 변하지 않는다.',
+      '면이 바뀌면 누른 버튼이 사라진다. 비교로 바뀌면 제목으로, 칠하는 면으로 돌아오면 프롬프트로 포커스를 옮긴다.',
+      '“돌아가서 고치기”는 `onDiscard`를 호출할 뿐이다. `result`를 빼는 것은 사용하는 쪽이며, 빼면 칠한 영역과 프롬프트를 남긴 채 칠하는 면으로 돌아간다. 영역을 조금 넓혀서 한 번 더 다시 그릴 수 있다. 칠하는 컴포넌트의 “다시 실행”(취소한 선을 되돌린다)과는 말을 구분해 두었다.',
+      '“이 그림으로 하기”는 `onAccept`를 호출한다. 저장한 뒤에 어디로 이동할지, 알림을 띄울지는 사용하는 쪽이 정한다(페이지는 이동하지 않는다). `error`를 돌려주면 이유를 비교 위쪽에 보여 준다.',
     ],
   },
   a11yCaption: '제작 도구 페이지의 명세',
@@ -101,6 +145,15 @@ export default {
       seed: '시드',
       remove: '삭제',
       removeNames: ['“집합 전체” 삭제', '“해마 계곡” 삭제', '“갈라진 가지의 끝” 삭제', '“코끼리 계곡” 삭제'],
+    },
+    inpaint: {
+      nav: '다시 그리기',
+      title: '일부를 다시 그리기',
+      description: '칠한 곳만 다시 그린다(이 견본은 실제로는 생성하지 않습니다).',
+      prompt: '칠한 곳을 해마 계곡의 무늬로 바꾼다',
+      alt: '다시 그릴 그림. 집합 전체',
+      resultAlt: '다시 그린 그림. 칠한 곳만 해마 계곡의 무늬',
+      accepted: '이 그림으로 했습니다(이 견본에서는 어디에도 보내지 않습니다)',
     },
   },
 } satisfies typeof ja;

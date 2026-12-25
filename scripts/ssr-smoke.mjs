@@ -191,6 +191,7 @@ import {
   GenerationQueue,
   ThumbnailGrid,
   GenerationStudioPage,
+  InpaintPage,
   ERROR_STATUSES,
   englishLabels,
   japaneseTemplateLabels,
@@ -2620,6 +2621,51 @@ if (
   ok('GenerationStudioPage renders the heading, the named settings form with the prompt, size, count and seed, the empty queue with its status region and the empty results, a closed viewer and no error on the server');
 } else {
   fail('GenerationStudioPage renders the heading, the named settings form with the prompt, size, count and seed, the empty queue with its status region and the empty results, a closed viewer and no error on the server');
+}
+
+// 描き直し（P-70）。サーバーでは絵の画素数が分からないので、塗る面はまだ無い（絵と道具だけ）。比較は出さない
+const inpaintProps = {
+  title: '描き直す',
+  src: '/before.jpg',
+  alt: '湖と山',
+  width: 1200,
+  height: 800,
+  onGenerate: () => undefined,
+  onAccept: () => undefined,
+  onDiscard: () => undefined,
+};
+const inpaintHtml = render(h(InpaintPage, inpaintProps));
+if (
+  inpaintHtml.includes('<div class="g-inpaint"><div class="g-page-header">') &&
+  inpaintHtml.includes('<div class="g-inpaint-body"><div class="g-inpaint-stage"><p class="g-inpaint-hint">') &&
+  inpaintHtml.includes('<div class="g-mask" role="group" aria-label="描き直す範囲"><div class="g-mask-stage" data-loading=""><img class="g-mask-image" src="/before.jpg" alt="湖と山" draggable="false"/></div>') &&
+  !inpaintHtml.includes('g-mask-surface') &&
+  inpaintHtml.includes('<form class="g-inpaint-form" aria-label="描き直しの指示" noValidate=""><div class="g-field">') &&
+  /<textarea id="[^"]+" aria-required="true" rows="4" class="g-bare"><\/textarea>/.test(inpaintHtml) &&
+  inpaintHtml.includes('<button type="submit" class="g-btn" data-variant="primary">') &&
+  !inpaintHtml.includes('g-inpaint-compare') &&
+  !inpaintHtml.includes('role="alert"')
+) {
+  ok('InpaintPage renders the heading, the hint, the mask painter without a surface yet, the named form with a required prompt, no comparison and no error on the server');
+} else {
+  fail('InpaintPage renders the heading, the hint, the mask painter without a surface yet, the named form with a required prompt, no comparison and no error on the server');
+}
+
+// 描き直した絵があれば、塗る面とフォームの代わりに、前後の比較（形は絵の画素数から）と 2 つのボタン
+const inpaintCompareHtml = render(h(InpaintPage, { ...inpaintProps, result: { src: '/after.jpg', alt: '湖と山。空に気球' } }));
+if (
+  /<section class="g-inpaint-compare" aria-labelledby="([^"]+)"><h2 id="\1" class="g-inpaint-heading" tabindex="-1">描き直しの前後<\/h2><div class="g-image-compare" role="group" aria-label="描き直しの前後" style="--g-compare-at:50%;--g-ratio:1200 \/ 800">/.test(inpaintCompareHtml) &&
+  inpaintCompareHtml.includes('<img class="g-image-compare-image" src="/before.jpg" alt="湖と山" draggable="false"/>') &&
+  inpaintCompareHtml.includes('<img class="g-image-compare-image" src="/after.jpg" alt="湖と山。空に気球" draggable="false"/>') &&
+  inpaintCompareHtml.includes('<div class="g-inpaint-actions"><button type="button" class="g-btn" data-variant="primary">') &&
+  (inpaintCompareHtml.match(/<button type="button" class="g-btn"/g) ?? []).length === 2 &&
+  !inpaintCompareHtml.includes('g-mask') &&
+  !inpaintCompareHtml.includes('<form') &&
+  !inpaintCompareHtml.includes('role="alert"')
+) {
+  ok('InpaintPage with a result renders the comparison under a focusable heading, shaped by the pixel size, with two buttons and neither the mask painter nor the form');
+} else {
+  fail('InpaintPage with a result renders the comparison under a focusable heading, shaped by the pixel size, with two buttons and neither the mask painter nor the form');
 }
 
 if (failed) {

@@ -1281,6 +1281,25 @@ export interface TemplateLabels {
     empty: string;
     emptyDescription: string;
   };
+  /** 描き直し。P-70。 */
+  inpaint: {
+    /** 範囲を塗る部品の名前（読み上げ）。 */
+    mask: string;
+    maskHelp: string;
+    maskRequired: string;
+    /** 指示のフォームの名前（読み上げ）。 */
+    form: string;
+    prompt: string;
+    promptRequired: string;
+    generate: string;
+    generateFailed: string;
+    /** 前後の比較の見出しと、その部品の名前。 */
+    compare: string;
+    accept: string;
+    acceptFailed: string;
+    /** 塗る面に戻る（塗る部品の「やり直す」= redo と、同じ語にしない）。 */
+    discard: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -3822,6 +3841,37 @@ export const generationStudioLabels: TemplateLabelPair<'generationStudio'> = {
   },
 };
 
+export const inpaintLabels: TemplateLabelPair<'inpaint'> = {
+  ja: {
+    mask: '描き直す範囲',
+    maskHelp: '描き直したい所を、ブラシで塗ってください。',
+    maskRequired: '描き直す範囲を塗ってください。',
+    form: '描き直しの指示',
+    prompt: 'プロンプト',
+    promptRequired: 'プロンプトを入力してください。',
+    generate: '描き直す',
+    generateFailed: '描き直せませんでした。もう一度お試しください。',
+    compare: '描き直しの前後',
+    accept: 'この絵にする',
+    acceptFailed: '保存できませんでした。もう一度お試しください。',
+    discard: '戻って直す',
+  },
+  en: {
+    mask: 'Area to redraw',
+    maskHelp: 'Paint over the part you want redrawn.',
+    maskRequired: 'Paint the area to redraw.',
+    form: 'Redraw instructions',
+    prompt: 'Prompt',
+    promptRequired: 'Enter a prompt.',
+    generate: 'Redraw',
+    generateFailed: 'Could not redraw. Try again.',
+    compare: 'Before and after',
+    accept: 'Use this image',
+    acceptFailed: 'Could not save. Try again.',
+    discard: 'Go back and edit',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -3897,6 +3947,7 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     ticketDetail: ticketDetailLabels[lang],
     photoEditor: photoEditorLabels[lang],
     generationStudio: generationStudioLabels[lang],
+    inpaint: inpaintLabels[lang],
   };
 }
 

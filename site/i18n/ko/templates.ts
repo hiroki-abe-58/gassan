@@ -1157,4 +1157,18 @@ export default {
     empty: '아직 그림이 없습니다',
     emptyDescription: '프롬프트를 입력하고 「생성하기」를 누르면 여기에 표시됩니다.',
   },
+  inpaint: {
+    mask: '다시 그릴 영역',
+    maskHelp: '다시 그리고 싶은 곳을 브러시로 칠해 주세요.',
+    maskRequired: '다시 그릴 영역을 칠해 주세요.',
+    form: '다시 그리기 지시',
+    prompt: '프롬프트',
+    promptRequired: '프롬프트를 입력해 주세요.',
+    generate: '다시 그리기',
+    generateFailed: '다시 그리지 못했습니다. 다시 시도해 주세요.',
+    compare: '다시 그리기 전후',
+    accept: '이 그림으로 하기',
+    acceptFailed: '저장하지 못했습니다. 다시 시도해 주세요.',
+    discard: '돌아가서 고치기',
+  },
 } satisfies typeof ja;

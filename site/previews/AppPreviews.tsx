@@ -38,7 +38,7 @@ import { USER_EMAIL, go, minutesAgo, preview, wait } from './shared';
 import { AnalyticsContent, CustomerContent, CustomerEditContent, CustomerNewContent, CustomersContent, CustomersEmptyContent } from './BusinessPreviews';
 import { FeedContent, PostContent, ProfileContent } from './CommunityPreviews';
 import { FilesContent, ImportContent } from './FilesPreviews';
-import { GenerationStudioContent, PhotoEditorContent } from './CreativePreviews';
+import { GenerationStudioContent, InpaintContent, PhotoEditorContent } from './CreativePreviews';
 import { TicketContent, TicketsContent } from './SupportPreviews';
 import { ApiKeysContent, AuditLogContent, NotificationsContent } from './WorkspacePreviews';
 
@@ -70,6 +70,7 @@ export const ICON_PATHS = {
   ticket: 'M3.5 6h13v2.5a1.5 1.5 0 0 0 0 3V14h-13v-2.5a1.5 1.5 0 0 0 0-3V6ZM8 6v8',
   photo: 'M4.5 4.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM3.5 13l3.5-3.5 3 3 2.5-2.5 4 4M12.5 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z',
   generate: 'M10.5 4.5h-6v11h11v-6M3.5 13.5l3.5-3.5 3 3 2-2 3.5 3.5M15 2.5v5M12.5 5h5',
+  inpaint: 'M16.5 3.5 9 11M11 13l-2-2M9 11c-2.2 0-3.2 1.1-3.5 2.6-.2 1.2-.8 2-2 2.4 2.9 1 6.5-.2 6.5-3',
 } as const;
 
 export function NavIcon({ d }: { d: string }): ReactNode {
@@ -562,6 +563,7 @@ const APP_PAGES = {
   'app-ticket': TicketContent,
   'app-photo-editor': PhotoEditorContent,
   'app-generation': GenerationStudioContent,
+  'app-inpaint': InpaintContent,
 } as const;
 
 export type AppPreviewName = keyof typeof APP_PAGES;
@@ -600,6 +602,7 @@ export function AtlasApp({ page, children }: { page: AppPreviewName; children?: 
         { target: 'app-feed', label: community.samples.nav, icon: ICON_PATHS.community },
         { target: 'app-photo-editor', label: creative.samples.nav, icon: ICON_PATHS.photo },
         { target: 'app-generation', label: creative.samples.generation.nav, icon: ICON_PATHS.generate },
+        { target: 'app-inpaint', label: creative.samples.inpaint.nav, icon: ICON_PATHS.inpaint },
         { target: 'app-assistant', label: app.assistant, icon: ICON_PATHS.assistant },
       ],
     },
