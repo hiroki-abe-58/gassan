@@ -7,16 +7,19 @@ import ChecklistStart from '../../demos/ChecklistStart';
 import checklistStartSource from '../../demos/ChecklistStart.tsx?raw';
 import NotifyBell from '../../demos/NotifyBell';
 import notifyBellSource from '../../demos/NotifyBell.tsx?raw';
+import TourStart from '../../demos/TourStart';
+import tourStartSource from '../../demos/TourStart.tsx?raw';
 import { useT } from '../../i18n';
 import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
 import { ComponentPage } from '../../ui/ComponentPage';
 import { Example } from '../../ui/Example';
-import { Section } from '../../ui/Page';
+import { Paras } from '../../ui/Markdown';
+import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { Specimens } from '../../ui/Specimens';
 
-const IDS = ['U-06', 'U-07', 'U-08', 'U-16', 'U-32', 'U-33'];
+const IDS = ['U-06', 'U-07', 'U-08', 'U-16', 'U-32', 'U-33', 'U-75'];
 
 export function UiFeedbackPage({ rest }: PageProps): ReactNode {
   const { nav, uiFeedback: t } = useT();
@@ -110,8 +113,21 @@ export function UiFeedbackPage({ rest }: PageProps): ReactNode {
             </Example>
           </Section>
 
+          <Section id="tour" title={t.tour.title} intro={t.tour.intro}>
+            <Example title={t.tour.exampleTitle} description={t.tour.exampleDescription} code={tourStartSource} demo="tourStart">
+              <TourStart />
+            </Example>
+            <Prose>
+              <Paras items={t.tour.notes} />
+            </Prose>
+          </Section>
+
           <Section id="usage" title={t.codeCaption}>
             <CodeBlock lang="tsx" code={t.code} />
+          </Section>
+
+          <Section id="tour-usage" title={t.tour.codeCaption}>
+            <CodeBlock lang="tsx" code={t.tour.code} />
           </Section>
         </>
       )}
@@ -125,6 +141,8 @@ export function UiFeedbackPage({ rest }: PageProps): ReactNode {
           <ApiTable name="NotificationEntry" />
           <ApiTable name="ChecklistProps" title="Checklist" />
           <ApiTable name="ChecklistItem" />
+          <ApiTable name="TourProps" title="Tour" />
+          <ApiTable name="TourStep" />
         </>
       )}
       a11y={() => <SpecTable ids={[...IDS, 'V-02']} caption={t.a11yCaption} />}

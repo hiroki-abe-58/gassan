@@ -120,6 +120,7 @@ import timelineEdit from './timelineEdit';
 import timelineMarkers from './timelineMarkers';
 import toastUndo from './toastUndo';
 import toolbarEditor from './toolbarEditor';
+import tourStart from './tourStart';
 import treeFiles from './treeFiles';
 import uploadListBasic from './uploadListBasic';
 import virtualOrders from './virtualOrders';
@@ -244,6 +245,7 @@ export default {
   timelineMarkers,
   toastUndo,
   toolbarEditor,
+  tourStart,
   treeFiles,
   uploadListBasic,
   virtualOrders,

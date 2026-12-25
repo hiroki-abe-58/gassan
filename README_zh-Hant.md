@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 377 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 378 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（377 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（378 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 377 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 378 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -277,6 +277,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `ScatterChart` `RadarChart` `Heatmap` `WaterfallChart` `ParetoChart` `FunnelChart` `FishboneDiagram` `GanttChart` | 分析用的圖表：散佈圖與泡泡圖、雷達圖、熱力圖（可用方向鍵逐格瀏覽的表格）、瀑布圖、柏拉圖、漏斗圖、魚骨圖（因果圖）與甘特圖（標出週末、假日與今天）。每個圖都有名稱與說明，並會朗讀數值 |
 | `Carousel` | 可以用手指滑動，也可以用上一項、下一項與圓點切換的輪播。自動播放時把停止按鈕放在最前面，指標或焦點停留時暫停 |
 | `ChatThread` `ChatComposer` `TypingIndicator` `ChatSuggestions` | 人與人之間的聊天以及與 AI 的對話。往上閱讀時不移動位置，輸入法組字中的 Enter 不會傳送，邊生成邊顯示的回答在寫完後才朗讀 |
+| `Tour` | 逐一指出畫面上的元件、依序介紹用法的功能導覽。在遮罩上開一個洞露出目標，把面板放在目標旁邊，每換一步都會朗讀。建立在互動視窗之上，所以開啟期間頁面會停止回應，焦點只在導覽內部循環 |
 | `CodeBlock` `TreeView` `NotificationCenter` `Checklist` | 附複製按鈕的程式碼區塊、可用方向鍵與輸入字元移動的樹狀檢視、從鈴鐺開啟的通知清單，以及完成一步後把焦點移到下一步的入門清單 |
 | `ScrollArea` `PageScrollbar` | 自行繪製的捲軸，在各瀏覽器與作業系統中外觀一致（捲動本身仍交給瀏覽器）。互動視窗內文、清單、聊天、表格等元件內部的捲動也使用同樣的捲軸 |
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | 應用程式畫面的基礎：以方向鍵移動的工具列，可拖曳分隔線、用鍵盤調整或收合的分割窗格，手機上的底部導覽，以及無論有幾千筆都只繪製可見列的清單 |

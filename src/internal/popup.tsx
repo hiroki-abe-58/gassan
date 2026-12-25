@@ -17,6 +17,8 @@ export interface PlaceOptions {
   matchWidth?: boolean;
   /** 画面のこの点に置く（右クリックのメニュー）。渡すと起点の要素の代わりに、幅 0 の点を起点にする。 */
   point?: { x: number; y: number } | null;
+  /** 起点との隙間（px）。既定 4。ツアーは、的を囲む枠のぶんだけ広げる。 */
+  gap?: number;
 }
 
 /**
@@ -26,10 +28,10 @@ export interface PlaceOptions {
  * 画面座標をそのまま position: fixed の座標として使える。
  * 拡大の原点は起点の中央に合わせる（V-04。起点から広がって見える）。
  */
-export function placePopup(anchor: HTMLElement, popup: HTMLElement, { side = 'below', align = 'start', matchWidth = true, point }: PlaceOptions = {}): void {
+export function placePopup(anchor: HTMLElement, popup: HTMLElement, { side = 'below', align = 'start', matchWidth = true, point, gap: space = GAP }: PlaceOptions = {}): void {
   const rect = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y, width: 0 } : anchor.getBoundingClientRect();
   // 点に置くときは隙間を空けない（右クリックのメニューは、角を押した点に合わせる）
-  const gap = point ? 0 : GAP;
+  const gap = point ? 0 : space;
   const viewportBlock = window.innerHeight;
   const viewportInline = document.documentElement.clientWidth;
   const below = viewportBlock - rect.bottom - gap - MARGIN;

@@ -2594,6 +2594,31 @@
   display: grid;
   gap: 16px;
 }
+/* ツアーの見本（U-75）。上に、的になる小さなアプリの帯を置く */
+.s-tour-demo {
+  display: grid;
+  gap: 16px;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+}
+.s-tour-app {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--s-line);
+  border-radius: var(--g-radius);
+  background: var(--s-surface);
+}
+.s-tour-app > .g-input {
+  flex: 1;
+  min-inline-size: 8rem;
+}
+.s-tour-demo > .s-demo-row {
+  align-items: center;
+  margin: 0;
+}
 .s-checklist-progress {
   margin: 0;
   font-weight: 700;

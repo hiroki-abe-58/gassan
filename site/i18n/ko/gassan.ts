@@ -406,6 +406,7 @@ const labels: GassanLabels = {
   timelineMarkerHint: 'Alt와 좌우 화살표 키로 옮길 수 있습니다',
   timelineMarkerMoved: (title, time) => `"${title}"을(를) ${time}(으)로 옮겼습니다`,
   timelineMarkerAdded: (title, time) => `"${title}"을(를) ${time}에 추가했습니다`,
+  tourDone: '완료',
   mixerPan: '팬',
   mixerPanValue: (percent) => (percent === 0 ? '가운데' : `${percent < 0 ? '왼쪽' : '오른쪽'} ${String(Math.abs(percent))}%`),
   mixerSolo: '솔로',

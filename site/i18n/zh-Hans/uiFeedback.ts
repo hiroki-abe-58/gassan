@@ -26,6 +26,22 @@ export default {
     exampleTitle: '快速上手',
     exampleDescription: '点击步骤的按钮，该步骤即完成，焦点会移到下一个步骤的按钮。可以用右上角的 × 关闭。',
   },
+  tour: {
+    title: '导览',
+    intro: '逐个指向界面上的组件，按顺序展示使用方法。在遮罩层上开一个洞来露出目标，并把说明面板放在目标旁边。因为是模态的，打开期间页面会停住，焦点在导览内部循环。每次切换步骤，都会播报位置、标题和说明。',
+    exampleTitle: '使用方法导览',
+    exampleDescription: '点击“查看使用方法”开始。用“下一个”和“返回”切换步骤，用最后一步的“完成”，或 Esc、右上角的 × 关闭。因为会收到关闭的原因，所以可以记住是否看到了最后。',
+    notes: [
+      '目标（target）用 ref 或 CSS 选择器传入。省略了目标的步骤，以及找不到目标的步骤，会显示在屏幕中央。',
+      '目标在屏幕之外时，会先把它滚动到屏幕之内。面板放在目标下方，放不下就放在上方。目标几乎占满屏幕高度时，洞保持不变，面板显示在中央。',
+      '打开时焦点放在“下一个”上。只要一直按 Enter，就能走到最后。',
+      '按下遮罩层也不会关闭（不让人因为按错而丢掉导览）。Esc 和关闭按钮随时有效。',
+      '不传入步骤（step）时，由组件自己保存，每次完全关闭后回到第一步。想让人从中途继续时，用 step 和 onStepChange 来保存。',
+      '对看过一次的人不再显示，这一点由使用方来记住（关闭的原因是 submit，就说明看到了最后）。',
+    ],
+    codeCaption: '导览的用法',
+    code: "import { Tour } from '@genelab/gassan';\n\n<Tour\n  open={open}\n  onOpenChange={(next, reason) => {\n    setOpen(next);\n    if (reason === 'submit') markTourAsSeen();\n  }}\n  steps={[\n    { id: 'welcome', title: '欢迎', content: '用 3 个步骤介绍使用方法。' },\n    { id: 'create', target: '#create-project', title: '创建项目', content: '可以从这里创建。' },\n    { id: 'search', target: searchRef, title: '查找', content: '用名称的一部分就能筛选。', side: 'above' },\n  ]}\n/>",
+  },
   banner: {
     title: '通知横幅',
     intro: '维护预告、付款失败、试用期剩余天数等与整个页面相关的通知。用低调的底色与正文区分开，不用边框或左侧粗线把它框起来。只有在之后才显示时，才用 live 播报。',

@@ -414,6 +414,7 @@ const labels: GassanLabels = {
   timelineMarkerHint: 'ใช้ Alt กับปุ่มลูกศรซ้ายขวาเพื่อย้าย',
   timelineMarkerMoved: (title, time) => `ย้าย "${title}" ไปที่ ${time} แล้ว`,
   timelineMarkerAdded: (title, time) => `เพิ่ม "${title}" ที่ ${time} แล้ว`,
+  tourDone: 'เสร็จสิ้น',
   mixerPan: 'แพน',
   mixerPanValue: (percent) => (percent === 0 ? 'กึ่งกลาง' : `${percent < 0 ? 'ซ้าย' : 'ขวา'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'โซโล',

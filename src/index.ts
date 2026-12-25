@@ -145,6 +145,7 @@ export { CodeBlock } from './code-block';
 export { TreeView } from './tree-view';
 export { NotificationCenter } from './notification-center';
 export { Checklist } from './checklist';
+export { Tour } from './tour';
 export { Badge, Avatar, AvatarGroup, Kbd, Divider, Card, Stat, EmptyState, DescriptionList, Timeline } from './display';
 export { Progress, Spinner, Skeleton, Banner } from './feedback';
 export { Tabs } from './tabs';
@@ -481,6 +482,7 @@ export type { CodeBlockProps } from './code-block';
 export type { TreeViewProps, TreeNode } from './tree-view';
 export type { NotificationCenterProps, NotificationEntry } from './notification-center';
 export type { ChecklistProps, ChecklistItem } from './checklist';
+export type { TourProps, TourStep } from './tour';
 export type {
   StatusTone,
   BadgeProps,

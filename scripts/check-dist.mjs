@@ -307,6 +307,11 @@ import { gzipSync } from 'node:zlib';
  * 新しい部品は無い（公開 API は 379 個のまま）。ほかの束は、既定の文言に足した 5 語のぶんだけ増える:
  * Modal だけ 48,769 → 48,837 B・Button だけ 14,526 → 14,597 B。MediaTimeline だけの束は 23,787 → 24,675 B。
  * 残りは JS が約 5.1 KB（CJS）、styles.css が約 1.4 KB。
+ *
+ * 同日、ツアー（U-75 Tour）を足した。予算は変えていない（数字は VERIFICATION.md の同じ日の行）。名前つき import でだけ使う。
+ * ほかの束は、既定の文言に足した 1 語のぶんだけ増える: Modal だけ 48,837 → 48,852 B・Button だけ 14,597 → 14,603 B。
+ * 新しい束は Tour 26,906 B（モーダルの土台を含む）。
+ * 残りは JS が約 3.4 KB（CJS）、styles.css が約 1.0 KB。次に部品を足すときは、どちらも上げる。
  */
 const BUDGETS = {
   'dist/index.js': 339 * 1024,
@@ -724,6 +729,8 @@ const REQUIRED_EXPORTS = [
   'CaptionEditor',
   'parseCaptions',
   'formatCaptions',
+  // ツアー。U-75。
+  'Tour',
 ];
 
 let failed = false;

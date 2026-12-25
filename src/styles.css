@@ -5898,6 +5898,44 @@
     .g-caption-actions { grid-column: 2 / -1; }
     .g-caption-actions { justify-content: end; padding-block-start: 0; }
   }
+
+  /* --- 9.67 tour（U-75） ---------------------------------------------------------------------------
+   * モーダル（3 節）の上に組む。スクリムの中に、的の大きさの透明な箱（::before）を置き、その影で画面を暗くする
+   * （影は箱の外にだけ落ちるので、的の所が穴になる）。箱の位置と大きさは JS が測って --g-tour-* に書く（画面の座標）。
+   * 暗い配色では、影だけだと穴が見分けにくいので、箱にアクセントの線も引く。
+   * パネルは窓（dialog）に対して絶対配置にし、的のそばに置く（top / left と --g-popup-room は JS が書く）。
+   * 書かれていなければ、窓の中央寄せがそのまま効いて、画面の中央に出る。 */
+  .g-tour .g-panel {
+    position: absolute;
+    inline-size: min(calc(100% - 2 * var(--g-viewport-pad)), var(--g-size-sm));
+    max-block-size: min(calc(100% - 2 * var(--g-viewport-pad)), var(--g-popup-room, 100%));
+  }
+  .g-tour-spot .g-scrim { overflow: hidden; background: transparent; }
+  .g-tour-spot .g-scrim::before {
+    content: "";
+    position: absolute;
+    top: var(--g-tour-y);
+    left: var(--g-tour-x);
+    width: var(--g-tour-w);
+    height: var(--g-tour-h);
+    border-radius: 8px;
+    outline: 2px solid var(--g-accent);
+    box-shadow: 0 0 0 100vmax rgb(var(--g-scrim-rgb) / var(--g-scrim-a, var(--g-scrim-a-default)));
+    transition: var(--g-dur-in) var(--g-ease-in);
+    transition-property: top, left, width, height;
+  }
+  /* 見出しと閉じるボタンを 1 行に置く。見出しの 1 行目を、ボタンの中央にそろえる */
+  .g-tour .g-header { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: start; padding-block-end: 4px; }
+  .g-tour .g-title { padding-block-start: calc((var(--g-tap) - 1.45em) / 2); }
+  .g-tour-content { font-size: 0.9375rem; line-height: 1.6; }
+  .g-tour-content > :first-child { margin-block-start: 0; }
+  .g-tour-content > :last-child { margin-block-end: 0; }
+  /* パネルは狭い（360px）が、フッターは 1 行のまま（位置 → 戻る → 次へ）。ボタンは 2 つまでで、縦に積むほどの幅は要らない */
+  .g-tour .g-footer { flex-direction: row; align-items: center; }
+  .g-tour .g-footer-note { margin-inline-end: auto; font-variant-numeric: tabular-nums; }
+  .g-tour .g-footer-actions { flex: none; flex-direction: row; align-items: center; inline-size: auto; }
+  .g-tour .g-footer-actions > .g-btn { inline-size: auto; }
+  .g-tour .g-footer-actions > .g-btn[data-variant="tertiary"]:first-child { margin-inline-end: 0; }
 }
 
 /* ===========================================================================
@@ -7146,6 +7184,13 @@
     .g-level-bar::before { background: Highlight; }
     /* 字幕の編集（U-73）。いま出ている行の枠（地の色は消える。番号の太さは残る） */
     .g-caption[aria-current="true"] { border-color: Highlight; }
+    /* ツアー（U-75）。影は消えるので、的は線だけで示す。スクリムの地（Canvas の幕）は、的まで覆うので外す */
+    .g-tour-spot .g-scrim { background: transparent; opacity: 1; }
+    .g-tour-spot .g-scrim::before { outline-color: Highlight; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* ツアー（U-75）。穴が的から的へ動くのを止める */
+    .g-tour-spot .g-scrim::before { transition: none; }
   }
 }
 

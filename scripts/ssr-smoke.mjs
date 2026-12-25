@@ -99,6 +99,7 @@ import {
   TagInput,
   ToastHost,
   Tooltip,
+  Tour,
   TreeView,
   Toolbar,
   ToolbarGroup,
@@ -1020,6 +1021,43 @@ if (
   ok('CodeBlock, TreeView, NotificationCenter and Checklist render the names, one tab stop, the closed bell with the unread count and the progress on the server');
 } else {
   fail('CodeBlock, TreeView, NotificationCenter and Checklist render the names, one tab stop, the closed bell with the unread count and the progress on the server');
+}
+
+// ツアー（U-75）。サーバーでは閉じたままの dialog を描く（開くのはブラウザの showModal()）。的は測らないので、穴は無い。
+const tourSteps = [
+  { id: 'welcome', title: 'ようこそ', content: '使い方を紹介します。' },
+  { id: 'create', target: '#create', title: 'プロジェクトを作る', content: 'ここから作れます。' },
+];
+const tourHtml = render(h(Tour, { open: true, onOpenChange: () => undefined, steps: tourSteps }));
+const tourBody = /<dialog id="[^"]+" class="g-dialog g-tour" data-kind="flow" data-size="sm" data-scrim="strong" data-placement="center" aria-describedby="([^"]+)">/.exec(tourHtml)?.[1];
+if (
+  tourBody !== undefined &&
+  !tourHtml.includes('<dialog open') &&
+  !tourHtml.includes('g-tour-spot') &&
+  // 見出しと閉じるボタンは 1 行（操作の行は使わない）
+  /<header class="g-header"><h2 class="g-title"><span id="[^"]+" class="g-title-text"[^>]*><span class="g-phrase">ようこそ<\/span><\/span><\/h2><button type="button" class="g-iconbtn" data-g-control="close" aria-label="閉じる">/.test(tourHtml) &&
+  tourHtml.includes(`<div id="${tourBody}" class="g-tour-content"><span class="g-phrase">使い方を<wbr aria-hidden="true"/>紹介します。</span></div>`) &&
+  /<p class="g-footer-note"><span aria-hidden="true">1(?:<!-- -->)? \/ (?:<!-- -->)?2<\/span><span class="g-sr-only">.*?<\/span><\/p>/.test(tourHtml) &&
+  textOf(tourHtml).includes('2ステップ中1ステップ目') &&
+  // 最初の手順に「戻る」は無い
+  /<div class="g-footer-actions"><button type="button" class="g-btn g-tour-next" data-variant="primary"><span class="g-btn-label"><span class="g-phrase">次へ<\/span><\/span><\/button><\/div>/.test(tourHtml)
+) {
+  ok('Tour renders a closed flow dialog described by the step body, the title and close button in one header row, the position in both forms and only the next button on the first step on the server');
+} else {
+  fail('Tour renders a closed flow dialog described by the step body, the title and close button in one header row, the position in both forms and only the next button on the first step on the server');
+}
+
+const tourLastHtml = render(h(Tour, { open: true, onOpenChange: () => undefined, steps: tourSteps, step: 1 }));
+if (
+  tourLastHtml.includes('<span class="g-phrase">プロジェクトを<wbr aria-hidden="true"/>作る</span>') &&
+  textOf(tourLastHtml).includes('2ステップ中2ステップ目') &&
+  /<div class="g-footer-actions"><button type="button" class="g-btn" data-variant="tertiary"><span class="g-btn-label"><span class="g-phrase">戻る<\/span><\/span><\/button><button type="button" class="g-btn g-tour-next" data-variant="primary"><span class="g-btn-label"><span class="g-phrase">完了<\/span><\/span><\/button><\/div>/.test(tourLastHtml) &&
+  // 手順が無ければ、中身を描かない
+  !render(h(Tour, { open: true, onOpenChange: () => undefined, steps: [] })).includes('g-header')
+) {
+  ok('Tour renders back then done on the last step, and no content without steps on the server');
+} else {
+  fail('Tour renders back then done on the last step, and no content without steps on the server');
 }
 
 // 右クリックのメニューと色の選択（U-34 / I-23）。右クリックのメニューはサーバーでは包んだ要素だけを描く。

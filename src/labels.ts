@@ -560,6 +560,8 @@ export interface GassanLabels {
   timelineMarkerHint: string;
   timelineMarkerMoved: (title: string, time: string) => string;
   timelineMarkerAdded: (title: string, time: string) => string;
+  /** ツアー（U-75）の、最後の手順のボタン。 */
+  tourDone: string;
   /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
   mixerPan: string;
   mixerPanValue: (percent: number) => string;
@@ -967,6 +969,7 @@ export const japaneseLabels: GassanLabels = {
   timelineMarkerHint: 'Alt と左右の矢印キーで動かせます',
   timelineMarkerMoved: (title, time) => `「${title}」を ${time} に動かしました`,
   timelineMarkerAdded: (title, time) => `「${title}」を ${time} に付けました`,
+  tourDone: '完了',
   mixerPan: 'パン',
   mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'ソロ',
@@ -1374,6 +1377,7 @@ export const englishLabels: GassanLabels = {
   timelineMarkerHint: 'Use Alt and the left and right arrow keys to move.',
   timelineMarkerMoved: (title, time) => `Moved ${title} to ${time}`,
   timelineMarkerAdded: (title, time) => `Added ${title} at ${time}`,
+  tourDone: 'Done',
   mixerPan: 'Pan',
   mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'Solo',

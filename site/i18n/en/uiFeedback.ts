@@ -26,6 +26,22 @@ export default {
     exampleTitle: 'Getting started',
     exampleDescription: 'Press a step’s button, and that step is done and focus moves to the next step’s button. Close it with the × at the top right.',
   },
+  tour: {
+    title: 'Tour',
+    intro: 'Points at the parts on the screen one at a time and shows how to use them in order. It cuts a hole in the scrim to show the target, and places the panel with the explanation next to the target. It is modal, so the page stops while it is open and focus cycles within the tour. Each time the step changes, the position, heading and explanation are announced.',
+    exampleTitle: 'A tour of the screen',
+    exampleDescription: 'It starts with “Take the tour”. Move through the steps with “Next” and “Back”, and close it with “Done” on the last step, or with Esc or the × at the top right. The reason for closing arrives, so you can remember whether the tour was watched to the end.',
+    notes: [
+      'The target (target) is passed as a ref or a CSS selector. A step without one, and a step whose target cannot be found, appears in the center of the screen.',
+      'If the target is outside the screen, it is scrolled into the screen first. The panel is placed below the target, or above it if it does not fit. When the target takes up almost the full height of the screen, the hole stays as it is and the panel appears in the center.',
+      'When it opens, focus is placed on “Next”. Just keep pressing Enter to go through to the end.',
+      'Pressing the scrim does not close it (a mistaken press should not lose the tour). Esc and the close button always work.',
+      'If you do not pass the step (step), the component holds it and returns to the first step each time it finishes closing. To let people resume partway through, hold it with step and onStepChange.',
+      'Not showing it again to someone who has already seen it is for your app to remember (if the reason for closing is submit, they watched it to the end).',
+    ],
+    codeCaption: 'Using the tour',
+    code: "import { Tour } from '@genelab/gassan';\n\n<Tour\n  open={open}\n  onOpenChange={(next, reason) => {\n    setOpen(next);\n    if (reason === 'submit') markTourAsSeen();\n  }}\n  steps={[\n    { id: 'welcome', title: 'Welcome', content: 'Three steps show you how to use this screen.' },\n    { id: 'create', target: '#create-project', title: 'Create a project', content: 'Create one from here.' },\n    { id: 'search', target: searchRef, title: 'Find', content: 'Type part of a name to narrow the list.', side: 'above' },\n  ]}\n/>",
+  },
   banner: {
     title: 'Banner',
     intro: 'Notices that concern the whole page, such as upcoming maintenance, a failed payment or the time left in a trial. A subtle background color sets it apart from the body text; it is not boxed in with a border or a thick line on the left. Only a banner that appears later is announced, with live.',

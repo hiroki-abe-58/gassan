@@ -468,6 +468,7 @@ const EXTRA_INTERFACES = new Set([
   'TreeNode',
   'NotificationEntry',
   'ChecklistItem',
+  'TourStep',
   'ColorSwatch',
 ]);
 

@@ -26,6 +26,22 @@ export default {
     exampleTitle: '快速上手',
     exampleDescription: '點擊步驟的按鈕，該步驟即完成，焦點會移到下一個步驟的按鈕。可以用右上角的 × 關閉。',
   },
+  tour: {
+    title: '功能導覽',
+    intro: '逐一指向畫面上的元件，依序展示使用方式。在遮罩上開一個洞來露出目標，並把說明面板放在目標旁邊。因為是模態的，開啟期間頁面會停止，焦點只在功能導覽之中循環。每次步驟改變時，都會朗讀位置、標題與說明。',
+    exampleTitle: '使用方式導覽',
+    exampleDescription: '按「查看使用方式」開始。用「下一項」與「返回」切換步驟，以最後一個步驟的「完成」、Esc 或右上角的 × 關閉。因為會收到關閉的理由，所以可以記住是否已經看到最後。',
+    notes: [
+      '目標（target）以 ref 或 CSS 選擇器傳入。省略目標的步驟，以及找不到目標的步驟，會顯示在畫面中央。',
+      '目標在畫面之外時，會先把它捲動到畫面之中。面板放在目標下方，放不下時改放上方。目標幾乎佔滿畫面高度時，洞保持不變，面板顯示在中央。',
+      '開啟時，焦點放在「下一項」。只要一直按 Enter，就能進行到最後。',
+      '按下遮罩也不會關閉（不讓人因為按錯而失去功能導覽）。Esc 與關閉按鈕隨時有效。',
+      '不傳入步驟（step）時，由元件持有，每次完全關閉後回到第一步。想讓人從中途繼續時，以 step 與 onStepChange 持有。',
+      '對已經看過的人不再顯示這件事，由使用端記住（關閉的理由是 submit 時，表示已經看到最後）。',
+    ],
+    codeCaption: '功能導覽的用法',
+    code: "import { Tour } from '@genelab/gassan';\n\n<Tour\n  open={open}\n  onOpenChange={(next, reason) => {\n    setOpen(next);\n    if (reason === 'submit') markTourAsSeen();\n  }}\n  steps={[\n    { id: 'welcome', title: '歡迎', content: '以 3 個步驟介紹使用方式。' },\n    { id: 'create', target: '#create-project', title: '建立專案', content: '可以從這裡建立。' },\n    { id: 'search', target: searchRef, title: '尋找', content: '可以用名稱的一部分篩選。', side: 'above' },\n  ]}\n/>",
+  },
   banner: {
     title: '通知橫幅',
     intro: '維護預告、付款失敗、試用期剩餘天數等與整個頁面相關的通知。以低調的底色與內文區隔，不用外框或左側粗線把它框起來。只有在之後才顯示時，才用 live 朗讀。',

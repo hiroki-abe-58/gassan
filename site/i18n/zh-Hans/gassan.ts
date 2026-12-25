@@ -407,6 +407,7 @@ const labels: GassanLabels = {
   timelineMarkerHint: '可用 Alt 加左右方向键移动',
   timelineMarkerMoved: (title, time) => `已将“${title}”移到 ${time}`,
   timelineMarkerAdded: (title, time) => `已在 ${time} 添加“${title}”`,
+  tourDone: '完成',
   mixerPan: '声像',
   mixerPanValue: (percent) => (percent === 0 ? '居中' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: '独奏',
