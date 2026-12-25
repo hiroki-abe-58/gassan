@@ -364,7 +364,7 @@ describe('写真の編集 / P-68', () => {
 
   it('P-68 CSS: 器が広いときは、調整とフィルターの面を絵の横に置く。切り抜きは 1 列のまま。列は器の幅まで', () => {
     // 根と、2 列になる器の形は、画像の生成（P-69）・描き直し（P-70）と同じ規則
-    expect(templatesCss).toMatch(/:is\(\.g-photo-editor, \.g-generation, \.g-inpaint\) \{ container-type: inline-size; display: grid; grid-template-columns: minmax\(0, 1fr\);/);
+    expect(templatesCss).toMatch(/:is\(\.g-photo-editor, \.g-generation, \.g-inpaint, \.g-video-editor\) \{ container-type: inline-size; display: grid; grid-template-columns: minmax\(0, 1fr\);/);
     expect(templatesCss).toMatch(/:is\(\.g-photo-editor-body, \.g-generation-body, \.g-inpaint-body\) \{ display: grid; grid-template-columns: minmax\(0, 1fr\); align-items: start; gap: 24px; \}/);
     expect(templatesCss).toMatch(/@container \(min-width: 52rem\) \{\s*\.g-photo-editor-body:not\(\[data-tool="crop"\]\) \{ grid-template-columns: minmax\(0, 1fr\) 20rem; \}\s*\}/);
     // 並びは、DOM の順のまま（見た目の順だけを入れ替えない）

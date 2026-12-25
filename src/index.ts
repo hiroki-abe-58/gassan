@@ -302,6 +302,9 @@ export type { GenerationStudioPageProps, GenerationRequest, GenerationResult, Ge
 // 描き直しのページ（P-70）。
 export { InpaintPage } from './templates/inpaint';
 export type { InpaintPageProps, InpaintRequest, InpaintResult } from './templates/inpaint';
+// 動画の編集のページ（P-71）。
+export { VideoEditorPage } from './templates/video-editor';
+export type { VideoEditorPageProps, VideoProject, VideoEditorTrack, VideoEditorClip, VideoEditorMedia } from './templates/video-editor';
 export type {
   HelpCenterPageProps,
   HelpCategory,

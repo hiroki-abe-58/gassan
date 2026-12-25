@@ -529,6 +529,45 @@ describe('MediaTimeline（U-70）', () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 7.9, duration: 12.1, kind: 'end' }));
   });
 
+  it('U-70 trimLimit を渡したクリップは、端をその長さまでしか伸ばせない（刻みの内側で止まり、短くするのは自由。省いた側は、隣か端まで）', () => {
+    const onChange = vi.fn();
+    const tracks: MediaTrack[] = [
+      {
+        id: 'video',
+        title: '映像',
+        clips: [
+          // 素材の頭を 1.25 秒切っていて、後ろに 2 秒残っている
+          { id: 'b', title: 'インタビュー', start: 5, duration: 6, trimLimit: { start: 1.25, end: 2 } },
+          { id: 'e', title: 'エンディング', start: 14, duration: 2, trimLimit: { end: 0 } },
+        ],
+      },
+    ];
+    render(<Editor tracks={tracks} onChange={onChange} />);
+    fireEvent.click(clip(/^インタビュー/));
+    const trim = (name: string, value: string): void => {
+      const range = screen.getByRole('slider', { name });
+      fireEvent.input(range, { target: { value } });
+      fireEvent.change(range, { target: { value } });
+    };
+    // 始めは 3.75 秒まで伸ばせるが、刻み（0.1 秒）の内側の 3.8 秒で止まる
+    trim('範囲の始め', '1');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 3.8, duration: 7.2, kind: 'start' }));
+    expect(status()).toBe('「インタビュー」を 映像 の 3.8 秒〜11 秒 に変えました');
+    // 終わりは、素材の残りの 2 秒ぶんだけ（次のクリップの 14 秒までは伸びない）
+    trim('範囲の終わり', '14');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 3.8, duration: 9.2, kind: 'end' }));
+    // 短くするのは、止めない
+    trim('範囲の終わり', '8');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ duration: 4.2, kind: 'end' }));
+    // 残りが 0 なら、終わりは伸びない（知らせない）。省いた始めの側は、前のクリップまで伸びる
+    onChange.mockClear();
+    fireEvent.click(clip(/^エンディング/));
+    trim('範囲の終わり', '20');
+    expect(onChange).not.toHaveBeenCalled();
+    trim('範囲の始め', '0');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 8, duration: 8, kind: 'start' }));
+  });
+
   it('U-70 「再生位置で分割」は、選んだクリップの中に再生位置があるときだけ働き、位置を知らせる', () => {
     const onClipSplit = vi.fn();
     const { rerender } = render(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} currentTime={8} onClipSplit={onClipSplit} />);

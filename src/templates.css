@@ -1666,7 +1666,7 @@
   /* --- T34 写真の編集（P-68） ----------------------------------------------------------------
    * 上から、見出しの帯（道具のタブを含む）・絵・道具の面。器が広いときは、調整とフィルターの面を絵の横に置く
    * （切り抜きは、絵の下に数値の欄を持つので、1 列のまま）。DOM の順は、どの幅でも同じ。 */
-  :is(.g-photo-editor, .g-generation, .g-inpaint) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
+  :is(.g-photo-editor, .g-generation, .g-inpaint, .g-video-editor) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
   :is(.g-photo-editor-body, .g-generation-body, .g-inpaint-body) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
   :is(.g-photo-editor-stage, .g-photo-editor-panel) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
   .g-photo-editor-stage > :is(.g-segmented, .g-btn) { justify-self: center; }
@@ -1691,7 +1691,7 @@
   /* 空の待ち行列は、場所も隙間も取らない（読み上げの領域は残すので、display: none にはしない） */
   .g-generation-output > .g-uploads:not(:has(.g-uploads-item)) { position: absolute; }
   .g-generation-results-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-  :is(.g-generation-heading, .g-inpaint-heading) { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  :is(.g-generation-heading, .g-inpaint-heading, .g-video-editor-heading) { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.4; }
   .g-generation-count { color: var(--g-fg-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
   @container (min-width: 52rem) {
     .g-generation-body { grid-template-columns: 22rem minmax(0, 1fr); }
@@ -1702,7 +1702,7 @@
    * （ボタンは、フォームのあった側）。根と、2 列になる器の形は、T34 と同じ規則。DOM の順は、どの幅でも同じ。 */
   :is(.g-inpaint-stage, .g-inpaint-form, .g-inpaint-compare) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
   .g-inpaint-form > .g-btn { justify-self: start; }
-  .g-inpaint-hint { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  :is(.g-inpaint-hint, .g-video-editor-hint) { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
   /* 面が替わったときに、フォーカスを受ける */
   .g-inpaint-heading:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
   /* 比較は、塗る面と同じ大きさにする（面が替わっても、絵の大きさが変わらない） */
@@ -1713,6 +1713,26 @@
     /* 比較も同じ 2 列。見出し（と理由の帯）は上に通し、ボタンを、フォームのあった側に置く（面が替わっても、絵の位置が変わらない） */
     .g-inpaint-compare { grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 24px; }
     .g-inpaint-compare > :not(.g-image-compare, .g-inpaint-actions) { grid-column: 1 / -1; }
+  }
+
+  /* --- T37 動画の編集（P-71） ----------------------------------------------------------------
+   * 上から、試写と、素材・字幕の面。その下に、タイムラインと、選んだ物を直す所。器が広いときは、面を試写の横に置いて、
+   * 高さを試写に合わせる（面の中は、自作のスクロールバーで送る）。根は、T34 と同じ規則。DOM の順は、どの幅でも同じ。 */
+  .g-video-editor-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .g-video-editor-panel { max-block-size: 26rem; border: 1px solid var(--g-border); border-radius: var(--g-radius-control); background: var(--g-surface); }
+  .g-video-editor-panel-body { padding: 12px; }
+  .g-video-editor-media { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .g-video-editor-media > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+  .g-video-editor-media-title { overflow-wrap: anywhere; }
+  .g-video-editor-media-time { color: var(--g-fg-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  .g-video-editor-inspector { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-inline-size: 32rem; }
+  .g-video-editor-inspector > .g-btn { justify-self: start; }
+  /* マーカーを消したときに、フォーカスを受ける */
+  .g-video-editor-inspector:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  @container (min-width: 52rem) {
+    .g-video-editor-body { grid-template-columns: minmax(0, 1fr) 22rem; }
+    /* 行の高さは、試写が決める（面は、自分の中身では行を広げず、行いっぱいに伸びる） */
+    .g-video-editor-panel { block-size: 0; min-block-size: 100%; max-block-size: none; }
   }
 }
 

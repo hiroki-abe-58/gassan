@@ -10,7 +10,7 @@ import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { TemplateFrame } from '../../ui/TemplateFrame';
 
-const IDS = ['P-68', 'P-69', 'P-70'];
+const IDS = ['P-68', 'P-69', 'P-70', 'P-71'];
 
 export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
   const { nav, creative: t } = useT();
@@ -51,6 +51,15 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
               <Paras items={t.inpaintBehavior.body} />
             </Prose>
           </Section>
+          <Section id="video" title={t.video.title} intro={md(t.video.intro)}>
+            <TemplateFrame title={t.video.title} height={1180} variants={[{ name: 'app-video-editor', label: t.video.title }]} />
+            <CodeBlock lang="tsx" code={t.video.code} />
+          </Section>
+          <Section id="video-behavior" title={t.videoBehavior.title}>
+            <Prose>
+              <Paras items={t.videoBehavior.body} />
+            </Prose>
+          </Section>
         </>
       )}
       api={() => (
@@ -65,6 +74,11 @@ export function CreativeTemplatesPage({ rest }: PageProps): ReactNode {
           <ApiTable name="InpaintPageProps" title="InpaintPage" />
           <ApiTable name="InpaintRequest" />
           <ApiTable name="InpaintResult" />
+          <ApiTable name="VideoEditorPageProps" title="VideoEditorPage" />
+          <ApiTable name="VideoProject" />
+          <ApiTable name="VideoEditorTrack" />
+          <ApiTable name="VideoEditorClip" />
+          <ApiTable name="VideoEditorMedia" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

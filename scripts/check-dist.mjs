@@ -317,12 +317,20 @@ import { gzipSync } from 'node:zlib';
  * 予算は変えていない。新しい部品は無い（公開 API は 380 個のまま）。ほかの束は、既定の文言に足した 3 語のぶんだけ増える:
  * Modal だけ 48,852 → 48,902 B・Button だけ 14,603 → 14,655 B。MediaTimeline だけの束は 24,675 → 25,174 B。
  * 残りは JS が約 2.6 KB（CJS）、styles.css が約 1.0 KB。
+ *
+ * 同日、動画の編集のページ（P-71 VideoEditorPage、文言はテンプレート 1 組 24 語）と、クリップの trimLimit（U-70）を足した。
+ * JS を 339 → 347 KiB、templates.css を 14 → 15 KiB に上げた（数字は VERIFICATION.md の同じ日の行）。新しい部品は無い
+ * （試写・タイムライン・字幕の編集・タブ・スクロールする領域は、既にある部品を組んでいる）。名前つき import でだけ使う:
+ * Modal だけ 48,902 B・Button だけ 14,655 B は変わらない（テンプレートの文言は、使うページの束にだけ載る）。
+ * MediaTimeline だけの束は 25,174 → 25,274 B（trimLimit）。新しい束は VideoEditorPage 38,834 B。
+ * 引き上げは、続けて足す音の編集のページのぶんを見込んでいる。残りは JS が約 6.9 KB（CJS）、templates.css が約 1.3 KB、
+ * styles.css は変わらず約 1.0 KB。
  */
 const BUDGETS = {
-  'dist/index.js': 339 * 1024,
-  'dist/index.cjs': 339 * 1024,
+  'dist/index.js': 347 * 1024,
+  'dist/index.cjs': 347 * 1024,
   'dist/styles.css': 42 * 1024,
-  'dist/templates.css': 14 * 1024,
+  'dist/templates.css': 15 * 1024,
 };
 
 const REQUIRED_EXPORTS = [
@@ -736,6 +744,8 @@ const REQUIRED_EXPORTS = [
   'formatCaptions',
   // ツアー。U-75。
   'Tour',
+  // 動画の編集のページ。P-71。
+  'VideoEditorPage',
 ];
 
 let failed = false;

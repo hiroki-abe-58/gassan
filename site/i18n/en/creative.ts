@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. The image generation page brings together a form for the prompt and settings, a queue and a list of results. The redraw page lets people paint an area on an image, have only that area redrawn, and compare before and after (for both of these, your app calls the generation itself). Place all of them inside the app shell (`AppShell`).',
+  lead: 'The pages for creative tools. The photo editor applies a crop, color adjustments and a filter to one photo and saves it. It brings the components (`ImageCropper`, `ImageAdjustPanel`, `ImageFilterPicker`, `ImagePreview` and `ImageHistogram`) together with tabs and a history. The image generation page brings together a form for the prompt and settings, a queue and a list of results. The redraw page lets people paint an area on an image, have only that area redrawn, and compare before and after (for both of these, your app calls the generation itself). The video editor brings a preview, the Media and Captions panel, a timeline (`MediaTimeline`) and a caption editor (`CaptionEditor`) together with one value and a history (compositing and exporting the video is done by your app). Place all of them inside the app shell (`AppShell`).',
   editor: {
     title: 'Photo editor',
     intro:
@@ -127,6 +127,56 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       '“Use this image” calls `onAccept`. Where to go after saving, and whether to show a notification, is up to your app (the page does not navigate). When it returns `error`, the reason is shown above the comparison.',
     ],
   },
+  video: {
+    title: 'Video editor',
+    intro:
+      '`VideoEditorPage` holds the video edit as a value (`VideoProject`: tracks and clips, captions and markers). The page does not composite the video. The value is a table of “which media, from where to where, shown when”, and it is passed to `onSave` on save, so your app exports the video from that table. The preview plays the video in `src` as it is, with the captions being edited laid over it. In the sample, you can move, cut and add clips, edit captions and markers, and try Undo and Redo (saving does not send anything anywhere).',
+    code: `import { VideoEditorPage, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+<VideoEditorPage
+  title="Intro video"
+  src={project.previewUrl} // the video played in the preview (the original video, or a draft composite)
+  duration={project.duration} // the length of the whole timeline (seconds)
+  media={[
+    { id: 'footage', title: 'Footage', duration: 96, group: 'video' },
+    { id: 'song', title: 'Song', duration: 180, group: 'audio' },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'video',
+        title: 'Video',
+        group: 'video',
+        // use 5 seconds of the media, starting at its 12-second mark
+        clips: [{ id: 'opening', title: 'Opening', start: 0, duration: 5, mediaId: 'footage', offset: 12 }],
+      },
+      { id: 'music', title: 'Music', group: 'audio', clips: [] },
+    ],
+    captions: parseCaptions(project.vtt), // from a caption file
+    markers: [{ id: 'marker-1', time: 5, title: 'Main part' }],
+  }}
+  onSave={async ({ tracks, captions, markers }) => {
+    // keep the value. Exporting it to a video is up to your app (pass this table to your export process)
+    await api.saveProject(project.id, { tracks, markers, vtt: formatCaptions(captions) });
+  }}
+/>`,
+  },
+  videoBehavior: {
+    title: 'Design decisions for the video editor',
+    body: [
+      'From the top: the preview and the Media and Captions panel. Below them, the timeline and the place to edit what is selected. When the container is wide, the panel comes beside the preview and matches its height (the inside of the panel scrolls with a custom-drawn scrollbar). The DOM order is the same at every width.',
+      'The timeline is a `MediaTimeline`. Move a clip by dragging it or with Alt + the arrow keys; select it, and the handles at both ends change its length. “Split at playhead” and “Delete clip” (Delete / Backspace) are available too. Give tracks a group (`group`), and a video clip cannot be moved to an audio track.',
+      'A clip can hold the id of its media (`mediaId`) and an offset into it (`offset`). Dragging the start edge moves the offset by the same amount, and the second half of a split clip gets the offset moved forward. A clip whose media (`media`) is known cannot be extended beyond the media (the handle stops there).',
+      '“Add” in the media list adds a clip to the gap nearest the playback position on a track in the same group, and selects it. When there is no gap anywhere that it fits in, the reason is shown at the top of the page. When `media` is not passed, neither the list nor the tabs are shown.',
+      'The captions are also the top track of the timeline. Moving a caption clip, dragging its ends, splitting it or deleting it changes the caption rows (`CaptionCue`). Edit the text in the Captions tab (`CaptionEditor`), or select the clip and use the field below. To go to and from caption files, use `parseCaptions` and `formatCaptions`.',
+      'The captions in the preview are written to a text track of the video. They show in fullscreen too, and their appearance follows the viewer’s caption settings. Rows with no text and rows whose times are reversed are not shown.',
+      'A marker is added at the playback position with “Add marker” in the timeline. Press a marker, and the playback position moves there and its name and time can be edited in the fields below. Deleting it is done from there too. After a delete, focus moves to the section that holds the fields (so that focus is not lost along with the button that disappeared).',
+      'Undo and Redo are buttons beside the heading. Moving one step at a time with the keys several times in a row, or typing in the same field several times in a row, is undone in one step. A drag, a split, a delete and an add are undone one at a time. An undo or a redo is announced.',
+      'The playback position can be moved from the preview, the timeline, “Go to” on a caption row or a marker, and all of them show the same position. During playback, it follows the progress of the video (a few times a second).',
+      'While saving, the button shows a busy state so that it cannot be pressed twice. When `onSave` returns `error` or fails, the reason is shown at the top of the page and the edits are kept as they are. Where to go after saving, and whether to show a notification, is up to your app (the page does not navigate).',
+      'This page does not composite the video. To check transitions, volume and overlays in the preview, make a draft video in your app and pass it to `src`. Build a screen for balancing the sound by combining `Mixer` and `Waveform`.',
+    ],
+  },
   a11yCaption: 'How the creative tool pages behave',
   samples: {
     nav: 'Photo editor',
@@ -154,6 +204,18 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       alt: 'The image to redraw. The whole set',
       resultAlt: 'The redrawn image. Only the painted part has the seahorse valley pattern',
       accepted: 'Now using this image (this sample does not send it anywhere)',
+    },
+    video: {
+      nav: 'Video editor',
+      title: 'Edit video',
+      description: 'Cut, arrange and add captions (this sample does not composite the video).',
+      crumb: 'Videos',
+      saved: 'Saved (this sample does not send it anywhere)',
+      tracks: { video: 'Video', voice: 'Narration', music: 'Music' },
+      clips: { opening: 'Opening', main: 'Main part' },
+      media: { footage: 'Footage', logo: 'Logo', voice: 'Narration', music: 'Song' },
+      captions: ['This is a sample caption.', 'Move the playback position, and the caption at that position appears.', 'Captions can also be moved on the timeline.'],
+      marker: 'Main part',
     },
   },
 } satisfies typeof ja;

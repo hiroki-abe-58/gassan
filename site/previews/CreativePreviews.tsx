@@ -5,6 +5,7 @@ import {
   GenerationStudioPage,
   InpaintPage,
   PhotoEditorPage,
+  VideoEditorPage,
   renderMask,
   toast,
   type GenerationJob,
@@ -26,6 +27,58 @@ export function PhotoEditorContent(): ReactNode {
       src="media/photo-1.jpg"
       alt={s.alt}
       output={{ type: 'image/jpeg', quality: 0.9, maxSize: 1280 }}
+      onSave={async () => {
+        await wait(600);
+        toast.success(s.saved);
+      }}
+    />
+  );
+}
+
+/** 見本の動画（16 秒）の中の、字幕を出す時間。 */
+const CAPTION_TIMES = [
+  [0.5, 4.5],
+  [5, 9.5],
+  [10, 15.5],
+] as const;
+
+/** 動画の編集。クリップを動かす・切る・足す、字幕とマーカーを直す、を試せる。動画は合成しない（試写は、元の動画のまま）。 */
+export function VideoEditorContent(): ReactNode {
+  const s = useT().creative.samples.video;
+  return (
+    <VideoEditorPage
+      title={s.title}
+      description={s.description}
+      breadcrumbs={[{ label: s.crumb, href: preview('app-video-editor') }, { label: s.title }]}
+      src={[
+        { src: 'media/sample.webm', type: 'video/webm' },
+        { src: 'media/sample.mp4', type: 'video/mp4' },
+      ]}
+      poster="media/sample.jpg"
+      duration={16}
+      media={[
+        { id: 'footage', title: s.media.footage, duration: 16, group: 'video' },
+        { id: 'logo', title: s.media.logo, duration: 3, group: 'video' },
+        { id: 'voice', title: s.media.voice, duration: 4, group: 'audio' },
+        { id: 'music', title: s.media.music, duration: 16, group: 'audio' },
+      ]}
+      defaultValue={{
+        tracks: [
+          {
+            id: 'video',
+            title: s.tracks.video,
+            group: 'video',
+            clips: [
+              { id: 'opening', title: s.clips.opening, start: 0, duration: 5, mediaId: 'footage', offset: 0 },
+              { id: 'main', title: s.clips.main, start: 6, duration: 7, mediaId: 'footage', offset: 6 },
+            ],
+          },
+          { id: 'voice', title: s.tracks.voice, group: 'audio', clips: [{ id: 'voice-1', title: s.media.voice, start: 1, duration: 4, mediaId: 'voice', offset: 0 }] },
+          { id: 'music', title: s.tracks.music, group: 'audio', clips: [{ id: 'bgm', title: s.media.music, start: 0, duration: 16, mediaId: 'music', offset: 0 }] },
+        ],
+        captions: s.captions.map((text, index) => ({ id: `c${String(index + 1)}`, start: CAPTION_TIMES[index]?.[0] ?? 0, end: CAPTION_TIMES[index]?.[1] ?? 0, text })),
+        markers: [{ id: 'marker-1', time: 6, title: s.marker }],
+      }}
       onSave={async () => {
         await wait(600);
         toast.success(s.saved);

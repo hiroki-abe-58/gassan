@@ -193,6 +193,7 @@ import {
   ThumbnailGrid,
   GenerationStudioPage,
   InpaintPage,
+  VideoEditorPage,
   Waveform,
   MediaTimeline,
   Mixer,
@@ -2934,6 +2935,44 @@ if (
   ok('formatCaptions writes SRT and WebVTT (dropping the row without text) and parseCaptions reads it back without a DOM');
 } else {
   fail('formatCaptions writes SRT and WebVTT (dropping the row without text) and parseCaptions reads it back without a DOM');
+}
+
+// 動画の編集（P-71）。試写・素材と字幕のタブ・タイムライン（字幕の行が先頭）・選んだ物を直す所。字幕のトラックは、サーバーでは足さない
+const videoEditorHtml = render(
+  h(VideoEditorPage, {
+    title: '紹介の動画',
+    src: '/sample.mp4',
+    duration: 30,
+    media: [{ id: 'sea', title: '海', duration: 8, group: 'video' }],
+    defaultValue: {
+      tracks: [
+        { id: 'video', title: '映像', group: 'video', clips: [{ id: 'a', title: '冒頭', start: 0, duration: 4, mediaId: 'sea', offset: 1 }] },
+        { id: 'music', title: '音楽', group: 'audio', clips: [{ id: 'b', title: 'BGM', start: 2, duration: 6 }] },
+      ],
+      captions: [{ id: 'c1', start: 1, end: 3, text: 'こんにちは' }],
+      markers: [{ id: 'marker-1', time: 5, title: '章 1' }],
+    },
+    onSave: () => undefined,
+  }),
+);
+if (
+  videoEditorHtml.includes('<div class="g-video-editor"><div class="g-page-header">') &&
+  videoEditorHtml.includes('<div class="g-video-editor-body"><div class="g-player g-video-editor-preview" data-kind="video" role="group" aria-label="試写">') &&
+  videoEditorHtml.includes('<video class="g-player-video" src="/sample.mp4" preload="metadata" playsInline="">') &&
+  !videoEditorHtml.includes('<track') &&
+  videoEditorHtml.includes('<div class="g-scroll g-video-editor-panel" data-orientation="vertical"><div class="g-scroll-viewport g-video-editor-panel-body">') &&
+  (videoEditorHtml.match(/role="tab"/g) ?? []).length === 2 &&
+  videoEditorHtml.includes('<button aria-label="「海」をタイムラインに足す" type="button" class="g-btn" data-variant="secondary" data-size="sm">') &&
+  (videoEditorHtml.match(/<ol class="g-media-timeline-lane" role="list" aria-label="(字幕|映像|音楽)">/g) ?? []).join('|') ===
+    ['字幕', '映像', '音楽'].map((name) => `<ol class="g-media-timeline-lane" role="list" aria-label="${name}">`).join('|') &&
+  videoEditorHtml.includes('data-clip="caption:c1" aria-label="こんにちは、1 秒〜3 秒"') &&
+  videoEditorHtml.includes('data-marker="marker-1" aria-label="章 1、5 秒"') &&
+  /<div class="g-video-editor-inspector" role="group" aria-labelledby="([^"]+)" tabindex="-1"><h2 id="\1" class="g-video-editor-heading">選んでいる物<\/h2><p class="g-video-editor-hint">/.test(videoEditorHtml) &&
+  !videoEditorHtml.includes('role="alert"')
+) {
+  ok('VideoEditorPage renders the preview, the media and captions tabs, the timeline with the caption lane first, the marker and the empty inspector, without a text track or an error on the server');
+} else {
+  fail('VideoEditorPage renders the preview, the media and captions tabs, the timeline with the caption lane first, the marker and the empty inspector, without a text track or an error on the server');
 }
 
 if (failed) {

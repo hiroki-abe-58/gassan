@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。图片生成是把提示词和设置的表单、队列、结果列表组合在一起。重绘是在图片上涂抹范围，只让那一部分重新绘制，再对比前后（生成本身，两者都由使用方调用）。三者都放在应用外框（`AppShell`）里。',
+  lead: '创作工具的页面。照片编辑是把裁剪、颜色调整、滤镜应用到 1 张照片上，然后保存。它用标签页和历史记录，把组件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）组合在一起。图片生成是把提示词和设置的表单、队列、结果列表组合在一起。重绘是在图片上涂抹范围，只让那一部分重新绘制，再对比前后（生成本身，两者都由使用方调用）。视频编辑是用 1 个值和历史记录，把预览、素材和字幕的面板、时间轴（`MediaTimeline`）、字幕编辑（`CaptionEditor`）组合在一起（视频的合成和导出，由使用方进行）。它们都放在应用外框（`AppShell`）里。',
   editor: {
     title: '照片编辑',
     intro:
@@ -127,6 +127,56 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       '“使用这张图片”会调用 `onAccept`。保存之后跳转到哪里、是否显示通知，由使用方决定（页面不会跳转）。返回 `error` 时，会把原因显示在对比的上方。',
     ],
   },
+  video: {
+    title: '视频编辑',
+    intro:
+      '`VideoEditorPage` 把视频的编辑保存为值（`VideoProject`：轨道和片段、字幕、标记）。页面不合成视频。值是一张“哪个素材、从哪里到哪里、在什么时候出现”的表，保存时会传给 `onSave`，由使用方根据这张表导出视频。预览时，直接播放 `src` 的视频，并把正在编辑的字幕叠加在上面。在示例中，可以移动、切开、添加片段，修改字幕和标记，并试试撤销和重做（即使保存，也不会发送到任何地方）。',
+    code: `import { VideoEditorPage, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+<VideoEditorPage
+  title="介绍视频"
+  src={project.previewUrl} // 预览时播放的视频（原视频，或临时合成的视频）
+  duration={project.duration} // 时间轴的总时长（秒）
+  media={[
+    { id: 'footage', title: '拍摄的视频', duration: 96, group: 'video' },
+    { id: 'song', title: '曲子', duration: 180, group: 'audio' },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'video',
+        title: '视频',
+        group: 'video',
+        // 从素材的第 12 秒开始，使用 5 秒
+        clips: [{ id: 'opening', title: '片头', start: 0, duration: 5, mediaId: 'footage', offset: 12 }],
+      },
+      { id: 'music', title: '音乐', group: 'audio', clips: [] },
+    ],
+    captions: parseCaptions(project.vtt), // 来自字幕文件
+    markers: [{ id: 'marker-1', time: 5, title: '正片' }],
+  }}
+  onSave={async ({ tracks, captions, markers }) => {
+    // 保留值。导出成视频的是使用方（把这张表交给导出的处理）
+    await api.saveProject(project.id, { tracks, markers, vtt: formatCaptions(captions) });
+  }}
+/>`,
+  },
+  videoBehavior: {
+    title: '视频编辑的设计思路',
+    body: [
+      '从上到下依次是预览，以及素材和字幕的面板。它们的下方是时间轴，以及修改所选项目的地方。容器较宽时，面板会排到预览的旁边，高度与预览对齐（面板里面用自绘的滚动条滚动）。DOM 的顺序在任何宽度下都相同。',
+      '时间轴是 `MediaTimeline`。片段可以拖动，或用 Alt + 方向键移动；选中后，可以用两端的手柄改变时长。“在播放位置分割”和“删除片段”（Delete / Backspace）也能使用。给轨道加上组（`group`）后，视频的片段不能移到声音的轨道。',
+      '片段可以带有素材的 id（`mediaId`）和起始偏移（`offset`）。拖动起点一端时，起始偏移也会移动相同的量；分割后的后半段，带有往后推进了的起始偏移。素材（`media`）已知的片段，不能延长到素材之外（手柄会在那里停住）。',
+      '素材列表的“添加”，会把片段添加到同一组的轨道上离播放位置最近的空位，并选中它。哪里都没有能放下的空位时，会把原因显示在页面上方。不传入 `media` 时，列表和标签页都不显示。',
+      '字幕也会成为时间轴最上面的轨道。移动字幕的片段、拖动它的两端、分割或删除它，字幕行（`CaptionCue`）就会改变。文字在字幕的标签页（`CaptionEditor`）里修改，或者选中片段后在下方的输入栏里修改。与字幕文件之间，用 `parseCaptions` 和 `formatCaptions` 来回转换。',
+      '预览的字幕写在 video 的文本轨道里。全屏时也会显示，外观遵循用户的字幕设置。没有文字的行，以及时间颠倒的行，不会显示。',
+      '标记用时间轴的“添加标记”加在播放位置上。按下标记，就会移到那里，并可以在下方的输入栏里修改名称和时间。删除也从那里进行。删除后，把焦点移到输入栏的外框（不让焦点和消失的按钮一起丢失）。',
+      '撤销和重做是标题旁边的按钮。用按键 1 个步长 1 个步长连续移动的部分、在同一个输入栏里连续输入的部分，1 次就能撤销。拖动移动的部分、分割、删除、添加，每次撤销 1 步。撤销了、重做了，都会读出。',
+      '播放位置可以从预览、时间轴、字幕行的“跳到此处”、标记中的任何一处移动，各处都显示相同的位置。播放期间，它会跟着视频的进度（每秒数次）移动。',
+      '保存时，在按下按钮期间会显示为处理中，使其不能重复按下。`onSave` 返回 `error`，或者失败时，会把原因显示在页面上方，编辑则原样保留。保存之后跳转到哪里、是否显示通知，由使用方决定（页面不会跳转）。',
+      '这个页面不合成视频。如果想在预览中确认转场效果、音量、叠加，就由使用方制作临时的视频，传给 `src`。调节声音平衡的画面，要组合 `Mixer` 和 `Waveform` 来制作。',
+    ],
+  },
   a11yCaption: '创作工具页面的规范',
   samples: {
     nav: '照片编辑',
@@ -154,6 +204,18 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       alt: '要重绘的图。集合的全貌',
       resultAlt: '重绘后的图。只有涂抹的地方是海马谷的花纹',
       accepted: '已使用这张图片（在这个示例中，不会发送到任何地方）',
+    },
+    video: {
+      nav: '视频编辑',
+      title: '编辑视频',
+      description: '切开，排列，加上字幕（这个示例不会合成视频）。',
+      crumb: '视频',
+      saved: '已保存（在这个示例中，不会发送到任何地方）',
+      tracks: { video: '视频', voice: '旁白', music: '音乐' },
+      clips: { opening: '片头', main: '正片' },
+      media: { footage: '拍摄的视频', logo: '标志', voice: '旁白', music: '曲子' },
+      captions: ['这是字幕的示例。', '移动播放位置，就会显示那个位置的字幕。', '字幕也可以在时间轴上移动。'],
+      marker: '正片',
     },
   },
 } satisfies typeof ja;

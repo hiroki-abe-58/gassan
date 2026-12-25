@@ -30,6 +30,12 @@ export interface MediaClip {
   color?: string;
   /** 動かせない・長さを変えられない・分割できない。選ぶことはできる。 */
   locked?: boolean;
+  /**
+   * 端を伸ばせる長さ（秒）。start は始めの端を前へ、end は終わりの端を後ろへ、あとどれだけ伸ばせるか。
+   * 素材より長くできないクリップに使う（素材の頭を 2 秒切っていれば start: 2、後ろに 3 秒残っていれば end: 3）。
+   * 省いた側は、隣のクリップかタイムラインの端まで伸ばせる。
+   */
+  trimLimit?: { start?: number; end?: number };
 }
 
 /** クリップを並べる 1 本の段。 */
@@ -395,7 +401,13 @@ export function MediaTimeline({
     const { clip, track } = entry;
     const shown = draftRef.current?.id === clip.id ? draftRef.current : clip;
     const end = shown.start + shown.duration;
-    const bounds = trimBounds(othersOn(track, clip.id), clip, length);
+    const around = trimBounds(othersOn(track, clip.id), clip, length);
+    // 素材の余り（trimLimit）は、刻みの内側へ丸める（刻みに乗らない余りで、端が刻みから外れない）。いまの端より内側へは狭めない
+    const limit = clip.trimLimit ?? {};
+    const bounds = {
+      min: limit.start === undefined ? around.min : Math.max(around.min, Math.min(clip.start, snapTo(Math.ceil((clip.start - limit.start) / step - 1e-6) * step, step))),
+      max: limit.end === undefined ? around.max : Math.min(around.max, Math.max(clip.start + clip.duration, snapTo(Math.floor((clip.start + clip.duration + limit.end) / step + 1e-6) * step, step))),
+    };
     const differs = (a: number, b: number): boolean => Math.abs(a - b) > 1e-6;
     if (differs(low, shown.start)) {
       const start = Math.min(Math.max(low, bounds.min), end - step);

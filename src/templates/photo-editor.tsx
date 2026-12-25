@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { Button, IconButton } from '../button';
+import { Button } from '../button';
 import { ModalSegmented } from '../choices';
 import { ImageAdjustPanel, ImageFilterPicker, ImageHistogram } from '../image-adjust';
 import { ImageCropper } from '../image-cropper';
@@ -8,15 +8,13 @@ import { readImageHistogram, renderImage, type RenderImageOptions } from '../ima
 import { ImagePreview } from '../image-preview';
 import { IMAGE_FILTERS, NO_ADJUSTMENTS, type ImageAdjustments, type ImageFilter, type ImageHistogramData } from '../internal/color-matrix';
 import { FULL_CROP, type ImageCrop } from '../internal/crop';
-import { REDO_ICON, UNDO_ICON, useUndoHistory } from '../internal/history';
-import { PathIcon } from '../internal/icons';
+import { useUndoHistory } from '../internal/history';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
-import { useLabels } from '../labels';
 import { type BreadcrumbItem } from '../navigation';
-import { Tooltip } from '../overlay';
 import { PageHeader } from '../page-header';
 import { Tabs } from '../tabs';
 import { FormError, runAction, type SubmitResult } from './form';
+import { HistoryButtons } from './history-buttons';
 import { photoEditorLabels } from './labels';
 import { useTemplateLabels } from './site';
 
@@ -112,7 +110,6 @@ export function PhotoEditorPage({
   ...rest
 }: PhotoEditorPageProps): ReactNode {
   const { photoEditor: l } = useTemplateLabels(PHOTO_EDITOR_LABELS);
-  const gassan = useLabels();
   const choices: readonly PhotoAspect[] = aspects ?? [
     { id: 'free', label: l.aspectFree },
     { id: '1:1', label: '1:1', value: 1 },
@@ -183,14 +180,6 @@ export function PhotoEditorPage({
     setError(await runAction(async () => onSave(await renderImage(src, { ...output, crop: edits.crop, adjustments: edits.adjustments, filter }), edits), l.saveFailed));
   };
 
-  const historyButton = (name: string, icon: string, enabled: boolean, direction: 'undo' | 'redo'): ReactNode => (
-    <Tooltip content={name}>
-      <IconButton label={name} aria-disabled={enabled ? undefined : true} onClick={() => step(direction)}>
-        <PathIcon d={icon} />
-      </IconButton>
-    </Tooltip>
-  );
-
   return (
     <div {...domPassthrough(rest, 'PhotoEditorPage')} className={cx('g-photo-editor', className)}>
       <PageHeader
@@ -200,8 +189,7 @@ export function PhotoEditorPage({
         actions={
           <>
             {actions}
-            {historyButton(gassan.richTextUndo, UNDO_ICON, history.canUndo, 'undo')}
-            {historyButton(gassan.richTextRedo, REDO_ICON, history.canRedo, 'redo')}
+            <HistoryButtons history={history} onStep={step} />
             <Button variant="primary" onAction={save}>
               {l.save}
             </Button>

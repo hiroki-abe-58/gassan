@@ -90,7 +90,7 @@ for (const { letter } of skillItems.values()) {
 }
 
 // 1-c. 合計
-const TOTAL = 379;
+const TOTAL = 380;
 if (skillItems.size !== TOTAL) {
   fail(`${SKILL}: §4 の項目数が ${skillItems.size} 件（${TOTAL} 件であるべき）`);
 } else {

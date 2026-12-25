@@ -18,17 +18,17 @@
 
 **문서 사이트: <https://hiroki-abe-58.github.io/gassan/#/ko>**
 — 설계 원칙(모달이 존재하는 이유, 4층 모델, 5가지 유형, 접근성), 스타일(스크림, 색과 대비, 테마, 크기, 줄바꿈, 모션),
-모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 379개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
+모든 컴포넌트와 폼 요소의 라이브 데모와 API, 페이지 템플릿, 그리고 380개 동작의 사양을 Material Design 3 가이드라인처럼 정리했다.
 사이트는 한국어, [English](https://hiroki-abe-58.github.io/gassan/#/en), [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [ไทย](https://hiroki-abe-58.github.io/gassan/#/th)로 읽을 수 있다(상단 바의 지구본 버튼으로 전환한다).
 라이트 / 다크 테마와 기본 색상(primary color)을 고를 수 있고, 어떤 색을 고르든 글자와 채움 색이 WCAG 대비율을 충족하도록 도출된다.
 사이트의 모든 표, 개수, API 설명은 빌드 시 사양서와 타입 정의에서 생성되며, 손으로 쓴 숫자는 하나도 없다.
 
-전체 설계는 [`modal.skill.md`](./modal.skill.md)(379개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
+전체 설계는 [`modal.skill.md`](./modal.skill.md)(380개 항목의 동작 표, 의사결정 매트릭스, 품질 루브릭)에 있다.
 AI 어시스턴트와 함께 코딩할 때는 이 파일을 컨텍스트에 넣는다.
 
 | 문서 | 내용 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 379개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md`의 380개 동작 각각을 그것을 충족하는 테스트와 CSS에 대응시킨 표. `npm run check:trace`가 기계적으로 검증한다 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 원래 요구 사항을 분해해 한 줄씩 정리한 표: 구현됨 / 조합으로 달성 / 로드맵에 있음 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan의 폼 요소를 모달 안에 넣는 최소 예제와, gassan에 없는 컴포넌트를 다른 라이브러리에서 가져와 감쌀 때의 주의점 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 네이티브 `<dialog>` vs Base UI vs React Aria vs Radix(2026-09-29 기준, 1차 자료만 사용) |
@@ -304,6 +304,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `GenerationQueue` `ThumbnailGrid` | 생성 AI 제작 화면의 부품. `GenerationQueue`는 요청한 생성을 한 줄씩 나열하는 대기열이다. 이름·보충 설명·단계(대기 중·비율·완료·실패)와 진행 표시줄을 보여 주고, 전체 요약(“2개 남음, 1개 실패”)을 읽어 준다. 취소·다시 생성·제거 버튼은 이름에 행의 이름을 담는다. 부품은 생성하지 않는다(내용과 진행 상황은 사용하는 쪽이 넘긴다). `ThumbnailGrid`는 이미지를 격자로 나열한다. 칸의 수는 컨테이너의 너비로 정해지고, 설명과 이미지별 조작은 이미지 아래에 둔다. `onOpen`을 넘기면 이미지가 누를 수 있는 버튼이 된다. 조작으로 이미지가 사라지면 포커스를 같은 위치의 이미지로 옮긴다 |
 | `GenerationStudioPage` | 이미지 생성 페이지. 프롬프트와 설정(크기·장수·시드·넣고 싶지 않은 것)의 폼, 대기열, 결과 목록을 하나로 묶는다. 페이지는 생성하지 않는다(API를 가지지 않는다). “생성하기”로 값을 `onGenerate`에 넘기고, 대기열(`jobs`)과 결과(`results`)는 사용하는 쪽이 넘긴다. 프롬프트가 비어 있으면 보내지 않고 입력란으로 되돌린다. 프롬프트와 설정은 보낸 뒤에도 남긴다. 결과 이미지를 누르면 뷰어로 크게 볼 수 있다. 이미지별 조작은 `resultActions`로 넘긴다 |
 | `InpaintPage` | 이미지의 일부를 다시 그리는 페이지(인페인팅). 이미지 위에서 영역을 칠하고 프롬프트를 적은 뒤 「다시 그리기」를 누른다. 페이지는 생성하지 않는다(API를 갖지 않는다). 프롬프트와 칠한 영역을 `onGenerate`에 넘기고, 다시 그린 이미지(`result`)는 사용하는 쪽이 넘긴다. 영역을 칠하지 않았거나 (기본값에서는) 프롬프트가 비어 있으면 보내지 않는다. `result`가 오면 전후 비교와 「이 그림으로 하기」「돌아가서 고치기」로 바뀐다. 돌아가도 칠한 영역과 프롬프트는 남는다 |
+| `VideoEditorPage` | 동영상 편집 페이지. 미리 보기, 소재와 자막 패널, 타임라인, 자막 편집을 하나의 값(`VideoProject`: 트랙과 클립, 자막, 마커)과 실행 취소 기록으로 묶는다. 페이지는 동영상을 합성하지 않는다. 값은 「어느 소재의 어디부터 어디까지를 언제 내보일지」를 적은 표이며, 저장할 때 `onSave`에 넘긴다(동영상으로 내보내는 것은 사용하는 쪽). 클립을 옮기고, 자르고, 추가하고, 지울 수 있고, 자막을 타임라인 위에서 옮기고, 마커를 달아 고치고, 실행 취소와 다시 실행을 할 수 있다. 소재를 아는 클립은 소재 밖으로는 늘릴 수 없다. 미리 보기에는 편집 중인 자막을 겹쳐 보여 준다 |
 | `Waveform` `readAudioPeaks` | 오디오의 파형과 범위 선택. `Waveform`은 봉우리(`peaks`, 0~1의 숫자 배열)를 막대로 그리고, 그 위에 재생 위치와 범위를 겹친다. `onSeek`를 넘기면 파형 전체가 재생 위치의 슬라이더가 되고, `selection`이나 `onSelectionChange`를 넘기면 범위의 손잡이 2개가 나온다(모두 키로 움직일 수 있고, 시간을 읽어 준다). 부품은 오디오를 재생하지도, 디코딩하지도 않는다(위치와 봉우리는 사용하는 쪽이 넘긴다). `readAudioPeaks`는 브라우저에서 오디오 파일을 디코딩해 봉우리와 길이를 돌려준다 |
 | `MediaTimeline` | 여러 트랙의 타임라인(동영상·오디오 편집). 트랙(`tracks`)마다의 목록에 클립을 시간 순으로 늘어놓는다. 넘기는 것에 따라 할 수 있는 일이 정해진다: `onSelect`로 선택할 수 있고, `onClipChange`로 옮길 수 있으며(잡아서 끌기·다른 트랙으로 옮기기·Alt + 화살표 키), 선택한 클립의 양 끝 손잡이로 길이를 바꿀 수 있고, `onClipSplit`으로 재생 위치에서 나눌 수 있으며, `onSeek`로 눈금 띠가 재생 위치의 슬라이더가 된다. 확대와 축소 버튼이 있다. 같은 트랙의 클립은 겹치지 않는다(가장 가까운 빈자리로 붙인다). `markers`를 넘기면 눈금 아래에 마커 줄이 나온다(`onMarkerSelect`로 누를 수 있고, `onMarkerChange`로 옮길 수 있고, `onMarkerAdd`로 재생 위치에 추가할 수 있다). 부품은 `tracks`도 `markers`도 고쳐 쓰지 않고 결과만 알린다(재생도, 내보내기도 하지 않는다) |
 | `Mixer` | 믹서. 채널(`channels`)을 가로로 늘어놓고, 채널마다 음량(세로 페이더)·팬·음소거·솔로·미터를 둔다. 값을 넘긴 조작만 나온다(`pan`·`muted`·`solo`·`level`). 바꿀 때마다 `onChannelsChange(next, { id, kind })`로 알린다. 부품은 값을 갖지 않고 소리도 내지 않는다. `mixerGain(channel, channels)`가 음소거와 솔로를 반영한 음량을 돌려준다 |

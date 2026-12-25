@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 이미지 생성은 프롬프트와 설정의 폼·대기열·결과 목록을 묶은 것. 다시 그리기는 이미지 위에서 영역을 칠해 그곳만 다시 그리게 하고, 전후를 비교하는 것(생성 자체는 둘 다 사용하는 쪽이 호출한다). 모두 앱 셸(`AppShell`) 안에 둔다.',
+  lead: '제작 도구의 페이지. 사진 편집은 자르기·색 조정·필터를 사진 한 장에 적용하고 저장한다. 컴포넌트(`ImageCropper`·`ImageAdjustPanel`·`ImageFilterPicker`·`ImagePreview`·`ImageHistogram`)를 탭과 작업 내역으로 묶은 것. 이미지 생성은 프롬프트와 설정의 폼·대기열·결과 목록을 묶은 것. 다시 그리기는 이미지 위에서 영역을 칠해 그곳만 다시 그리게 하고, 전후를 비교하는 것(생성 자체는 둘 다 사용하는 쪽이 호출한다). 동영상 편집은 미리 보기·소재와 자막의 면·타임라인(`MediaTimeline`)·자막 편집(`CaptionEditor`)을 하나의 값과 작업 내역으로 묶은 것(동영상의 합성과 내보내기는 사용하는 쪽이 한다). 모두 앱 셸(`AppShell`) 안에 둔다.',
   editor: {
     title: '사진 편집',
     intro:
@@ -127,6 +127,56 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       '“이 그림으로 하기”는 `onAccept`를 호출한다. 저장한 뒤에 어디로 이동할지, 알림을 띄울지는 사용하는 쪽이 정한다(페이지는 이동하지 않는다). `error`를 돌려주면 이유를 비교 위쪽에 보여 준다.',
     ],
   },
+  video: {
+    title: '동영상 편집',
+    intro:
+      '`VideoEditorPage`는 동영상 편집을 값(`VideoProject`: 트랙과 클립·자막·마커)으로 가진다. 페이지는 동영상을 합성하지 않는다. 값은 “어느 소재의 어디부터 어디까지를 언제 나오게 할지”를 적은 표이며, 저장할 때 `onSave`에 넘기므로, 사용하는 쪽이 그 표로 동영상을 내보낸다. 미리 보기에는 `src`의 동영상을 그대로 재생하고, 편집 중인 자막을 그 위에 겹친다. 견본에서는 클립을 옮기기·자르기·추가하기, 자막과 마커 고치기, 실행 취소·다시 실행을 시험해 볼 수 있다(저장해도 어디에도 보내지 않는다).',
+    code: `import { VideoEditorPage, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+<VideoEditorPage
+  title="소개 동영상"
+  src={project.previewUrl} // 미리 보기에 재생할 동영상(원본 동영상이나 임시로 합성한 동영상)
+  duration={project.duration} // 타임라인 전체의 길이(초)
+  media={[
+    { id: 'footage', title: '촬영한 영상', duration: 96, group: 'video' },
+    { id: 'song', title: '곡', duration: 180, group: 'audio' },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'video',
+        title: '영상',
+        group: 'video',
+        // 소재의 12초 지점부터 5초만큼 쓴다
+        clips: [{ id: 'opening', title: '오프닝', start: 0, duration: 5, mediaId: 'footage', offset: 12 }],
+      },
+      { id: 'music', title: '음악', group: 'audio', clips: [] },
+    ],
+    captions: parseCaptions(project.vtt), // 자막 파일에서
+    markers: [{ id: 'marker-1', time: 5, title: '본편' }],
+  }}
+  onSave={async ({ tracks, captions, markers }) => {
+    // 값을 남긴다. 동영상으로 내보내는 것은 사용하는 쪽(이 표를 내보내기 처리에 넘긴다)
+    await api.saveProject(project.id, { tracks, markers, vtt: formatCaptions(captions) });
+  }}
+/>`,
+  },
+  videoBehavior: {
+    title: '동영상 편집의 설계 방침',
+    body: [
+      '위에서부터 미리 보기와 소재·자막의 면. 그 아래에 타임라인과, 선택한 항목을 고치는 곳. 컨테이너가 넓을 때는 면이 미리 보기 옆에 오고, 높이를 미리 보기에 맞춘다(면 안은 직접 그린 스크롤바로 스크롤한다). DOM의 순서는 어느 폭에서든 같다.',
+      '타임라인은 `MediaTimeline`. 클립은 끌거나 Alt + 화살표 키로 옮기고, 선택하면 양 끝의 손잡이로 길이를 바꿀 수 있다. “재생 위치에서 분할”과 “클립 삭제”(Delete / Backspace)도 쓸 수 있다. 트랙에 그룹(`group`)을 붙이면 영상 클립을 소리 트랙으로는 옮길 수 없다.',
+      '클립은 소재의 id(`mediaId`)와 소재 안의 시작 지점(`offset`)을 가질 수 있다. 시작 쪽 끝을 끌면 시작 지점도 같은 만큼 움직이고, 분할한 뒤쪽 절반은 그만큼 나아간 시작 지점을 가진다. 소재(`media`)를 알 수 있는 클립은 소재 밖으로는 늘일 수 없다(손잡이가 거기에서 멈춘다).',
+      '소재 목록의 “추가”는 같은 그룹의 트랙에서 재생 위치에 가장 가까운 빈자리에 클립을 추가하고 선택한다. 놓을 빈자리가 어디에도 없으면 이유를 페이지 위쪽에 보여 준다. `media`를 넘기지 않으면 목록도 탭도 표시하지 않는다.',
+      '자막은 타임라인의 맨 위 트랙도 된다. 자막 클립을 옮기거나, 끝을 끌거나, 나누거나, 삭제하면 자막의 행(`CaptionCue`)이 바뀐다. 내용은 자막 탭(`CaptionEditor`)에서 고치거나, 클립을 선택해 아래의 입력란에서 고친다. 자막 파일과는 `parseCaptions`와 `formatCaptions`로 주고받는다.',
+      '미리 보기의 자막은 video의 텍스트 트랙에 쓴다. 전체 화면에서도 나오고, 모양은 사용자의 자막 설정을 따른다. 내용이 없는 행과 시간이 거꾸로 된 행은 표시하지 않는다.',
+      '마커는 타임라인의 “마커 추가”로 재생 위치에 붙는다. 누르면 그곳으로 옮겨 가고, 아래의 입력란에서 이름과 시간을 고칠 수 있다. 삭제도 거기에서 한다. 삭제하면 포커스를 입력란의 틀로 옮긴다(사라진 버튼과 함께 포커스를 잃지 않는다).',
+      '실행 취소·다시 실행은 제목 옆의 버튼. 키로 한 간격씩 이어서 움직인 만큼, 같은 입력란에 이어서 입력한 만큼은 한 번에 되돌아간다. 끌어서 움직인 것·분할·삭제·추가는 한 번씩 되돌아간다. 실행 취소한 것·다시 실행한 것은 읽어 준다.',
+      '재생 위치는 미리 보기·타임라인·자막 행의 “여기로 이동”·마커 어디에서든 옮길 수 있고, 어디에나 같은 위치가 나온다. 재생하는 동안에는 동영상의 진행(1초에 몇 번)에 맞춰 움직인다.',
+      '저장은 버튼을 누른 뒤 처리 중인 동안 처리 중 표시로 바꿔, 두 번 누를 수 없게 한다. `onSave`가 `error`를 돌려주거나 실패하면, 이유를 페이지 위쪽에 보여 주고 편집은 그대로 남긴다. 저장한 뒤에 어디로 이동할지, 알림을 띄울지는 사용하는 쪽이 정한다(페이지는 이동하지 않는다).',
+      '이 페이지는 동영상을 합성하지 않는다. 전환 효과·음량·겹치기를 미리 보기에서 확인하고 싶다면, 사용하는 쪽에서 임시 동영상을 만들어 `src`에 넘긴다. 소리의 균형을 맞추는 화면은 `Mixer`와 `Waveform`을 조합해서 만든다.',
+    ],
+  },
   a11yCaption: '제작 도구 페이지의 명세',
   samples: {
     nav: '사진 편집',
@@ -154,6 +204,18 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       alt: '다시 그릴 그림. 집합 전체',
       resultAlt: '다시 그린 그림. 칠한 곳만 해마 계곡의 무늬',
       accepted: '이 그림으로 했습니다(이 견본에서는 어디에도 보내지 않습니다)',
+    },
+    video: {
+      nav: '동영상 편집',
+      title: '동영상 편집',
+      description: '자르고, 늘어놓고, 자막을 붙인다(이 견본은 동영상을 합성하지 않습니다).',
+      crumb: '동영상',
+      saved: '저장했습니다(이 견본에서는 어디에도 보내지 않습니다)',
+      tracks: { video: '영상', voice: '내레이션', music: '음악' },
+      clips: { opening: '오프닝', main: '본편' },
+      media: { footage: '촬영한 영상', logo: '로고', voice: '내레이션', music: '곡' },
+      captions: ['이것은 자막 샘플입니다.', '재생 위치를 옮기면 그 위치의 자막이 나옵니다.', '자막은 타임라인 위에서도 옮길 수 있습니다.'],
+      marker: '본편',
     },
   },
 } satisfies typeof ja;

@@ -1,7 +1,7 @@
 import type ja from '../ja/creative';
 
 export default {
-  lead: '創作工具的頁面。照片編輯是把裁切、色彩調整與濾鏡套用到 1 張照片上，再儲存。這是把元件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）以頁籤與歷史紀錄整合起來的頁面。圖片生成是把提示詞與設定的表單、佇列、結果清單整合起來的頁面。重繪是在圖片上塗抹範圍，只讓那個地方重新繪製，再比較前後的頁面（這兩個頁面的生成本身，都由使用端呼叫）。這些頁面都放在應用程式外框（`AppShell`）之中。',
+  lead: '創作工具的頁面。照片編輯是把裁切、色彩調整與濾鏡套用到 1 張照片上，再儲存。這是把元件（`ImageCropper`、`ImageAdjustPanel`、`ImageFilterPicker`、`ImagePreview`、`ImageHistogram`）以頁籤與歷史紀錄整合起來的頁面。圖片生成是把提示詞與設定的表單、佇列、結果清單整合起來的頁面。重繪是在圖片上塗抹範圍，只讓那個地方重新繪製，再比較前後的頁面（這兩個頁面的生成本身，都由使用端呼叫）。影片編輯是把預覽、素材與字幕的面板、時間軸（`MediaTimeline`）、字幕編輯（`CaptionEditor`）以 1 個值與歷史紀錄整合起來的頁面（影片的合成與匯出，由使用端進行）。這些頁面都放在應用程式外框（`AppShell`）之中。',
   editor: {
     title: '照片編輯',
     intro:
@@ -127,6 +127,56 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       '「使用這張圖片」會呼叫 `onAccept`。儲存之後要前往哪裡、要不要顯示通知，由使用端決定（頁面不會移動）。回傳 `error` 時，會把原因顯示在比較的上方。',
     ],
   },
+  video: {
+    title: '影片編輯',
+    intro:
+      '`VideoEditorPage` 以值（`VideoProject`：軌道與片段、字幕、標記）保存影片的編輯內容。頁面不會合成影片。值是一張「哪個素材的哪裡到哪裡、在什麼時候出現」的表，儲存時會傳給 `onSave`，由使用端依這張表匯出影片。預覽會直接播放 `src` 的影片，並把編輯中的字幕疊在上面。在範例中，可以試試移動、切開、新增片段，修改字幕與標記，以及復原與重做（即使儲存，也不會送到任何地方）。',
+    code: `import { VideoEditorPage, formatCaptions, parseCaptions } from '@genelab/gassan';
+
+<VideoEditorPage
+  title="介紹影片"
+  src={project.previewUrl} // 預覽時播放的影片（原始影片，或暫時合成的影片）
+  duration={project.duration} // 時間軸的整體長度（秒）
+  media={[
+    { id: 'footage', title: '拍攝的影像', duration: 96, group: 'video' },
+    { id: 'song', title: '樂曲', duration: 180, group: 'audio' },
+  ]}
+  defaultValue={{
+    tracks: [
+      {
+        id: 'video',
+        title: '影像',
+        group: 'video',
+        // 從素材的第 12 秒開始，使用 5 秒的長度
+        clips: [{ id: 'opening', title: '片頭', start: 0, duration: 5, mediaId: 'footage', offset: 12 }],
+      },
+      { id: 'music', title: '音樂', group: 'audio', clips: [] },
+    ],
+    captions: parseCaptions(project.vtt), // 從字幕檔案讀取
+    markers: [{ id: 'marker-1', time: 5, title: '正片' }],
+  }}
+  onSave={async ({ tracks, captions, markers }) => {
+    // 保留值。匯出成影片的是使用端（把這張表傳給匯出的處理）
+    await api.saveProject(project.id, { tracks, markers, vtt: formatCaptions(captions) });
+  }}
+/>`,
+  },
+  videoBehavior: {
+    title: '影片編輯在設計上的考量',
+    body: [
+      '由上而下是預覽，以及素材與字幕的面板。它們的下方是時間軸，以及修改所選項目的地方。容器較寬時，面板會排到預覽的旁邊，高度配合預覽（面板內以自行繪製的捲軸捲動）。DOM 的順序在任何寬度下都相同。',
+      '時間軸是 `MediaTimeline`。片段可以用拖曳或 Alt + 方向鍵移動，選取後可以用兩端的把手改變長度。也可以使用「在播放位置分割」與「刪除片段」（Delete / Backspace）。對軌道加上群組（`group`）後，影像的片段無法移到聲音的軌道。',
+      '片段可以帶有素材的 id（`mediaId`）與入點（`offset`）。拖曳起點那一端時，入點也會移動相同的量；分割後的後半段，會帶有往後推進的入點。已知素材（`media`）的片段，無法延伸到素材之外（把手會停在那裡）。',
+      '素材清單的「新增」，會把片段新增到同一群組的軌道上、離播放位置最近的空位，並選取它。任何地方都沒有可放置的空位時，會把原因顯示在頁面的上方。不傳入 `media` 時，清單與頁籤都不會顯示。',
+      '字幕也會成為時間軸最上方的軌道。移動字幕的片段、拖曳兩端、分割或刪除後，字幕列（`CaptionCue`）會跟著改變。文字在字幕的頁籤（`CaptionEditor`）修改，或是選取片段後在下方的欄位修改。與字幕檔案之間，用 `parseCaptions` 與 `formatCaptions` 來回轉換。',
+      '預覽的字幕會寫入 video 的文字軌。全螢幕時也會顯示，外觀依循使用者的字幕設定。沒有文字的列，以及時間顛倒的列，不會顯示。',
+      '標記用時間軸的「新增標記」加在播放位置。按下標記後，播放位置會移到該處，並可以在下方的欄位修改名稱與時間。刪除也是從那裡進行。刪除後，會把焦點移到欄位的外框（不讓焦點隨著消失的按鈕一起遺失）。',
+      '復原與重做是標題旁邊的按鈕。用按鍵每次 1 個步進值連續移動的部分、在同一個欄位連續輸入的部分，會 1 次復原。拖曳移動的部分、分割、刪除、新增，則是每次復原 1 步。復原了、重做了，都會朗讀出來。',
+      '播放位置可以從預覽、時間軸、字幕列的「跳到此處」、標記的任何一處移動，每一處都會顯示相同的位置。播放期間，會配合影片的進度（每秒數次）移動。',
+      '儲存時，在按鈕處理的期間會顯示為處理中，讓它無法重複按下。`onSave` 回傳 `error`，或是失敗時，會把原因顯示在頁面的上方，編輯內容原樣保留。儲存之後要前往哪裡、要不要顯示通知，由使用端決定（頁面不會移動）。',
+      '這個頁面不會合成影片。想在預覽中確認轉場效果、音量、疊合時，請在使用端製作暫時的影片，再傳給 `src`。調整聲音平衡的畫面，請組合 `Mixer` 與 `Waveform` 來製作。',
+    ],
+  },
   a11yCaption: '創作工具頁面的規格',
   samples: {
     nav: '照片編輯',
@@ -154,6 +204,18 @@ const [result, setResult] = useState<InpaintResult | null>(null);
       alt: '要重繪的圖片。集合的全貌',
       resultAlt: '重繪後的圖片。只有塗抹的地方是海馬谷的圖樣',
       accepted: '已使用這張圖片（在這個範例中，不會送到任何地方）',
+    },
+    video: {
+      nav: '影片編輯',
+      title: '編輯影片',
+      description: '剪開、排列，再加上字幕（這個範例不會合成影片）。',
+      crumb: '影片',
+      saved: '已儲存（在這個範例中，不會送到任何地方）',
+      tracks: { video: '影像', voice: '旁白', music: '音樂' },
+      clips: { opening: '片頭', main: '正片' },
+      media: { footage: '拍攝的影像', logo: '標誌', voice: '旁白', music: '樂曲' },
+      captions: ['這是字幕的範例。', '移動播放位置，就會顯示該位置的字幕。', '字幕也可以在時間軸上移動。'],
+      marker: '正片',
     },
   },
 } satisfies typeof ja;
