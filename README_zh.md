@@ -18,17 +18,17 @@
 
 **文档站点：<https://hiroki-abe-58.github.io/gassan/#/zh-Hans>**
 — 以类似 Material Design 3 指南的形式，阅读设计理念（模态框存在的理由、四层模型、五种类型、无障碍）、
-样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 383 项行为规范。
+样式（遮罩层、颜色与对比度、主题、尺寸、换行、动效）、所有组件与表单部件的可运行示例与 API、页面模板，以及 384 项行为规范。
 站点提供简体中文、[English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 和 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用顶栏的地球图标切换）。
 站点还支持切换浅色 / 深色显示和主色。无论选择哪种颜色，文字与填充色都会被推导为满足 WCAG 对比度要求的颜色。
 站点上的表格、数量和 API 说明全部在构建时从规范文档和类型定义生成，没有任何手写的数字。
 
-完整设计见 [`modal.skill.md`](./modal.skill.md)（383 项行为表、决策矩阵、质量评分标准）。
+完整设计见 [`modal.skill.md`](./modal.skill.md)（384 项行为表、决策矩阵、质量评分标准）。
 使用 AI 编程时，请把这个文件放进上下文。
 
 | 文档 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 383 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 384 项行为分别由哪些测试、哪些 CSS 满足的对照表。由 `npm run check:trace` 机器校验 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 拆解原始需求，逐行标明“已实现 / 通过组合实现 / 在路线图中”的审计表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在模态框中放置 gassan 表单部件的最小示例，以及用其他库的组件补足 gassan 没有的部件时需要注意的地方 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>` / Base UI / React Aria / Radix 的比较（截至 2026-09-29，仅引用一手资料） |
@@ -307,6 +307,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `InpaintPage` | 重绘图片局部的页面（局部重绘）。在图片上涂抹范围，写下提示词，然后按“重绘”。页面本身不生成（不持有 API）。它把提示词和涂抹的范围交给 `onGenerate`，重绘后的图片（`result`）由使用方传入。没有涂抹范围，或（默认情况下）提示词为空时，不会提交。`result` 到来后，页面切换为前后对比，以及“使用这张图片”和“返回修改”。返回后，涂抹的范围和提示词仍然保留 |
 | `VideoEditorPage` | 视频编辑页面。把预览、素材和字幕面板、时间轴、字幕编辑，用一个值（`VideoProject`：轨道和片段、字幕、标记）和撤销记录组织在一起。页面本身不合成视频。这个值是一张“用哪个素材、从哪里到哪里、在什么时候出现”的表，保存时交给 `onSave`（导出成视频由使用方完成）。可以移动、分割、添加、删除片段，在时间轴上移动字幕，添加并修改标记，以及撤销和重做。已知素材的片段不能拉长到素材之外。预览上会叠加正在编辑的字幕 |
 | `AudioEditorPage` | 音频编辑页面。把时间轴、混音器、素材列表，用一个值（`AudioProject`：轨道和片段、每条轨道的音量、声像、静音、独奏、总音量、标记）和撤销记录组织在一起。页面本身不播放声音。这个值是一张“用哪个素材、从哪里到哪里、在什么时候、以多大的音量播放”的表，保存时交给 `onSave`（播放声音和导出由使用方完成）。播放位置（`currentTime`）、是否正在播放（`playing`）、电平表的音量大小（`levels`）由使用方传入。可以移动、分割、添加、删除片段，调节音量的平衡，添加并修改标记，以及撤销和重做。素材带有音频的峰值时，会在片段上画出波形 |
+| `TwoFactorSetupPage` | 设置两步验证的页面（身份验证器应用）。把设置（`otpauth://` 的 URI）当场画成二维码，密钥不会发送到外部服务。为了无法扫码的人，同样的密钥也以文字显示，并提供在同一设备的应用中打开的链接。验证码通过后，显示备用验证码（可复制，也可保存为文件） |
 | `Waveform` `readAudioPeaks` | 音频的波形与选区。`Waveform` 把峰值（`peaks`，0 到 1 的数字数组）画成竖条，并在上面叠加播放位置和选区。传入 `onSeek` 后，整个波形成为播放位置的滑块；传入 `selection` 或 `onSelectionChange` 后，会出现选区的 2 个手柄（都可以用键盘移动，并朗读时间）。部件本身不播放音频，也不解码（位置和峰值由使用方传入）。`readAudioPeaks` 在浏览器里解码音频文件，返回峰值和时长 |
 | `MediaTimeline` | 多轨道的时间线（视频与音频的编辑）。每条轨道（`tracks`）是一个列表，片段按时间顺序排列。传入什么，就能做什么：传入 `onSelect` 可以选中片段；传入 `onClipChange` 可以移动（拖动、移到别的轨道、Alt + 方向键），并用选中片段两端的手柄改变长度；传入 `onClipSplit` 可以在播放位置分割；传入 `onSeek` 后，刻度带成为播放位置的滑块。带有放大和缩小的按钮。同一条轨道上的片段不会重叠（会靠到最近的空位）。传入 `markers` 后，刻度带下方会出现标记行（传入 `onMarkerSelect` 后可以按下，传入 `onMarkerChange` 后可以移动，传入 `onMarkerAdd` 后可以在播放位置添加）。给片段加上音频的峰值（`peaks`）后，会在名称的下方绘制波形。部件不改写 `tracks` 和 `markers`，只通知结果（不播放，也不导出） |
 | `Mixer` | 混音器。把通道（`channels`）横向排开，每个通道带音量（纵向推子）、声像、静音、独奏和电平表。只显示传入了值的操作（`pan`、`muted`、`solo`、`level`）。每次改动都通过 `onChannelsChange(next, { id, kind })` 通知。部件不保存值，也不发声。`mixerGain(channel, channels)` 返回考虑了静音与独奏之后的音量 |

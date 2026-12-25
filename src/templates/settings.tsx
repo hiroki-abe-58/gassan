@@ -96,7 +96,7 @@ export interface SettingsPassword {
 
 export interface SettingsTwoFactor {
   enabled: boolean;
-  /** 有効にする手順（認証アプリの QR コードなど）へ進む。 */
+  /** 有効にする手順（認証アプリの登録。`TwoFactorSetupPage`）へ進む。 */
   onEnable: () => void | Promise<void>;
   /** 無効にする（確かめてから呼ぶ）。 */
   onDisable: () => SubmitResult | Promise<SubmitResult>;

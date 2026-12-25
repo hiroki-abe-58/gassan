@@ -197,6 +197,7 @@ import {
   AudioEditorPage,
   QrCode,
   qrMatrix,
+  TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
   Mixer,
@@ -3052,6 +3053,35 @@ if (
   ok('QrCode renders a named image with a white plate and black cells on the server, and nothing for a value that does not fit');
 } else {
   fail('QrCode renders a named image with a white plate and black cells on the server, and nothing for a value that does not fit');
+}
+
+// 2 段階認証の登録（P-73）。サーバーでも、手順・QR コード・鍵・コードの欄を描く。バックアップコードは、確かめる前には出さない
+const twoFactorSetupHtml = render(
+  h(
+    SiteProvider,
+    { name: 'Atlas', links: { home: '/' } },
+    h(TwoFactorSetupPage, {
+      uri: 'otpauth://totp/Atlas:sato%40example.com?secret=JBSWY3DPEHPK3PXP&issuer=Atlas',
+      secret: 'JBSWY3DPEHPK3PXP',
+      backupCodes: ['7k2m-9qxd', 'p4vn-c8ht'],
+      cancelHref: '/settings',
+      onSubmit: () => undefined,
+    }),
+  ),
+);
+if (
+  twoFactorSetupHtml.includes('<ol class="g-auth-steps"><li>') &&
+  twoFactorSetupHtml.includes('<svg class="g-qr g-auth-qr" role="img" aria-label="認証アプリに登録する QR コード"') &&
+  twoFactorSetupHtml.includes('style="--g-qr-size:176px"') &&
+  twoFactorSetupHtml.includes('<a href="otpauth://totp/Atlas:sato%40example.com?secret=JBSWY3DPEHPK3PXP&amp;issuer=Atlas" class="g-auth-link">') &&
+  twoFactorSetupHtml.includes('<code>JBSW Y3DP EHPK 3PXP</code>') &&
+  twoFactorSetupHtml.includes('autoComplete="one-time-code"') &&
+  twoFactorSetupHtml.includes('href="/settings"') &&
+  !twoFactorSetupHtml.includes('7k2m-9qxd')
+) {
+  ok('TwoFactorSetupPage renders the two steps, the QR code, the grouped key and the code field on the server, and keeps the backup codes back until the code is verified');
+} else {
+  fail('TwoFactorSetupPage renders the two steps, the QR code, the grouped key and the code field on the server, and keeps the backup codes back until the code is verified');
 }
 
 if (failed) {

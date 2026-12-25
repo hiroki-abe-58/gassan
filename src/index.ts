@@ -190,7 +190,7 @@ export { parseCsv, toCsv, decodeCsv, readCsvFile } from './csv';
 // SaaS のページのテンプレート（P-01〜）。見た目は templates.css（styles.css の後に読み込む）。
 export { SiteProvider, SiteLink, useSite } from './templates/site';
 export { AuthLayout, StatusLayout } from './templates/layouts';
-export { SignInPage, SignUpPage, ForgotPasswordPage, ResetPasswordPage, TwoFactorPage, VerifyEmailPage, SignOutPage } from './templates/auth';
+export { SignInPage, SignUpPage, ForgotPasswordPage, ResetPasswordPage, TwoFactorPage, TwoFactorSetupPage, VerifyEmailPage, SignOutPage } from './templates/auth';
 export { AuthDialog } from './templates/auth-dialog';
 export { EmailFirstPage, MagicLinkPage, PhoneSignInPage } from './templates/passwordless';
 export { QuickSignUpPage, RegistrationWizardPage, GuestAccountCard } from './templates/registration';
@@ -606,6 +606,7 @@ export type {
   ForgotPasswordPageProps,
   ResetPasswordPageProps,
   TwoFactorPageProps,
+  TwoFactorSetupPageProps,
   VerifyEmailPageProps,
   SignOutPageProps,
 } from './templates/auth';

@@ -9,7 +9,7 @@ import { Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { TemplateFrame } from '../../ui/TemplateFrame';
 
-const IDS = ['P-01', 'P-02', 'P-03', 'P-04'];
+const IDS = ['P-01', 'P-02', 'P-03', 'P-04', 'P-73'];
 
 export function AuthTemplatesPage({ rest }: PageProps): ReactNode {
   const { nav, templateDocs } = useT();
@@ -27,6 +27,7 @@ export function AuthTemplatesPage({ rest }: PageProps): ReactNode {
       ],
     },
     { id: 'two-factor', copy: t.twoFactor, variants: [{ name: 'two-factor', label: t.twoFactor.title }] },
+    { id: 'two-factor-setup', copy: t.twoFactorSetup, variants: [{ name: 'two-factor-setup', label: t.twoFactorSetup.title }] },
     { id: 'verify-email', copy: t.verifyEmail, variants: [{ name: 'verify-email', label: t.verifyEmail.title }] },
     {
       id: 'sign-out',
@@ -67,6 +68,7 @@ export function AuthTemplatesPage({ rest }: PageProps): ReactNode {
           <ApiTable name="ForgotPasswordPageProps" title="ForgotPasswordPage" />
           <ApiTable name="ResetPasswordPageProps" title="ResetPasswordPage" />
           <ApiTable name="TwoFactorPageProps" title="TwoFactorPage" />
+          <ApiTable name="TwoFactorSetupPageProps" title="TwoFactorSetupPage" />
           <ApiTable name="VerifyEmailPageProps" title="VerifyEmailPage" />
           <ApiTable name="SignOutPageProps" title="SignOutPage" />
           <ApiTable name="AuthLayoutProps" title="AuthLayout" />

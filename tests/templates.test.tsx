@@ -138,6 +138,7 @@ describe('骨組みと共有の設定 / P-01', () => {
       ForgotPasswordPage: () => <ForgotPasswordPage onSubmit={vi.fn()} data-testid="probe" />,
       ResetPasswordPage: () => <ResetPasswordPage onSubmit={vi.fn()} data-testid="probe" />,
       TwoFactorPage: () => <TwoFactorPage onSubmit={vi.fn()} data-testid="probe" />,
+      TwoFactorSetupPage: () => <auth.TwoFactorSetupPage uri="otpauth://totp/a?secret=JBSWY3DP" secret="JBSWY3DP" onSubmit={vi.fn()} data-testid="probe" />,
       VerifyEmailPage: () => <VerifyEmailPage email="a@example.com" data-testid="probe" />,
       SignOutPage: () => <SignOutPage data-testid="probe" />,
       ErrorPage: () => <ErrorPage data-testid="probe" />,

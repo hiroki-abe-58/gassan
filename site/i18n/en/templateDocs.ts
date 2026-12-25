@@ -27,6 +27,10 @@ export default {
       title: 'Two-step verification',
       intro: 'A single field (autocomplete="one-time-code") supports SMS autofill and pasting. Once every digit is in, it submits by itself; if the code is wrong, it clears the code and returns to the field. In the example, the verification code is “123456”.',
     },
+    twoFactorSetup: {
+      title: 'Two-step verification setup',
+      intro: 'The screen for adding an authenticator app. The QR code is drawn on the spot, so the key is not sent to an outside service. For people who cannot scan it, the same key is shown as text, with a link that opens an app on the same device. Once the code is verified, focus moves to the heading and the backup codes are shown (with copy and save-as-file). In the example, the verification code is “123456”.',
+    },
     verifyEmail: {
       title: 'Email verification',
       intro: 'Shows where the email went, and offers sending it again, changing the address, and what comes next once it is verified.',

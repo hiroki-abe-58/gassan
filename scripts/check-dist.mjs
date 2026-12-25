@@ -340,10 +340,17 @@ import { gzipSync } from 'node:zlib';
  * 誤り訂正の表は、数字だけの配列にしてある（呼び出しを含まないので、使わない束に残らない）。名前つき import でだけ使う:
  * Modal だけ 48,902 B・Button だけ 14,655 B は変わらない。新しい束は QrCode 13,542 B。
  * 残りは JS が約 1.4 KB（CJS）、templates.css が約 1.2 KB、styles.css が約 0.8 KB。次に足すときは、予算を上げる。
+ * 同日、2 段階認証の登録のページ（P-73 TwoFactorSetupPage、文言はテンプレート 1 組 18 語）を足した。CJS が 42 B 超えたので、
+ * JS を 347 → 355 KiB に上げた（前の引き上げと同じ 8 KiB。数字は VERIFICATION.md の同じ日の行）。新しい部品は無い
+ * （QR コード・確認コードのフォーム・コピーのボタンは、既にある物を組んでいる）。名前つき import でだけ使う:
+ * Modal だけ 48,902 B・Button だけ 14,655 B・QrCode だけ 13,542 B は変わらない。QR コードの符号器と新しい文言は、
+ * ほかの認証のページの束（SignInPage・TwoFactorPage・SignOutPage）に載らない（束の中身を見て確かめた）。
+ * 新しい束は TwoFactorSetupPage 24,589 B（TwoFactorPage は 21,016 B）。
+ * 残りは JS が約 8.0 KB（CJS）、templates.css が約 1.0 KB、styles.css が約 0.8 KB。
  */
 const BUDGETS = {
-  'dist/index.js': 347 * 1024,
-  'dist/index.cjs': 347 * 1024,
+  'dist/index.js': 355 * 1024,
+  'dist/index.cjs': 355 * 1024,
   'dist/styles.css': 42 * 1024,
   'dist/templates.css': 15 * 1024,
 };
@@ -766,6 +773,8 @@ const REQUIRED_EXPORTS = [
   // QR コード。U-78。
   'QrCode',
   'qrMatrix',
+  // 2 段階認証の登録。P-73。
+  'TwoFactorSetupPage',
 ];
 
 let failed = false;

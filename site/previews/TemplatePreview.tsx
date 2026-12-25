@@ -16,6 +16,7 @@ import {
   SignUpPage,
   SiteProvider,
   TwoFactorPage,
+  TwoFactorSetupPage,
   VerifyEmailPage,
   toast,
   type ChangelogTag,
@@ -50,6 +51,10 @@ function AtlasLogo({ name }: { name: string }): ReactNode {
   );
 }
 
+/** 2 段階認証の登録の見本の鍵（Base32）と、バックアップコード。どれも見本の値で、本物ではない。 */
+const SETUP_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+const SETUP_CODES = ['7k2m-9qxd', 'p4vn-c8ht', 'w3rj-5ygb', 'h6zt-2fla', 'b9cs-4mke', 'x5nd-8wpu', 'q2fy-7jrv', 'd8gh-3tzc'];
+
 /** プレビューの一覧（ドキュメントのページの枠が使う名前）。 */
 export const PREVIEWS = [
   'sign-in',
@@ -58,6 +63,7 @@ export const PREVIEWS = [
   'reset-password',
   'reset-password-expired',
   'two-factor',
+  'two-factor-setup',
   'verify-email',
   'sign-out',
   'sign-out-confirm',
@@ -315,6 +321,21 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
               if (code !== '123456') return { error: true };
               toast.success(s.signedIn);
               return undefined;
+            }}
+          />
+        );
+      case 'two-factor-setup':
+        return (
+          <TwoFactorSetupPage
+            uri={`otpauth://totp/Atlas:${encodeURIComponent(s.email)}?secret=${SETUP_SECRET}&issuer=Atlas`}
+            secret={SETUP_SECRET}
+            backupCodes={SETUP_CODES}
+            description={`${templates.twoFactorSetup.description} ${s.twoFactorHint}`}
+            cancelHref={preview('app-settings')}
+            doneHref={preview('app-settings')}
+            onSubmit={async ({ code }) => {
+              await wait(700);
+              return code === '123456' ? undefined : { error: true };
             }}
           />
         );

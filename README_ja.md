@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、383項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、384項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（383項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（384項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の383項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の384項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -306,6 +306,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `InpaintPage` | 絵の一部を描き直すページ（インペイント）。絵の上で範囲を塗り、プロンプトを書いて「描き直す」。ページは生成しない（API を持たない）。プロンプトと塗った範囲を `onGenerate` に渡し、描き直した絵（`result`）は利用側が渡す。範囲を塗っていないとき・（既定では）プロンプトが空のときは、送らない。`result` が届くと、前後の比較と「この絵にする」「戻って直す」に替わる。戻っても、塗った範囲とプロンプトは残る |
 | `VideoEditorPage` | 動画の編集のページ。試写・素材と字幕の面・タイムライン・字幕の編集を、1 つの値（`VideoProject`: トラックとクリップ・字幕・マーカー）と履歴でまとめる。ページは動画を合成しない。値は「どの素材の、どこからどこまでを、いつ出すか」の表で、保存で `onSave` に渡す（書き出すのは利用側）。クリップを動かす・切る・足す・消す、字幕をタイムラインの上で動かす、マーカーを付けて直す、元に戻す・やり直す、ができる。素材の分かっているクリップは、素材の外へは伸ばせない。試写には、編集している字幕を重ねる |
 | `AudioEditorPage` | 音の編集のページ。タイムライン・ミキサー・素材の一覧を、1 つの値（`AudioProject`: トラックとクリップ・トラックごとの音量・パン・ミュート・ソロ・全体の音量・マーカー）と履歴でまとめる。ページは音を鳴らさない。値は「どの素材の、どこからどこまでを、いつ、どの音量で鳴らすか」の表で、保存で `onSave` に渡す（鳴らす・書き出すのは利用側）。再生位置（`currentTime`）・再生しているか（`playing`）・メーターの音の大きさ（`levels`）は、利用側が渡す。クリップを動かす・切る・足す・消す、音量の釣り合いを取る、マーカーを付けて直す、元に戻す・やり直す、ができる。素材に音の山があれば、クリップに波形を描く |
+| `TwoFactorSetupPage` | 2 段階認証の登録のページ（認証アプリ）。設定（`otpauth://` の URI）をその場で QR コードにし、鍵を外のサービスへ送らない。読み取れない人のために、同じ鍵を字でも出し、同じ端末のアプリで開くリンクも置く。コードを確かめたら、バックアップコードを見せる（コピーと、ファイルへの保存） |
 | `Waveform` `readAudioPeaks` | 音声の波形と、範囲の選択。`Waveform` は、山（`peaks`、0〜1 の数の並び）を棒で描き、その上に再生位置と範囲を重ねる。`onSeek` を渡すと波形の全体が再生位置のスライダーになり、`selection` か `onSelectionChange` を渡すと範囲の 2 つの摘みが出る（どれもキーで動かせ、時間を読み上げる）。部品は音声を鳴らさず、解きもしない（位置と山は利用側が渡す）。`readAudioPeaks` は、ブラウザで音声のファイルを解いて、山と長さを返す |
 | `MediaTimeline` | 複数トラックのタイムライン（動画・音声の編集）。トラック（`tracks`）ごとの一覧にクリップを時間の順に並べる。渡すものでできることが決まる: `onSelect` で選べ、`onClipChange` で動かせ（掴んで引く・別のトラックへ移す・Alt + 矢印）、選んだクリップの両端の摘みで長さを変えられ、`onClipSplit` で再生位置で分けられ、`onSeek` で目盛りの帯が再生位置のスライダーになる。拡大と縮小のボタンつき。同じトラックのクリップは重ならない（いちばん近い空きへ寄せる）。`markers` を渡すと、目盛りの下にマーカーの段が出る（`onMarkerSelect` で押せ、`onMarkerChange` で動かせ、`onMarkerAdd` で再生位置に付けられる）。クリップに音の山（`peaks`）を付けると、名前の下に波形を描く。部品は `tracks` も `markers` も書き換えず、結果を知らせるだけ（再生も、書き出しもしない） |
 | `Mixer` | ミキサー。チャンネル（`channels`）を横に並べ、それぞれに、音量（縦のフェーダー）・パン・ミュート・ソロ・メーターを持たせる。値を渡した操作だけが出る（`pan`・`muted`・`solo`・`level`）。変えるたびに `onChannelsChange(next, { id, kind })` で知らせる。部品は値を持たず、音も鳴らさない。`mixerGain(channel, channels)` が、ミュートとソロを踏まえた音量を返す |

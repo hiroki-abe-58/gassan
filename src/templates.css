@@ -1747,6 +1747,35 @@
   @container (min-width: 52rem) {
     .g-audio-editor-body { grid-template-columns: minmax(0, 1fr) 22rem; }
   }
+
+  /* --- T39 2 段階認証の登録（P-73） ------------------------------------------------------------
+   * 手順は番号つきの一覧（番号は、一覧の印のまま）。QR コードは中央に置く。鍵とバックアップコードは等幅の字で、
+   * 器が狭ければ折り返す。 */
+  .g-auth-steps { margin: 0; padding-inline-start: 1.5em; }
+  .g-auth-steps > li + li { margin-block-start: 20px; }
+  .g-auth-steps > li::marker { font-weight: 600; }
+  .g-auth-steps > li > * { margin-block: 0; }
+  .g-auth-steps > li > * + * { margin-block-start: 12px; }
+  .g-auth-qr { margin-inline: auto; }
+  /* 鍵は折り返しても、コピーのボタンは右に残す */
+  .g-auth-secret { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  :is(.g-auth-secret, .g-auth-codes) code {
+    min-inline-size: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+  .g-auth-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    list-style: none;
+  }
+  .g-auth-code-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 }
 
 @layer gassan.theme {

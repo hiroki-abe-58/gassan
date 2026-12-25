@@ -1381,6 +1381,33 @@ export interface TemplateLabels {
     undone: string;
     redone: string;
   };
+  /** 2 段階認証の登録（TwoFactorSetupPage）。確認コードの欄と、違ったときの文は twoFactor の文言を使う。P-73。 */
+  twoFactorSetup: {
+    title: string;
+    description: string;
+    /** 手順 1。QR コードを読み取る。 */
+    scan: string;
+    /** QR コードの名前（読み上げ）。 */
+    qr: string;
+    /** 同じ端末の認証アプリで開くリンク。 */
+    open: string;
+    /** 読み取れない人のための、鍵の説明。 */
+    manual: string;
+    copySecret: string;
+    /** 手順 2。length はコードの桁数。 */
+    enter: (length: number) => string;
+    submit: string;
+    cancel: string;
+    doneTitle: string;
+    doneDescription: string;
+    backupTitle: string;
+    backupDescription: string;
+    /** バックアップコードの一覧の名前（読み上げ）。 */
+    backupCodes: string;
+    copyCodes: string;
+    download: string;
+    done: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -4061,6 +4088,51 @@ export const audioEditorLabels: TemplateLabelPair<'audioEditor'> = {
   },
 };
 
+export const twoFactorSetupLabels: TemplateLabelPair<'twoFactorSetup'> = {
+  ja: {
+    title: '2 段階認証を設定する',
+    description: '認証アプリを登録すると、ログインのときに、アプリが作る確認コードも求めるようになります。',
+    scan: '認証アプリで、QR コードを読み取ります。',
+    qr: '認証アプリに登録する QR コード',
+    open: 'この端末の認証アプリで開く',
+    manual: '読み取れないときは、この鍵を認証アプリに入力します。',
+    copySecret: '鍵をコピー',
+    enter: (length) => `認証アプリに表示された ${String(length)} 桁の確認コードを入力します。`,
+    submit: '有効にする',
+    cancel: 'キャンセル',
+    doneTitle: '2 段階認証を有効にしました',
+    doneDescription: '次のログインから、認証アプリの確認コードが必要になります。',
+    backupTitle: 'バックアップコードを控えてください',
+    backupDescription:
+      '2 段階認証を有効にしました。認証アプリを使えないときは、バックアップコードでログインできます（1 つにつき 1 回だけ）。この画面を離れると、もう表示できません。',
+    backupCodes: 'バックアップコード',
+    copyCodes: 'すべてコピー',
+    download: 'ファイルに保存',
+    done: '完了',
+  },
+  en: {
+    title: 'Set up two-step verification',
+    description: 'Once you add an authenticator app, signing in also asks for a verification code from the app.',
+    scan: 'Scan the QR code with your authenticator app.',
+    qr: 'QR code to add to your authenticator app',
+    open: 'Open in an authenticator app on this device',
+    manual: 'If you cannot scan it, enter this key in the app.',
+    copySecret: 'Copy key',
+    enter: (length) => `Enter the ${String(length)}-digit code shown in the app.`,
+    submit: 'Turn on',
+    cancel: 'Cancel',
+    doneTitle: 'Two-step verification is on',
+    doneDescription: 'From your next sign-in, you will need a code from your authenticator app.',
+    backupTitle: 'Save your backup codes',
+    backupDescription:
+      'Two-step verification is on. If you cannot use your authenticator app, you can sign in with a backup code (each one works once). They will not be shown again after you leave this page.',
+    backupCodes: 'Backup codes',
+    copyCodes: 'Copy all',
+    download: 'Save as a file',
+    done: 'Done',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -4139,6 +4211,7 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     inpaint: inpaintLabels[lang],
     videoEditor: videoEditorLabels[lang],
     audioEditor: audioEditorLabels[lang],
+    twoFactorSetup: twoFactorSetupLabels[lang],
   };
 }
 
