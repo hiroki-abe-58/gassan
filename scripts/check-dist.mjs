@@ -367,10 +367,13 @@ import { gzipSync } from 'node:zlib';
  * 新しい束は Poll 18,819 B（選択肢の束とフォームの部品を含む）。Modal だけ 49,267 → 49,349 B・Button だけ 15,020 → 15,103 B。
  * 同日、振り分けの一覧（U-85 TransferList、文言は部品 9 語）を足した。予算は変えていない（残りは CJS で約 2.3 KB・CSS で約 1.0 KB。
  * 次に部品を足すときは、どちらかを上げることになる）。新しい束は TransferList 18,757 B。Modal だけ 49,349 → 49,453 B・Button だけ 15,103 → 15,209 B。
+ * 同日、階層のセレクト（I-47 Cascader、文言は足していない）を足した。CJS が予算を 182 B 超えたので、JS を 363 → 371 KiB に上げた
+ * （前の引き上げと同じ 8 KiB。数字は VERIFICATION.md の同じ日の行）。styles.css は 239 B の増加で収まった（残りは約 0.7 KB。次に CSS を足すときは上げる）。
+ * 新しい束は Cascader 21,261 B（一覧の窓 Popup・文字送り・選択肢の束を含む）。Modal だけ 49,453 B・Button だけ 15,209 B のまま（文言を足していないので）。
  */
 const BUDGETS = {
-  'dist/index.js': 363 * 1024,
-  'dist/index.cjs': 363 * 1024,
+  'dist/index.js': 371 * 1024,
+  'dist/index.cjs': 371 * 1024,
   'dist/styles.css': 44 * 1024,
   'dist/templates.css': 15 * 1024,
 };
@@ -803,6 +806,7 @@ const REQUIRED_EXPORTS = [
   'SeatMap',
   'Poll',
   'TransferList',
+  'Cascader',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];

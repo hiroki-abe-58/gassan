@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 
-import { Modal } from '@genelab/gassan';
+import { Cascader, Modal } from '@genelab/gassan';
 
 import type { PageProps } from '../../routes';
+import CascaderCategory from '../../demos/CascaderCategory';
+import cascaderCategorySource from '../../demos/CascaderCategory.tsx?raw';
 import MultiSelectTeam from '../../demos/MultiSelectTeam';
 import multiSelectTeamSource from '../../demos/MultiSelectTeam.tsx?raw';
 import SelectForm from '../../demos/SelectForm';
@@ -32,13 +34,17 @@ export function SelectPage({ rest }: PageProps): ReactNode {
     { value: 'osaka', label: samples.cityOsaka },
     { value: 'fukuoka', label: samples.cityFukuoka },
   ];
+  const regions = [
+    { value: 'east', label: samples.regionEast, children: cities.slice(0, 2) },
+    { value: 'west', label: samples.regionWest, children: cities.slice(2) },
+  ];
   return (
     <ComponentPage
       path="/components/select"
       rest={rest}
       title={nav.pages.select}
       lead={t.lead}
-      ids={['I-11', 'I-12', 'I-38', 'I-02', 'C-12']}
+      ids={['I-11', 'I-12', 'I-38', 'I-47', 'I-02', 'C-12']}
       overview={() => (
         <>
           <Section id="gallery" title={t.gallery.title} intro={t.gallery.intro}>
@@ -51,6 +57,10 @@ export function SelectPage({ rest }: PageProps): ReactNode {
                 {
                   label: items.multi,
                   render: (id) => <Modal.MultiSelect aria-labelledby={id} options={cities} defaultValue={['tokyo', 'osaka']} />,
+                },
+                {
+                  label: items.cascader,
+                  render: (id) => <Cascader aria-labelledby={id} options={regions} defaultValue={['east', 'tokyo']} />,
                 },
                 {
                   label: items.invalid,
@@ -79,6 +89,15 @@ export function SelectPage({ rest }: PageProps): ReactNode {
             </Prose>
           </Section>
 
+          <Section id="cascader" title={t.cascader.title} intro={t.cascader.intro}>
+            <Example title={t.cascader.exampleTitle} description={t.cascader.exampleDescription} code={cascaderCategorySource} demo="cascaderCategory">
+              <CascaderCategory />
+            </Example>
+            <Prose>
+              <Paras items={t.cascader.body} />
+            </Prose>
+          </Section>
+
           <Section id="keys" title={t.keys.title}>
             <DataTable
               caption={t.keys.tableCaption}
@@ -90,6 +109,11 @@ export function SelectPage({ rest }: PageProps): ReactNode {
               head={[t.multi.keysHead.key, t.multi.keysHead.action]}
               rows={t.multi.keys.map((row) => [<kbd key="key">{row.key}</kbd>, row.action])}
             />
+            <DataTable
+              caption={t.cascader.keysCaption}
+              head={[t.multi.keysHead.key, t.multi.keysHead.action]}
+              rows={t.cascader.keys.map((row) => [<kbd key="key">{row.key}</kbd>, row.action])}
+            />
           </Section>
         </>
       )}
@@ -99,10 +123,12 @@ export function SelectPage({ rest }: PageProps): ReactNode {
           <ApiTable name="SelectOption" />
           <ApiTable name="ModalComboboxProps" title="Modal.Combobox" />
           <ApiTable name="ModalMultiSelectProps" title="Modal.MultiSelect" />
+          <ApiTable name="CascaderProps" title="Cascader" />
+          <ApiTable name="CascaderOption" />
           <ApiTable name="ControlAria" />
         </>
       )}
-      a11y={() => <SpecTable ids={['I-01', 'I-02', 'I-11', 'I-12', 'I-38', 'C-12', 'K-04']} caption={t.a11yCaption} />}
+      a11y={() => <SpecTable ids={['I-01', 'I-02', 'I-11', 'I-12', 'I-38', 'I-47', 'C-12', 'K-04']} caption={t.a11yCaption} />}
     />
   );
 }

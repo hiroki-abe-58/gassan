@@ -207,6 +207,7 @@ import {
   SeatMap,
   Poll,
   TransferList,
+  Cascader,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3247,6 +3248,30 @@ if (
   ok('TransferList renders both lists with their items, the two disabled move buttons, the hidden inputs and an empty status on the server');
 } else {
   fail('TransferList renders both lists with their items, the two disabled move buttons, the hidden inputs and an empty status on the server');
+}
+
+// 階層のセレクト（I-47）。サーバーでは閉じたボタンだけを描き、選んだ道筋と hidden の欄を出す（一覧は開くまで描かない）
+const cascaderHtml = render(
+  h(Cascader, {
+    'aria-label': 'カテゴリ',
+    name: 'category',
+    defaultValue: ['appliance', 'rice'],
+    options: [
+      { value: 'appliance', label: '家電', children: [{ value: 'rice', label: '炊飯器' }] },
+      { value: 'gift', label: 'ギフト券' },
+    ],
+  }),
+);
+if (
+  cascaderHtml.startsWith('<div class="g-select g-cascader"><button type="button" class="g-select-trigger" role="combobox" aria-haspopup="tree" aria-expanded="false" aria-label="カテゴリ">') &&
+  cascaderHtml.includes('<span class="g-select-value">家電 / 炊飯器</span>') &&
+  !cascaderHtml.includes('role="tree"') &&
+  !cascaderHtml.includes('aria-activedescendant') &&
+  cascaderHtml.endsWith('<input type="hidden" name="category" value="appliance"/><input type="hidden" name="category" value="rice"/></div>')
+) {
+  ok('Cascader renders the closed trigger with the chosen path and one hidden input per level on the server (no tree until it opens)');
+} else {
+  fail('Cascader renders the closed trigger with the chosen path and one hidden input per level on the server (no tree until it opens)');
 }
 
 if (failed) {

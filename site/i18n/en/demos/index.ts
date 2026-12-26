@@ -5,6 +5,7 @@ import bottomNavApp from './bottomNavApp';
 import captionEdit from './captionEdit';
 import carouselCases from './carouselCases';
 import carouselNews from './carouselNews';
+import cascaderCategory from './cascaderCategory';
 import chartFeatures from './chartFeatures';
 import chartFishbone from './chartFishbone';
 import chartFunnel from './chartFunnel';
@@ -138,6 +139,7 @@ export default {
   captionEdit,
   carouselCases,
   carouselNews,
+  cascaderCategory,
   chartFeatures,
   chartFishbone,
   chartFunnel,

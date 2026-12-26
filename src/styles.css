@@ -6247,6 +6247,38 @@
     .g-transfer-list > .g-option[aria-selected="true"] .g-transfer-desc { color: HighlightText; }
     :is(.g-transfer-list:focus-visible, .g-transfer-list > .g-option[data-active]) { outline-color: CanvasText; }
   }
+
+  /* --- 9.76 cascader（I-47） -------------------------------------------------
+   * 階層を列で並べる。列は、それぞれ縦に送る（長い列を送っても、親の列は動かない）。列が画面に入りきらなければ、
+   * 一覧ごと横に送る。並べるのは内側の木（閉じた popover を隠す UA の display: none を、上書きしないように）。
+   * 列の幅は中身に合わせる（下限 9rem）。上限（16rem か、画面の幅から一覧の枠と余白を引いた幅）を越える名前は、列の中で折り返す。 */
+  .g-popup.g-cascader-popup { max-inline-size: calc(100vw - 16px); }
+  .g-cascader-tree { display: flex; align-items: stretch; }
+  .g-cascader-column {
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    inline-size: max-content;
+    min-inline-size: 9rem;
+    max-inline-size: min(16rem, calc(100vw - 26px));
+    max-block-size: min(18rem, calc(var(--g-popup-room, 18rem) - 10px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .g-cascader-column + .g-cascader-column { margin-inline-start: 4px; padding-inline-start: 4px; border-inline-start: 1px solid var(--g-border); }
+  .g-cascader-column > .g-option > .g-option-label { flex: 1; }
+  .g-cascader-more { flex: none; inline-size: 16px; block-size: 16px; color: var(--g-fg-muted); }
+  .g-cascader-more:dir(rtl) { scale: -1 1; }
+  /* たどってきた道筋（開いている親）は、地で示す。指している選択肢は、キーで動かしている間だけ、輪でも示す */
+  .g-cascader-column > .g-option[aria-expanded="true"] { background: var(--g-hover); }
+  .g-cascader-column > .g-option:hover:not([aria-disabled="true"], [aria-selected="true"]) { background: var(--g-hover); }
+  .g-cascader:has(> .g-select-trigger:focus-visible) .g-cascader-column > .g-option[data-active] { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  @media (forced-colors: active) {
+    .g-cascader-column > .g-option[aria-expanded="true"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    .g-cascader-column > .g-option[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .g-cascader-column > .g-option[aria-selected="true"] > .g-option-check { color: HighlightText; }
+    .g-cascader:has(> .g-select-trigger:focus-visible) .g-cascader-column > .g-option[data-active] { outline: 2px solid CanvasText; }
+  }
 }
 
 /* ===========================================================================

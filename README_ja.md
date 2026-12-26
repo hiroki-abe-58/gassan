@@ -18,17 +18,17 @@
 
 **ドキュメントサイト: <https://hiroki-abe-58.github.io/gassan/>**
 — 設計思想（存在理由・4層モデル・5類型・アクセシビリティ）、スタイル（スクリム・色とコントラスト・テーマ・寸法・折り返し・モーション）、
-全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、391項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
+全コンポーネントとフォーム部品の動くデモと API、ページのテンプレート、392項目の振る舞い仕様を、Material Design 3 のガイドラインのような形で読める。
 サイトは日本語・[English](https://hiroki-abe-58.github.io/gassan/#/en)・[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)・[繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant)・[한국어](https://hiroki-abe-58.github.io/gassan/#/ko)・[ไทย](https://hiroki-abe-58.github.io/gassan/#/th) で読める（トップバーの地球の印で切り替える）。
 ライト・ダークの表示とプライマリカラーも切り替えられる。どの色を選んでも、文字と塗りが WCAG のコントラスト比を満たすように色を導いている。
 表・件数・API の説明はすべて仕様書と型定義からビルド時に生成していて、手で書いた数値は無い。
 
-設計の全文は [`modal.skill.md`](./modal.skill.md)（391項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
+設計の全文は [`modal.skill.md`](./modal.skill.md)（392項目の振る舞い表・意思決定マトリクス・品質ルーブリック）にある。
 AI コーディング時はそのファイルをコンテキストに入れる。
 
 | 文書 | 内容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の391項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` の392項目が、どのテスト・どの CSS で満たされているかの対応表。`npm run check:trace` が機械検証する |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 元の要件を分解し、「実装済み / 合成で対応 / ロードマップ」を1行ずつ示した監査表 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | gassan の入力部品をモーダルに載せる最小例と、gassan に無い部品をほかのライブラリから包むときの注意 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | native `<dialog>` / Base UI / React Aria / Radix の比較（2026-09-29 時点、一次資料のみ） |
@@ -285,6 +285,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `SeatMap` | 映画館・ホール・乗り物の席を、並びのまま見せて選ぶ（通路、埋まっている席、料金の区分、選べる数の上限）。矢印で隣の席へ移り、Space で選ぶ。区分は色だけに頼らず、字と読み上げにも出す。広い表は横に送る |
 | `Poll` | 問いと選択肢を出して、投票したら、同じ器が結果に替わる（1 つだけ・いくつでも、締め切り）。投票の前は結果を見せない。結果は、名前・票の数・割合を字で出し、帯は字の下に引く。自分の投票は、色だけでなく、印と読み上げでも示す |
 | `TransferList` | たくさんの項目から、いくつかを選んだ側へ移す。2 つの一覧と、間のボタン（権限・表に出す列・配信先）。一覧は Tab で 1 回だけ止まり、Space で印を付け、Enter かボタンで移す。動かせない項目はいまある側に残り、値の並びは `items` の順 |
+| `Cascader` | 階層（大分類 → 中分類 → 小分類）を順にたどって、末端を 1 つ選ぶ。階層は列で並ぶ。フォーカスはボタンに置いたまま、↑ ↓ で列の中を動き、→ ← で階層に入り・戻る。値は根からの `value` の並びで、選べるのは末端だけ |
 | `CodeBlock` `TreeView` `NotificationCenter` `Checklist` | 写すボタンつきのコードの塊、矢印キーと打った文字で動くツリー、鈴から開く通知の一覧、手順を終えると次の手順へフォーカスを移すはじめのチェックリスト |
 | `ScrollArea` `PageScrollbar` | 自前で描くスクロールバー。ブラウザと OS で違う形をテーマにそろえる（スクロールそのものはブラウザのまま）。モーダルの本文・一覧・チャット・表など、部品の中のスクロールも同じバー |
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | アプリの画面の土台。矢印キーで移るツールバー、仕切りを掴んで引く・キーで動かす・畳める面の分割、スマホの下の案内、何千件でも見えている行だけを描く一覧 |
