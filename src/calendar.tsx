@@ -314,7 +314,8 @@ export function ModalDateRangePicker({
         role="dialog"
         aria-labelledby={titleId}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          // ほかの窓（吹き出し）が受けた Esc では閉じない
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
           event.preventDefault();
           close(true);
         }}

@@ -9,7 +9,8 @@ interface Choice {
 
 /** 有効な候補を from から step 方向に探す。無ければ from のまま。 */
 export function nextEnabled(options: readonly Choice[], from: number, step: number): number {
-  // 一覧が減って from が外へ出ていても、端から探す（消えた位置に取り残さない）
+  // 一覧が減って from が外へ出ていても、端から探す（消えた位置に取り残さない）。先へ進む向きでも、残った最後から
+  if (step > 0 && from >= options.length) return nextEnabled(options, options.length, -1);
   for (let i = Math.min(from, options.length) + step; i >= 0 && i < options.length; i += step) {
     if (!options[i]?.disabled) return i;
   }

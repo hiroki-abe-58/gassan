@@ -4,7 +4,7 @@
  * top layer への描画・位置・出入りの動きは jsdom では確かめられない（ヘッドレス Chrome で見る）。
  * ここでは起点の属性・名前と説明・開閉のきっかけ・フォーカスの行き先・Esc の止め方を見る。
  */
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -200,6 +200,40 @@ describe('ポップオーバー / U-20', () => {
     expect(screen.getByRole('dialog', { name: '共有' })).toBeInTheDocument();
     await user.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+});
+
+describe('吹き出しと、日付・期間・時刻・色の選択 / U-19', () => {
+  it('U-19 ポインタで出した吹き出しの Esc は、開いている日付・期間・時刻・色の選択を閉じない（吹き出しだけを消し、次の Esc で閉じる）', async () => {
+    const user = userEvent.setup();
+    const pickers = [
+      <Modal.DatePicker key="date" aria-label="部品" defaultValue="2026-03-10" />,
+      <Modal.DateRangePicker key="range" aria-label="部品" months={1} defaultValue={{ start: '2026-03-10', end: '2026-03-12' }} />,
+      <Modal.TimePicker key="time" aria-label="部品" defaultValue="09:00" />,
+      <Modal.ColorPicker key="color" aria-label="部品" defaultValue="#336699" />,
+    ];
+    for (const picker of pickers) {
+      render(
+        <>
+          <Tooltip content="補足" delay={0}>
+            <button type="button">印</button>
+          </Tooltip>
+          {picker}
+        </>,
+      );
+      await user.click(screen.getByRole('button', { name: /部品/ }));
+      const dialog = screen.getByRole('dialog');
+      expect(dialog.contains(document.activeElement)).toBe(true);
+      // フォーカスは選択の中のまま、ポインタだけが別の起点に乗る
+      await user.hover(screen.getByRole('button', { name: '印' }));
+      await waitFor(() => expect(bubble()).not.toBeNull());
+      await user.keyboard('{Escape}');
+      expect(bubble()).toBeNull();
+      expect(screen.getByRole('dialog')).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).toBeNull();
+      cleanup();
+    }
   });
 });
 

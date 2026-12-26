@@ -9,6 +9,15 @@ v1.0 までの公開計画は [`ROADMAP.md`](./ROADMAP.md) にある。
 
 ## [Unreleased]
 
+### 修正（吹き出しの Esc と、減った選択肢の ↓）
+
+4 巡目で「直していないもの」に残した、小さい 2 つを直した。公開 API と文言は足していない。
+
+- **`DatePicker`・`DateRangePicker`・`TimePicker`・`ColorPicker`:** ポインタを乗せて出した吹き出し（`Tooltip`）を Esc で消すと、フォーカスのある選択の窓まで一緒に閉じていた。吹き出しが受けた Esc（`defaultPrevented`）では閉じない。次の Esc で閉じる（`Popover` と同じ）。
+- **`Select`・`Combobox`・`MultiSelect`:** 開いている間に選択肢が減って、指す先が無くなった直後、↑ では動けるのに ↓ では動かなかった。↓ でも、残った最後の選択肢へ移る。
+
+**テスト:** 2 件を足した。どちらも、直す前に落ちるのを見てから直した。実機では確かめていない（jsdom だけ）。
+
 ### 修正（form の reset と、消えた項目のフォーカス）
 
 4 巡目で「直していないもの」に残した 2 つを直した。公開 API と文言は足していない。
@@ -112,8 +121,8 @@ v1.0 までの公開計画は [`ROADMAP.md`](./ROADMAP.md) にある。
 **直していないもの**
 
 - form の reset: hidden input で値を送る部品（`Select`・`Combobox`・`TagInput`・日付の部品）と `RadioCards` は、reset で戻らない。→ 上の「form の reset と、消えた項目のフォーカス」で直した。
-- `DatePicker`・`TimePicker`・`ColorPicker`・`DateRangePicker` の Esc: 中で開いた別の窓（入れ子）が受けた Esc でも閉じる（`Popover` は直した）。
-- `Select`: 選択肢が減って指す先が無くなった直後、↑・Home・End では動けるが、↓ では動かない。
+- `DatePicker`・`TimePicker`・`ColorPicker`・`DateRangePicker` の Esc: 中で開いた別の窓（入れ子）が受けた Esc でも閉じる（`Popover` は直した）。→ 上の「吹き出しの Esc と、減った選択肢の ↓」で直した。
+- `Select`: 選択肢が減って指す先が無くなった直後、↑・Home・End では動けるが、↓ では動かない。→ 上の「吹き出しの Esc と、減った選択肢の ↓」で直した。
 - `TreeView`・`Menu`: フォーカスのある項目を利用側が消すと、フォーカスが文書の頭に落ちる（仕様に決めていない）。→ 上の「form の reset と、消えた項目のフォーカス」で直した。
 - `SortableList`・`KanbanBoard`: 遅れて並びが替わったときの、つまみのフォーカス（実機では失うはず。未確認）。受け入れられなかった操作の後で、同じ部品の中の別の所へフォーカスを移してから描き直しが来ると、まだ奪う（`Scheduler` も同じ）。
 - `TagInput`・`MultiSelect`: 受け取られなかった変更の後で、外から値が変わると、その変化を読み上げる（中身は正しいが、操作の結果ではない）。

@@ -677,6 +677,22 @@ describe('セレクト / I-11', () => {
     expect(pointed(select)).toHaveTextContent('b');
   });
 
+  it('I-11 選択肢が減って指す先が無くなった直後の ↓ は、残った最後の選択肢へ移る（↑ と同じ所から動ける）', async () => {
+    const user = userEvent.setup();
+    const many = ['a', 'b', 'c', 'd', 'e'].map((value) => ({ value, label: value }));
+    const { rerender } = render(<Modal.Select aria-label="字" options={many} defaultValue="e" />);
+    const select = screen.getByRole('combobox', { name: '字' });
+    select.focus();
+    await user.keyboard('{ArrowDown}');
+    expect(pointed(select)).toHaveTextContent('e');
+    rerender(<Modal.Select aria-label="字" options={many.slice(0, 2)} defaultValue="e" />);
+    // 指していた所は一覧の外。↓ で何も起きないままにしない
+    await user.keyboard('{ArrowDown}');
+    expect(pointed(select)).toHaveTextContent('b');
+    await user.keyboard('{ArrowUp}');
+    expect(pointed(select)).toHaveTextContent('a');
+  });
+
   it('I-11 非制御のセレクトは form の reset で初めの値に戻る（送られる値・見えている値の両方）', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

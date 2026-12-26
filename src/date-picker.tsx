@@ -131,7 +131,8 @@ export function ModalDatePicker({
         role="dialog"
         aria-labelledby={titleId}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          // ほかの窓（吹き出し）が受けた Esc では閉じない
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
           // モーダルの cancel まで届かせない。閉じるのはカレンダーだけ。
           event.preventDefault();
           close(true);

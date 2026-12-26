@@ -307,7 +307,8 @@ export function ModalTimePicker({
         role="dialog"
         aria-label={labels.chooseTime}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          // ほかの窓（吹き出し）が受けた Esc では閉じない
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
           // モーダルの cancel まで届かせない。閉じるのは時刻の選択だけ。
           event.preventDefault();
           close(true);
