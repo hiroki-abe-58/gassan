@@ -6,7 +6,8 @@ const fixed = (value: number): string => String(Math.round(value * 1000) / 1000)
 export function barsPath(peaks: readonly number[]): string {
   return peaks
     .map((peak, index) => {
-      const half = Math.min(1, Math.max(FLOOR, peak));
+      // 数でない山（無音を 0 / 0 で均したものなど）は、無音と同じに描く。path に NaN が入ると、そこから先が描かれない
+      const half = Number.isNaN(peak) ? FLOOR : Math.min(1, Math.max(FLOOR, peak));
       return `M${fixed(index + 0.15)} ${fixed(1 - half)}h0.7v${fixed(half * 2)}h-0.7z`;
     })
     .join('');

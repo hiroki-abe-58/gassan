@@ -6,6 +6,7 @@ import { Badge, DescriptionList, EmptyState, type DescriptionItem, type StatusTo
 import { ModalField, ModalFieldset } from '../fields';
 import { ImageViewer, type ViewerImage } from '../image-viewer';
 import { ModalNumberField } from '../inputs';
+import { clampToStep } from '../internal/controllable';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { ModalNativeSelect } from '../native-select';
 import { Breadcrumbs, Pagination, type BreadcrumbItem } from '../navigation';
@@ -244,7 +245,7 @@ export function ProductListPage({
               getHref={getPageHref}
               onPageChange={(page) => {
                 // リンクで送るなら、フォーカスはアプリ（ルーター）に任せる
-                if (!getPageHref) focusNext();
+                if (!getPageHref) focusNext(page);
                 onQueryChange({ ...query, page });
               }}
             />
@@ -431,8 +432,9 @@ export function ProductDetailPage({
       setAttempts((count) => count + 1);
       return;
     }
-    // 数量を空にしたまま送ったら、1 つにする
-    const count = quantity ?? 1;
+    // 数量を空にしたまま送ったら、1 つにする。Enter で送ると欄を離れないので、欄が端へ戻す前の数（0・小数・上限の外）が
+    // 残っている。欄を離れたあとで上限が下がることもある。ここで 1 から上限までの整数に収める
+    const count = clampToStep(quantity ?? 1, 1, maxQuantity ?? Infinity, 1);
     setQuantity(count);
     setPending(true);
     const failure = await runAction(() => onAddToCart({ options: picked, quantity: count }), common.submitFailed);

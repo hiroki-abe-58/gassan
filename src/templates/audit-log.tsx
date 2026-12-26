@@ -184,9 +184,11 @@ export function AuditLogPage({
         columns={columns}
         rows={events}
         getRowId={(event) => event.id}
-        empty={filtered ? l.noMatch : l.empty}
+        // 記録があるのに行が無い（今のページがページ数を超えた）ときは、「まだ無い」とは言わない
+        empty={filtered || total > 0 ? l.noMatch : l.empty}
       />
-      {pageCount > 1 ? <Pagination count={pageCount} page={query.page} onPageChange={(page) => onQueryChange({ ...query, page })} /> : null}
+      {/* ページ数を超えたページにいる間は、1 ページしか無くても戻る道として出す */}
+      {pageCount > 1 || query.page > 1 ? <Pagination count={pageCount} page={query.page} onPageChange={(page) => onQueryChange({ ...query, page })} /> : null}
     </div>
   );
 }

@@ -100,6 +100,25 @@ describe('チャットのページ / P-18', () => {
     expect(screen.getByTestId('chat')).toHaveClass('g-split', 'g-chat-page');
   });
 
+  it('P-18 読めない日時の会話は、日時を空にして描く（一覧ごと落とさない）', () => {
+    render(
+      <Site>
+        <ChatPage
+          conversations={[...CONVERSATIONS, { id: 'bad', name: 'random', preview: '日時の無い会話', lastAt: 'not a date' }]}
+          current="general"
+          onConversationChange={() => undefined}
+          messages={MESSAGES.general ?? []}
+          currentUserId={ME.id}
+          onSend={() => undefined}
+        />
+      </Site>,
+    );
+    const stamp = item('random').querySelector('time') as HTMLElement;
+    expect(stamp).toHaveTextContent('');
+    expect(stamp).not.toHaveAttribute('datetime');
+    expect(item('general')).toHaveAccessibleDescription('明日の定例は 10 時からです 10:30');
+  });
+
   it('P-18 会話を選ぶと onConversationChange を呼び、一覧が隠れたら会話の見出しへ、戻るで一覧のいまの会話へフォーカスを移す', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
@@ -208,6 +227,36 @@ describe('AI アシスタントのページ / P-19', () => {
     expect(onSuggestion).toHaveBeenCalledWith({ id: 's1', label: '先月の売上をまとめて' });
     expect(onSend).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId('assistant').querySelector('.g-assistant-note')).toBeNull();
+  });
+
+  it('P-19 回答を作っている間（generating）は、質問の例を押しても送らない（入力欄の Enter と同じ）。作り終えたら送る', async () => {
+    const user = userEvent.setup();
+    const onSend = vi.fn();
+    const page = (generating: boolean): ReactNode => (
+      <Site>
+        <AssistantPage messages={[]} currentUserId="me" onSend={onSend} generating={generating} onStop={vi.fn()} suggestions={[{ id: 's1', label: '先月の売上をまとめて' }]} />
+      </Site>
+    );
+    const { rerender } = render(page(true));
+    await user.click(screen.getByRole('button', { name: '先月の売上をまとめて' }));
+    await user.click(screen.getByRole('button', { name: '先月の売上をまとめて' }));
+    expect(onSend).not.toHaveBeenCalled();
+    rerender(page(false));
+    await user.click(screen.getByRole('button', { name: '先月の売上をまとめて' }));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(onSend).toHaveBeenCalledWith('先月の売上をまとめて');
+  });
+
+  it('P-19 読めない日時の履歴は「それより前」に入れて描く（ページごと落とさない）', () => {
+    render(
+      <Site>
+        <AssistantPage messages={[]} currentUserId="me" onSend={vi.fn()} history={[...THREADS, { id: 't5', title: '日時の無い会話', updatedAt: 'not a date' }]} currentThreadId="t1" />
+      </Site>,
+    );
+    const lists = within(screen.getByRole('navigation', { name: '履歴' })).getAllByRole('list');
+    expect(lists).toHaveLength(4);
+    expect(document.getElementById(lists[3]!.getAttribute('aria-labelledby') ?? '')).toHaveTextContent('それより前');
+    expect(within(lists[3]!).getAllByRole('button').map((button) => button.textContent)).toEqual(['料金表の見直し', '日時の無い会話']);
   });
 
   it('P-19 話し始めたら会話の列を出し、回答を作っている間は送信のボタンが「止める」になって onStop を呼ぶ', async () => {

@@ -76,6 +76,13 @@ export function CookieConsent({
     onSettingsOpenChange?.(next);
   };
   const [draft, setDraft] = useState<CookieConsentValue>(value ?? every(false));
+  // 窓を開くたびに、スイッチをいまの許可に合わせる。利用側が settingsOpen で開く道は ModalRoot の onOpenChange を
+  // 通らないので、開いた描画で合わせる（前に保存せずに閉じた動きや、帯で選ぶ前の値を残さない）
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setDraft(value ?? every(false));
+  }
   const policy = policyHref ?? links.privacy;
   const choose = (next: CookieConsentValue): void => {
     onChange(next);
@@ -120,26 +127,13 @@ export function CookieConsent({
           <div className="g-cookie-actions">
             <Button onClick={() => choose(every(true))}>{k.acceptAll}</Button>
             <Button onClick={() => choose(every(false))}>{k.rejectAll}</Button>
-            <Button
-              variant="tertiary"
-              onClick={() => {
-                setDraft(every(false));
-                setOpen(true);
-              }}
-            >
+            <Button variant="tertiary" onClick={() => setOpen(true)}>
               {k.customize}
             </Button>
           </div>
         </section>
       ) : null}
-      <ModalRoot
-        open={open}
-        onOpenChange={(next) => {
-          if (next) setDraft(value ?? every(false));
-          setOpen(next);
-        }}
-        kind="form"
-      >
+      <ModalRoot open={open} onOpenChange={setOpen} kind="form">
         <ModalHeader>
           <ModalTitle>{k.settingsTitle}</ModalTitle>
         </ModalHeader>

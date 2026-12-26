@@ -274,7 +274,12 @@ export function CancelSubscriptionPage({
     setError(null);
     setIndex(Math.min(Math.max(next, 0), steps.length - 1));
   };
+  // 提案か解約を送っている間。ほかの提案・進む・戻る・解約は、押せなくする（提案と解約の両方が届いたり、
+  // 後から届いた方の結果で画面を書き換えたりしない）
+  const busy = pending !== null;
+  const held = busy || undefined;
   const act = async (key: string, run: () => SubmitResult | Promise<SubmitResult>, done: 'canceled' | 'kept'): Promise<void> => {
+    if (busy) return;
     setPending(key);
     const failure = await runAction(run, common.submitFailed);
     setPending(null);
@@ -329,17 +334,21 @@ export function CancelSubscriptionPage({
                 <li key={offer.id} className="g-cancel-offer">
                   <h3 className="g-cancel-offer-title">{phrase(offer.title)}</h3>
                   {offer.description ? <p className="g-cancel-text">{phrase(offer.description)}</p> : null}
-                  <Button loading={pending === offer.id} onClick={() => void act(offer.id, () => onAcceptOffer(offer.id), 'kept')}>
+                  <Button loading={pending === offer.id} aria-disabled={held} onClick={() => void act(offer.id, () => onAcceptOffer(offer.id), 'kept')}>
                     {offer.action}
                   </Button>
                 </li>
               ))}
             </ul>
             <div className="g-cancel-actions">
-              <Button variant="primary" onClick={() => go(index + 1)}>
+              <Button variant="primary" aria-disabled={held} onClick={() => go(index + 1)}>
                 {c.continueCancel}
               </Button>
-              {index > 0 ? <Button onClick={() => go(index - 1)}>{c.back}</Button> : null}
+              {index > 0 ? (
+                <Button aria-disabled={held} onClick={() => go(index - 1)}>
+                  {c.back}
+                </Button>
+              ) : null}
               {keep}
             </div>
           </>
@@ -371,7 +380,11 @@ export function CancelSubscriptionPage({
               >
                 {c.confirm}
               </Button>
-              {index > 0 ? <Button onClick={() => go(index - 1)}>{c.back}</Button> : null}
+              {index > 0 ? (
+                <Button aria-disabled={held} onClick={() => go(index - 1)}>
+                  {c.back}
+                </Button>
+              ) : null}
               {keep}
             </div>
           </>

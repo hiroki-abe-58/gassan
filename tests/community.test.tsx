@@ -26,8 +26,9 @@ import {
   type CommunityPost,
   type ThreadComment,
 } from '../src';
+import { relativeTime } from '../src/internal/relative-time';
 
-const strip = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const strip =(css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const templatesCss = strip(readFileSync(resolve(process.cwd(), 'src/templates.css'), 'utf8'));
 const stylesCss = strip(readFileSync(resolve(process.cwd(), 'src/styles.css'), 'utf8'));
 
@@ -146,6 +147,35 @@ describe('投稿 / U-57', () => {
     expect(time).toHaveAttribute('dateTime', '2026-12-22T03:00:00.000Z');
     // SiteProvider の timeZone（日本時間）で書く
     expect(time.title).toBe('2026/12/22 12:00');
+  });
+
+  it('U-57 相対の時刻の日の段は、経った時間ではなく、時間帯の中の暦の日の差で書く', () => {
+    // 日本時間 12/26 23:00 に見る 12/25 00:30（46 時間半前）は、暦では昨日
+    vi.setSystemTime(new Date('2026-12-26T14:00:00Z'));
+    expect(relativeTime('2026-12-24T15:30:00Z', 'ja', 'Asia/Tokyo')).toBe('昨日');
+    // 日本時間 12/26 10:00 に見る 12/24 22:30（35 時間半前）は、暦では一昨日
+    vi.setSystemTime(new Date('2026-12-26T01:00:00Z'));
+    expect(relativeTime('2026-12-24T13:30:00Z', 'ja', 'Asia/Tokyo')).toBe('一昨日');
+    // 同じ時刻でも、時間帯が違えば暦の日が違う（UTC では 12/26 01:00 と 12/24 13:30 で、2 日前）
+    expect(relativeTime('2026-12-24T13:30:00Z', 'en', 'UTC')).toBe('2 days ago');
+    // 6 日と 14 時間前（暦では 7 日前）は、日付で書く（「7 日前」にしない）
+    vi.setSystemTime(new Date('2026-12-26T03:00:00Z'));
+    expect(relativeTime('2026-12-19T13:00:00Z', 'ja', 'Asia/Tokyo')).toBe('12月19日');
+    expect(relativeTime('2026-12-20T03:00:00Z', 'ja', 'Asia/Tokyo')).toBe('6 日前');
+  });
+
+  it('U-57 相対の時刻の分と時間は切り捨てる（「60 分前」「24 時間前」と書かない）', () => {
+    vi.setSystemTime(new Date('2026-12-26T03:00:00Z'));
+    expect(relativeTime('2026-12-26T02:00:20Z', 'ja', 'Asia/Tokyo')).toBe('59 分前');
+    expect(relativeTime('2026-12-25T03:20:00Z', 'ja', 'Asia/Tokyo')).toBe('23 時間前');
+    expect(relativeTime('2026-12-26T02:59:01Z', 'ja', 'Asia/Tokyo')).toBe('今');
+    // 先の日時も同じ（0 の方向へ切り捨てる）
+    expect(relativeTime('2026-12-26T03:59:40Z', 'ja', 'Asia/Tokyo')).toBe('59 分後');
+  });
+
+  it('U-57 読めない日時の相対の時刻は、空にする（落とさない）', () => {
+    expect(relativeTime('not a date', 'ja', 'Asia/Tokyo')).toBe('');
+    expect(relativeTime(new Date(Number.NaN), 'en')).toBe('');
   });
 
   it('U-57 7 日より前の投稿は日付で書き、年は SiteProvider の時間帯で比べる', () => {
@@ -316,6 +346,36 @@ describe('コメントのスレッド / U-58', () => {
     expect(screen.getByRole('button', { name: '返信する' })).not.toHaveAttribute('aria-busy');
   });
 
+  it('U-58 返信を送っている間は、ほかの「返信」とキャンセルを押せない（遅れて済んでも、別の欄を閉じず、失敗の理由を元の欄に出す）', async () => {
+    let finish: (result: { error: string }) => void = () => undefined;
+    const onReply = vi.fn(() => new Promise<{ error: string }>((resolvePromise) => (finish = resolvePromise)));
+    renderInSite(<CommentThread label="コメント" comments={COMMENTS} onReply={onReply} />);
+    const buttons = screen.getAllByRole('button', { name: '返信' });
+    await userEvent.click(buttons[0] as HTMLElement);
+    await userEvent.type(screen.getByRole('textbox'), 'あとで済む返信');
+    await userEvent.click(screen.getByRole('button', { name: '返信する' }));
+    expect(onReply).toHaveBeenCalledTimes(1);
+
+    // 待っている間は、ほかのコメントの欄も開けず、いまの欄も閉じられない
+    for (const button of buttons) expect(button).toHaveAttribute('aria-disabled', 'true');
+    const cancel = screen.getByRole('button', { name: 'キャンセル' });
+    expect(cancel).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(buttons[1] as HTMLElement);
+    await userEvent.click(cancel);
+    await userEvent.click(buttons[0] as HTMLElement);
+    expect(screen.getAllByRole('textbox')).toHaveLength(1);
+    expect(screen.getByRole('textbox', { name: '森 はるとさんへの返信' })).toHaveValue('あとで済む返信');
+
+    // 失敗したら、理由は送った欄に出て、書いた文も残る。済んだら、また押せる
+    finish({ error: '返信できませんでした。' });
+    expect(await screen.findByRole('alert')).toHaveTextContent('返信できませんでした。');
+    expect(screen.getByRole('textbox', { name: '森 はるとさんへの返信' })).toHaveValue('あとで済む返信');
+    for (const button of buttons) expect(button).not.toHaveAttribute('aria-disabled');
+    expect(cancel).not.toHaveAttribute('aria-disabled');
+    await userEvent.click(buttons[1] as HTMLElement);
+    expect(screen.getByRole('textbox', { name: '佐藤 あおいさんへの返信' })).toHaveFocus();
+  });
+
   it('U-58 空のまま送らず、欄へフォーカスを戻す', async () => {
     const onReply = vi.fn();
     renderInSite(<CommentThread label="コメント" comments={COMMENTS} onReply={onReply} />);
@@ -397,6 +457,33 @@ describe('コメントのスレッド / U-58', () => {
     expect(more).toHaveAttribute('aria-busy', 'true');
     done();
     await waitFor(() => expect(more).not.toHaveAttribute('aria-busy'));
+  });
+
+  it('U-58 残りの返信を読み込んでボタンが消えたら、フォーカスを足した最初の返信へ移す', async () => {
+    const user = userEvent.setup();
+    function Thread(): ReactNode {
+      const [comments, setComments] = useState(COMMENTS);
+      return (
+        <CommentThread
+          label="コメント"
+          comments={comments}
+          onLoadReplies={async () => {
+            await Promise.resolve();
+            const loaded: ThreadComment[] = [
+              { id: 'c1-2', author: HARU, date: '2026-12-23T02:52:00Z', content: '読み込んだ返信 1' },
+              { id: 'c1-3', author: AOI, date: '2026-12-23T02:54:00Z', content: '読み込んだ返信 2' },
+            ];
+            setComments((list) => list.map((comment) => (comment.id === 'c1' ? { ...comment, replies: [...(comment.replies ?? []), ...loaded] } : comment)));
+          }}
+        />
+      );
+    }
+    renderInSite(<Thread />);
+    await user.click(screen.getByRole('button', { name: 'ほかの返信を表示（2件）' }));
+    const added = (await screen.findByText('読み込んだ返信 1')).closest('li');
+    expect(screen.queryByRole('button', { name: /ほかの返信を表示/ })).toBeNull();
+    // 押したボタンは消える。フォーカスを body に落とさず、読み込んだ最初の返信から続きを読める
+    await waitFor(() => expect(added).toHaveFocus());
   });
 
   it('U-58 消されたコメントは文を差し替え、返信だけを残す', () => {
@@ -518,6 +605,59 @@ describe('フィード / P-57', () => {
     expect(screen.queryByRole('button', { name: 'さらに読み込む' })).toBeNull();
   });
 
+  it('P-57 「新しい投稿を表示」を押してボタンが消えたら、フォーカスを投稿の一覧へ移す', async () => {
+    const user = userEvent.setup();
+    function Feed(): ReactNode {
+      const [posts, setPosts] = useState(POSTS);
+      const [fresh, setFresh] = useState(1);
+      return (
+        <FeedPage
+          posts={posts}
+          newCount={fresh}
+          onShowNew={() => {
+            setPosts((list) => [{ id: 'new', author: HARU, date: '2026-12-23T02:59:00Z', content: '差し込んだ投稿', href: '/p/new' }, ...list]);
+            setFresh(0);
+          }}
+        />
+      );
+    }
+    renderInSite(<Feed />);
+    await user.click(screen.getByRole('button', { name: '新しい投稿を表示（1件）' }));
+    expect(screen.queryByRole('button', { name: /新しい投稿/ })).toBeNull();
+    // 差し込んだ投稿は一覧の頭にあるので、一覧そのものへ移す（次の Tab で、新しい投稿から読める）
+    const list = screen.getByRole('list', { name: '投稿' });
+    expect(within(list).getAllByRole('listitem')[0]).toHaveTextContent('差し込んだ投稿');
+    expect(list).toHaveFocus();
+  });
+
+  it('P-57 最後の「さらに読み込む」を押してボタンが消えたら、フォーカスを足した最初の投稿へ移す（続きが残っている間は、ボタンに残す）', async () => {
+    const user = userEvent.setup();
+    const older = (id: string): CommunityPost => ({ id, author: HARU, date: '2026-12-20T03:00:00Z', content: `前の投稿 ${id}`, href: `/p/${id}` });
+    function Feed(): ReactNode {
+      const [posts, setPosts] = useState(POSTS);
+      return (
+        <FeedPage
+          posts={posts}
+          hasMore={posts.length < 6}
+          onLoadMore={async () => {
+            await Promise.resolve();
+            setPosts((list) => [...list, older(`o${String(list.length)}`), older(`o${String(list.length + 1)}`)]);
+          }}
+        />
+      );
+    }
+    renderInSite(<Feed />);
+    const more = screen.getByRole('button', { name: 'さらに読み込む' });
+    await user.click(more);
+    await screen.findByText('前の投稿 o2');
+    // 続きが残っていれば、ボタンは同じ所にある。フォーカスを動かさない
+    expect(more).toHaveFocus();
+    await user.click(more);
+    const added = (await screen.findByText('前の投稿 o4')).closest('li');
+    expect(screen.queryByRole('button', { name: 'さらに読み込む' })).toBeNull();
+    await waitFor(() => expect(added).toHaveFocus());
+  });
+
   it('P-57 投稿が無ければ空の状態を、読み込みの間は形だけを出す', () => {
     const { rerender } = renderInSite(<FeedPage posts={[]} loading />);
     const loading = document.querySelector('.g-feed-loading') as HTMLElement;
@@ -627,6 +767,29 @@ describe('投稿の詳細 / P-58', () => {
     expect(screen.getByRole('textbox', { name: '森 はるとさんへの返信' })).toHaveAttribute('maxLength', '120');
     await userEvent.click(screen.getByRole('button', { name: 'コメントをさらに読み込む' }));
     expect(onLoadMoreComments).toHaveBeenCalledTimes(1);
+  });
+
+  it('P-58 最後の「コメントをさらに読み込む」を押してボタンが消えたら、フォーカスを足した最初のコメントへ移す', async () => {
+    const user = userEvent.setup();
+    function Detail(): ReactNode {
+      const [comments, setComments] = useState(COMMENTS);
+      return (
+        <PostDetailPage
+          post={POSTS[0] as CommunityPost}
+          comments={comments}
+          hasMoreComments={comments.length === COMMENTS.length}
+          onLoadMoreComments={async () => {
+            await Promise.resolve();
+            setComments((list) => [...list, { id: 'c9', author: AOI, date: '2026-12-22T03:00:00Z', content: '読み込んだコメント' }]);
+          }}
+        />
+      );
+    }
+    renderInSite(<Detail />);
+    await user.click(screen.getByRole('button', { name: 'コメントをさらに読み込む' }));
+    const added = (await screen.findByText('読み込んだコメント')).closest('li');
+    expect(screen.queryByRole('button', { name: 'コメントをさらに読み込む' })).toBeNull();
+    await waitFor(() => expect(added).toHaveFocus());
   });
 });
 

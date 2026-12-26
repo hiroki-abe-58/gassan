@@ -49,6 +49,14 @@ describe('Waveform（U-69）', () => {
     expect(d).toContain('M1.15 0h0.7v2h-0.7z');
   });
 
+  it('U-69 数でない山（NaN）は無音と同じ細い線にし、後ろの山を描き続ける', () => {
+    // 無音の音声を「いちばん大きい山」で割って均すと、0 / 0 で全部が NaN になる。path の中に NaN が入ると、そこから先が描かれない
+    const { container } = render(<Waveform label="音声" peaks={[Number.NaN, 0.5]} duration={10} />);
+    const d = container.querySelector('path')?.getAttribute('d') ?? '';
+    expect(d).not.toContain('NaN');
+    expect(d).toBe('M0.15 0.98h0.7v0.04h-0.7zM1.15 0.5h0.7v1h-0.7z');
+  });
+
   it('U-69 山が無い間は、平らな線を出す印を付ける', () => {
     const { container, rerender } = render(<Waveform label="音声" peaks={[]} duration={10} />);
     expect(stageOf(container)).toHaveAttribute('data-empty');

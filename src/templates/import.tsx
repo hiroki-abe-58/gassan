@@ -105,6 +105,9 @@ function guessMapping(fields: readonly ImportField[], header: readonly string[] 
   );
 }
 
+/** 欄が 1 つでも埋まっている行か。全部の欄が空の行（表計算ソフトが末尾に付ける「,,」だけの行）は、空の行として数えない。 */
+const hasValue = (cells: readonly string[]): boolean => cells.some((cell) => cell.trim() !== '');
+
 /**
  * CSV の取り込み。P-46。AppShell の中に置く中身。
  *
@@ -156,9 +159,12 @@ export function ImportPage({
 
   const columnCount = table.reduce((max, row) => Math.max(max, row.length), 0);
   const header = hasHeader ? (table[0] ?? []) : null;
-  const body = hasHeader ? table.slice(1) : table;
+  /** 取り込む行と、読んだ行の中での位置（空の行を外しても、残りの行の番号を変えないために持つ）。 */
+  const body = (hasHeader ? table.slice(1) : table).map((cells, index) => ({ cells, index })).filter((row) => hasValue(row.cells));
   /** 行の番号（ファイルの中の位置。見出しの行も数える）。 */
   const rowNumber = (index: number): number => index + (hasHeader ? 2 : 1);
+  /** 「1 行目は見出し」を外すと 1 行増えるので、ファイルを選ぶ段を通っていても、進む前にもう一度見る。 */
+  const tooMany = maxRows !== undefined && body.length > maxRows;
 
   const choose = (next: File[]): void => {
     setFiles(next);
@@ -175,7 +181,7 @@ export function ImportPage({
           setFileError(l.emptyFile);
           return;
         }
-        if (maxRows !== undefined && rows.length - 1 > maxRows) {
+        if (maxRows !== undefined && rows.slice(1).filter(hasValue).length > maxRows) {
           setFileError(l.tooManyRows(maxRows));
           return;
         }
@@ -254,7 +260,7 @@ export function ImportPage({
     }
 
     if (step === 1) {
-      const sampleRow = body[0] ?? [];
+      const sampleRow = body[0]?.cells ?? [];
       const options = [
         { value: SKIP, label: l.skip },
         ...Array.from({ length: columnCount }, (_, index) => {
@@ -270,6 +276,7 @@ export function ImportPage({
           {heading(l.stepMap)}
           <p className="g-import-note">{phrase(l.loaded(files[0]?.name ?? '', body.length))}</p>
           <ErrorSummary title={common.errorSummary} items={checked ? unmapped.map((field) => [fieldId(field), l.mapRequired(field.label)] as const) : []} summaryRef={summaryRef} />
+          <FormError>{checked && maxRows !== undefined && tooMany ? l.tooManyRows(maxRows) : null}</FormError>
           <ModalCheckbox
             checked={hasHeader}
             onCheckedChange={(next) => {
@@ -312,6 +319,7 @@ export function ImportPage({
                   focusSummary();
                   return;
                 }
+                if (tooMany) return;
                 setImportError(null);
                 setStep(2);
               }}
@@ -325,7 +333,7 @@ export function ImportPage({
 
     if (step === 2) {
       const mapped = fields.filter((field) => columnOf(field) !== null);
-      const rows = body.map((cells, index) => {
+      const rows = body.map(({ cells, index }) => {
         const values: ImportRow = {};
         const issues: Issue[] = [];
         for (const field of mapped) {

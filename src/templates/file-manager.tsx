@@ -21,7 +21,7 @@ import { ModalSelect } from '../select';
 import { UploadList, type UploadItem } from '../upload-list';
 import { FormError, runAction, type SubmitResult } from './form';
 import { commonLabels, fileManagerLabels } from './labels';
-import { ConfirmDialog, SearchForm, useLast, useNotice } from './page-parts';
+import { CancelButton, ConfirmDialog, SearchForm, pendingDismiss, presentIds, useLast, useNotice } from './page-parts';
 import { useTemplateLabels } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -132,6 +132,8 @@ export function FileManagerPage({
   const [viewState, setViewState] = useState(defaultView);
   const view = viewProp ?? viewState;
   const [sort, setSort] = useState<DataTableSort>(SORTS.name);
+  /** 格子の並べ替えの選択に出す鍵。表で選んだ列が選択に無ければ、名前の順。 */
+  const gridSortKey = SORT_KEYS.find((key) => key === sort.key) ?? 'name';
   /** 名前を聞く窓。item が null なら新しいフォルダ、あれば名前の変更。 */
   const [naming, setNaming] = useState<{ item: FileEntry | null } | null>(null);
   const [deleting, setDeleting] = useState<readonly FileEntry[] | null>(null);
@@ -147,7 +149,11 @@ export function FileManagerPage({
   const scope = `${pathKey}\u0000${search ?? ''}`;
   const [selection, setSelection] = useState<{ scope: string; ids: string[] }>({ scope, ids: [] });
   if (selection.scope !== scope) setSelection({ scope, ids: [] });
-  const selected = selection.scope === scope ? selection.ids : [];
+  // 同じフォルダのまま項目が消えたら（移した・ほかの人が消した）、その項目も外す
+  const selected = presentIds(
+    selection.scope === scope ? selection.ids : [],
+    items.map((item) => item.id),
+  );
 
   // フォルダを移ると、押したボタン（道筋・一覧のフォルダ）は消える。フォーカスを失っていたら、道筋のいまのフォルダへ移す
   const lastPath = useRef(pathKey);
@@ -239,7 +245,7 @@ export function FileManagerPage({
             aria-label={l.sort}
             className="g-list-filter"
             options={SORT_KEYS.map((key) => ({ value: key, label: l.sortName(key) }))}
-            value={SORT_KEYS.find((key) => key === sort.key) ?? 'name'}
+            value={gridSortKey}
             onValueChange={(key) => setSort(SORTS[SORT_KEYS.find((candidate) => candidate === key) ?? 'name'])}
           />
         ) : null}
@@ -258,7 +264,8 @@ export function FileManagerPage({
         label={typeof title === 'string' ? title : l.title}
         items={items}
         view={view}
-        sort={sort}
+        // 格子は、並べ替えの選択が言う並び（決まった向き）で並べる。表で選んだ、選択に無い列や逆の向きは引き継がない
+        sort={view === 'grid' ? SORTS[gridSortKey] : sort}
         onSortChange={setSort}
         loading={loading}
         onOpen={(item) => (item.kind === 'folder' ? onNavigate(item.id) : onOpenFile?.(item))}
@@ -293,7 +300,8 @@ export function FileManagerPage({
           value={usage.used}
           max={usage.total}
           tone={usage.used / usage.total >= 0.9 ? 'warning' : 'accent'}
-          valueText={(used, total) => l.usageValue(formatBytes(used, locale), formatBytes(total, locale))}
+          // Progress は値を上限に丸めて渡すので、文には元の値を使う（上限を超えたことを隠さない）
+          valueText={() => l.usageValue(formatBytes(usage.used, locale), formatBytes(usage.total, locale))}
         />
       ) : null}
       {onCreateFolder || onRename ? (
@@ -398,6 +406,9 @@ function NameDialog({
       }}
       kind="form"
       initialFocus={inputRef}
+      // 返事を待つ間は閉じさせない（閉じると、同じ名前をもう一度送れてしまう）
+      dismiss={pendingDismiss(pending)}
+      blockedMessage={pending ? gassan.loading : undefined}
     >
       <ModalHeader>
         <ModalTitle>{title}</ModalTitle>
@@ -422,9 +433,7 @@ function NameDialog({
         </ModalField>
       </ModalBody>
       <ModalFooter>
-        <ModalButton variant="tertiary" onClick={onClose}>
-          {gassan.cancel}
-        </ModalButton>
+        <CancelButton pending={pending} onClick={onClose} />
         <ModalButton variant="primary" loading={pending} onClick={() => void submit()}>
           {submitLabel}
         </ModalButton>

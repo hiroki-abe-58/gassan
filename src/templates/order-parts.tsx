@@ -52,6 +52,20 @@ export const methodAndTiming = (labels: OrderLabels, value: { method: ReactNode;
   { term: labels.timing, details: value.timing },
 ];
 
+/**
+ * 行の key（既定は name）。同じ名前の行（色違いの商品・月ごとの利用料）が重なったら、2 つ目からは何番目かを足す。
+ * 同じ key の行は、行が入れ替わったときに、消えたはずの行が表に残る（金額は items から書くので、表と食い違う）。
+ */
+export function rowKeys(items: readonly { key?: string; name: string }[]): string[] {
+  const seen = new Map<string, number>();
+  return items.map((item) => {
+    const base = item.key ?? item.name;
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    return count === 0 ? base : `${base}\n${String(count)}`;
+  });
+}
+
 /** 見出しのすぐ下の選択肢の束の名前（legend）。見出しと同じことを言うので、読み上げにだけ残す（場所も取らせない。templates.css）。 */
 export const hiddenLegend = (text: string): ReactNode => <span className="g-sr-only">{text}</span>;
 
@@ -74,6 +88,7 @@ export function OrderSection({ id, heading, action, children }: { id: string; he
 /** 商品と数量と金額の表。行の見出しは商品の名前で、選んだものと単価をその下に添える。 */
 export function OrderItems({ items, money, labels }: { items: readonly OrderItem[]; money: Intl.NumberFormat; labels: OrderLabels }): ReactNode {
   const phrase = usePhrase();
+  const keys = rowKeys(items);
   return (
     <table className="g-order-items">
       <thead>
@@ -84,8 +99,8 @@ export function OrderItems({ items, money, labels }: { items: readonly OrderItem
         </tr>
       </thead>
       <tbody>
-        {items.map((item) => (
-          <tr key={item.key ?? item.name}>
+        {items.map((item, index) => (
+          <tr key={keys[index]}>
             <th scope="row">
               <span className="g-order-item-name">{item.href ? <SiteLink href={item.href}>{phrase(item.name)}</SiteLink> : phrase(item.name)}</span>
               {item.options ? <span className="g-order-item-note">{phrase(item.options)}</span> : null}
@@ -129,7 +144,8 @@ export function OrderAmounts({ subtotal, shippingFee, shippingNote, fees, discou
         ? pair(labels.shipping, shippingNote, 'shipping', 'g-order-amount-note')
         : pair(labels.shipping, shippingFee === 0 ? labels.free : money.format(shippingFee), 'shipping')}
       {fees.map((fee) => pair(fee.label, money.format(fee.amount), `fee-${fee.label}`))}
-      {discounts.map((discount) => pair(discount.label, money.format(-discount.amount), `discount-${discount.label}`))}
+      {/* 0 の割引は、引く向きの印を付けない（-0 を、Intl は「-￥0」と書く） */}
+      {discounts.map((discount) => pair(discount.label, money.format(discount.amount === 0 ? 0 : -discount.amount), `discount-${discount.label}`))}
       <div className="g-order-total">
         <dt>{phrase(labels.total)}</dt>
         <dd>{money.format(orderTotal(subtotal, shippingFee ?? 0, fees, discounts))}</dd>

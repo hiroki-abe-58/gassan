@@ -12,6 +12,7 @@ import { ModalSelect, type SelectOption } from '../select';
 import { Tabs } from '../tabs';
 import { resourceListLabels } from './labels';
 import { ListCount, ListFilters } from './list-parts';
+import { presentIds } from './page-parts';
 import { useTemplateLabels } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -141,12 +142,14 @@ export function ResourceListPage<T>({
   // 選んだ行は、条件やページが変わったら外す。query は毎回作り直されることがあるので、中身で比べる
   const queryKey = JSON.stringify(query);
   const [selection, setSelection] = useState<{ key: string; ids: string[] }>({ key: queryKey, ids: [] });
-  const selected = selection.key === queryKey ? selection.ids : [];
+  // 同じ条件のまま行が消えたら（削除して取り直した）、その行も外す
+  const selected = presentIds(selection.key === queryKey ? selection.ids : [], rows.map(getRowId));
 
   const defaultView = views?.[0]?.value ?? null;
   const view = query.view ?? defaultView;
   const pristine = !filtered && view === defaultView;
-  const first = empty !== undefined && pristine && !loading && rows.length === 0;
+  // 行が無くても、条件に合うものがあるなら（今のページがページ数を超えただけ）「まだ無い」とは言わない
+  const first = empty !== undefined && pristine && !loading && rows.length === 0 && total === 0;
 
   return (
     <div {...domPassthrough(rest, 'ResourceListPage')} className={cx('g-resource-list', className)}>
@@ -219,7 +222,8 @@ export function ResourceListPage<T>({
             rowActions={rowActions}
             empty={l.noMatch}
           />
-          {pageCount > 1 ? <Pagination count={pageCount} page={query.page} onPageChange={(page) => onQueryChange({ ...query, page })} /> : null}
+          {/* ページ数を超えたページにいる間は、1 ページしか無くても戻る道として出す */}
+          {pageCount > 1 || query.page > 1 ? <Pagination count={pageCount} page={query.page} onPageChange={(page) => onQueryChange({ ...query, page })} /> : null}
         </>
       )}
     </div>

@@ -50,6 +50,16 @@ export function useSummaryFocus() {
 }
 
 /**
+ * 送った値が、返事が届いたときも今の値のままかを返す関数。値は変えるたびに作り直すので、同じものかどうかで見る。
+ * 保存の返事を待つ間に変えた（まだ保存していない）値に、「保存しました」と言わないために使う。
+ */
+export function useIsCurrent<V extends object>(value: V): (sent: V) => boolean {
+  const latest = useRef(value);
+  latest.current = value;
+  return (sent) => latest.current === sent;
+}
+
+/**
  * テンプレートのフォームの状態。P-03。
  *
  * 送信するまではエラーを出さない（打っている途中で責めない）。送信して直す所があれば、フォームの上に
@@ -210,13 +220,26 @@ export async function runAction(action: () => SubmitResult | Promise<SubmitResul
   }
 }
 
+/** 見せる文と、機械が読む値（time 要素の dateTime）。読めない日時のときは、機械が読む値を持たない。 */
+export interface FormattedDate {
+  text: string;
+  iso: string | undefined;
+}
+
+/**
+ * 日時として読めない値（Invalid Date）のときに返す形。Intl と toISOString は RangeError を投げるので、
+ * 1 件の壊れた値でページごと落ちる。値が無いときと同じ「—」を出し、time 要素には dateTime を付けない。
+ */
+const UNREADABLE_DATE: FormattedDate = { text: '—', iso: undefined };
+
 /**
  * 日付を見せる（「2026年4月1日」）。機械が読む値と組にして time 要素に入れる。
  * 日付だけの文字列（'2026-04-01'）は UTC の 0 時として読み、UTC で書く（時差で前の日にならないように）。
  */
-export function formatDate(value: Date | string, locale: string, timeZone?: string): { text: string; iso: string } {
+export function formatDate(value: Date | string, locale: string, timeZone?: string): FormattedDate {
   const dateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
   const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return UNREADABLE_DATE;
   const text = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: dateOnly ? 'UTC' : timeZone }).format(date);
   return { text, iso: dateOnly ? (value as string) : date.toISOString() };
 }
@@ -225,14 +248,17 @@ export function formatDate(value: Date | string, locale: string, timeZone?: stri
  * 日時を見せる（「2026/10/23 9:12」。seconds なら秒まで）。機械が読む値と組にして time 要素に入れる。
  * 時間帯は useTimeZone() で決める。
  */
-export function formatDateTime(value: Date | string, locale: string, timeZone?: string, seconds = false): { text: string; iso: string } {
+export function formatDateTime(value: Date | string, locale: string, timeZone?: string, seconds = false): FormattedDate {
   const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return UNREADABLE_DATE;
   return { text: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: seconds ? 'medium' : 'short', timeZone }).format(date), iso: date.toISOString() };
 }
 
 /** 時間帯の短い名前（「JST」「GMT+9」）。夏時間で名前が変わるので、見せる日時（at）の時点の名前にする。 */
 export function timeZoneName(locale: string, timeZone: string | undefined, at: Date | string): string {
   const date = at instanceof Date ? at : new Date(at);
+  // 読めない日時からは名前を決められない。落とさずに、名前なしにする
+  if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(locale, { timeZoneName: 'short', timeZone }).formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
 }
 

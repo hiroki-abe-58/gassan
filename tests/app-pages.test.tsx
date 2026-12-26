@@ -124,6 +124,30 @@ describe('設定 / P-13', () => {
     expect(within(profile).getByRole('status')).toHaveTextContent('');
   });
 
+  it('P-13 プロフィールの保存の返事を待つ間に打ち直したら、保存していない値に「保存しました」と言わない', async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => undefined;
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderInSite(<SettingsPage profile={{ name: '佐藤 葵', email: 'aoi@example.com', onSubmit }} />);
+    const profile = screen.getByRole('region', { name: 'プロフィール' });
+    const name = within(profile).getByLabelText('お名前');
+    await user.click(within(profile).getByRole('button', { name: /保存する/ }));
+    await user.type(name, '子');
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(within(profile).getByRole('button', { name: '保存する' })).not.toHaveAttribute('aria-disabled'));
+    expect(onSubmit).toHaveBeenCalledWith({ name: '佐藤 葵', email: 'aoi@example.com' });
+    expect(name).toHaveValue('佐藤 葵子');
+    expect(within(profile).getByRole('status')).toHaveTextContent('');
+  });
+
   it('パスワードは今と新しい（強さの説明つき）と確認を求め、変えたら欄を空にして知らせる', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn();
@@ -179,6 +203,27 @@ describe('設定 / P-13', () => {
     await user.click(within(sessions).getByRole('button', { name: 'ほかの端末をすべてログアウトさせる' }));
     expect(onRevokeOthers).toHaveBeenCalledTimes(1);
     expect(sessions.querySelector('time')).toHaveAttribute('dateTime', '2026-10-23T00:00:00.000Z');
+  });
+
+  it('P-13 端末をログアウトさせて行が消えても、フォーカスを文書の頭に落とさず、同じ位置の端末のボタンへ（無ければ一覧へ）移す', async () => {
+    const user = userEvent.setup();
+    function Page(): ReactNode {
+      const [items, setItems] = useState([
+        { id: 's1', device: 'MacBook Pro', lastActive: '2026-10-25T00:00:00Z', current: true },
+        { id: 's2', device: 'iPhone', lastActive: '2026-10-24T00:00:00Z' },
+        { id: 's3', device: 'Windows', lastActive: '2026-10-23T00:00:00Z' },
+      ]);
+      return <SettingsPage sessions={{ items, onRevoke: (id) => setItems((current) => current.filter((item) => item.id !== id)) }} />;
+    }
+    renderInSite(<Page />);
+    const sessions = screen.getByRole('region', { name: 'ログインしている端末' });
+    await user.click(within(sessions).getByRole('button', { name: 'iPhone をログアウトさせる' }));
+    await vi.waitFor(() => expect(within(sessions).queryByRole('button', { name: 'iPhone をログアウトさせる' })).toBeNull());
+    expect(within(sessions).getByRole('button', { name: 'Windows をログアウトさせる' })).toHaveFocus();
+    // 最後の 1 台を外したら、ボタンは残らないので一覧へ
+    await user.click(within(sessions).getByRole('button', { name: 'Windows をログアウトさせる' }));
+    await vi.waitFor(() => expect(within(sessions).queryByRole('button', { name: 'Windows をログアウトさせる' })).toBeNull());
+    expect(sessions.querySelector('.g-sessions')).toHaveFocus();
   });
 
   it('アカウントの削除は、決めた文字を打つまで「削除する」を押せない（ゲート。押すと理由を読み、欄へ連れて行く）', async () => {
@@ -242,6 +287,52 @@ describe('メンバー / P-14', () => {
     await notice('2 人を外しました');
     // 選択が消えて起点（まとめての操作）も消えるので、探す欄へ移す
     await vi.waitFor(() => expect(screen.getByRole('searchbox', { name: '名前かメールアドレスで探す' })).toHaveFocus());
+  });
+
+  it('P-14 席が上限を超えていても、使っている数をそのまま書く（上限に丸めて「5 / 5 席」と言わない）', () => {
+    renderInSite(<MembersPage members={MEMBERS} roles={ROLES} seats={{ used: 6, total: 5 }} />);
+    expect(screen.getByRole('progressbar', { name: '使っている席' })).toHaveAttribute('aria-valuetext', '6 / 5 席');
+    expect(document.querySelector('.g-members-seats')).toHaveTextContent('6 / 5 席');
+  });
+
+  it('P-14 日時として読めない lastActive があってもページを落とさず、その欄は「—」にして time に dateTime を付けない（サーバーでも同じ）', () => {
+    const members = [MEMBERS[0], { ...MEMBERS[1], lastActive: 'きのう' }, { ...MEMBERS[2], lastActive: '2026-10-20T09:00:00+09:00' }] as typeof MEMBERS;
+    const page = (
+      <SiteProvider name="Atlas" timeZone="Asia/Tokyo">
+        <MembersPage members={members} roles={ROLES} />
+      </SiteProvider>
+    );
+    render(page);
+    const table = screen.getByRole('table', { name: 'メンバー' });
+    const broken = within(table).getByRole('row', { name: /鈴木 蓮/ }).querySelector('time');
+    expect(broken).toHaveTextContent('—');
+    expect(broken).not.toHaveAttribute('datetime');
+    // 読める日時は、これまでどおり
+    expect(within(table).getByRole('row', { name: /高橋 陽菜/ }).querySelector('time')).toHaveAttribute('datetime', '2026-10-20T00:00:00.000Z');
+    const html = renderToString(page);
+    expect(html).toContain('<time>—</time>');
+    expect(html).not.toContain('Invalid');
+  });
+
+  it('P-14 選んだ人が members から消えたら（ほかの管理者が外した）、選択からも外す', async () => {
+    const user = userEvent.setup();
+    const onRemove = vi.fn();
+    const { rerender } = renderInSite(<MembersPage members={MEMBERS} roles={ROLES} currentUserId="u1" onRemove={onRemove} />);
+    await user.click(screen.getByRole('checkbox', { name: /鈴木 蓮/ }));
+    await user.click(screen.getByRole('checkbox', { name: /高橋 陽菜/ }));
+    expect(document.querySelector('.g-data-table-count')).toHaveTextContent('2 件を選択中');
+    rerender(
+      <Site>
+        <MembersPage members={MEMBERS.slice(0, 2)} roles={ROLES} currentUserId="u1" onRemove={onRemove} />
+      </Site>,
+    );
+    expect(document.querySelector('.g-data-table-count')).toHaveTextContent('1 件を選択中');
+    await user.click(screen.getByRole('button', { name: 'ワークスペースから外す' }));
+    expect(screen.getByRole('dialog', { name: '鈴木 蓮 を外しますか' })).toBeInTheDocument();
+    // 探して隠れただけの人は、選んだままにする（見えていない間も、数に入れる）
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'キャンセル' }));
+    await user.type(screen.getByRole('searchbox', { name: '名前かメールアドレスで探す' }), '佐藤');
+    expect(document.querySelector('.g-data-table-count')).toHaveTextContent('1 件を選択中');
   });
 
   it('外すのに失敗した文は確かめるモーダルの中で読み、Esc で閉じても次に開いたときには残さない', async () => {
@@ -313,6 +404,26 @@ describe('メンバー / P-14', () => {
     await user.click(within(dialog).getByRole('button', { name: '招待を送る' }));
     expect(onInvite).toHaveBeenCalledWith({ emails: ['kai@example.com', 'mio@example.com'], role: 'admin', message: '' });
     await notice('2 人に招待を送りました');
+  });
+
+  it('P-14 招待の欄に形の合わない打ちかけが残っている間は、黙って落として送らず、欄に理由を出してフォーカスを戻す', async () => {
+    const user = userEvent.setup();
+    const onInvite = vi.fn();
+    renderInSite(<MembersPage members={MEMBERS} roles={ROLES} onInvite={onInvite} />);
+    await user.click(screen.getByRole('button', { name: 'メンバーを招待' }));
+    const dialog = screen.getByRole('dialog', { name: 'メンバーを招待' });
+    const emails = within(dialog).getByLabelText(/メールアドレス/);
+    await user.type(emails, 'kai@example.com{Enter}mio@example');
+    await user.click(within(dialog).getByRole('button', { name: '招待を送る' }));
+    expect(onInvite).not.toHaveBeenCalled();
+    expect(emails).toHaveValue('mio@example');
+    expect(emails).toHaveFocus();
+    expect(emails).toHaveAccessibleDescription(/メールアドレスの形で入力してください/);
+    // 直して付けたら理由を消し、送れる
+    await user.type(emails, '.com{Enter}');
+    expect(emails).not.toHaveAccessibleDescription(/メールアドレスの形で入力してください/);
+    await user.click(within(dialog).getByRole('button', { name: '招待を送る' }));
+    expect(onInvite).toHaveBeenCalledWith({ emails: ['kai@example.com', 'mio@example.com'], role: 'admin', message: '' });
   });
 
   it('招待中の一覧の「送り直す」「取り消す」は宛先を含む名前を持ち、名前で絞り込めて、当てはまらなければそう伝える', async () => {
@@ -403,6 +514,29 @@ describe('料金と請求 / P-15', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
     await notice('解約しました。期間の終わりまで、今のプランのまま使えます。');
   });
+
+  it('P-15 解約が済んで「解約する」が消えたら（状態が解約済みになった）、フォーカスを置き去りにせず、プランの名前へ移す。やめたときは、押したボタンへ戻す', async () => {
+    const user = userEvent.setup();
+    function Billing(): ReactNode {
+      const [status, setStatus] = useState<'active' | 'canceled'>('active');
+      return <BillingPage plan={{ name: 'Pro', price: 1500, status, periodEnd: '2026-11-01' }} onCancel={() => setStatus('canceled')} />;
+    }
+    renderInSite(<Billing />);
+    const open = screen.getByRole('button', { name: '解約する' });
+    await user.click(open);
+    await user.click(within(screen.getByRole('dialog', { name: '解約しますか' })).getByRole('button', { name: '解約しない' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(open).toHaveFocus();
+
+    await user.click(open);
+    await user.click(within(screen.getByRole('dialog', { name: '解約しますか' })).getByRole('button', { name: '解約する' }));
+    await notice('解約しました。期間の終わりまで、今のプランのまま使えます。');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(screen.queryByRole('button', { name: '解約する' })).toBeNull();
+    const plan = screen.getByRole('region', { name: '今のプラン' });
+    expect(plan).toHaveTextContent('解約済み');
+    expect(plan.querySelector('.g-billing-plan-name')).toHaveFocus();
+  });
 });
 
 describe('はじめの設定 / P-16', () => {
@@ -461,6 +595,34 @@ describe('招待を受ける / P-17', () => {
     await user.click(screen.getByRole('button', { name: '断る' }));
     await act(async () => Promise.resolve());
     expect(screen.getByRole('heading', { level: 1, name: '招待を断りました' })).toHaveFocus();
+  });
+
+  it('P-17 「招待を受ける」の返事を待つ間は「断る」を押せず（aria-disabled）、両方を走らせない。失敗したら、また選べる', async () => {
+    const user = userEvent.setup();
+    let finish: (result: { error: string }) => void = () => undefined;
+    const onAccept = vi.fn(
+      () =>
+        new Promise<{ error: string }>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const onDecline = vi.fn();
+    renderInSite(<InviteAcceptPage workspace="Atlas Design" inviter="佐藤 葵" onAccept={onAccept} onDecline={onDecline} />);
+    const decline = screen.getByRole('button', { name: '断る' });
+    expect(decline).not.toHaveAttribute('aria-disabled');
+    await user.click(screen.getByRole('button', { name: '招待を受ける' }));
+    expect(onAccept).toHaveBeenCalledTimes(1);
+    expect(decline).toHaveAttribute('aria-disabled', 'true');
+    await user.click(decline);
+    expect(onDecline).not.toHaveBeenCalled();
+    await act(async () => {
+      finish({ error: '招待を受けられませんでした' });
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(decline).not.toHaveAttribute('aria-disabled'));
+    expect(screen.getByRole('alert')).toHaveTextContent('招待を受けられませんでした');
+    await user.click(decline);
+    expect(onDecline).toHaveBeenCalledTimes(1);
   });
 
   it('ログインしていなければログインとアカウントの作成へ、宛先と違えば別のアカウントへ案内し、期限切れは次にすることだけを書く', () => {

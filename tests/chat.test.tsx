@@ -132,6 +132,66 @@ describe('メッセージの列 / E-01 〜 E-04', () => {
     expect(screen.queryByRole('button', { name: /新しいメッセージ/ })).toBeNull();
   });
 
+  it('E-04 上を読んでいる間の「新しいメッセージ」は、増えたぶんだけ数える（取り消しや id の差し替えでは増やさない）', () => {
+    const first = [at('2026-10-24T01:00:00Z', 'm1'), at('2026-10-24T01:01:00Z', 'm2'), at('2026-10-24T01:02:00Z', 'm3')];
+    const { rerender } = thread(first);
+    const el = log();
+    Object.defineProperty(el, 'scrollHeight', { configurable: true, value: 1000 });
+    Object.defineProperty(el, 'clientHeight', { configurable: true, value: 300 });
+    el.scrollTop = 100;
+    fireEvent.scroll(el);
+    const show = (messages: readonly ChatMessage[]): void => rerender(<ChatThread label="佐藤さんとの会話" messages={messages} currentUserId="ren" timeZone="Asia/Tokyo" />);
+    // 最後のメッセージが取り消されて減っただけ
+    show(first.slice(0, 2));
+    expect(screen.queryByRole('button', { name: /新しいメッセージ/ })).toBeNull();
+    // 自分が 1 通送る（仮の id）→ サーバーの id に替わる。同じ 1 通
+    show([...first.slice(0, 2), { ...at('2026-10-24T01:03:00Z', 'tmp-1', REN), status: 'sending' }]);
+    expect(screen.getByRole('button', { name: '新しいメッセージ 1件' })).toBeInTheDocument();
+    show([...first.slice(0, 2), at('2026-10-24T01:03:00Z', 'm4', REN)]);
+    expect(screen.getByRole('button', { name: '新しいメッセージ 1件' })).toBeInTheDocument();
+    // 2 通まとめて届いたら、2 件を足す
+    show([...first.slice(0, 2), at('2026-10-24T01:03:00Z', 'm4', REN), at('2026-10-24T01:04:00Z', 'm5'), at('2026-10-24T01:05:00Z', 'm6')]);
+    expect(screen.getByRole('button', { name: '新しいメッセージ 3件' })).toBeInTheDocument();
+    expect(el.scrollTop).toBe(100);
+  });
+
+  it('E-04 いちばん下を見ている間は、流しながら書く回答が伸びても下に付いていく（上を読んでいる間は動かさない）', () => {
+    const question = at('2026-10-24T01:00:00Z', 'q1', REN);
+    const answer = (content: string): ChatMessage => ({ ...at('2026-10-24T01:00:05Z', 'a1', BOT, content), streaming: true });
+    const { rerender } = thread([question, answer('はい。')]);
+    const el = log();
+    const grow = (height: number, content: string): void => {
+      Object.defineProperty(el, 'scrollHeight', { configurable: true, value: height });
+      rerender(<ChatThread label="佐藤さんとの会話" messages={[question, answer(content)]} currentUserId="ren" timeZone="Asia/Tokyo" />);
+    };
+    // いちばん下を見ている（高さ 1000・見える所 300・位置 700）
+    Object.defineProperty(el, 'scrollHeight', { configurable: true, value: 1000 });
+    Object.defineProperty(el, 'clientHeight', { configurable: true, value: 300 });
+    el.scrollTop = 700;
+    fireEvent.scroll(el);
+    // 回答（同じ id）が伸びて、列が高くなった
+    grow(1500, 'はい。'.repeat(100));
+    expect(el.scrollTop).toBe(1500);
+    // 上へ戻って読んでいる間は、伸びても位置を動かさない
+    el.scrollTop = 200;
+    fireEvent.scroll(el);
+    grow(2000, 'はい。'.repeat(200));
+    expect(el.scrollTop).toBe(200);
+    expect(screen.queryByRole('button', { name: /新しいメッセージ/ })).toBeNull();
+  });
+
+  it('E-01 読めない日時のメッセージは、時刻と日付の区切りを空にして描く（列ごと落とさない）', () => {
+    thread([at('2026-10-24T01:00:00Z', 'm1'), at('', 'm2', REN), at('2026-10-24T01:30:00Z', 'm3')]);
+    const articles = within(log()).getAllByRole('article');
+    expect(articles).toHaveLength(3);
+    const stamp = (articles[1] as HTMLElement).querySelector('time') as HTMLElement;
+    expect(stamp).toHaveTextContent('');
+    expect(stamp).not.toHaveAttribute('datetime');
+    expect(articles[1]).toHaveTextContent('本文 m2');
+    // 区切りは、読める日時のメッセージの前にだけ置く
+    expect([...log().querySelectorAll('.g-chat-day time')].map((time) => time.textContent)).toEqual(['今日']);
+  });
+
   it('E-01 data-* を器へ渡し、メッセージの id が重複すると開発時に警告する（D-13）', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const { container } = thread([at('2026-10-24T01:00:00Z', 'same'), at('2026-10-24T01:01:00Z', 'same')], { 'data-room': 'support' } as never);

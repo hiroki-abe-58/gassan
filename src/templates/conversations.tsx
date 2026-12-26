@@ -133,8 +133,10 @@ export function ChatPage({
   const time = new Intl.DateTimeFormat(labels.locale, { hour: 'numeric', minute: '2-digit', timeZone });
   const monthDay = new Intl.DateTimeFormat(labels.locale, { month: 'short', day: 'numeric', timeZone });
   const fullDate = new Intl.DateTimeFormat(labels.locale, { dateStyle: 'short', timeZone });
-  const when = (value: Date | string): { text: string; iso: string } => {
+  const when = (value: Date | string): { text: string; iso?: string } => {
     const date = value instanceof Date ? value : new Date(value);
+    // 読めない日時は、空にして描く（1 件のために一覧ごと落とさない）
+    if (Number.isNaN(date.getTime())) return { text: '' };
     const key = dayKey(date);
     const ago = daysBetween(today, key);
     const text = ago === 0 ? time.format(date) : ago === 1 ? gassan.yesterday : key.slice(0, 4) === today.slice(0, 4) ? monthDay.format(date) : fullDate.format(date);
@@ -356,7 +358,10 @@ export function AssistantPage({
   const dayKey = dayKeyFormat(timeZone);
   const today = dayKey(new Date());
   const bucket = (value: Date | string): number => {
-    const ago = daysBetween(today, dayKey(value instanceof Date ? value : new Date(value)));
+    const date = value instanceof Date ? value : new Date(value);
+    // 読めない日時の会話は「それより前」に入れる（1 件のためにページごと落とさない）
+    if (Number.isNaN(date.getTime())) return 3;
+    const ago = daysBetween(today, dayKey(date));
     return ago <= 0 ? 0 : ago === 1 ? 1 : ago < 7 ? 2 : 3;
   };
   const groups = [gassan.today, gassan.yesterday, a.previous7Days, a.older]
@@ -445,7 +450,14 @@ export function AssistantPage({
             <ScrollPane className="g-assistant-empty" viewportClassName="g-assistant-empty-scroll">
               <p className="g-assistant-greeting">{phrase(greeting ?? a.greeting)}</p>
               {suggestions && suggestions.length > 0 ? (
-                <ChatSuggestions items={suggestions} onSelect={(item) => (onSuggestion ? onSuggestion(item) : onSend(item.label))} />
+                <ChatSuggestions
+                  items={suggestions}
+                  onSelect={(item) => {
+                    if (onSuggestion) onSuggestion(item);
+                    // 既定の道は、入力欄の Enter と同じく、回答を作っている間は送らない（続けて押して二重に送らない）
+                    else if (!generating) onSend(item.label);
+                  }}
+                />
               ) : null}
             </ScrollPane>
           ) : (

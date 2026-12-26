@@ -373,6 +373,8 @@ import { gzipSync } from 'node:zlib';
  * 同日、見直しの 2 巡目の修正（23 項目。部品も文言も足していない）で ESM が約 2.7 KB 増えた。Modal だけ 49,453 → 49,578 B。
  * 同日、請求書のページ（P-74 InvoicePage、文言はテンプレート 1 組 18 語）を足した。予算は変えていない（残りは CJS で約 4.0 KB・
  * templates.css で約 1.0 KB・styles.css で約 0.7 KB）。節・表・金額の形は注文のページのものを使う。新しい束は InvoicePage 19,199 B。
+ * 同日、見直しの 3 巡目の修正（48 件。部品も文言も足していない）で ESM が約 3.3 KB 増えた。予算は変えていない
+ * （残りは CJS で約 0.6 KB。次に JS を足すときは上げる）。Modal だけ 49,578 B・Button だけ 15,207 B。
  */
 const BUDGETS = {
   'dist/index.js': 371 * 1024,

@@ -1778,9 +1778,10 @@ for (const [label, passed] of [
     cartHtml.startsWith('<div class="g-cart">') &&
       textOf(cartHtml.match(/<h2 id="[^"]+" tabindex="-1" class="g-app-subtitle g-cart-heading">.*?<\/h2>/)?.[0] ?? '') === 'カートの商品（3 点）' &&
       cartHtml.includes('<ul class="g-cart-lines" role="list">') &&
-      cartHtml.includes('aria-label="リネンのシャツ の数量"') &&
+      // 選んだもの（options）のある行は、名前に選んだものも入れる（同じ名前の色違いを見分ける）
+      cartHtml.includes('aria-label="リネンのシャツ ネイビー・M の数量"') &&
       cartHtml.includes('aria-label="磁器のマグカップ の数量"') &&
-      cartHtml.includes('aria-label="リネンのシャツ をカートから削除"') &&
+      cartHtml.includes('aria-label="リネンのシャツ ネイビー・M をカートから削除"') &&
       cartHtml.includes('<dd class="g-order-amount-note">') &&
       /^小計\D*12,760送料注文の手続きで決まります合計（税込）\D*12,760$/.test(amountsOf(cartHtml)) &&
       /<a href="\/checkout" class="g-btn" data-variant="primary"/.test(cartHtml) &&
@@ -2215,7 +2216,8 @@ for (const [label, passed] of [
   [
     'CommentThread renders a named list with the replies nested in their item, the reply buttons collapsed and no form, the replaced text of a deleted comment and the button for the remaining replies, on the server',
     threadHtml.includes('<ul class="g-comment-list" role="list" aria-label="コメント">') &&
-      /<li class="g-comment-item"><article class="g-comment"[\s\S]*?<\/article><ul id="[^"]+" class="g-comment-replies" role="list"><li class="g-comment-item">/.test(threadHtml) &&
+      // 項目の tabindex は、読み込んだ続きの最初の項目へフォーカスを移すため（Tab の順には入らない）
+      /<li class="g-comment-item" tabindex="-1"><article class="g-comment"[\s\S]*?<\/article><ul id="[^"]+" class="g-comment-replies" role="list"><li class="g-comment-item" tabindex="-1">/.test(threadHtml) &&
       (threadHtml.match(/<button type="button" class="g-comment-action" aria-expanded="false">返信<\/button>/g) ?? []).length === 2 &&
       /<button type="button" class="g-comment-action" aria-expanded="true" aria-controls="[^"]+">返信 3件/.test(threadHtml) &&
       !threadHtml.includes('<form') &&
@@ -2230,7 +2232,7 @@ for (const [label, passed] of [
       /<form class="g-feed-composer"><span class="g-feed-composer-avatar" aria-hidden="true">/.test(feedHtml) &&
       feedHtml.includes('aria-label="投稿の内容"') &&
       textOf(feedHtml).includes('新しい投稿を表示（2件）') &&
-      feedHtml.includes('<ul class="g-feed-list" role="list" aria-label="投稿"><li><article class="g-post"') &&
+      feedHtml.includes('<ul class="g-feed-list" role="list" aria-label="投稿" tabindex="-1"><li tabindex="-1"><article class="g-post"') &&
       feedHtml.includes('data-kind="like" aria-pressed="true"') &&
       textOf(feedHtml).includes('さらに読み込む') &&
       feedLoadingHtml.includes('<div class="g-feed-loading" aria-busy="true"><p class="g-sr-only" role="status">') &&
@@ -2255,7 +2257,7 @@ for (const [label, passed] of [
       !profileHtml.includes('aria-pressed="true" data-variant') &&
       profileHtml.includes('<ul class="g-profile-stats" role="list" aria-label="投稿とフォローの数"><li><a href="/u/aoi/followers"><strong>1.2万</strong> ') &&
       textOf(profileHtml.match(/<ul class="g-profile-stats"[\s\S]*?<\/ul>/)?.[0] ?? '') === '1.2万 フォロワー' &&
-      profileHtml.includes('<ul class="g-feed-list" role="list" aria-label="投稿">'),
+      profileHtml.includes('<ul class="g-feed-list" role="list" aria-label="投稿" tabindex="-1">'),
   ],
 ]) {
   if (passed) ok(label);

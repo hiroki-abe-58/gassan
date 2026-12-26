@@ -142,6 +142,14 @@ describe('評価の表示 / U-52', () => {
     expect(document.querySelector('.g-stars-value')).toHaveTextContent('4.0');
   });
 
+  it('U-52 評価が数でない（評価が 0 件の平均）ときは 0 として書き、「NaN」と書かない', () => {
+    render(<RatingStars value={Number.NaN} count={0} showValue />);
+    const stars = screen.getByRole('img', { name: '5段階中0（0件の評価）' });
+    expect(fill()).toBe('0%');
+    expect(stars.querySelector('.g-stars-value')).toHaveTextContent('0.0');
+    expect(stars.textContent).not.toContain('NaN');
+  });
+
   it('U-52 英語の名前は、評価の数の単数と複数を分ける', () => {
     const { rerender } = render(
       <GassanProvider labels={englishLabels}>
@@ -532,6 +540,66 @@ describe('商品の一覧 / P-47', () => {
     expect(document.querySelector('.g-results-count')).toBeEmptyDOMElement();
     expect(screen.getByRole('region', { name: '商品' })).toHaveAttribute('aria-busy', 'true');
   });
+
+  it('P-47 絞り込みの件数は、文言の言語の桁の区切りで書く（実行する環境の言語に頼らない）', () => {
+    // ブラウザの言語がドイツ語のときを真似る: 言語を渡さない toLocaleString は「12.345」と書く
+    vi.spyOn(Number.prototype, 'toLocaleString').mockImplementation(function (this: number, locales?: Intl.LocalesArgument, options?: Intl.NumberFormatOptions) {
+      return new Intl.NumberFormat(locales ?? 'de-DE', options).format(this);
+    });
+    const facets: SearchFacet[] = [{ id: 'color', label: '色', options: [{ value: 'navy', label: 'ネイビー', count: 12345 }] }];
+    renderInSite(<ProductListPage title="シャツ" products={PRODUCTS} total={12345} facets={facets} query={{ facets: {}, sort: '', page: 1 }} onQueryChange={vi.fn()} />);
+    expect(document.querySelector('.g-results-count')).toHaveTextContent('12,345 件の商品');
+    // サーバーとブラウザで言語が違っても、同じ文字になる（hydration で食い違わない）
+    expect(document.querySelector('.g-results-facet-count')?.textContent).toBe('12,345');
+  });
+
+  it('P-47 面の中の「絞り込みを外す」を押したら、消えるボタンに置き去りにせず、面の中の最初の選択肢へフォーカスを移す', async () => {
+    const user = userEvent.setup();
+    function Harness(): ReactNode {
+      const [query, setQuery] = useState<ProductListQuery>({ facets: { color: ['navy'] }, sort: '', page: 1 });
+      return <ProductListPage title="シャツ" products={PRODUCTS} total={8} facets={FACETS} query={query} onQueryChange={setQuery} />;
+    }
+    renderInSite(<Harness />);
+    await user.click(screen.getByRole('button', { name: '絞り込み（1）' }));
+    const dialog = screen.getByRole('dialog', { name: '絞り込み' });
+    await user.click(within(dialog).getByRole('button', { name: '絞り込みを外す' }));
+    expect(within(dialog).queryByRole('button', { name: '絞り込みを外す' })).toBeNull();
+    const first = within(dialog).getByRole('checkbox', { name: /ホワイト/ });
+    expect(first).toHaveFocus();
+    expect(within(dialog).getByRole('checkbox', { name: /ネイビー/ })).not.toBeChecked();
+  });
+
+  it('P-47 利用側が受けなかったページ送りのあとで絞り込みを変えても、商品の見出しへフォーカスを奪わない', async () => {
+    const user = userEvent.setup();
+    function Harness(): ReactNode {
+      const [query, setQuery] = useState<ProductListQuery>({ facets: {}, sort: '', page: 2 });
+      return (
+        <ProductListPage
+          title="シャツ"
+          products={PRODUCTS}
+          total={30}
+          pageCount={3}
+          facets={FACETS}
+          query={query}
+          // 3 ページ目は受けない（最後のページが無くなった、など）
+          onQueryChange={(next) => {
+            if (next.page !== 3) setQuery(next);
+          }}
+        />
+      );
+    }
+    renderInSite(<Harness />);
+    await user.click(screen.getByRole('button', { name: '3ページ目' }));
+    expect(screen.getByRole('button', { name: '2ページ目' })).toHaveAttribute('aria-current', 'page');
+    // 絞り込みで 1 ページ目に戻っても、送ろうとした 3 ページ目ではないので、フォーカスは選択肢のまま
+    const box = within(screen.getByRole('region', { name: '絞り込み' })).getByRole('checkbox', { name: /ホワイト/ });
+    await user.click(box);
+    expect(screen.getByRole('button', { name: '1ページ目' })).toHaveAttribute('aria-current', 'page');
+    expect(box).toHaveFocus();
+    // 受け取られたページ送りでは、これまでどおり見出しへ移る
+    await user.click(screen.getByRole('button', { name: '2ページ目' }));
+    expect(screen.getByRole('heading', { level: 2, name: '商品' })).toHaveFocus();
+  });
 });
 
 const IMAGES = [
@@ -737,6 +805,35 @@ describe('商品の詳細 / P-48', () => {
     expect(onAddToCart).toHaveBeenLastCalledWith({ options: { color: 'navy', size: 'm' }, quantity: 1 });
     expect(await screen.findByRole('alert')).toHaveTextContent('在庫が足りません');
     expect(quantity).toHaveValue(1);
+  });
+
+  it('P-48 数量は、送るときに 1 から上限までの整数に収める（0・負・小数・上限を越えた数を、そのまま渡さない）', async () => {
+    const user = userEvent.setup();
+    const onAddToCart = vi.fn();
+    const { rerender } = renderInSite(detail({ onAddToCart, maxQuantity: 3 }));
+    const quantity = screen.getByRole('spinbutton', { name: '数量' });
+    // Enter で送ると、欄を離れない（欄が端へ戻す前に送られる）
+    const send = async (typed: string): Promise<unknown> => {
+      await user.clear(quantity);
+      await user.type(quantity, `${typed}{Enter}`);
+      return (onAddToCart.mock.lastCall as [{ quantity: number }] | undefined)?.[0].quantity;
+    };
+    expect(await send('0')).toBe(1);
+    expect(quantity).toHaveValue(1);
+    expect(await send('-2')).toBe(1);
+    expect(await send('99')).toBe(3);
+    expect(quantity).toHaveValue(3);
+    expect(await send('1.5')).toBe(2);
+    expect(onAddToCart).toHaveBeenCalledTimes(4);
+
+    // 欄を離れたあとで上限が下がっても（色を替えたら、在庫が少ない）、古い数のままは送らない
+    await user.clear(quantity);
+    await user.type(quantity, '3');
+    await user.tab();
+    rerender(<Site>{detail({ onAddToCart, maxQuantity: 2 })}</Site>);
+    fireEvent.submit(quantity.closest('form') as HTMLFormElement);
+    await vi.waitFor(() => expect(onAddToCart).toHaveBeenCalledTimes(5));
+    expect(onAddToCart).toHaveBeenLastCalledWith({ options: {}, quantity: 2 });
   });
 
   it('P-48 在庫が無い間は、ボタンを disabled にせず aria-disabled にして、理由（在庫なし）を説明に結ぶ。押しても Enter でも送らない', async () => {

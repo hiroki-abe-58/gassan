@@ -9,7 +9,7 @@ import { SelectBox } from '../internal/select-box';
 import { PageHeader } from '../page-header';
 import { usePhrase } from '../phrase';
 import { ModalTimePicker } from '../time-picker';
-import { FormError, runAction, type SubmitResult } from './form';
+import { FormError, runAction, useIsCurrent, type SubmitResult } from './form';
 import { commonLabels, notificationSettingsLabels } from './labels';
 import { SectionActions, SettingsSection } from './settings';
 import { useTemplateLabels } from './site';
@@ -85,6 +85,7 @@ export function NotificationSettingsPage({
   const base = useId();
   const [value, setValue] = useState<NotificationSettingsValue>(defaultValue);
   const [saved, setSaved] = useState(false);
+  const isCurrent = useIsCurrent(value);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ReactNode>(null);
   const methods = channels ?? [
@@ -110,7 +111,8 @@ export function NotificationSettingsPage({
     const failure = await runAction(() => onSubmit(value), common.submitFailed);
     setPending(false);
     setError(failure);
-    setSaved(!failure);
+    // 返事を待つ間に変えていたら、保存したのは前の値なので「保存しました」と言わない
+    setSaved(!failure && isCurrent(value));
   };
 
   const topicId = (topic: NotificationTopic): string => `${base}-topic-${topic.id}`;

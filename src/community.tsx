@@ -4,6 +4,7 @@ import { Button, IconButton } from './button';
 import { Avatar } from './display';
 import { ModalTextarea } from './inputs';
 import { submitOnModEnter } from './internal/dom';
+import { useFocusAdded } from './internal/focus-after';
 import { Icon, PathIcon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { relativeTime } from './internal/relative-time';
@@ -309,12 +310,26 @@ export interface CommentThreadProps extends DataAttributes {
   className?: string;
 }
 
-/** 返信の欄。開いたら欄へフォーカスを移す。送れなかったら、書いた文を残して理由を出す。 */
-function ReplyForm({ name, maxLength, onSubmit, onCancel }: { name: string; maxLength?: number; onSubmit: (text: string) => Promise<ReactNode>; onCancel: () => void }): ReactNode {
+/**
+ * 返信の欄。開いたら欄へフォーカスを移す。送れなかったら、書いた文を残して理由を出す。
+ * 送っている間（pending。スレッドが持つ）は、キャンセルも押せない（欄を外すと、失敗の理由の行き場が無くなる）。
+ */
+function ReplyForm({
+  name,
+  maxLength,
+  pending,
+  onSubmit,
+  onCancel,
+}: {
+  name: string;
+  maxLength?: number;
+  pending: boolean;
+  onSubmit: (text: string) => Promise<ReactNode>;
+  onCancel: () => void;
+}): ReactNode {
   const labels = useLabels();
   const [text, setText] = useState('');
   const [failure, setFailure] = useState<ReactNode>(null);
-  const [pending, setPending] = useState(false);
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => field.current?.focus(), []);
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -325,14 +340,9 @@ function ReplyForm({ name, maxLength, onSubmit, onCancel }: { name: string; maxL
       field.current?.focus();
       return;
     }
-    setPending(true);
     setFailure(null);
-    void onSubmit(value).then((error) => {
-      // 送れたら、親がこの欄を外す
-      if (!error) return;
-      setFailure(error);
-      setPending(false);
-    });
+    // 送れたら、親がこの欄を外す
+    void onSubmit(value).then(setFailure);
   };
   return (
     <form className="g-comment-reply" onSubmit={submit}>
@@ -347,7 +357,7 @@ function ReplyForm({ name, maxLength, onSubmit, onCancel }: { name: string; maxL
       />
       <FormError>{failure}</FormError>
       <div className="g-comment-reply-actions">
-        <Button variant="tertiary" size="sm" onClick={onCancel}>
+        <Button variant="tertiary" size="sm" aria-disabled={pending ? true : undefined} onClick={onCancel}>
           {labels.cancel}
         </Button>
         <Button variant="primary" size="sm" type="submit" loading={pending}>
@@ -383,6 +393,8 @@ export function CommentThread({
   const phrase = usePhrase();
   const baseId = useId();
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
+  /** 返信を送っている間。開く欄は 1 つなので、済むまで欄を開け閉めさせない（遅れて済んだ返信が、別の欄を閉じないように）。 */
+  const [sending, setSending] = useState(false);
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [status, setStatus] = useState('');
   const replyButtons = useRef(new Map<string, HTMLButtonElement>());
@@ -392,10 +404,15 @@ export function CommentThread({
     if (replyingTo === null && lastReplying.current !== null) replyButtons.current.get(lastReplying.current)?.focus();
     lastReplying.current = replyingTo;
   }, [replyingTo]);
+  /** 「ほかの返信を表示」を押した返信の一覧の id。残りを全部読み込むとボタンが消えるので、足した最初の返信へ移す。 */
+  const moreListId = useRef('');
+  const holdMore = useFocusAdded(() => document.getElementById(moreListId.current));
 
   const send = async (comment: ThreadComment, text: string): Promise<ReactNode> => {
     if (!onReply) return null;
+    setSending(true);
     const failure = await runAction(() => onReply(comment.id, text), labels.sendFailed);
+    setSending(false);
     if (failure) return failure;
     // 畳んだままだと、送った返信が見えない
     setCollapsed((current) => {
@@ -404,7 +421,8 @@ export function CommentThread({
       next.delete(comment.id);
       return next;
     });
-    setReplyingTo(null);
+    // 閉じるのは、送った欄だけ
+    setReplyingTo((current) => (current === comment.id ? null : current));
     setStatus(labels.replySent);
     return null;
   };
@@ -423,7 +441,8 @@ export function CommentThread({
     const canReply = onReply !== undefined && !comment.deleted;
     const hasActions = canLike || canReply || replies.length > 0 || menu.length > 0;
     return (
-      <li key={comment.id} className="g-comment-item">
+      // tabIndex は、読み込んだ続きの最初の項目へフォーカスを移すため（Tab の順には入らない）
+      <li key={comment.id} className="g-comment-item" tabIndex={-1}>
         <article className="g-comment" aria-labelledby={`${nameId} ${timeId}`}>
           <span className="g-comment-avatar" aria-hidden="true">
             <Avatar name={comment.author.name} src={comment.author.avatar} size="sm" />
@@ -444,7 +463,9 @@ export function CommentThread({
                     className="g-comment-action"
                     aria-expanded={replying}
                     aria-controls={replying ? formId : undefined}
+                    aria-disabled={sending ? true : undefined}
                     onClick={() => {
+                      if (sending) return;
                       setStatus('');
                       setReplyingTo(replying ? null : comment.id);
                     }}
@@ -487,7 +508,7 @@ export function CommentThread({
             ) : null}
             {replying ? (
               <div id={formId}>
-                <ReplyForm name={comment.author.name} maxLength={maxLength} onSubmit={(text) => send(comment, text)} onCancel={() => setReplyingTo(null)} />
+                <ReplyForm name={comment.author.name} maxLength={maxLength} pending={sending} onSubmit={(text) => send(comment, text)} onCancel={() => setReplyingTo(null)} />
               </div>
             ) : null}
           </div>
@@ -499,7 +520,15 @@ export function CommentThread({
         ) : null}
         {onLoadReplies && open && total > replies.length ? (
           <div className={depth < maxDepth ? 'g-comment-more' : 'g-comment-more g-comment-replies-flat'}>
-            <Button variant="tertiary" size="sm" onAction={() => onLoadReplies(comment.id)}>
+            <Button
+              variant="tertiary"
+              size="sm"
+              onAction={() => {
+                moreListId.current = repliesId;
+                holdMore();
+                return onLoadReplies(comment.id);
+              }}
+            >
               {labels.moreReplies(total - replies.length)}
             </Button>
           </div>

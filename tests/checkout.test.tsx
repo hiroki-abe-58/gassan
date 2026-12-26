@@ -115,7 +115,7 @@ describe('カート / P-49', () => {
     expect(shirt).toHaveTextContent('単価 ￥8,800');
     expect(shirt.querySelector('.g-cart-amount')).toHaveTextContent('金額（税込） ￥17,600');
     expect(shirt.querySelector('img')).toHaveAttribute('src', '/shirt.jpg');
-    const quantity = quantityOf('リネンのシャツ');
+    const quantity = quantityOf('リネンのシャツ ネイビー・M');
     expect(quantity).toHaveValue(2);
     expect(quantity).toHaveAttribute('min', '1');
     expect(quantity).toHaveAttribute('max', '5');
@@ -147,15 +147,20 @@ describe('カート / P-49', () => {
     expect(templatesCss).toContain('.g-order-amounts dd:not(.g-order-amount-note) { font-variant-numeric: tabular-nums; white-space: nowrap; }');
   });
 
+  it('P-49 0 円の割引には、引く向きの印を付けない（「-￥0」と書かない）', () => {
+    renderInSite(<Cart shippingFee={0} discounts={[{ label: 'ポイント利用', amount: 0 }]} />);
+    expect(amounts()).toEqual({ 小計: '￥19,580', 送料: '無料', ポイント利用: '￥0', '合計（税込）': '￥19,580' });
+  });
+
   it('P-49 数量を変えると、行の id と数を渡し、済んだら見えない知らせで読み上げる。金額は、渡された lines から書く', async () => {
     const user = userEvent.setup();
     const change = vi.fn<Change>();
     renderInSite(<Cart change={change} />);
     await user.click(within(lineOf('リネンのシャツ')).getByRole('button', { name: '増やす' }));
     expect(change).toHaveBeenLastCalledWith('shirt', 3);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ の数量を 3 にしました'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ ネイビー・M の数量を 3 にしました'));
     expect(screen.getByRole('status')).toHaveClass('g-sr-only');
-    expect(quantityOf('リネンのシャツ')).toHaveValue(3);
+    expect(quantityOf('リネンのシャツ ネイビー・M')).toHaveValue(3);
     expect(lineOf('リネンのシャツ').querySelector('.g-cart-amount')).toHaveTextContent('￥26,400');
     expect(screen.getByRole('heading', { level: 2, name: 'カートの商品（4 点）' })).toBeInTheDocument();
     expect(amounts().小計).toBe('￥28,380');
@@ -173,12 +178,12 @@ describe('カート / P-49', () => {
     const user = userEvent.setup();
     const change = vi.fn<Change>();
     renderInSite(<Cart change={change} />);
-    const quantity = quantityOf('リネンのシャツ');
+    const quantity = quantityOf('リネンのシャツ ネイビー・M');
     await user.clear(quantity);
     expect(quantity).toHaveValue(null);
     // − と + へ移る間は、離れたことにしない（空欄のまま）。数量の欄の外（削除）へ移ると戻す
     await user.tab();
-    expect(within(lineOf('リネンのシャツ')).getByRole('button', { name: 'リネンのシャツ をカートから削除' })).toHaveFocus();
+    expect(within(lineOf('リネンのシャツ')).getByRole('button', { name: 'リネンのシャツ ネイビー・M をカートから削除' })).toHaveFocus();
     expect(quantity).toHaveValue(2);
     expect(change).not.toHaveBeenCalled();
 
@@ -190,7 +195,7 @@ describe('カート / P-49', () => {
     await user.tab();
     expect(change).toHaveBeenCalledTimes(1);
     expect(change).toHaveBeenLastCalledWith('shirt', 5);
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ の数量を 5 にしました'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ ネイビー・M の数量を 5 にしました'));
     expect(quantity).toHaveValue(5);
   });
 
@@ -206,7 +211,7 @@ describe('カート / P-49', () => {
       ['shirt', 3],
       ['shirt', 4],
     ]);
-    const quantity = quantityOf('リネンのシャツ');
+    const quantity = quantityOf('リネンのシャツ ネイビー・M');
     expect(quantity).toHaveValue(4);
 
     // 先に頼んだ 3 の結果が届いても、欄は 4 のまま（金額は、渡された 3 点で書く）。知らせも出さない
@@ -222,7 +227,7 @@ describe('カート / P-49', () => {
       settle[1]?.();
       await Promise.resolve();
     });
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ の数量を 4 にしました'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ ネイビー・M の数量を 4 にしました'));
     expect(quantity).toHaveValue(4);
     expect(lineOf('リネンのシャツ').querySelector('.g-cart-amount')).toHaveTextContent('￥35,200');
   });
@@ -236,7 +241,7 @@ describe('カート / P-49', () => {
     await user.click(within(line).getByRole('button', { name: '増やす' }));
     const alert = await within(line).findByRole('alert');
     expect(alert).toHaveTextContent('在庫が足りません');
-    expect(quantityOf('リネンのシャツ')).toHaveValue(2);
+    expect(quantityOf('リネンのシャツ ネイビー・M')).toHaveValue(2);
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
     // 投げられたら、例外の文は見せずに既定の文を出す
     await user.click(within(line).getByRole('button', { name: '増やす' }));
@@ -245,16 +250,16 @@ describe('カート / P-49', () => {
     logged.mockRestore();
     await user.click(within(line).getByRole('button', { name: '増やす' }));
     await waitFor(() => expect(within(line).queryByRole('alert')).toBeNull());
-    expect(quantityOf('リネンのシャツ')).toHaveValue(3);
+    expect(quantityOf('リネンのシャツ ネイビー・M')).toHaveValue(3);
   });
 
   it('P-49 行を消すと、見えない知らせで読み上げ、一覧の見出しへフォーカスを移す。最後の 1 つを消したら、商品が無いことの知らせへ移す', async () => {
     const user = userEvent.setup();
     const remove = vi.fn<Remove>();
     renderInSite(<Cart remove={remove} continueHref="/products" />);
-    await user.click(screen.getByRole('button', { name: 'リネンのシャツ をカートから削除' }));
+    await user.click(screen.getByRole('button', { name: 'リネンのシャツ ネイビー・M をカートから削除' }));
     expect(remove).toHaveBeenLastCalledWith('shirt');
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ をカートから削除しました'));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ ネイビー・M をカートから削除しました'));
     expect(screen.queryByText('リネンのシャツ')).toBeNull();
     const heading = screen.getByRole('heading', { level: 2, name: 'カートの商品（1 点）' });
     expect(heading).toHaveFocus();
@@ -275,6 +280,116 @@ describe('カート / P-49', () => {
     expect(await within(lineOf('磁器のマグ')).findByRole('alert')).toHaveTextContent('いまは削除できません');
     expect(button).toHaveFocus();
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
+  it('P-49 読み上げは、渡し直された中身から作る。頼んだ数を在庫に合わせて丸められたら、その数を言う。消されなかった行は「削除しました」と言わず、フォーカスも動かさない', async () => {
+    const user = userEvent.setup();
+    function Clamped(): ReactNode {
+      const [lines, setLines] = useState<CartLine[]>([{ id: 'mug', name: '磁器のマグ', price: 1980, quantity: 2 }]);
+      return (
+        <CartPage
+          lines={lines}
+          checkoutHref="/checkout"
+          // 在庫は 3。失敗ではないので、エラーは返さずに 3 にして渡し直す
+          onQuantityChange={(id, quantity) => setLines((before) => before.map((line) => (line.id === id ? { ...line, quantity: Math.min(quantity, 3) } : line)))}
+          // 消さない（失敗でもない）
+          onRemove={() => undefined}
+        />
+      );
+    }
+    renderInSite(<Clamped />);
+    const field = quantityOf('磁器のマグ');
+    await user.clear(field);
+    await user.type(field, '5');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('磁器のマグ の数量を 3 にしました'));
+    expect(field).toHaveValue(3);
+
+    const remove = screen.getByRole('button', { name: '磁器のマグ をカートから削除' });
+    await user.click(remove);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.getByRole('status')).not.toHaveTextContent('削除しました');
+    expect(remove).toHaveFocus();
+  });
+
+  it('P-49 結果が届いても、待つ間に打ち直した打ちかけ（上限の外・空欄）は消さない（途中の「1」の結果で、打った 12 を 1 に書き換えない）', async () => {
+    const user = userEvent.setup();
+    const settle: (() => void)[] = [];
+    const change = vi.fn<Change>(() => new Promise<void>((done) => settle.push(done)));
+    renderInSite(<Cart change={change} />);
+    const quantity = quantityOf('リネンのシャツ ネイビー・M');
+    // 全部を選んで 12 と打つ（上限は 5）。途中の「1」は頼まれ、12 は頼まれない
+    await user.tripleClick(quantity);
+    await user.keyboard('12');
+    expect(change.mock.calls).toEqual([['shirt', 1]]);
+    await act(async () => {
+      settle[0]?.();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(lineOf('リネンのシャツ').querySelector('.g-cart-amount')).toHaveTextContent('￥8,800'));
+    expect(quantity).toHaveValue(12);
+    // 欄を離れると、上限の 5 へ寄せて頼む
+    await user.tab();
+    expect(change).toHaveBeenLastCalledWith('shirt', 5);
+    await act(async () => {
+      settle[1]?.();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(quantity).toHaveValue(5));
+
+    // 「増やす」の結果を待つ間に欄を空にしたら、結果が届いても空のまま（続けて打つ数字が、戻った数につながらない）
+    await user.click(within(lineOf('リネンのシャツ')).getByRole('button', { name: '減らす' }));
+    await user.clear(quantity);
+    await act(async () => {
+      settle[2]?.();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(lineOf('リネンのシャツ').querySelector('.g-cart-amount')).toHaveTextContent('￥35,200'));
+    expect(quantity).toHaveValue(null);
+
+    // 待つ間に空にして欄を離れたら、頼んだ数に戻す。結果が届いたら、渡された数になる（空のまま残さない）
+    await user.type(quantity, '3');
+    expect(change).toHaveBeenLastCalledWith('shirt', 3);
+    await user.clear(quantity);
+    await user.tab();
+    expect(quantity).toHaveValue(3);
+    await act(async () => {
+      settle[3]?.();
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(lineOf('リネンのシャツ').querySelector('.g-cart-amount')).toHaveTextContent('￥26,400'));
+    expect(quantity).toHaveValue(3);
+  });
+
+  it('P-49 選んだもの（options）のある行は、数量・「削除」の名前と読み上げに、選んだものも入れる（同じ名前の色違いを見分けられる）', async () => {
+    const user = userEvent.setup();
+    const initial: CartLine[] = [
+      { id: 'shirt-navy', name: 'リネンのシャツ', options: 'ネイビー・M', price: 8800, quantity: 1 },
+      { id: 'shirt-white', name: 'リネンのシャツ', options: 'ホワイト・L', price: 8800, quantity: 1 },
+    ];
+    renderInSite(<Cart initial={initial} />);
+    expect(screen.getAllByRole('spinbutton').map((field) => field.getAttribute('aria-label'))).toEqual(['リネンのシャツ ネイビー・M の数量', 'リネンのシャツ ホワイト・L の数量']);
+    await user.click(screen.getByRole('button', { name: 'リネンのシャツ ホワイト・L をカートから削除' }));
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('リネンのシャツ ホワイト・L をカートから削除しました'));
+    expect(screen.getByRole('button', { name: 'リネンのシャツ ネイビー・M をカートから削除' })).toBeInTheDocument();
+  });
+
+  it('P-49 上限を越えている行（在庫が減った）は、欄を通り過ぎただけでは数量を変えない。増やせないが、減らせる', async () => {
+    const user = userEvent.setup();
+    const change = vi.fn<Change>();
+    renderInSite(<Cart initial={[{ id: 'mug', name: '磁器のマグ', price: 1980, quantity: 3, maxQuantity: 2, note: '残り 2 点' }]} change={change} />);
+    const quantity = quantityOf('磁器のマグ');
+    quantity.focus();
+    await user.tab();
+    expect(change).not.toHaveBeenCalled();
+    expect(quantity).toHaveValue(3);
+    expect(screen.getByRole('button', { name: '増やす' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: '減らす' }));
+    expect(change).toHaveBeenLastCalledWith('mug', 2);
+    await waitFor(() => expect(quantity).toHaveValue(2));
+    // 上限の中に戻ったら、欄の上限も本来の値
+    expect(quantity).toHaveAttribute('max', '2');
   });
 
   it('P-49 商品が無いときは、無いことと、買い物へ戻るリンクを出す（金額と、手続きへのリンクは出さない）', () => {

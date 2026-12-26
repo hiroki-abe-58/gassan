@@ -62,6 +62,14 @@ export function InviteAcceptPage({
   const { common, invite } = labels;
   const [declined, setDeclined] = useState(false);
   const [error, setError] = useState<ReactNode>(null);
+  /** 返事を待っている操作。その間、もう一方は押せない（受けると断るを、両方走らせない）。 */
+  const [running, setRunning] = useState<'accept' | 'decline' | null>(null);
+  const answer = async (which: 'accept' | 'decline', action: () => SubmitResult | Promise<SubmitResult>): Promise<ReactNode> => {
+    setRunning(which);
+    const failure = await runAction(action, common.submitFailed);
+    setRunning(null);
+    return failure;
+  };
   const headingRef = useRef<HTMLHeadingElement>(null);
   const layout = { ...domPassthrough(rest, 'InviteAcceptPage'), aside, className: className ? `g-invite ${className}` : 'g-invite' };
 
@@ -122,7 +130,7 @@ export function InviteAcceptPage({
   ) : (
     <>
       {onAccept ? (
-        <Button variant="primary" block onAction={async () => setError(await runAction(onAccept, common.submitFailed))}>
+        <Button variant="primary" block aria-disabled={running === 'decline' || undefined} onAction={async () => setError(await answer('accept', onAccept))}>
           {invite.accept}
         </Button>
       ) : null}
@@ -130,8 +138,9 @@ export function InviteAcceptPage({
         <Button
           variant="tertiary"
           block
+          aria-disabled={running === 'accept' || undefined}
           onAction={async () => {
-            const failure = await runAction(onDecline, common.submitFailed);
+            const failure = await answer('decline', onDecline);
             if (failure) setError(failure);
             else setDeclined(true);
           }}

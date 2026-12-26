@@ -1,9 +1,10 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode, type RefObject } from 'react';
 
 import { Button } from '../button';
 import { CommentThread, Post, type CommentThreadProps, type PostAuthor, type PostImage, type ThreadComment } from '../community';
 import { Avatar, EmptyState } from '../display';
 import { Skeleton } from '../feedback';
+import { useFocusAdded, useFocusAfterGone } from '../internal/focus-after';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import type { MenuEntry } from '../overlay';
 import { PageHeader } from '../page-header';
@@ -60,6 +61,8 @@ interface PostListProps extends PostHandlers {
   hasMore?: boolean;
   /** Promise を返すと、済むまでボタンを処理中にする。 */
   onLoadMore?: () => void | Promise<void>;
+  /** 一覧の要素。ページが、消えるボタンからのフォーカスの行き先にする。 */
+  listRef?: RefObject<HTMLUListElement | null>;
 }
 
 const renderLink = (link: { className?: string; href: string; children: ReactNode }): ReactNode => <SiteLink {...link} />;
@@ -96,8 +99,11 @@ function PostOf({ post, onLikeChange, onRepostChange, onBookmarkChange, menuFor,
 const POSTS_LABELS = { posts: postsLabels } as const;
 
 /** 投稿の一覧。読み込みの間の形・空の状態・続きのボタンを持つ。フィードとプロフィールで共有する。 */
-function PostList({ posts, loading = false, hasMore = false, onLoadMore, ...handlers }: PostListProps): ReactNode {
+function PostList({ posts, loading = false, hasMore = false, onLoadMore, listRef, ...handlers }: PostListProps): ReactNode {
   const { posts: l } = useTemplateLabels(POSTS_LABELS);
+  const ownRef = useRef<HTMLUListElement>(null);
+  const ref = listRef ?? ownRef;
+  const holdMore = useFocusAdded(() => ref.current);
   if (posts.length === 0) {
     return loading ? (
       <div className="g-feed-loading" aria-busy="true">
@@ -117,16 +123,24 @@ function PostList({ posts, loading = false, hasMore = false, onLoadMore, ...hand
   }
   return (
     <>
-      <ul className="g-feed-list" role="list" aria-label={l.list}>
+      {/* tabIndex は、消えるボタン（新しい投稿を表示・最後の「さらに読み込む」）からフォーカスを移すため（Tab の順には入らない） */}
+      <ul ref={ref} className="g-feed-list" role="list" aria-label={l.list} tabIndex={-1}>
         {posts.map((post) => (
-          <li key={post.id}>
+          <li key={post.id} tabIndex={-1}>
             <PostOf post={post} {...handlers} />
           </li>
         ))}
       </ul>
       {hasMore && onLoadMore ? (
         <div className="g-feed-more">
-          <Button onAction={onLoadMore}>{l.loadMore}</Button>
+          <Button
+            onAction={() => {
+              holdMore();
+              return onLoadMore();
+            }}
+          >
+            {l.loadMore}
+          </Button>
         </div>
       ) : null}
     </>
@@ -192,6 +206,9 @@ export function FeedPage({
 }: FeedPageProps): ReactNode {
   const { feed: f } = useTemplateLabels(FEED_LABELS);
   const { notice, show } = useNotice();
+  // 「新しい投稿を表示」は、押すと消える。差し込んだ投稿は一覧の頭にあるので、一覧へ移す
+  const listRef = useRef<HTMLUListElement>(null);
+  const holdNew = useFocusAfterGone(() => listRef.current);
   return (
     <div {...domPassthrough(rest, 'FeedPage')} className={cx('g-feed', className)}>
       <PageHeader title={title ?? f.title} description={description}>
@@ -201,12 +218,18 @@ export function FeedPage({
       {onPost ? <Composer user={currentUser} label={f.compose} placeholder={f.placeholder} submitLabel={f.post} maxLength={maxLength} onSubmit={onPost} onDone={() => show(f.posted)} /> : null}
       {newCount > 0 && onShowNew ? (
         <div className="g-feed-new">
-          <Button size="sm" onClick={onShowNew}>
+          <Button
+            size="sm"
+            onClick={() => {
+              holdNew();
+              onShowNew();
+            }}
+          >
             {f.newPosts(newCount)}
           </Button>
         </div>
       ) : null}
-      <PostList posts={posts} loading={loading} hasMore={hasMore} onLoadMore={onLoadMore} onLikeChange={onLikeChange} onRepostChange={onRepostChange} onBookmarkChange={onBookmarkChange} menuFor={menuFor} onMenuSelect={onMenuSelect} />
+      <PostList listRef={listRef} posts={posts} loading={loading} hasMore={hasMore} onLoadMore={onLoadMore} onLikeChange={onLikeChange} onRepostChange={onRepostChange} onBookmarkChange={onBookmarkChange} menuFor={menuFor} onMenuSelect={onMenuSelect} />
     </div>
   );
 }
@@ -271,6 +294,9 @@ export function PostDetailPage({
   const phrase = usePhrase();
   const { notice, show } = useNotice();
   const headingId = `${useId()}-comments`;
+  // 最後の「コメントをさらに読み込む」はボタンが消えるので、足した最初のコメント（CommentThread の一覧の項目）へ移す
+  const sectionRef = useRef<HTMLElement>(null);
+  const holdMore = useFocusAdded(() => sectionRef.current?.querySelector<HTMLElement>('.g-comment-list'));
   return (
     <div {...domPassthrough(rest, 'PostDetailPage')} className={cx('g-post-detail', className)}>
       {backHref ? (
@@ -283,7 +309,7 @@ export function PostDetailPage({
       <PageHeader title={title ?? d.title} />
       {notice}
       <PostOf post={{ ...post, href: undefined }} onLikeChange={onLikeChange} onRepostChange={onRepostChange} onBookmarkChange={onBookmarkChange} menuFor={menuFor} onMenuSelect={onMenuSelect} />
-      <section className="g-post-detail-comments" aria-labelledby={headingId}>
+      <section ref={sectionRef} className="g-post-detail-comments" aria-labelledby={headingId}>
         <h2 id={headingId} className="g-post-detail-heading">
           {phrase(d.comments)}
           {commentCount === undefined ? null : <span className="g-post-detail-count">{d.commentCount(commentCount)}</span>}
@@ -306,7 +332,14 @@ export function PostDetailPage({
         )}
         {hasMoreComments && onLoadMoreComments ? (
           <div className="g-feed-more">
-            <Button onAction={onLoadMoreComments}>{d.loadMore}</Button>
+            <Button
+              onAction={() => {
+                holdMore();
+                return onLoadMoreComments();
+              }}
+            >
+              {d.loadMore}
+            </Button>
           </div>
         ) : null}
       </section>

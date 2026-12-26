@@ -4,7 +4,7 @@
  * 形（格子の升・重ねる受け皿・段の面）は CSS なので、ヘッドレス Chrome で確かめる。ここでは並び・名前・選択・
  * フォーカスの行き先・読み上げる領域・渡す値と、CSV の読み書きの規則を確かめる。
  */
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -410,6 +410,38 @@ describe('ファイルの管理 / P-45', () => {
     await banner('名前を「見積書（改）.pdf」に変更しました');
   });
 
+  it('P-45 FileManagerPage の名前を聞く窓は、返事を待つ間は Esc でもキャンセルでも閉じさせず、同じ名前を 2 度送らせない', async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => undefined;
+    const onCreateFolder = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderInSite(<Drive onCreateFolder={onCreateFolder} />);
+    await user.click(screen.getByRole('button', { name: '新しいフォルダ' }));
+    const dialog = screen.getByRole('dialog', { name: '新しいフォルダ' });
+    const cancel = within(dialog).getByRole('button', { name: 'キャンセル' });
+    expect(cancel).not.toHaveAttribute('aria-disabled');
+    await user.type(within(dialog).getByRole('textbox', { name: /フォルダの名前/ }), '請求書{Enter}');
+    expect(onCreateFolder).toHaveBeenCalledTimes(1);
+
+    await vi.waitFor(() => expect(cancel).toHaveAttribute('aria-disabled', 'true'));
+    await user.click(cancel);
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    expect(dialog).toHaveAttribute('open');
+    await vi.waitFor(() => expect(dialog.querySelector(':scope > [role="status"]')).toHaveTextContent('処理中'));
+
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    await banner('フォルダ「請求書」を作成しました');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(onCreateFolder).toHaveBeenCalledTimes(1);
+  });
+
   it('P-45 FileManagerPage の削除は、名前か数を入れた文で確かめてから呼び、済んだら数を知らせて選択を外す', async () => {
     const user = userEvent.setup();
     const onDelete = vi.fn();
@@ -430,6 +462,24 @@ describe('ファイルの管理 / P-45', () => {
     expect(onDelete).toHaveBeenCalledWith([ITEMS[0], ITEMS[1]]);
     await banner('2 件を削除しました');
     expect(document.querySelector('.g-data-table-count')).toBeNull();
+  });
+
+  it('P-45 FileManagerPage は、選んだ項目が items から消えたら、選択からも外す（0 件の削除を確かめさせない）', async () => {
+    const user = userEvent.setup();
+    const props = { onNavigate: vi.fn(), onDelete: vi.fn() };
+    const { rerender } = renderInSite(<FileManagerPage items={ITEMS} {...props} />);
+    await user.click(screen.getByRole('checkbox', { name: '見積書.pdf' }));
+    await user.click(screen.getByRole('checkbox', { name: 'ロゴ.png' }));
+    expect(document.querySelector('.g-data-table-count')).toHaveTextContent('2 件を選択中');
+    // 見積書.pdf が、ほかの操作（移す・ほかの人の削除）で一覧から消えた
+    rerender(
+      <Site>
+        <FileManagerPage items={ITEMS.filter((item) => item.id !== 'f1')} {...props} />
+      </Site>,
+    );
+    expect(document.querySelector('.g-data-table-count')).toHaveTextContent('1 件を選択中');
+    await user.click(within(document.querySelector('.g-data-table-bulk') as HTMLElement).getByRole('button', { name: '削除' }));
+    expect(screen.getByRole('dialog', { name: '「ロゴ.png」を削除しますか' })).toBeInTheDocument();
   });
 
   it('P-45 FileManagerPage の窓の題は、閉じた後も開いていたときのまま（閉じる動きの間に、別の文に変わらない）', async () => {
@@ -455,6 +505,35 @@ describe('ファイルの管理 / P-45', () => {
     // 次に「新しいフォルダ」で開けば、その題と空の欄になる
     await user.click(screen.getByRole('button', { name: '新しいフォルダ' }));
     expect(within(screen.getByRole('dialog', { name: '新しいフォルダ' })).getByRole('textbox', { name: /フォルダの名前/ })).toHaveValue('');
+  });
+
+  it('P-45 FileManagerPage の格子は、表で選んだ並び（選択に無い列・逆の向き）を引き継がず、並べ替えの選択が言うとおりに並べる', async () => {
+    const user = userEvent.setup();
+    renderInSite(<Drive />);
+    const tools = screen.getByRole('search', { name: '検索と表示' });
+    // 表で名前を降順に（はじめは昇順）
+    await user.click(screen.getByRole('button', { name: '名前' }));
+    expect(screen.getByRole('columnheader', { name: '名前' })).toHaveAttribute('aria-sort', 'descending');
+    await user.click(within(tools).getByRole('radio', { name: 'グリッド' }));
+    // 選択は「名前順」と言うので、名前の昇順で並べる
+    expect(within(tools).getByRole('combobox', { name: '並べ替え' })).toHaveTextContent('名前順');
+    expect(tileNames()).toEqual(['フォルダ アーカイブ', 'フォルダ 資料', 'ロゴ.png', '見積書.pdf']);
+    // 選択に無い列（種類）で並べた後も同じ
+    await user.click(within(tools).getByRole('radio', { name: 'リスト' }));
+    await user.click(screen.getByRole('button', { name: '種類' }));
+    await user.click(within(tools).getByRole('radio', { name: 'グリッド' }));
+    expect(within(tools).getByRole('combobox', { name: '並べ替え' })).toHaveTextContent('名前順');
+    expect(tileNames()).toEqual(['フォルダ アーカイブ', 'フォルダ 資料', 'ロゴ.png', '見積書.pdf']);
+    // 表に戻れば、表で選んだ並びのまま
+    await user.click(within(tools).getByRole('radio', { name: 'リスト' }));
+    expect(screen.getByRole('columnheader', { name: '種類' })).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  it('P-45 FileManagerPage の容量は、上限を超えていても、使っている量をそのまま書く（上限に丸めて「10 GB のうち 10 GB」と言わない）', () => {
+    renderInSite(<Drive usage={{ used: 12_000_000_000, total: 10_000_000_000 }} />);
+    const bar = screen.getByRole('progressbar', { name: '使用中の容量' });
+    expect(bar).toHaveAttribute('aria-valuetext', '10 GB のうち 12 GB を使用中');
+    expect(document.querySelector('.g-file-manager-usage')).toHaveTextContent('10 GB のうち 12 GB を使用中');
   });
 
   it('P-45 FileManagerPage の「アップロード」は選んだファイルを渡し、進み具合と容量を名前のある形で出す', async () => {
@@ -646,6 +725,46 @@ describe('CSV の取り込み / P-46', () => {
     await vi.waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('一度に取り込めるのは 3 行までです。ファイルを分けてください。'));
     expect(screen.getByRole('heading', { level: 2, name: 'ファイルを選ぶ' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: '次へ' })).toBeNull();
+  });
+
+  it('P-46 ImportPage は、「1 行目は見出し」を外して行が maxRows を超えたら、確かめる段へ進めずに理由を出す', async () => {
+    const user = userEvent.setup();
+    const onImport = vi.fn();
+    renderImport({ onImport, maxRows: 2 });
+    // 見出しを除くと 2 行なので、ファイルを選ぶ段は通る
+    await choose(user, csv('会社名,メール,席数\n山田商店,yamada@example.com,12\n佐藤商会,sato@example.com,3'));
+    await screen.findByRole('heading', { level: 2, name: '列を対応づける' });
+    await user.click(screen.getByRole('checkbox', { name: '1 行目は見出し' }));
+    expect(note()).toHaveTextContent('3 行を読み込みました');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('一度に取り込めるのは 2 行までです。ファイルを分けてください。');
+    expect(screen.getByRole('heading', { level: 2, name: '列を対応づける' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /行を取り込む/ })).toBeNull();
+    // 見出しに戻せば 2 行なので、進める
+    await user.click(screen.getByRole('checkbox', { name: '1 行目は見出し' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    expect(screen.getByRole('heading', { level: 2, name: '内容を確かめる' })).toBeInTheDocument();
+  });
+
+  it('P-46 ImportPage は、全部の欄が空の行（表計算ソフトが付ける「,,」だけの行）を取り込む行に数えず、直す所にも出さない。残りの行の番号は変えない', async () => {
+    const user = userEvent.setup();
+    const onImport = vi.fn();
+    renderImport({ onImport, maxRows: 3 });
+    await choose(user, csv(['会社名,メール,席数', '山田商店,yamada@example.com,12', ',,', ',sato@example.com,3', '鈴木物産,suzuki@example.com,5', ',,', ' , ,'].join('\r\n')));
+    await screen.findByRole('heading', { level: 2, name: '列を対応づける' });
+    // 空の行は数えない（6 行ではなく 3 行。maxRows にも数えない）
+    expect(note()).toHaveTextContent('「customers.csv」から 3 行を読み込みました。');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    expect(note()).toHaveTextContent('3 行のうち 2 行を取り込めます');
+    // 直す所は、値の欠けた行だけ。番号は、空の行を数えたファイルの中の位置のまま
+    const issues = screen.getByRole('table', { name: '直す所のある行（1 行）' });
+    expect([...issues.querySelectorAll('tbody tr')].map((row) => row.textContent)).toEqual(['4 行目会社名値がありません']);
+    await user.click(screen.getByRole('button', { name: '2 行を取り込む' }));
+    expect(onImport).toHaveBeenCalledWith([
+      { company: '山田商店', email: 'yamada@example.com', seats: '12' },
+      { company: '鈴木物産', email: 'suzuki@example.com', seats: '5' },
+    ]);
   });
 
   it('P-46 ImportPage は、見出しの無いファイルを、項目の並びのとおりに左から対応づけ、行の番号を 1 から数える', async () => {

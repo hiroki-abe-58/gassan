@@ -172,7 +172,8 @@ export function SearchPage({
               getHref={getPageHref}
               onPageChange={(page) => {
                 // リンクで送るなら、フォーカスはアプリ（ルーター）に任せる
-                if (!getPageHref) focusNext();
+                // 送ろうとしたページを渡す（利用側が受けなかった合図を、後の探し直しに持ち越さない）
+                if (!getPageHref) focusNext(page);
                 onQueryChange({ ...query, page });
               }}
             />

@@ -7,7 +7,7 @@ import { PageHeader } from '../page-header';
 import { usePhrase } from '../phrase';
 import { formatDate } from './form';
 import { invoiceLabels, orderReviewLabels } from './labels';
-import { OrderAddress, OrderSection, orderMoney } from './order-parts';
+import { OrderAddress, OrderSection, orderMoney, rowKeys } from './order-parts';
 import { useTemplateLabels, useTimeZone } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -135,8 +135,10 @@ export function InvoicePage({
     { term: l.number, details: number },
     { term: l.issuedAt, details: day(issuedAt) },
   ];
-  if (dueAt !== undefined) facts.push({ term: l.dueAt, details: day(dueAt) });
+  // 空の文字列（API が「期限なし」を空で返す）は、渡さなかったのと同じに扱う
+  if (dueAt) facts.push({ term: l.dueAt, details: day(dueAt) });
   if (status) facts.push({ term: l.status, details: <Badge tone={status.tone}>{status.label}</Badge> });
+  const keys = rowKeys(items);
 
   const party = (id: string, heading: string, who: InvoiceParty, extra?: ReactNode): ReactNode => (
     <section className="g-invoice-party" aria-labelledby={id}>
@@ -174,8 +176,8 @@ export function InvoicePage({
             </tr>
           </thead>
           <tbody>
-            {items.map((item) => (
-              <tr key={item.key ?? item.name}>
+            {items.map((item, index) => (
+              <tr key={keys[index]}>
                 <th scope="row">
                   <span className="g-order-item-name">{phrase(item.name)}</span>
                   {item.date !== undefined ? <span className="g-order-item-note">{day(item.date)}</span> : null}
@@ -215,7 +217,8 @@ export function InvoicePage({
           </div>
         </dl>
       </OrderSection>
-      {notes !== undefined && notes !== null ? (
+      {/* false や空の文字列（条件 && 要素）で、見出しだけの節を出さない */}
+      {notes ? (
         <OrderSection id={`${base}-notes`} heading={l.notes}>
           <div className="g-invoice-notes">{notes}</div>
         </OrderSection>

@@ -20,7 +20,7 @@ import { ModalSelect, normalizeForMatch } from '../select';
 import { ModalTagInput } from '../tag-input';
 import { FormError, formatDateTime, looksLikeEmail, runAction, type SubmitResult } from './form';
 import { commonLabels, membersLabels } from './labels';
-import { ConfirmDialog, useLast, useNotice } from './page-parts';
+import { ConfirmDialog, presentIds, useLast, useNotice } from './page-parts';
 import { useTemplateLabels, useTimeZone } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -111,7 +111,12 @@ export function MembersPage({
   const base = useId();
   const invitationsId = `${base}-invitations`;
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
+  const [chosen, setSelected] = useState<string[]>([]);
+  // 一覧から消えた人（ほかの管理者が外した）は外す。探して隠れただけの人は、選んだままにする
+  const selected = presentIds(
+    chosen,
+    members.map((member) => member.id),
+  );
   const { notice, report, show } = useNotice();
   /** 外すのを確かめている人たち。題は、開いたときの名前で作っておく（外した後は一覧から名前を引けない）。 */
   const [removing, setRemoving] = useState<{ ids: string[]; title: string } | null>(null);
@@ -225,7 +230,8 @@ export function MembersPage({
           value={seats.used}
           max={seats.total}
           tone={seats.used >= seats.total ? 'warning' : undefined}
-          valueText={(used, total) => m.seatsValue(used, total)}
+          // Progress は値を上限に丸めて渡すので、文には元の値を使う（上限を超えたことを隠さない）
+          valueText={() => m.seatsValue(seats.used, seats.total)}
         />
       ) : null}
       <div className="g-members-toolbar">
@@ -361,7 +367,8 @@ function InviteModal({
   const [emails, setEmails] = useState<string[]>([]);
   const [role, setRole] = useState(firstRole);
   const [message, setMessage] = useState('');
-  const [missing, setMissing] = useState(false);
+  /** 宛先の欄の直す所。missing は 1 人もいない。draft は、形の合わない打ちかけが欄に残っている。 */
+  const [problem, setProblem] = useState<'missing' | 'draft' | null>(null);
   const [error, setError] = useState<ReactNode>(null);
   const emailsRef = useRef<HTMLDivElement>(null);
   const close = (): void => {
@@ -369,7 +376,7 @@ function InviteModal({
     setEmails([]);
     setRole(firstRole);
     setMessage('');
-    setMissing(false);
+    setProblem(null);
     setError(null);
   };
   return (
@@ -381,7 +388,12 @@ function InviteModal({
       <ModalBody>
         <FormError>{error}</FormError>
         <div ref={emailsRef}>
-          <ModalField label={m.emails} help={m.emailsHelp} required error={missing ? m.emailsRequired : undefined}>
+          <ModalField
+            label={m.emails}
+            help={m.emailsHelp}
+            required
+            error={problem === 'missing' ? m.emailsRequired : problem === 'draft' ? common.invalidEmail : undefined}
+          >
             {(control) => (
               <ModalTagInput
                 {...control}
@@ -389,7 +401,7 @@ function InviteModal({
                 validate={looksLikeEmail}
                 onValueChange={(next) => {
                   setEmails(next);
-                  if (next.length > 0) setMissing(false);
+                  if (next.length > 0) setProblem(null);
                 }}
               />
             )}
@@ -409,9 +421,12 @@ function InviteModal({
         <ModalButton
           variant="primary"
           onAction={async () => {
-            if (emails.length === 0) {
-              setMissing(true);
-              emailsRef.current?.querySelector('input')?.focus();
+            const input = emailsRef.current?.querySelector('input');
+            // 形の合わない打ちかけは、欄を離れてもタグにならずに残る。黙って落として送らず、直してもらう
+            const found = input?.value.trim() ? 'draft' : emails.length === 0 ? 'missing' : null;
+            if (found) {
+              setProblem(found);
+              input?.focus();
               return;
             }
             const failure = await runAction(() => onInvite({ emails, role, message }), common.submitFailed);

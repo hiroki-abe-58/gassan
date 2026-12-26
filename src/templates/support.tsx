@@ -1,8 +1,9 @@
-import { useId, type ReactNode } from 'react';
+import { useId, useRef, type ReactNode } from 'react';
 
 import { Button } from '../button';
 import { Avatar, Badge, DescriptionList, EmptyState, type DescriptionItem, type StatusTone } from '../display';
 import { Skeleton } from '../feedback';
+import { useFocusAdded, useFocusAfterGone } from '../internal/focus-after';
 import { relativeTime } from '../internal/relative-time';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { PageHeader } from '../page-header';
@@ -186,6 +187,9 @@ export interface TicketListPageProps extends DataAttributes {
 export function TicketListPage({ title, description, tickets, loading = false, newHref, views, view, onViewChange, hasMore = false, onLoadMore, className, ...rest }: TicketListPageProps): ReactNode {
   const { tickets: l } = useTemplateLabels(TICKETS_LABELS);
   const phrase = usePhrase();
+  // 最後の「さらに読み込む」はボタンが消えるので、足した最初の問い合わせへフォーカスを移す
+  const listRef = useRef<HTMLUListElement>(null);
+  const holdMore = useFocusAdded(() => listRef.current);
   return (
     <div {...domPassthrough(rest, 'TicketListPage')} className={cx('g-tickets', className)}>
       <PageHeader
@@ -216,9 +220,10 @@ export function TicketListPage({ title, description, tickets, loading = false, n
         )
       ) : (
         <>
-          <ul className="g-ticket-list" role="list" aria-label={l.list}>
+          <ul ref={listRef} className="g-ticket-list" role="list" aria-label={l.list}>
             {tickets.map((ticket) => (
-              <li key={ticket.id} className="g-ticket-row">
+              // tabIndex は、読み込んだ続きの最初の行へフォーカスを移すため（Tab の順には入らない）
+              <li key={ticket.id} className="g-ticket-row" tabIndex={-1}>
                 <div className="g-ticket-row-main">
                   <p className="g-ticket-row-subject">
                     <SiteLink href={ticket.href}>{phrase(ticket.subject)}</SiteLink>
@@ -242,7 +247,14 @@ export function TicketListPage({ title, description, tickets, loading = false, n
           </ul>
           {hasMore && onLoadMore ? (
             <div className="g-feed-more">
-              <Button onAction={onLoadMore}>{l.loadMore}</Button>
+              <Button
+                onAction={() => {
+                  holdMore();
+                  return onLoadMore();
+                }}
+              >
+                {l.loadMore}
+              </Button>
             </div>
           ) : null}
         </>
@@ -314,8 +326,16 @@ export function TicketDetailPage({ backHref, subject, status, number, details, m
   const base = useId();
   const active = status === 'open' || status === 'pending';
   const toggle = active ? onSolve : status === 'solved' ? onReopen : undefined;
+  // 替わる先の操作が無ければ（onReopen を渡していない）、押したボタンは消える。件名の見出しへフォーカスを移す。
+  // 見出しは PageHeader が描くので、移すときにだけ tabindex を付ける（Tab の順には入らない）
+  const rootRef = useRef<HTMLDivElement>(null);
+  const holdToggle = useFocusAfterGone(() => {
+    const heading = rootRef.current?.querySelector('h1');
+    if (heading) heading.tabIndex = -1;
+    return heading;
+  });
   return (
-    <div {...domPassthrough(rest, 'TicketDetailPage')} className={cx('g-ticket-detail', className)}>
+    <div {...domPassthrough(rest, 'TicketDetailPage')} ref={rootRef} className={cx('g-ticket-detail', className)}>
       {backHref ? (
         <p className="g-ticket-back">
           <SiteLink href={backHref} className="g-auth-link">
@@ -325,7 +345,18 @@ export function TicketDetailPage({ backHref, subject, status, number, details, m
       ) : null}
       <PageHeader
         title={subject}
-        actions={toggle ? <Button onAction={async () => report(await runAction(toggle, common.submitFailed), active ? d.solved : d.reopened)}>{active ? d.solve : d.reopen}</Button> : null}
+        actions={
+          toggle ? (
+            <Button
+              onAction={async () => {
+                holdToggle();
+                report(await runAction(toggle, common.submitFailed), active ? d.solved : d.reopened);
+              }}
+            >
+              {active ? d.solve : d.reopen}
+            </Button>
+          ) : null
+        }
       >
         <p className="g-ticket-state">
           <Badge tone={STATUS_TONE[status]} dot>

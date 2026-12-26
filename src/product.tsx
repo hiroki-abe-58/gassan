@@ -82,7 +82,8 @@ export interface RatingStarsProps extends DataAttributes {
  */
 export function RatingStars({ value, max = 5, count, showValue = false, size = 'md', className, ...rest }: RatingStarsProps): ReactNode {
   const labels = useLabels();
-  const rating = Math.min(Math.max(value, 0), max);
+  // 数でない評価（評価が 0 件の平均は 0 / 0）は 0 にする（名前と数字に「NaN」と書かない）
+  const rating = Number.isNaN(value) ? 0 : Math.min(Math.max(value, 0), max);
   const number = (digits: number): string => new Intl.NumberFormat(labels.locale, { minimumFractionDigits: digits, maximumFractionDigits: 1 }).format(rating);
   const stars = Array.from({ length: max }, (_, index) => <Icon key={index} name="star" />);
   return (

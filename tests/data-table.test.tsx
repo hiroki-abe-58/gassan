@@ -9,7 +9,7 @@ import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { Button, DataTable, EmptyState, PageHeader, type DataTableColumn } from '../src';
+import { Button, DataTable, EmptyState, PageHeader, type DataTableColumn, type DataTableSort } from '../src';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -139,6 +139,28 @@ describe('データの表 / U-26', () => {
     expect(screen.getByRole('status')).toHaveTextContent('選択を解除しました');
   });
 
+  it('U-26 利用側が並べ替えや選択を受け入れなかったら（sort / selected が変わらない）読み上げず、受け入れた描画の後で読み上げる', async () => {
+    const user = userEvent.setup();
+    const columns: DataTableColumn<Member>[] = [{ key: 'name', header: '名前', cell: (member) => member.name, sortable: true }];
+    const table = (sort: DataTableSort | null, selected: string[]) => (
+      <DataTable label="メンバー" columns={columns} rows={MEMBERS} getRowId={(member) => member.id} selectable sort={sort} onSortChange={vi.fn()} selected={selected} onSelectedChange={vi.fn()} />
+    );
+    const { rerender } = render(table(null, []));
+    const status = screen.getByRole('status');
+    // 受け入れない利用側: 並んでも選ばれてもいないので、何も言わない
+    await user.click(screen.getByRole('button', { name: '名前' }));
+    expect(screen.getByRole('columnheader', { name: '名前' })).not.toHaveAttribute('aria-sort');
+    expect(status).toHaveTextContent('');
+    await user.click(screen.getByRole('checkbox', { name: 'Abe Ken' }));
+    expect(screen.getByRole('checkbox', { name: 'Abe Ken' })).not.toBeChecked();
+    expect(status).toHaveTextContent('');
+    // 頼んだとおりに変わったら、その描画の後で読む
+    rerender(table({ key: 'name', direction: 'ascending' }, []));
+    expect(status).toHaveTextContent('名前で昇順に並べ替えました');
+    rerender(table({ key: 'name', direction: 'ascending' }, ['m2']));
+    expect(status).toHaveTextContent('1 件を選択中');
+  });
+
   it('選べない行（canSelect）にはチェックボックスを置かず、「すべて選択」の対象からも外す', async () => {
     const user = userEvent.setup();
     const onSelectedChange = vi.fn();
@@ -158,6 +180,16 @@ describe('データの表 / U-26', () => {
     await user.click(all);
     expect(onSelectedChange).toHaveBeenLastCalledWith(['m2', 'm3']);
     expect(all).toBeChecked();
+  });
+
+  it('U-26 選べる行が 1 つも無いときの「すべて選択」は押せない（disabled。押して「選択を解除しました」と読ませない）', () => {
+    const { rerender } = render(<DataTable label="メンバー" columns={COLUMNS} rows={MEMBERS} getRowId={(member) => member.id} selectable canSelect={() => false} />);
+    expect(screen.getByRole('checkbox', { name: 'すべて選択' })).toBeDisabled();
+    // 行が無いときも同じ。選べる行があれば、押せる
+    rerender(<DataTable label="メンバー" columns={COLUMNS} rows={[]} getRowId={(member) => member.id} selectable />);
+    expect(screen.getByRole('checkbox', { name: 'すべて選択' })).toBeDisabled();
+    rerender(<DataTable label="メンバー" columns={COLUMNS} rows={MEMBERS} getRowId={(member) => member.id} selectable canSelect={(member) => member.id === 'm2'} />);
+    expect(screen.getByRole('checkbox', { name: 'すべて選択' })).toBeEnabled();
   });
 
   it('行の端の操作の列は読み上げだけの見出しを持つ', () => {

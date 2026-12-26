@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import { ModalBody } from '../body';
 import { Button } from '../button';
@@ -9,6 +9,7 @@ import { ModalSwitch } from '../fields';
 import { ModalButton, ModalFooter } from '../footer';
 import { ModalDescription, ModalHeader, ModalTitle } from '../header';
 import type { DateRange } from '../internal/dates';
+import { useFocusAfterGone } from '../internal/focus-after';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { useLabels } from '../labels';
 import { PageHeader } from '../page-header';
@@ -118,6 +119,10 @@ export function DashboardPage({
   const timeZone = useTimeZone();
   const { notice, report } = useNotice();
   const [customizing, setCustomizing] = useState(false);
+  /** 「もう一度試す」を押したカードの器。ボタンが消えた後に、フォーカスを移す先。 */
+  const retried = useRef<HTMLElement | null>(null);
+  // 押すとカードが読み込み中に変わり、ボタンが消えてフォーカスが文書の頭に落ちる。そのカードへ移す
+  const holdRetry = useFocusAfterGone(() => retried.current);
   const { order, hidden } = layout ?? NO_LAYOUT;
   const ordered = arrange(widgets, order);
   const visible = ordered.filter((widget) => !hidden.includes(widget.id));
@@ -170,7 +175,7 @@ export function DashboardPage({
           {visible.map((widget) => {
             const busy = loading || widget.loading === true;
             return (
-              <div key={widget.id} className="g-dashboard-cell" data-size={widget.size ?? 'half'} aria-busy={busy || undefined}>
+              <div key={widget.id} className="g-dashboard-cell" data-size={widget.size ?? 'half'} aria-busy={busy || undefined} tabIndex={-1}>
                 <Card headingLevel={2} title={widget.title} description={widget.description} actions={widget.actions}>
                   {busy ? (
                     <Skeleton lines={4} />
@@ -178,7 +183,14 @@ export function DashboardPage({
                     <div className="g-dashboard-state">
                       <p>{widget.error === true ? l.failed : widget.error}</p>
                       {widget.onRetry ? (
-                        <Button size="sm" onClick={widget.onRetry}>
+                        <Button
+                          size="sm"
+                          onClick={(event) => {
+                            retried.current = event.currentTarget.closest<HTMLElement>('.g-dashboard-cell');
+                            holdRetry();
+                            widget.onRetry?.();
+                          }}
+                        >
                           {common.retry}
                         </Button>
                       ) : null}

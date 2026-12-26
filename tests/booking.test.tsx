@@ -323,6 +323,20 @@ describe('予約の申し込み / P-52', () => {
     expect(screen.getByRole('radio', { name: '10:00' })).toHaveFocus();
   });
 
+  it('P-52 選んだ日に空きが無いとき（埋まった枠だけ・枠が無い）は、時刻の行を押すと、カレンダーの Tab で止まる日へ移す（選べる枠が無い束へ送って、置き去りにしない）', async () => {
+    const user = userEvent.setup();
+    renderInSite(<Booking services={[]} staff={[]} askCustomer={false} />);
+    for (const date of [15, 16]) {
+      await user.click(day(date));
+      await user.click(screen.getByRole('button', { name: '予約を確定する' }));
+      expect(summaryLinks()).toEqual(['時刻を選んでください']);
+      await user.click(within(document.querySelector('.g-form-summary') as HTMLElement).getByRole('link', { name: '時刻を選んでください' }));
+      const roving = document.querySelector('.g-booking .g-day[tabindex="0"]') as HTMLElement;
+      expect(roving).toHaveFocus();
+      expect(roving).toHaveAccessibleName(new RegExp(`^2030年3月${String(date)}日`));
+    }
+  });
+
   it('P-52 そろえて送ると、値（メニュー・担当・日・時刻・お客様の情報・ご要望）を渡す。失敗は role="alert" で伝え、入力は消さない', async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn<(values: BookingValues) => { error: string } | undefined>(() => ({ error: 'この枠は、たった今埋まりました。別の時刻を選んでください。' }));

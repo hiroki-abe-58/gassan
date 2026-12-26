@@ -119,18 +119,22 @@ export function Pagination({
   const [current, setCurrent] = useControllable<number>(page, defaultPage, onPageChange);
   const total = Math.max(1, Math.floor(count));
   const at = Math.min(Math.max(1, current), total);
-  /** 端へ送ったあと、押せなくなった「前へ」「次へ」から今のページへフォーカスを移す。 */
-  const refocus = useRef(false);
+  /** 端へ送ったあと、押せなくなった「前へ」「次へ」から今のページへフォーカスを移す。送ろうとしたページを覚える。 */
+  const refocus = useRef<number | null>(null);
 
   useLayoutEffect(() => {
-    if (!refocus.current) return;
-    refocus.current = false;
-    navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
+    const target = refocus.current;
+    if (target === null) return;
+    refocus.current = null;
+    // 送ろうとしたページになったときだけ移す。利用側が受けず、後で別の理由でページが変わったのなら、
+    // 操作している所（探す欄など）からフォーカスを奪わない
+    if (target === at) navRef.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
   }, [at]);
 
   const go = (target: number, fromEdgeControl: boolean): void => {
-    if (target === at) return;
-    refocus.current = fromEdgeControl && (target === 1 || target === total);
+    // 渡されたページがページ数を超えていたら、今のページに見せている端のページでも知らせる（利用側の値を直す道）
+    if (target === at && current === at) return;
+    refocus.current = fromEdgeControl && (target === 1 || target === total) ? target : null;
     setCurrent(target);
   };
 

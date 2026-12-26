@@ -196,6 +196,21 @@ describe('記録の一覧 / P-41', () => {
     expect(screen.queryByRole('button', { name: /件を書き出す/ })).toBeNull();
   });
 
+  it('P-41 選んだ行が rows から消えたら（同じ条件のまま取り直した）、選択からも外して操作に渡さない', async () => {
+    const user = userEvent.setup();
+    const bulk = vi.fn((ids: string[]) => <Button size="sm">{`${String(ids.length)} 件を書き出す`}</Button>);
+    const { rerender } = render(list({ selectable: true, bulkActions: bulk }));
+    await user.click(screen.getByRole('checkbox', { name: '山田商店' }));
+    await user.click(screen.getByRole('checkbox', { name: '青葉工業' }));
+    expect(bulk).toHaveBeenLastCalledWith(['c1', 'c2']);
+    // 山田商店を消して、同じ条件のまま行を取り直した
+    rerender(list({ selectable: true, bulkActions: bulk, rows: CUSTOMERS.slice(1) }));
+    expect(document.querySelector('.g-data-table-count')).toHaveTextContent('1 件を選択中');
+    expect(bulk).toHaveBeenLastCalledWith(['c2']);
+    rerender(list({ selectable: true, bulkActions: bulk, rows: [] }));
+    expect(document.querySelector('.g-data-table-bulk')).toBeNull();
+  });
+
   it('P-41 まだ 1 件も無い画面は絞り込みと表の代わりに最初の一歩を出し、条件に合わないだけなら表の中に文を出す', () => {
     const empty = <EmptyState title="まだ顧客がいません" actions={<Button variant="primary">顧客を追加</Button>} />;
     const { rerender } = render(list({ rows: [], total: 0, pageCount: 0, empty }));
@@ -211,6 +226,20 @@ describe('記録の一覧 / P-41', () => {
     // 読み込み中は、まだ無いとは言わない
     rerender(list({ rows: [], total: 0, pageCount: 0, empty, loading: true }));
     expect(screen.queryByRole('heading', { name: 'まだ顧客がいません' })).toBeNull();
+  });
+
+  it('P-41 今のページがページ数を超えたら（最後のページの行を消した）、まだ無い画面にせず、ページ送りを残して戻れるようにする', async () => {
+    const user = userEvent.setup();
+    const onQueryChange = vi.fn();
+    const empty = <EmptyState title="まだ顧客がいません" />;
+    render(list({ rows: [], total: 20, pageCount: 1, empty, query: { ...QUERY, page: 2 }, onQueryChange }));
+    // 20 件あるので「まだ無い」とは言わない
+    expect(screen.queryByRole('heading', { name: 'まだ顧客がいません' })).toBeNull();
+    expect(screen.getByRole('table', { name: '顧客の一覧' })).toBeInTheDocument();
+    // 1 ページしか無くても、戻る道としてページ送りを出す
+    const nav = screen.getByRole('navigation', { name: 'ページ送り' });
+    await user.click(within(nav).getByRole('button', { name: '1ページ目' }));
+    expect(onQueryChange).toHaveBeenLastCalledWith({ ...QUERY, page: 1 });
   });
 });
 
@@ -493,6 +522,26 @@ describe('ダッシュボード / P-44', () => {
     );
     expect(screen.getByRole('list', { name: '主な数字' })).not.toHaveTextContent('¥1,204,000');
     expect(document.querySelectorAll('.g-dashboard-cell[aria-busy="true"]')).toHaveLength(WIDGETS.length);
+  });
+
+  it('P-44 「もう一度試す」を押してカードが読み込み中に変わっても、フォーカスを文書の頭に落とさず、そのカードへ移す', async () => {
+    const user = userEvent.setup();
+    function Page(): ReactNode {
+      const [loading, setLoading] = useState(false);
+      return (
+        <DashboardPage
+          widgets={[
+            WIDGETS[0] as DashboardWidget,
+            { id: 'orders', title: '新しい注文', children: <p>注文の表</p>, error: !loading, loading, onRetry: () => setLoading(true) },
+          ]}
+        />
+      );
+    }
+    renderInSite(<Page />);
+    const orders = screen.getByRole('region', { name: '新しい注文' });
+    await user.click(within(orders).getByRole('button', { name: 'もう一度試す' }));
+    expect(within(orders).queryByRole('button', { name: 'もう一度試す' })).toBeNull();
+    expect(orders.closest('.g-dashboard-cell')).toHaveFocus();
   });
 
   it('P-44 並びと出し分けは layout に従い、「表示を変える」のスイッチと並べ替えで、変えるたびに並びを渡す', async () => {

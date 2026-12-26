@@ -67,6 +67,18 @@ describe('API キー / P-36', () => {
     expect(old[3]).toHaveTextContent('まだ使っていません');
   });
 
+  it('P-36 日付として読めない作った日・有効期限（「2026-13-45」も）があってもページを落とさず、その欄は「—」にして time に dateTime を付けない', () => {
+    const keys: ApiKey[] = [{ ...(KEYS[0] as ApiKey), createdAt: '2026-13-45', expiresAt: 'そのうち', lastUsedAt: 'さっき' }];
+    renderInSite(<ApiKeysPage keys={keys} scopes={SCOPES} />);
+    const row = within(screen.getByRole('table', { name: 'API キー' })).getAllByRole('row')[1] as HTMLElement;
+    const times = [...row.querySelectorAll('time')];
+    expect(times).toHaveLength(3);
+    for (const time of times) {
+      expect(time).toHaveTextContent('—');
+      expect(time).not.toHaveAttribute('datetime');
+    }
+  });
+
   it('P-36 作ったキーは同じ窓で 1 度だけ、読み取り専用の欄に出してフォーカスを移し、写すボタンと「今しか表示できない」説明を結ぶ。名前か権限が無ければ作らずに欄へ戻す', async () => {
     const user = userEvent.setup();
     const onCreate = vi.fn().mockResolvedValue({ secret: 'atl_live_51HxPaRtOfTheSecret' });
@@ -135,6 +147,80 @@ describe('API キー / P-36', () => {
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(dialog).toHaveTextContent('本番のサーバー を無効にしますか');
   });
+
+  it('P-36 無効にする返事を待つ間は、確かめる窓を Esc でもキャンセルでも閉じさせず（理由を読む）、同じ操作を 2 度送らせない', async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => undefined;
+    const onRevoke = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderInSite(<ApiKeysPage keys={KEYS} onCreate={vi.fn()} onRevoke={onRevoke} />);
+    await user.click(screen.getByRole('button', { name: '本番のサーバー を無効にする' }));
+    const dialog = screen.getByRole('dialog', { name: '本番のサーバー を無効にしますか' });
+    const cancel = within(dialog).getByRole('button', { name: 'キャンセル' });
+    expect(cancel).not.toHaveAttribute('aria-disabled');
+    await user.click(within(dialog).getByRole('button', { name: '無効にする' }));
+    expect(onRevoke).toHaveBeenCalledTimes(1);
+
+    // 待っている間、キャンセルは押せない（aria-disabled）。押しても Esc でも閉じず、理由を読む
+    await vi.waitFor(() => expect(cancel).toHaveAttribute('aria-disabled', 'true'));
+    await user.click(cancel);
+    act(() => {
+      pressEscape(dialog as HTMLDialogElement);
+    });
+    expect(screen.getByRole('dialog', { name: '本番のサーバー を無効にしますか' })).toBeInTheDocument();
+    await vi.waitFor(() => expect(dialog.querySelector('[role="status"]')).toHaveTextContent('処理中'));
+
+    // 返事が届いたら、これまでどおり閉じて知らせる。送ったのは 1 度だけ
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    await notice('本番のサーバー を無効にしました');
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect(onRevoke).toHaveBeenCalledTimes(1);
+  });
+
+  it('P-36 キーを作る返事を待つ間は、作る窓を Esc でもキャンセルでも閉じさせず、届いたキーを同じ窓で見せる（閉じた窓に残さない）', async () => {
+    const user = userEvent.setup();
+    let finish: (result: { secret: string }) => void = () => undefined;
+    const onCreate = vi.fn(
+      () =>
+        new Promise<{ secret: string }>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderInSite(<ApiKeysPage keys={KEYS} onCreate={onCreate} />);
+    await user.click(screen.getByRole('button', { name: 'API キーを作る' }));
+    const dialog = screen.getByRole('dialog', { name: 'API キーを作る' });
+    await user.type(within(dialog).getByRole('textbox', { name: /^名前/ }), 'CI のデプロイ');
+    const cancel = within(dialog).getByRole('button', { name: 'キャンセル' });
+    expect(cancel).not.toHaveAttribute('aria-disabled');
+    await user.click(within(dialog).getByRole('button', { name: '作る' }));
+    expect(onCreate).toHaveBeenCalledTimes(1);
+
+    await vi.waitFor(() => expect(cancel).toHaveAttribute('aria-disabled', 'true'));
+    await user.click(cancel);
+    act(() => {
+      pressEscape(dialog as HTMLDialogElement);
+    });
+    expect(screen.getByRole('dialog', { name: 'API キーを作る' })).toBeInTheDocument();
+    await vi.waitFor(() => expect(dialog.querySelector(':scope > [role="status"]')).toHaveTextContent('処理中'));
+
+    await act(async () => {
+      finish({ secret: 'atl_live_LateSecret' });
+      await Promise.resolve();
+    });
+    const secret = await vi.waitFor(() => within(screen.getByRole('dialog', { name: 'API キーを作りました' })).getByRole('textbox', { name: '新しい API キー' }));
+    expect(secret).toHaveValue('atl_live_LateSecret');
+    // 閉じたら、キーは DOM のどこにも残さない
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '完了' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    expect([...document.querySelectorAll('input')].some((input) => input.value === 'atl_live_LateSecret')).toBe(false);
+  });
 });
 
 const EVENTS: AuditEvent[] = [
@@ -171,6 +257,17 @@ describe('監査ログ / P-37', () => {
     expect(table.querySelectorAll('tbody tr[data-loading]')).toHaveLength(EVENTS.length);
   });
 
+  it('P-37 日時として読めない time の記録があってもページを落とさず、その欄は「—」にして time に dateTime を付けない（見出しの時間帯も落とさない）', () => {
+    const events: AuditEvent[] = [{ ...(EVENTS[0] as AuditEvent), time: '日時なし' }, EVENTS[1] as AuditEvent];
+    renderInSite(<AuditLogPage events={events} query={QUERY} onQueryChange={vi.fn()} total={2} pageCount={1} />);
+    const table = screen.getByRole('table', { name: '監査ログ' });
+    const times = [...table.querySelectorAll('tbody time')];
+    expect(times[0]).toHaveTextContent('—');
+    expect(times[0]).not.toHaveAttribute('datetime');
+    expect(times[1]).toHaveAttribute('datetime', '2026-10-25T23:02:41.000Z');
+    expect(within(table).getByRole('columnheader', { name: /日時/ })).toBeInTheDocument();
+  });
+
   it('P-37 探す言葉は送ったときに、操作と期間は選んだときに 1 ページ目へ戻して渡し、条件をクリアしたら探す欄へフォーカスを戻す', async () => {
     const user = userEvent.setup();
     const onQueryChange = vi.fn();
@@ -194,6 +291,50 @@ describe('監査ログ / P-37', () => {
     await user.click(screen.getByRole('button', { name: '条件をクリア' }));
     expect(onQueryChange).toHaveBeenLastCalledWith({ text: '', action: null, range: null, page: 1 });
     expect(screen.getByRole('searchbox', { name: '人・対象・IP アドレスで探す' })).toHaveFocus();
+  });
+
+  it('P-37 今のページがページ数を超えたら（記録が減った）、「まだ記録はありません」と言わず、ページ送りで戻れる', async () => {
+    const user = userEvent.setup();
+    const onQueryChange = vi.fn();
+    const { rerender } = renderInSite(<AuditLogPage events={[]} query={{ ...QUERY, page: 4 }} onQueryChange={onQueryChange} total={40} pageCount={2} />);
+    expect(screen.getByRole('table', { name: '監査ログ' })).not.toHaveTextContent('まだ記録はありません');
+    await user.click(within(screen.getByRole('navigation', { name: 'ページ送り' })).getByRole('button', { name: '2ページ目' }));
+    expect(onQueryChange).toHaveBeenLastCalledWith({ ...QUERY, page: 2 });
+    // 1 ページしか残っていなくても、戻る道を出す
+    rerender(
+      <Site>
+        <AuditLogPage events={[]} query={{ ...QUERY, page: 2 }} onQueryChange={onQueryChange} total={8} pageCount={1} />
+      </Site>,
+    );
+    await user.click(within(screen.getByRole('navigation', { name: 'ページ送り' })).getByRole('button', { name: '1ページ目' }));
+    expect(onQueryChange).toHaveBeenLastCalledWith({ ...QUERY, page: 1 });
+    // 記録が 1 件も無いときは、これまでどおり
+    rerender(
+      <Site>
+        <AuditLogPage events={[]} query={QUERY} onQueryChange={onQueryChange} total={0} pageCount={0} />
+      </Site>,
+    );
+    expect(screen.getByRole('table', { name: '監査ログ' })).toHaveTextContent('まだ記録はありません');
+  });
+
+  it('P-37 同じ結果の知らせを続けて出しても（CSV の書き出しを 2 度）、2 度目も知らせの帯の中身を作り直して読み上げさせる。帯そのものは置いたまま', async () => {
+    const user = userEvent.setup();
+    renderInSite(<AuditLogPage events={EVENTS} query={QUERY} onQueryChange={vi.fn()} total={2} pageCount={1} onExport={vi.fn()} />);
+    const button = screen.getByRole('button', { name: 'CSV で書き出す' });
+    await user.click(button);
+    await notice('CSV の書き出しを始めました');
+    const banner = document.querySelector('.g-banner') as HTMLElement;
+    expect(banner).toHaveAttribute('role', 'status');
+    const records: MutationRecord[] = [];
+    const observer = new MutationObserver((list) => records.push(...list));
+    observer.observe(banner, { subtree: true, childList: true, characterData: true });
+    await user.click(button);
+    await act(async () => Promise.resolve());
+    observer.disconnect();
+    // 文は同じでも、読み上げの領域の中に変化がある
+    expect(records.length).toBeGreaterThan(0);
+    expect(document.querySelector('.g-banner')).toBe(banner);
+    expect(banner).toHaveTextContent('CSV の書き出しを始めました');
   });
 
   it('P-37 CSV の書き出しはいまの条件を渡し、終わるまで二度押しできない', async () => {
@@ -252,6 +393,28 @@ describe('通知の設定 / P-38', () => {
     await vi.waitFor(() => expect(status).toHaveTextContent('保存しました'));
     await user.click(screen.getByRole('switch', { name: 'すべての通知を止める' }));
     expect(status).toBeEmptyDOMElement();
+  });
+
+  it('P-38 保存の返事を待つ間に変えたら、保存していない値に「保存しました」と言わない', async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => undefined;
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    renderInSite(<NotificationSettingsPage topics={TOPICS} defaultValue={VALUE} onSubmit={onSubmit} />);
+    await user.click(screen.getByRole('button', { name: '保存する' }));
+    await user.click(screen.getByRole('checkbox', { name: 'コメント プッシュ通知' }));
+    await act(async () => {
+      finish();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(screen.getByRole('button', { name: '保存する' })).not.toHaveAttribute('aria-disabled'));
+    expect(onSubmit).toHaveBeenCalledWith(VALUE);
+    expect(screen.getByRole('checkbox', { name: 'コメント プッシュ通知' })).toBeChecked();
+    expect(document.querySelector('.g-settings-status')).toBeEmptyDOMElement();
   });
 
   it('P-38 おやすみ時間は使うかどうかと始まり・終わりを選べ、終わりが始まりより前なら「翌」と書く', async () => {

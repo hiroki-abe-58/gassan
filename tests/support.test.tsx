@@ -10,7 +10,7 @@ import { resolve } from 'node:path';
 
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -381,6 +381,42 @@ describe('問い合わせ / P-66・P-67', () => {
     );
     await user.click(screen.getByRole('button', { name: 'さらに読み込む' }));
     expect(onLoadMore).toHaveBeenCalledTimes(1);
+  });
+
+  it('P-66 最後の「さらに読み込む」を押してボタンが消えたら、フォーカスを足した最初の問い合わせへ移す', async () => {
+    const user = userEvent.setup();
+    function List(): ReactNode {
+      const [tickets, setTickets] = useState(TICKETS);
+      return (
+        <TicketListPage
+          tickets={tickets}
+          hasMore={tickets.length === TICKETS.length}
+          onLoadMore={async () => {
+            await Promise.resolve();
+            setTickets((list) => [...list, { id: 't9', subject: '読み込んだ問い合わせ', href: '/tickets/t9', status: 'closed', updatedAt: minutesAgo(60 * 24 * 30) }]);
+          }}
+        />
+      );
+    }
+    renderInSite(<List />);
+    await user.click(screen.getByRole('button', { name: 'さらに読み込む' }));
+    const added = (await screen.findByText('読み込んだ問い合わせ')).closest('li');
+    expect(screen.queryByRole('button', { name: 'さらに読み込む' })).toBeNull();
+    await waitFor(() => expect(added).toHaveFocus());
+  });
+
+  it('P-67 onReopen が無いとき、「解決済みにする」を押してボタンが消えたら、フォーカスを件名の見出しへ移す', async () => {
+    const user = userEvent.setup();
+    function Ticket(): ReactNode {
+      const [status, setStatus] = useState<'open' | 'solved'>('open');
+      return <TicketDetailPage subject="請求書の宛名を変えたい" status={status} messages={MESSAGES} onReply={() => undefined} onSolve={() => setStatus('solved')} />;
+    }
+    renderInSite(<Ticket />);
+    await user.click(screen.getByRole('button', { name: '解決済みにする' }));
+    expect(await screen.findByText('解決済みにしました')).toBeInTheDocument();
+    // 再開の道が無ければ、ボタンは消える。フォーカスを body に落とさず、ページの見出しへ移す
+    expect(screen.queryByRole('button', { name: /解決済みにする|再開する/ })).toBeNull();
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: '請求書の宛名を変えたい' })).toHaveFocus());
   });
 
   it('P-67 TicketDetailPage は、戻るリンク・件名の見出し・状態・情報・やりとりを出す', () => {

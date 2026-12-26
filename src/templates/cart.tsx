@@ -73,6 +73,9 @@ export interface CartPageProps extends DataAttributes {
 
 const CART_LABELS = { common: commonLabels, orderReview: orderReviewLabels, cart: cartLabels } as const;
 
+/** 操作の名前と読み上げに入れる、行の名前。選んだもの（色・サイズ）があれば添える（同じ名前の色違いを、名前で見分けられる）。 */
+const nameOf = (line: CartLine): string => (line.options ? `${line.name} ${line.options}` : line.name);
+
 /**
  * カート。P-49。中身だけを描く（外枠は利用側が包む）。
  *
@@ -123,24 +126,33 @@ export function CartPage({
     const failure = await runAction(() => onQuantityChange(line.id, next), common.submitFailed);
     if (requested.current.get(line.id) !== next) return;
     requested.current.delete(line.id);
-    setDrafts((before) => without(before, line.id));
+    // 待つ間に打ち直した打ちかけ（頼んでいない数・空欄）は、消さない（打っている数を、届いた数で書き換えない）
+    setDrafts((before) => (before[line.id] === next ? without(before, line.id) : before));
     setError(line.id, failure);
-    if (!failure) setAnnouncement(c.quantityChanged(line.name, next));
+    if (!failure) setSettled({ line, removed: false });
   };
 
-  // 行を消した回数。消すたびに、残った一覧の見出し（空になったら、その知らせ）へフォーカスを移す
-  const [removals, setRemovals] = useState(0);
+  // うまく済んだ操作。読み上げとフォーカスは、結果と一緒に渡し直された lines から決める。頼んだ数を利用側が丸めたら
+  // （在庫に合わせた）その数を言い、消されなかった行は「削除しました」と言わず、フォーカスも動かさない
+  const [settled, setSettled] = useState<{ line: CartLine; removed: boolean } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const emptyRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (removals > 0) (headingRef.current ?? emptyRef.current)?.focus();
-  }, [removals]);
+    if (!settled) return;
+    const now = lines.find((line) => line.id === settled.line.id);
+    if (!settled.removed) {
+      if (now) setAnnouncement(c.quantityChanged(nameOf(now), now.quantity));
+    } else if (!now) {
+      setAnnouncement(c.removed(nameOf(settled.line)));
+      // 残った一覧の見出し（空になったら、その知らせ）へ移す
+      (headingRef.current ?? emptyRef.current)?.focus();
+    }
+    // 済んだときの lines だけを見る（後から別の理由で lines が変わっても、読み上げ直さない）
+  }, [settled]);
   const remove = async (line: CartLine): Promise<void> => {
     const failure = await runAction(() => onRemove(line.id), common.submitFailed);
     setError(line.id, failure);
-    if (failure) return;
-    setAnnouncement(c.removed(line.name));
-    setRemovals((count) => count + 1);
+    if (!failure) setSettled({ line, removed: true });
   };
 
   const [code, setCode] = useState('');
@@ -220,19 +232,24 @@ export function CartPage({
                       <div
                         className="g-cart-quantity"
                         onBlur={(event) => {
-                          // 頼んでいない打ちかけ（空欄・小数）は、欄を離れたら、渡された数に戻す（− と + へ移る間は、離れたことにしない）
-                          if (!event.currentTarget.contains(event.relatedTarget) && !requested.current.has(line.id)) setDrafts((before) => without(before, line.id));
+                          // 頼んでいない打ちかけ（空欄・小数）は、欄を離れたら、渡された数に戻す（− と + へ移る間は、離れたことにしない）。
+                          // 結果を待っている間なら、頼んだ数に戻す（結果が届いたら、渡された数になる）
+                          if (event.currentTarget.contains(event.relatedTarget)) return;
+                          const waiting = requested.current.get(line.id);
+                          setDrafts((before) => (waiting === undefined ? without(before, line.id) : { ...before, [line.id]: waiting }));
                         }}
                       >
                         <ModalNumberField
-                          aria-label={c.quantityOf(line.name)}
+                          aria-label={c.quantityOf(nameOf(line))}
                           value={line.id in drafts ? drafts[line.id] : line.quantity}
                           onValueChange={(next) => void changeQuantity(line, next)}
                           min={1}
-                          max={line.maxQuantity}
+                          // 上限を越えている行（在庫が減った）は、いまの数までを欄の範囲にする。欄は離れるときに範囲の端へ
+                          // 寄せるので、通り過ぎただけで数量が変わってしまう。増やす注文は、changeQuantity が本来の上限で止める
+                          max={line.maxQuantity === undefined ? undefined : Math.max(line.maxQuantity, line.quantity)}
                         />
                       </div>
-                      <Button size="sm" variant="tertiary" aria-label={c.removeOf(line.name)} onAction={() => remove(line)}>
+                      <Button size="sm" variant="tertiary" aria-label={c.removeOf(nameOf(line))} onAction={() => remove(line)}>
                         {c.remove}
                       </Button>
                     </div>

@@ -249,6 +249,130 @@ describe('メールのページ / P-20', () => {
     expect(textOf('.g-split-empty')).toBe('「見積」に当てはまるメールはありません');
   });
 
+  it('P-20 読む面からの操作が失敗したら、理由を読む面の中に出す（狭い器で隠れる一覧の面には出さない）。結果の読み上げは、どちらの面の外にも置く', async () => {
+    const user = userEvent.setup();
+    const results: (undefined | { error: string })[] = [{ error: 'アーカイブできませんでした。' }, undefined];
+    render(
+      <SiteProvider name="Atlas" timeZone="Asia/Tokyo">
+        <MailboxPage folders={FOLDERS} currentFolder="inbox" onFolderChange={() => undefined} messages={INBOX} current="m1" onOpen={() => undefined} onArchive={() => results.shift()} />
+      </SiteProvider>,
+    );
+    const reader = screen.getByRole('region', { name: '請求書の PDF を直しました' });
+    await user.click(within(reader).getByRole('button', { name: 'アーカイブ' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('アーカイブできませんでした。');
+    // 狭い器では、読む面を見ている間、一覧の面（.g-split-list）は display: none（templates.css）
+    expect(reader).toContainElement(alert);
+    expect(alert.closest('.g-split-list')).toBeNull();
+    // 一覧からの失敗は、一覧の面に出す
+    await user.click(within(reader).getByRole('button', { name: 'アーカイブ' }));
+    await vi.waitFor(() => expect(status()).toHaveTextContent('1件をアーカイブしました'));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(status().closest('.g-split-list, .g-split-detail')).toBeNull();
+  });
+
+  it('P-20 一覧からの操作が失敗したら、理由を一覧の面に出し、選択は残す', async () => {
+    const user = userEvent.setup();
+    render(
+      <SiteProvider name="Atlas" timeZone="Asia/Tokyo">
+        <MailboxPage folders={FOLDERS} currentFolder="inbox" onFolderChange={() => undefined} messages={INBOX} onOpen={() => undefined} onDelete={() => ({ error: '削除できませんでした。' })} />
+      </SiteProvider>,
+    );
+    await user.click(screen.getByRole('checkbox', { name: '「明日のレビュー」を選ぶ' }));
+    await user.click(screen.getByRole('button', { name: '削除' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('削除できませんでした。');
+    expect(alert.closest('.g-split-list')).not.toBeNull();
+    expect(textOf('.g-mail-selected')).toBe('1件を選択中');
+  });
+
+  it('P-20 操作が済むまでの間は、操作のボタンを aria-disabled にして、もう一度押しても呼ばない', async () => {
+    const user = userEvent.setup();
+    let finish: () => void = () => undefined;
+    const onArchive = vi.fn(() => new Promise<void>((resolvePromise) => (finish = resolvePromise)));
+    const onDelete = vi.fn();
+    render(
+      <SiteProvider name="Atlas" timeZone="Asia/Tokyo">
+        <MailboxPage folders={FOLDERS} currentFolder="inbox" onFolderChange={() => undefined} messages={INBOX} onOpen={() => undefined} onArchive={onArchive} onDelete={onDelete} />
+      </SiteProvider>,
+    );
+    await user.click(screen.getByRole('checkbox', { name: '「明日のレビュー」を選ぶ' }));
+    const archive = screen.getByRole('button', { name: 'アーカイブ' });
+    const remove = screen.getByRole('button', { name: '削除' });
+    await user.click(archive);
+    expect(archive).toHaveAttribute('aria-disabled', 'true');
+    expect(remove).toHaveAttribute('aria-disabled', 'true');
+    await user.click(archive);
+    await user.click(remove);
+    expect(onArchive).toHaveBeenCalledTimes(1);
+    expect(onDelete).not.toHaveBeenCalled();
+    finish();
+    await vi.waitFor(() => expect(status()).toHaveTextContent('1件をアーカイブしました'));
+    // 済んだら、また押せる（選択は解けるので、選び直す）
+    await user.click(screen.getByRole('checkbox', { name: '「明日のレビュー」を選ぶ' }));
+    expect(screen.getByRole('button', { name: 'アーカイブ' })).not.toHaveAttribute('aria-disabled');
+  });
+
+  it('P-20 同じ結果の文が続いても、読み上げの領域の中を作り直して伝える', async () => {
+    const user = userEvent.setup();
+    render(<Mailbox />);
+    await user.click(screen.getByRole('checkbox', { name: '「明日のレビュー」を選ぶ' }));
+    await user.click(screen.getByRole('button', { name: 'アーカイブ' }));
+    await vi.waitFor(() => expect(status()).toHaveTextContent('1件をアーカイブしました'));
+    const region = status();
+    const changes: MutationRecord[] = [];
+    const observer = new MutationObserver((records) => changes.push(...records));
+    observer.observe(region, { childList: true, characterData: true, subtree: true });
+    await user.click(screen.getByRole('checkbox', { name: '「10 月のお知らせ」を選ぶ' }));
+    await user.click(screen.getByRole('button', { name: 'アーカイブ' }));
+    await vi.waitFor(() => expect(screen.queryByRole('checkbox', { name: '「10 月のお知らせ」を選ぶ' })).toBeNull());
+    changes.push(...observer.takeRecords());
+    observer.disconnect();
+    expect(status()).toBe(region);
+    expect(region).toHaveTextContent('1件をアーカイブしました');
+    // 文字は同じでも、領域の中に変化が起きている（変化が無ければ、読み上げは何も言わない）
+    expect(changes.length).toBeGreaterThan(0);
+  });
+
+  it('P-20 読めない日時のメールは、日時を空にして描く（一覧ごと落とさない）', () => {
+    render(
+      <SiteProvider name="Atlas" timeZone="Asia/Tokyo">
+        <MailboxPage
+          folders={FOLDERS}
+          currentFolder="inbox"
+          onFolderChange={() => undefined}
+          messages={[{ id: 'bad', from: { email: 'x@example.com' }, subject: '日時の無いメール', receivedAt: 'not a date' }, ...INBOX]}
+          onOpen={() => undefined}
+        />
+      </SiteProvider>,
+    );
+    const stamp = open('未読 x@example.com 日時の無いメール').querySelector('time') as HTMLElement;
+    expect(stamp).toHaveTextContent('');
+    expect(stamp).not.toHaveAttribute('datetime');
+    expect(open('未読 鈴木 蓮 請求書の PDF を直しました').querySelector('time')).toHaveTextContent('10:30');
+  });
+
+  it('P-20 形の合わない宛先が欄に残っているまま送らず、欄へ戻して理由を出す', async () => {
+    const user = userEvent.setup();
+    const onSend = vi.fn();
+    render(<Mailbox onSend={onSend} />);
+    await user.click(screen.getByRole('button', { name: '作成' }));
+    const dialog = screen.getByRole('dialog', { name: '新しいメール' });
+    const to = within(dialog).getByRole('textbox', { name: /^宛先/ });
+    await user.type(to, 'aoi@example.com, ren@exmaple');
+    await user.click(within(dialog).getByRole('button', { name: '送信' }));
+    // 1 つ目だけがタグになり、形の合わない 2 つ目は欄に残っている。黙って落として送らない
+    expect(onSend).not.toHaveBeenCalled();
+    expect(to).toHaveValue('ren@exmaple');
+    expect(to).toHaveFocus();
+    expect(to).toHaveAccessibleDescription(/メールアドレスの形で入力してください/);
+    // 直せば送れる
+    await user.type(to, '.com');
+    await user.click(within(dialog).getByRole('button', { name: '送信' }));
+    await vi.waitFor(() => expect(onSend).toHaveBeenCalledTimes(1));
+    expect(onSend).toHaveBeenCalledWith({ mode: 'new', source: undefined, to: ['aoi@example.com', 'ren@exmaple.com'], subject: '', body: '' });
+  });
+
   it('P-20 器が広いときだけフォルダの並びを出し、それより狭いときはセレクトにする（templates.css）。data-* は外側の要素へ渡す', () => {
     const sheet = readFileSync(resolve(process.cwd(), 'src/templates.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(sheet).toMatch(/\.g-mail-folders\s*\{[^}]*display:\s*none/);

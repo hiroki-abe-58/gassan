@@ -243,7 +243,9 @@ export function BookingPage({
   const idOf = (key: string): string => `${base}-${key}`;
   const summary = ['service', 'staff', 'date', 'time', 'name', 'email', 'phone'].flatMap((key) => {
     const message = Object.entries(e).find(([name]) => name === key || name.startsWith(`${key}.`))?.[1];
-    return message ? [[idOf(key), message] as const] : [];
+    // 選んだ日に空きが無ければ、時刻の束には移れる所が無い。直せるのは日なので、カレンダーへ送る
+    const target = key === 'time' && open === 0 ? 'date' : key;
+    return message ? [[idOf(target), message] as const] : [];
   });
 
   const [pending, setPending] = useState(false);

@@ -117,6 +117,9 @@ export function DataTable<T>({
   const bars = useScrollbars(scrollRef, { axes: ['x'] });
   const [overflowing, setOverflowing] = useState(false);
   const [announcement, setAnnouncement] = useState('');
+  /** 頼んだ並べ替え（押した見出しの名前つき）と、頼んだ選択（id をつないだもの）。読み上げは、そう変わった後。 */
+  const askedSort = useRef<{ sort: DataTableSort; name: string } | null>(null);
+  const askedSelection = useRef<string | null>(null);
   const [sortState, setSortState] = useState<DataTableSort | null>(defaultSort);
   const sort = sortProp !== undefined ? sortProp : sortState;
   const [selected, setSelected] = useControllable<readonly string[]>(
@@ -179,9 +182,29 @@ export function DataTable<T>({
   );
   const columnCount = columns.length + (selectable ? 1 : 0) + (rowActions ? 1 : 0);
 
+  // 頼んだ並べ替えと選択は、実際にそう変わった描画の後で読み上げる（reorder と同じ形）。
+  // 利用側が受け入れなかったら（sort / selected を変えない）、何も言わない
+  const sortKey = sort ? `${sort.key}\u0000${sort.direction}` : '';
+  useEffect(() => {
+    const request = askedSort.current;
+    if (!request) return;
+    askedSort.current = null;
+    if (sort?.key === request.sort.key && sort.direction === request.sort.direction) {
+      setAnnouncement(labels.sortedBy(request.name, request.sort.direction));
+    }
+  }, [sortKey]);
+
+  const selectedKey = selected.join('\u0000');
+  useEffect(() => {
+    const request = askedSelection.current;
+    if (request === null) return;
+    askedSelection.current = null;
+    if (request === selectedKey) setAnnouncement(labels.selectedCount(selected.length));
+  }, [selectedKey]);
+
   const updateSelection = (next: string[]): void => {
+    askedSelection.current = next.join('\u0000');
     setSelected(next);
-    setAnnouncement(labels.selectedCount(next.length));
   };
 
   const toggleAll = (checked: boolean): void => {
@@ -197,8 +220,8 @@ export function DataTable<T>({
     const direction: DataTableSort['direction'] = sort?.key === column.key && sort.direction === 'ascending' ? 'descending' : 'ascending';
     const next = { key: column.key, direction };
     if (sortProp === undefined) setSortState(next);
+    askedSort.current = { sort: next, name: event.currentTarget.textContent ?? column.key };
     onSortChange?.(next);
-    setAnnouncement(labels.sortedBy(event.currentTarget.textContent ?? column.key, direction));
   };
 
   const headerCell = (column: DataTableColumn<T>): ReactNode => {
@@ -309,6 +332,8 @@ export function DataTable<T>({
                       className="g-data-table-check"
                       checked={allSelected}
                       indeterminate={someSelected}
+                      // 選べる行が無いときは押せない（押しても何も選ばれないのに、選択の読み上げだけが走る）
+                      disabled={shownIds.length === 0}
                       onChange={toggleAll}
                       label={labels.selectAll}
                     />

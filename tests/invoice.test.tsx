@@ -9,7 +9,7 @@ import { resolve } from 'node:path';
 
 import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { Button, InvoicePage, SiteProvider, englishTemplateLabels, type InvoicePageProps } from '../src/index';
 
@@ -192,6 +192,44 @@ describe('請求書 / P-74', () => {
     );
     expect(within(screen.getByRole('region', { name: 'ご請求の内容' })).getAllByRole('rowheader')).toHaveLength(2);
     expect(within(screen.getByRole('region', { name: '税率ごとの合計' })).getAllByRole('rowheader').map((header) => header.textContent)).toEqual(['8%（軽減税率）', '8%']);
+  });
+
+  it('P-74 key を渡さなくても、同じ名前の行（月ごとの利用料）を取り違えない（消えた行を表に残さず、同じ key の警告も出さない）', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const october = { name: '月額利用料', date: '2026-10-01', quantity: 1, unitPrice: 10000, taxRate: 10 };
+    const november = { name: '月額利用料', date: '2026-11-01', quantity: 1, unitPrice: 10000, taxRate: 10 };
+    const setup = { name: '初期費用', quantity: 1, unitPrice: 30000, taxRate: 10 };
+    const page = (items: InvoicePageProps['items']): ReactNode => (
+      <SiteProvider name="Atlas" links={{ home: '/' }} timeZone="Asia/Tokyo">
+        <InvoicePage {...INVOICE} items={items} />
+      </SiteProvider>
+    );
+    const rows = (): (string | null)[] => within(screen.getByRole('region', { name: 'ご請求の内容' })).getAllByRole('rowheader').map((header) => header.textContent);
+    const { rerender } = render(page([october, setup, november]));
+    expect(rows()).toHaveLength(3);
+    rerender(page([setup, november]));
+    expect(rows()).toEqual(['初期費用単価 ￥30,000', '月額利用料2026年11月1日単価 ￥10,000']);
+    rerender(page([november, october, setup]));
+    expect(rows()).toEqual(['月額利用料2026年11月1日単価 ￥10,000', '月額利用料2026年10月1日単価 ￥10,000', '初期費用単価 ￥30,000']);
+    expect(logged).not.toHaveBeenCalled();
+  });
+
+  it('P-74 備考に false や空の文字列（条件 && 要素）を渡したら、見出しだけの節を出さない', () => {
+    const bank: string | null = null;
+    const { rerender } = renderInSite(<InvoicePage {...INVOICE} notes={bank !== null && <p>{bank}</p>} />);
+    expect(screen.queryByRole('region', { name: '備考' })).toBeNull();
+    rerender(
+      <SiteProvider name="Atlas" links={{ home: '/' }} timeZone="Asia/Tokyo">
+        <InvoicePage {...INVOICE} notes="" />
+      </SiteProvider>,
+    );
+    expect(screen.queryByRole('region', { name: '備考' })).toBeNull();
+  });
+
+  it('P-74 期限に空の文字列を渡したら、期限の行を出さない（読めない日付でページを落とさない）', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    expect(() => renderInSite(<InvoicePage {...INVOICE} dueAt="" />)).not.toThrow();
+    expect([...document.querySelectorAll('.g-invoice > .g-dl dt')].map((term) => term.textContent)).toEqual(['請求書番号', '発行日']);
   });
 
   it('P-74 data-* と className を渡せる。金額は、途中で折らない', () => {

@@ -16,7 +16,7 @@ import { ModalRoot } from '../root';
 import { ModalSelect } from '../select';
 import { FormError, formatDate, formatDateTime, type SubmitResult } from './form';
 import { apiKeysLabels, commonLabels } from './labels';
-import { ConfirmDialog, useLast, useNotice } from './page-parts';
+import { CancelButton, ConfirmDialog, pendingDismiss, useLast, useNotice } from './page-parts';
 import { useTemplateLabels, useTimeZone } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -221,6 +221,8 @@ function CreateDialog({
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<ReactNode>(null);
   const [secret, setSecret] = useState<string | null>(null);
+  /** 作る返事を待っている間。閉じさせない（作ったキーは 2 度と見せられないので、届く前に窓を失わせない）。 */
+  const [pending, setPending] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   const scopesRef = useRef<HTMLDivElement>(null);
   const secretRef = useRef<HTMLInputElement>(null);
@@ -257,11 +259,14 @@ function CreateDialog({
       return;
     }
     let result: ApiKeyCreateResult;
+    setPending(true);
     try {
       result = await onCreate({ name: name.trim(), scopes: chosen, expiresInDays: expiry === NO_EXPIRY ? null : Number(expiry) });
     } catch {
       setError(common.submitFailed);
       return;
+    } finally {
+      setPending(false);
     }
     if ('error' in result) setError(result.error === true ? common.submitFailed : result.error);
     else setSecret(result.secret);
@@ -275,9 +280,10 @@ function CreateDialog({
       }}
       kind="form"
       initialFocus={nameRef}
-      // キーを見せている間は、Esc や外を押しても閉じない（写す前に消えないように）。閉じない理由を読み上げる
-      dismiss={secret === null ? undefined : { esc: false, backdrop: false }}
-      blockedMessage={a.closeBlocked}
+      // キーを見せている間は、Esc や外を押しても閉じない（写す前に消えないように）。閉じない理由を読み上げる。
+      // 作る返事を待つ間も同じ（届いたキーを、閉じた窓に落とさない）
+      dismiss={pendingDismiss(pending || secret !== null)}
+      blockedMessage={pending ? gassan.loading : a.closeBlocked}
     >
       {secret === null ? (
         <>
@@ -309,9 +315,7 @@ function CreateDialog({
             </ModalField>
           </ModalBody>
           <ModalFooter>
-            <ModalButton variant="tertiary" onClick={close}>
-              {gassan.cancel}
-            </ModalButton>
+            <CancelButton pending={pending} onClick={close} />
             <ModalButton variant="primary" onAction={create}>
               {a.submit}
             </ModalButton>
