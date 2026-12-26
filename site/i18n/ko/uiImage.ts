@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom, ImageViewer, ImageCompare는 이미지를 크게 보고, 여러 장을 넘겨 보고, 두 장을 비교하기 위한 컴포넌트. 상품 사진, 도면, 검사 이미지, 가공 전후처럼 이미지의 세세한 부분을 보여 주고 싶은 화면에서 쓴다. QrCode는 문자열을 그 자리에서 QR 코드 이미지로 만든다.',
+  lead: 'ImageZoom, ImageViewer, ImageCompare는 이미지를 크게 보고, 여러 장을 넘겨 보고, 두 장을 비교하기 위한 컴포넌트. 상품 사진, 도면, 검사 이미지, 가공 전후처럼 이미지의 세세한 부분을 보여 주고 싶은 화면에서 쓴다. QrCode는 문자열을 그 자리에서 QR 코드 이미지로 만든다. SignaturePad는 손으로 쓴 서명을 받는다.',
   zoom: {
     title: '확대할 수 있는 이미지',
     intro: '`ImageZoom`은 이미지를 스크롤할 수 있는 표시 영역 안에 둔다. 확대는 버튼, 키, 두 번 누르기, Ctrl과 휠, 두 손가락으로 할 수 있다. 확대한 이미지는 스크롤로 움직인다(손가락, 휠, 키, 스크롤바가 그대로 동작한다).',
@@ -35,6 +35,22 @@ export default {
       '이미지를 직접 그리고 싶을 때(canvas나 PDF)는 `qrMatrix(value, level)`을 쓴다. 어두운 셀을 `true`로 한 행의 배열을 돌려준다(여백은 포함하지 않는다). 들어가지 않을 때는 `null`을 돌려준다.',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 인증 앱에 읽힐 설정. 키(secret)는 서버가 만든다\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"인증 앱용 QR 코드\" />\n<p>\n  읽을 수 없을 때는 이 키를 입력해 주세요: <code>{secret}</code>\n  <CopyButton value={secret} label=\"키 복사\" />\n</p>\n\n// 직접 그린다(canvas 등). 어두운 셀이 true인 행의 배열. 들어가지 않으면 null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  signature: {
+    title: '서명란',
+    intro: '`SignaturePad`는 틀 안을 손가락, 펜, 마우스로 그어 서명하는 칸. 전자 계약, 택배 수령 서명, 동의 확인에 쓴다. 값은 선의 배열이고, 이미지(SVG)로 만드는 것은 `signatureSvg`.',
+    exampleTitle: '서명을 받아 이미지로 만들기',
+    exampleDescription: '틀 안을 그어서 쓴다. “실행 취소”로 선을 하나씩 되돌리고, “다시 쓰기”로 전부 지운다. 저장을 누르면 선을 SVG 이미지로 만들어 아래에 표시한다.',
+    notes: [
+      '값(`SignatureStroke`의 배열)은 틀의 왼쪽 위에서부터의 비율로 가지는 선. 화면의 크기나 픽셀의 촘촘함과 무관하므로, 스마트폰에서 쓴 서명을 큰 화면이나 서류에 그대로 표시할 수 있다. 빈 배열은 서명이 없다는 뜻(필수인지 아닌지는 사용하는 쪽에서 확인한다).',
+      '선은 점과 점 사이를 곡선으로 이어 매끄럽게 만든다. 굵기는 틀과 함께 늘어나고 줄어들므로, 어떤 크기에서도 똑같이 보인다.',
+      '쓰는 동안에는 페이지를 스크롤시키지 않는다(`touch-action: none`). 스마트폰에서는 틀 바깥에 스크롤할 수 있는 여백을 남겨 둔다.',
+      '키보드로도 쓸 수 있다. 면에 포커스를 두고, 화살표 키로 움직이고, Space나 Enter로 선 긋기를 시작하거나 끝낸다(Shift를 누르면 크게 움직인다. Esc로 긋던 선을 취소한다). 그래도 손으로 쓸 수 없는 사람은 있다. 이름을 입력하는 칸 같은 다른 수단도 함께 둔다.',
+      '`signatureSvg(strokes)`는 투명한 바탕에 검은 선으로 된 SVG 한 장의 문자열을 돌려준다(`width`·`color`를 넘길 수 있다). DOM을 쓰지 않으므로 서버에서도 동작한다. 저장하는 것은 선의 배열(JSON)이어도 SVG여도 된다. 화면의 색 구성이 다크여도 내보내는 이미지는 달라지지 않는다.',
+      '틀의 가로세로 비율은 `aspectRatio`(가로 ÷ 세로. 기본값 3)로 바꾼다. 값은 틀에 대한 비율이므로, `signatureSvg`에도 같은 가로세로 비율을 넘긴다.',
+      '이름(`label`)은 반드시 붙인다. “수령 서명”처럼 무엇의 서명인지를 적는다.',
+    ],
+    code: "import { SignaturePad, signatureSvg, type SignatureStroke } from '@genelab/gassan';\n\nconst [strokes, setStrokes] = useState<SignatureStroke[]>([]);\n\n<SignaturePad label=\"수령 서명\" value={strokes} onValueChange={setStrokes} />\n<Button variant=\"primary\" aria-disabled={strokes.length === 0 ? true : undefined} onClick={() => save(signatureSvg(strokes))}>\n  저장\n</Button>\n\n// 서버에서 선의 배열로 이미지를 만든다(폭 800px, 짙은 남색)\nconst svg = signatureSvg(strokes, { width: 800, color: '#1a2b4c' });",
   },
   keys: {
     title: '키 조작',

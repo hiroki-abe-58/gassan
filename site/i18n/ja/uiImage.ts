@@ -1,5 +1,5 @@
 export default {
-  lead: 'ImageZoom・ImageViewer・ImageCompare は、絵を大きく見る・何枚もめくる・2 枚を比べるための部品。商品の写真、図面、検査の画像、加工の前後のように、絵の細かい所を見せたい画面で使う。QrCode は、文字列を、その場で QR コードの絵にする。',
+  lead: 'ImageZoom・ImageViewer・ImageCompare は、絵を大きく見る・何枚もめくる・2 枚を比べるための部品。商品の写真、図面、検査の画像、加工の前後のように、絵の細かい所を見せたい画面で使う。QrCode は、文字列を、その場で QR コードの絵にする。SignaturePad は、手書きの署名を受け取る。',
   zoom: {
     title: '拡大できる画像',
     intro: '`ImageZoom` は、絵を送れる窓の中に置く。拡大は、ボタン・キー・2 度押し・Ctrl とホイール・2 本指でできる。拡大した絵は、スクロールで動かす（指・ホイール・キー・スクロールバーが、そのまま効く）。',
@@ -33,6 +33,22 @@ export default {
       '絵を自分で描きたいとき（canvas や PDF）は、`qrMatrix(value, level)` を使う。暗いセルを `true` にした、行の並びを返す（余白は含まない）。入らないときは `null` を返す。',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 認証アプリに読ませる設定。鍵（secret）は、サーバーが作る\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"認証アプリ用の QR コード\" />\n<p>\n  読み取れないときは、この鍵を打ってください: <code>{secret}</code>\n  <CopyButton value={secret} label=\"鍵をコピー\" />\n</p>\n\n// 自分で描く（canvas など）。暗いセルが true の、行の並び。入らなければ null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  signature: {
+    title: '署名の欄',
+    intro: '`SignaturePad` は、枠の中を指・ペン・マウスでなぞって署名する欄。電子契約、荷物の受け取りのサイン、同意の確認に使う。値は線の並びで、絵（SVG）にするのは `signatureSvg`。',
+    exampleTitle: 'サインを受け取って、絵にする',
+    exampleDescription: '枠の中をなぞって書く。「元に戻す」で 1 本ずつ戻し、「書き直す」で全部を消す。保存を押すと、線を SVG の絵にして下に出す。',
+    notes: [
+      '値（`SignatureStroke` の並び）は、枠の左上からの割合で持つ線。画面の大きさや画素の細かさに依らないので、スマートフォンで書いた署名を、そのまま大きな画面や書類に出せる。空の並びは、署名が無いこと（必須かどうかは、利用側で確かめる）。',
+      '線は、点の間を曲線でつないで、なめらかにする。太さは枠と一緒に伸び縮みするので、どの大きさでも同じ見た目になる。',
+      '書いている間は、ページをスクロールさせない（`touch-action: none`）。スマートフォンでは、枠の外に、スクロールできる余白を残すこと。',
+      'キーボードでも書ける。面にフォーカスを置いて、矢印キーで動かし、Space か Enter で書き始める・書き終える（Shift で大きく動く。Esc で、書きかけの線をやめる）。それでも、手で書けない人はいる。名前を打つ欄など、別の手段も並べること。',
+      '`signatureSvg(strokes)` は、透明の地に黒い線の、1 枚の SVG の文字列を返す（`width`・`color` を渡せる）。DOM を使わないので、サーバーでも動く。保存するのは、線の並び（JSON）でも SVG でもよい。画面の配色がダークでも、書き出す絵は変わらない。',
+      '枠の比は `aspectRatio`（横 ÷ 縦。既定 3）で変える。値は枠に対する割合なので、`signatureSvg` にも同じ比を渡す。',
+      '名前（`label`）は必ず付ける。「受け取りのサイン」のように、何の署名かを書く。',
+    ],
+    code: "import { SignaturePad, signatureSvg, type SignatureStroke } from '@genelab/gassan';\n\nconst [strokes, setStrokes] = useState<SignatureStroke[]>([]);\n\n<SignaturePad label=\"受け取りのサイン\" value={strokes} onValueChange={setStrokes} />\n<Button variant=\"primary\" aria-disabled={strokes.length === 0 ? true : undefined} onClick={() => save(signatureSvg(strokes))}>\n  保存\n</Button>\n\n// サーバーで、線の並びから絵を作る（幅 800px、濃い紺）\nconst svg = signatureSvg(strokes, { width: 800, color: '#1a2b4c' });",
   },
   keys: {
     title: 'キー操作',

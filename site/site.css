@@ -909,6 +909,27 @@
   color: var(--s-ink-2);
   font-size: 0.9375rem;
 }
+/* 署名の欄の見本。書き出した絵は、配色に依らず、白い紙の上に見せる（線が黒い） */
+.s-demo-sign {
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  inline-size: 100%;
+  max-inline-size: 30rem;
+}
+.s-demo-sign > .g-sign {
+  inline-size: 100%;
+}
+.s-demo-sign-paper {
+  display: block;
+  inline-size: 12rem;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-block-start: 6px;
+  border: 1px solid var(--g-border);
+  border-radius: var(--s-radius-sm);
+  background: #fff;
+}
 /* タイムラインの見本の、数値の欄。幅があれば 2 つを横に並べる */
 .s-timeline-fields {
   display: grid;

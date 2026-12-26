@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom、ImageViewer 與 ImageCompare 是用來放大檢視圖片、翻閱多張圖片、比較兩張圖片的元件。適合用在商品照片、工程圖、檢查影像、加工前後這類想讓人看清圖片細節的畫面。QrCode 則把字串當場轉成 QR 碼的圖片。',
+  lead: 'ImageZoom、ImageViewer 與 ImageCompare 是用來放大檢視圖片、翻閱多張圖片、比較兩張圖片的元件。適合用在商品照片、工程圖、檢查影像、加工前後這類想讓人看清圖片細節的畫面。QrCode 則把字串當場轉成 QR 碼的圖片。SignaturePad 用來接收手寫的簽名。',
   zoom: {
     title: '可放大的圖片',
     intro: '`ImageZoom` 把圖片放在可捲動的區域中。放大可以用按鈕、按鍵、按兩下、Ctrl 加滾輪、雙指捏合來進行。放大後的圖片以捲動來移動（手指、滾輪、按鍵、捲軸都照常有效）。',
@@ -35,6 +35,22 @@ export default {
       '想自己繪製時（canvas 或 PDF），請使用 `qrMatrix(value, level)`。它會傳回各列的陣列，其中深色的模組為 `true`（不含留白）。放不下時傳回 `null`。',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 給驗證器應用程式掃描的設定。金鑰（secret）由伺服器產生\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"驗證器應用程式用的 QR 碼\" />\n<p>\n  無法掃描時，請輸入這組金鑰：<code>{secret}</code>\n  <CopyButton value={secret} label=\"複製金鑰\" />\n</p>\n\n// 自己繪製（canvas 等）。深色模組為 true 的各列陣列，放不下時為 null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  signature: {
+    title: '簽名欄',
+    intro: '`SignaturePad` 是在框內用手指、筆或滑鼠描畫來簽名的欄位。用於電子合約、包裹簽收的簽名、同意的確認。值是筆畫的陣列，要轉成圖片（SVG）則使用 `signatureSvg`。',
+    exampleTitle: '接收簽名，轉成圖片',
+    exampleDescription: '在框內描畫來書寫。按「復原」會一次退回 1 條筆畫，按「重寫」則全部清除。按下儲存後，會把筆畫轉成 SVG 圖片，顯示在下方。',
+    notes: [
+      '值（`SignatureStroke` 的陣列）是以相對於框左上角的比例保存的筆畫。不受畫面大小或像素密度影響，所以在智慧型手機上寫的簽名，可以直接顯示在大螢幕或文件上。空陣列表示沒有簽名（是否必填，由使用端確認）。',
+      '筆畫會以曲線連接各點，變得平滑。粗細會隨著框一起縮放，所以不論多大，看起來都一樣。',
+      '書寫期間，不會讓頁面捲動（`touch-action: none`）。在智慧型手機上，請在框的外側留下可以捲動的空白。',
+      '用鍵盤也能書寫。把焦點放在書寫區域上，以方向鍵移動，以 Space 或 Enter 開始書寫、結束書寫（按住 Shift 會大幅移動。按 Esc 則取消寫到一半的筆畫）。即使如此，還是有人無法用手書寫。請一併提供其他方式，例如輸入姓名的欄位。',
+      '`signatureSvg(strokes)` 會傳回 1 張透明底、黑色線條的 SVG 字串（可以傳入 `width`、`color`）。不使用 DOM，所以在伺服器上也能執行。要儲存的可以是筆畫的陣列（JSON），也可以是 SVG。即使畫面的配色是深色，匯出的圖片也不會改變。',
+      '框的比例以 `aspectRatio`（寬 ÷ 高。預設 3）變更。值是相對於框的比例，所以也要對 `signatureSvg` 傳入相同的比例。',
+      '務必加上名稱（`label`）。像「簽收的簽名」這樣，寫出是什麼的簽名。',
+    ],
+    code: "import { SignaturePad, signatureSvg, type SignatureStroke } from '@genelab/gassan';\n\nconst [strokes, setStrokes] = useState<SignatureStroke[]>([]);\n\n<SignaturePad label=\"簽收的簽名\" value={strokes} onValueChange={setStrokes} />\n<Button variant=\"primary\" aria-disabled={strokes.length === 0 ? true : undefined} onClick={() => save(signatureSvg(strokes))}>\n  儲存\n</Button>\n\n// 在伺服器上，從筆畫的陣列產生圖片（寬 800px，深藍色）\nconst svg = signatureSvg(strokes, { width: 800, color: '#1a2b4c' });",
   },
   keys: {
     title: '鍵盤操作',

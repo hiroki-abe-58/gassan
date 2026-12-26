@@ -199,6 +199,8 @@ import {
   qrMatrix,
   DiffView,
   diffLines,
+  SignaturePad,
+  signatureSvg,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3101,6 +3103,29 @@ if (
   ok('DiffView renders the counts, the table with hidden headers, the signs, the inline marks and the skipped rows on the server, and no table when nothing differs');
 } else {
   fail('DiffView renders the counts, the table with hidden headers, the signs, the inline marks and the skipped rows on the server, and no table when nothing differs');
+}
+
+// 署名の欄（U-80）。線は SVG なので、サーバーでも描ける。描き出しの関数も、DOM 無しで動く
+const signStrokes = [
+  [
+    [0.1, 0.5],
+    [0.5, 0.5],
+  ],
+  [[0.5, 0.2]],
+];
+const signHtml = render(h(SignaturePad, { label: '署名', defaultValue: signStrokes }));
+if (
+  signHtml.startsWith(
+    '<div class="g-sign" role="group" aria-label="署名"><div class="g-sign-stage" style="--g-sign-ratio:3"><svg class="g-sign-ink" viewBox="0 0 300 100" stroke-width="2.4" aria-hidden="true" focusable="false"><path d="M30 50L90 50L150 50"></path><path d="M150 20h0"></path></svg><button type="button" class="g-sign-surface" aria-label="署名を書く面"',
+  ) &&
+  !signHtml.includes('g-sign-placeholder') &&
+  render(h(SignaturePad, { label: '署名' })).includes('data-empty=""><svg class="g-sign-ink" viewBox="0 0 300 100" stroke-width="2.4" aria-hidden="true" focusable="false"></svg><span class="g-sign-placeholder" aria-hidden="true">ここに署名</span>') &&
+  signatureSvg(signStrokes, { width: 300 }) ===
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="100" viewBox="0 0 300 100" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M30 50L90 50L150 50"/><path d="M150 20h0"/></svg>'
+) {
+  ok('SignaturePad renders the strokes as SVG paths and the placeholder when empty on the server, and signatureSvg returns the same shape as a string');
+} else {
+  fail('SignaturePad renders the strokes as SVG paths and the placeholder when empty on the server, and signatureSvg returns the same shape as a string');
 }
 
 if (failed) {

@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom、ImageViewer 和 ImageCompare 是用来放大查看图片、翻看多张图片、对比两张图片的组件。适合商品照片、图纸、检测图像、处理前后的对比这类需要展示图片细节的界面。QrCode 把字符串当场变成二维码的图片。',
+  lead: 'ImageZoom、ImageViewer 和 ImageCompare 是用来放大查看图片、翻看多张图片、对比两张图片的组件。适合商品照片、图纸、检测图像、处理前后的对比这类需要展示图片细节的界面。QrCode 把字符串当场变成二维码的图片。SignaturePad 接收手写的签名。',
   zoom: {
     title: '可放大的图片',
     intro: '`ImageZoom` 把图片放在可滚动的区域里。可以用按钮、按键、双击、Ctrl 加滚轮、双指来放大。放大后的图片靠滚动来移动（手指、滚轮、按键、滚动条都照常可用）。',
@@ -35,6 +35,22 @@ export default {
       '想自己绘制时（canvas 或 PDF），使用 `qrMatrix(value, level)`。它返回按行排列的数组，深色模块为 `true`（不含留白）。放不下时返回 `null`。',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 让身份验证器应用读取的设置。密钥（secret）由服务器生成\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"用于身份验证器应用的二维码\" />\n<p>\n  无法扫码时，请输入这个密钥：<code>{secret}</code>\n  <CopyButton value={secret} label=\"复制密钥\" />\n</p>\n\n// 自己绘制（canvas 等）。按行排列，深色模块为 true。放不下时为 null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  signature: {
+    title: '签名栏',
+    intro: '`SignaturePad` 是在框内用手指、笔或鼠标描画来签名的区域。用于电子合同、包裹的签收签名、同意的确认。值是线条的数组，把它变成图片（SVG）的是 `signatureSvg`。',
+    exampleTitle: '接收签名，变成图片',
+    exampleDescription: '在框内描画来书写。按“撤销”一笔一笔地退回，按“重写”全部清除。按下保存，就把线条变成 SVG 的图片，显示在下方。',
+    notes: [
+      '值（`SignatureStroke` 的数组）是按相对于框左上角的比例来保存的线条。不依赖屏幕的大小和像素的密度，所以在手机上写的签名，可以原样显示在大屏幕或文件上。空数组表示没有签名（是否必填，由使用方来检查）。',
+      '线条用曲线把点与点连起来，使它平滑。粗细随框一起伸缩，所以无论多大，看起来都一样。',
+      '书写期间，不让页面滚动（`touch-action: none`）。在手机上，要在框外留出可以滚动的空白。',
+      '用键盘也能写。把焦点放在书写面上，用方向键移动，按 Space 或 Enter 开始写、结束写（按住 Shift 移动得更大。按 Esc 放弃写到一半的线条）。即便如此，仍有人无法手写。要同时提供别的方式，比如输入姓名的输入框。',
+      '`signatureSvg(strokes)` 返回一张透明底、黑色线条的 SVG 的字符串（可以传入 `width`、`color`）。不使用 DOM，所以在服务器上也能运行。保存的可以是线条的数组（JSON），也可以是 SVG。即使界面的配色是深色，导出的图片也不变。',
+      '框的比例用 `aspectRatio`（宽 ÷ 高，默认 3）来更改。值是相对于框的比例，所以 `signatureSvg` 也要传入同样的比例。',
+      '一定要加上名称（`label`）。像“签收签名”这样，写明是什么的签名。',
+    ],
+    code: "import { SignaturePad, signatureSvg, type SignatureStroke } from '@genelab/gassan';\n\nconst [strokes, setStrokes] = useState<SignatureStroke[]>([]);\n\n<SignaturePad label=\"签收签名\" value={strokes} onValueChange={setStrokes} />\n<Button variant=\"primary\" aria-disabled={strokes.length === 0 ? true : undefined} onClick={() => save(signatureSvg(strokes))}>\n  保存\n</Button>\n\n// 在服务器上，由线条的数组生成图片（宽 800px，深藏青色）\nconst svg = signatureSvg(strokes, { width: 800, color: '#1a2b4c' });",
   },
   keys: {
     title: '键盘操作',

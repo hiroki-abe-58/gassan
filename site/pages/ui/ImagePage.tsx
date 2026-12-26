@@ -9,6 +9,8 @@ import ImageZoomPhoto from '../../demos/ImageZoomPhoto';
 import imageZoomPhotoSource from '../../demos/ImageZoomPhoto.tsx?raw';
 import QrCodeBasic from '../../demos/QrCodeBasic';
 import qrCodeBasicSource from '../../demos/QrCodeBasic.tsx?raw';
+import SignatureBasic from '../../demos/SignatureBasic';
+import signatureBasicSource from '../../demos/SignatureBasic.tsx?raw';
 import { useT } from '../../i18n';
 import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
@@ -19,7 +21,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-48', 'U-49', 'U-50', 'U-78'];
+const IDS = ['U-48', 'U-49', 'U-50', 'U-78', 'U-80'];
 
 export function UiImagePage({ rest }: PageProps): ReactNode {
   const { nav, uiImage: t } = useT();
@@ -61,6 +63,16 @@ export function UiImagePage({ rest }: PageProps): ReactNode {
             <CodeBlock lang="tsx" code={t.qr.code} />
           </Section>
 
+          <Section id="signature" title={t.signature.title} intro={md(t.signature.intro)}>
+            <Example title={t.signature.exampleTitle} description={t.signature.exampleDescription} code={signatureBasicSource} demo="signatureBasic">
+              <SignatureBasic />
+            </Example>
+            <Prose>
+              <Paras items={t.signature.notes} />
+            </Prose>
+            <CodeBlock lang="tsx" code={t.signature.code} />
+          </Section>
+
           <Section id="keys" title={t.keys.title} intro={t.keys.intro}>
             <DataTable
               caption={t.keys.tableCaption}
@@ -88,6 +100,8 @@ export function UiImagePage({ rest }: PageProps): ReactNode {
           <ApiTable name="ImageCompareProps" title="ImageCompare" />
           <ApiTable name="CompareImage" />
           <ApiTable name="QrCodeProps" title="QrCode" />
+          <ApiTable name="SignaturePadProps" title="SignaturePad" />
+          <ApiTable name="SignatureSvgOptions" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

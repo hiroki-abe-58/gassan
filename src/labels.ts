@@ -582,6 +582,15 @@ export interface GassanLabels {
   diffAfterLine: string;
   diffChange: string;
   diffContent: string;
+  /**
+   * 署名の欄（U-80）。書く面の名前（読み上げ）・キーでの書き方（面の説明）・空のときに枠の中に出す字・全部を消すボタン・
+   * 線を足した・戻した・消した後の知らせ（0 は空）。「元に戻す」は richTextUndo を使う。
+   */
+  signatureSurface: string;
+  signatureKeys: string;
+  signaturePlaceholder: string;
+  signatureClear: string;
+  signatureStatus: (strokes: number) => string;
   /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
   mixerPan: string;
   mixerPanValue: (percent: number) => string;
@@ -1004,6 +1013,11 @@ export const japaneseLabels: GassanLabels = {
   diffAfterLine: '変更後の行',
   diffChange: '変更',
   diffContent: '内容',
+  signatureSurface: '署名を書く面',
+  signatureKeys: '矢印キーで動かす。Space か Enter で、書き始める・書き終える。Shift を押しながらで、大きく動かす。Esc で、書きかけの線をやめる',
+  signaturePlaceholder: 'ここに署名',
+  signatureClear: '書き直す',
+  signatureStatus: (strokes) => (strokes === 0 ? '署名は空です' : `線は ${String(strokes)} 本`),
   mixerPan: 'パン',
   mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'ソロ',
@@ -1426,6 +1440,11 @@ export const englishLabels: GassanLabels = {
   diffAfterLine: 'New line',
   diffChange: 'Change',
   diffContent: 'Content',
+  signatureSurface: 'Signature drawing surface',
+  signatureKeys: 'Use the arrow keys to move. Press Space or Enter to start or stop a line. Hold Shift to move further. Press Escape to discard the line in progress',
+  signaturePlaceholder: 'Sign here',
+  signatureClear: 'Clear',
+  signatureStatus: (strokes) => (strokes === 0 ? 'The signature is empty' : strokes === 1 ? '1 stroke' : `${String(strokes)} strokes`),
   mixerPan: 'Pan',
   mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'Solo',

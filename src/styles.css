@@ -6021,6 +6021,33 @@
     del.g-diff-mark { text-decoration: line-through; }
     .g-diff-gap > td { border-block: 1px solid CanvasText; }
   }
+
+  /* --- 9.70 signature pad（U-80） -------------------------------------------------------------------
+   * 枠は横に長い面（既定 3:1）で、入力の欄と同じ枠。線は SVG で、枠と一緒に伸び縮みする（太さも）。
+   * 書く面は、枠いっぱいの透明なボタン。下から 4 分の 1 の所に、書く位置の目安の線を引く。 */
+  .g-sign { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .g-sign-stage {
+    position: relative;
+    direction: ltr;
+    overflow: hidden;
+    aspect-ratio: var(--g-sign-ratio, 3);
+    border: 1px solid var(--g-border-strong);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+    color: var(--g-fg);
+  }
+  .g-sign-stage::before { content: ""; position: absolute; inset-inline: 6%; inset-block-end: 25%; border-block-end: 1px dashed var(--g-border-strong); pointer-events: none; }
+  .g-sign-stage:has(> .g-sign-surface:disabled) { background: var(--g-hover); }
+  .g-sign-ink { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .g-sign-placeholder { position: absolute; inset-inline: 0; inset-block-end: 25%; padding-block-end: 6px; color: var(--g-fg-muted); font-size: 0.875rem; text-align: center; pointer-events: none; }
+  /* 引いている間に、ページを送らせない */
+  .g-sign-surface { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; margin: 0; padding: 0; border: 0; background: none; cursor: crosshair; touch-action: none; }
+  .g-sign-surface:disabled { cursor: not-allowed; }
+  .g-sign-surface:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -3px; }
+  /* キーで書くときの、いまの位置。面にフォーカスがあるときだけ出す */
+  .g-sign-cursor { position: absolute; inline-size: 9px; aspect-ratio: 1; border: 2px solid var(--g-focus); border-radius: 50%; translate: -50% -50%; pointer-events: none; visibility: hidden; }
+  .g-sign-surface:focus-visible ~ .g-sign-cursor { visibility: visible; }
+  .g-sign-tools { display: flex; justify-content: flex-end; gap: 4px; }
 }
 
 /* ===========================================================================

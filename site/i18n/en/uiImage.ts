@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom, ImageViewer and ImageCompare are components for looking at an image up close, paging through several, and comparing two. Use them on screens that need to show the detail of an image, such as product photos, drawings, inspection images and before-and-after edits. QrCode turns a string into a QR code image on the spot.',
+  lead: 'ImageZoom, ImageViewer and ImageCompare are components for looking at an image up close, paging through several, and comparing two. Use them on screens that need to show the detail of an image, such as product photos, drawings, inspection images and before-and-after edits. QrCode turns a string into a QR code image on the spot. SignaturePad takes a handwritten signature.',
   zoom: {
     title: 'Zoomable image',
     intro: '`ImageZoom` puts the image inside a scrollable viewport. Zoom with the buttons, the keys, a double-click or double-tap, Ctrl and the wheel, or two fingers. A zoomed image is moved by scrolling (touch, the wheel, the keys and the scrollbar all work as they are).',
@@ -35,6 +35,22 @@ export default {
       'To draw the image yourself (on a canvas or in a PDF), use `qrMatrix(value, level)`. It returns an array of rows in which the dark cells are `true` (the margin is not included). When the value does not fit, it returns `null`.',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// The setup an authenticator app scans. The key (secret) is made by the server\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"QR code for the authenticator app\" />\n<p>\n  If you cannot scan it, enter this key: <code>{secret}</code>\n  <CopyButton value={secret} label=\"Copy key\" />\n</p>\n\n// Draw it yourself (on a canvas, for example). Rows in which the dark cells are true; null when the value does not fit\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  signature: {
+    title: 'Signature pad',
+    intro: '`SignaturePad` is a box where a person signs by drawing with a finger, a pen or a mouse. Use it for electronic contracts, signatures on delivery and confirming consent. The value is a list of strokes, and `signatureSvg` turns it into an image (SVG).',
+    exampleTitle: 'Take a signature and turn it into an image',
+    exampleDescription: 'Draw inside the box to sign. “Undo” takes back one stroke at a time, and “Clear” erases them all. Press the save button, and the strokes are turned into an SVG image and shown below.',
+    notes: [
+      'The value (a list of `SignatureStroke`) holds the strokes as fractions measured from the top left of the box. It does not depend on the size of the screen or on its pixel density, so a signature written on a smartphone can be shown as it is on a large screen or in a document. An empty list means there is no signature (checking whether one is required is up to your app).',
+      'The strokes are smoothed by joining the points with curves. Their thickness scales with the box, so the signature looks the same at any size.',
+      'While someone is drawing, the page does not scroll (`touch-action: none`). On a smartphone, leave room outside the box where the page can be scrolled.',
+      'The signature can be drawn with the keyboard too. Put focus on the drawing surface, move with the arrow keys, and press Space or Enter to start and to end a stroke (Shift moves in larger steps; Esc abandons the stroke in progress). Even so, some people cannot write by hand. Offer another way alongside it, such as a field for typing a name.',
+      '`signatureSvg(strokes)` returns a single SVG string with black strokes on a transparent background (`width` and `color` can be passed). It does not use the DOM, so it runs on a server too. What you save can be either the list of strokes (JSON) or the SVG. The exported image stays the same even when the screen is in a dark color scheme.',
+      'Change the proportions of the box with `aspectRatio` (width ÷ height; 3 by default). The value is relative to the box, so pass the same ratio to `signatureSvg` too.',
+      'Always give the pad a name (`label`). Say what the signature is for, as in “Signature on delivery”.',
+    ],
+    code: "import { SignaturePad, signatureSvg, type SignatureStroke } from '@genelab/gassan';\n\nconst [strokes, setStrokes] = useState<SignatureStroke[]>([]);\n\n<SignaturePad label=\"Signature on delivery\" value={strokes} onValueChange={setStrokes} />\n<Button variant=\"primary\" aria-disabled={strokes.length === 0 ? true : undefined} onClick={() => save(signatureSvg(strokes))}>\n  Save\n</Button>\n\n// On the server, make the image from the list of strokes (800px wide, dark navy)\nconst svg = signatureSvg(strokes, { width: 800, color: '#1a2b4c' });",
   },
   keys: {
     title: 'Keyboard interaction',

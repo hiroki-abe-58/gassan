@@ -351,6 +351,11 @@ import { gzipSync } from 'node:zlib';
  * 部品の文言を足したので、名前つき import でだけ使う束も少し増える: Modal だけ 48,902 → 49,041 B・Button だけ 14,655 → 14,795 B。
  * 新しい束は DiffView 16,965 B。
  * 残りは JS が約 5.3 KB（CJS）、templates.css が約 1.0 KB、styles.css が約 0.4 KB。次に CSS を足すときは、予算を上げる。
+ *
+ * 同日、署名の欄（U-80 SignaturePad・signatureSvg、文言は部品 5 語）を足した。予算は変えていない（CSS は 198 B の増加で、収まった）。
+ * 線は SVG で描くので、canvas も画像の処理も持たない。Modal だけ 49,041 → 49,132 B・Button だけ 14,795 → 14,884 B。
+ * 新しい束は SignaturePad 16,950 B、関数だけの束は signatureSvg 10,713 B。
+ * 残りは JS が約 3.0 KB（CJS）、templates.css が約 1.0 KB、styles.css が約 0.2 KB。次に部品を足すときは、JS と CSS の予算を上げる。
  */
 const BUDGETS = {
   'dist/index.js': 355 * 1024,
@@ -779,6 +784,8 @@ const REQUIRED_EXPORTS = [
   'qrMatrix',
   'DiffView',
   'diffLines',
+  'SignaturePad',
+  'signatureSvg',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];
