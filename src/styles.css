@@ -6054,6 +6054,17 @@
    * 色は絵が自分で持つ（白の地に黒）。QR コードと同じく、配色がダークでも、強制カラーでも、塗り替えない。 */
   .g-barcode { display: block; inline-size: var(--g-barcode-size, auto); max-inline-size: 100%; block-size: auto; forced-color-adjust: none; }
   .g-barcode text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
+
+  /* --- 9.72 countdown（U-82） ---------------------------------------------------------------------
+   * 文の中に置ける。大きさは、周りの字の大きさに付いていく（em）。
+   * 数字は、幅の揃った字（tabular-nums）。毎秒変わっても、升も周りの字も揺れない。 */
+  .g-countdown,
+  .g-countdown-timer { display: inline-flex; }
+  .g-countdown { font-variant-numeric: tabular-nums; }
+  .g-countdown-timer { gap: 0.75em; }
+  .g-countdown-cell { display: inline-grid; justify-items: center; gap: 2px; min-inline-size: 2.5em; }
+  .g-countdown-number { font-size: 1.75em; font-weight: 700; line-height: 1.1; }
+  .g-countdown-unit { font-size: 0.75em; color: var(--g-fg-muted); }
 }
 
 /* ===========================================================================

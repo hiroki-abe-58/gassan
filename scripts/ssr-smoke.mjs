@@ -203,6 +203,7 @@ import {
   signatureSvg,
   Barcode,
   barcodeBars,
+  Countdown,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3145,6 +3146,23 @@ if (
   ok('Barcode renders the ground, the bars with longer guards and the digits on the server, nothing for a value that cannot be encoded, and barcodeBars returns the bars or null');
 } else {
   fail('Barcode renders the ground, the bars with longer guards and the digits on the server, nothing for a value that cannot be encoded, and barcodeBars returns the bars or null');
+}
+
+// 残り時間（U-82）。サーバーでも、名前のあるタイマーと升を描く。過ぎていても done は出さない（hydration の後に出す）
+const countdownHtml = render(h(Countdown, { to: Date.now() + 90 * 60_000 + 30_000, label: '予約枠の確保', largest: 'minute' }));
+const countdownPast = render(h(Countdown, { to: Date.now() - 60_000, label: '予約枠の確保', done: '時間切れ' }));
+if (
+  countdownHtml.startsWith('<span class="g-countdown" data-kind="units" data-state="running"><span class="g-countdown-timer" role="timer" aria-label="予約枠の確保"><span class="g-countdown-cell" aria-hidden="true"><span class="g-countdown-number">90</span><span class="g-countdown-unit">分</span></span>') &&
+  countdownHtml.endsWith('<span class="g-sr-only" role="status"></span></span>') &&
+  (countdownHtml.match(/g-countdown-cell/g) ?? []).length === 2 &&
+  countdownPast.includes('data-state="running"') &&
+  (countdownPast.match(/<span class="g-countdown-number">00<\/span>/g) ?? []).length === 4 &&
+  !countdownPast.includes('時間切れ') &&
+  /<span class="g-countdown-clock" aria-hidden="true">\d:\d\d<\/span>/.test(render(h(Countdown, { to: Date.now() + 5 * 60_000, label: '再送まで', variant: 'clock', largest: 'minute' })))
+) {
+  ok('Countdown renders a named timer with a fixed number of cells on the server, keeps the zero cells and hides the done content when the end has passed, and renders the clock form');
+} else {
+  fail('Countdown renders a named timer with a fixed number of cells on the server, keeps the zero cells and hides the done content when the end has passed, and renders the clock form');
 }
 
 if (failed) {

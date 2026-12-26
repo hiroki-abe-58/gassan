@@ -591,6 +591,9 @@ export interface GassanLabels {
   signaturePlaceholder: string;
   signatureClear: string;
   signatureStatus: (strokes: number) => string;
+  /** 残り時間（U-82）。節目の知らせ（label は部品の名前、text は「10 分」のような残り）と、終わりの知らせ。 */
+  countdownRemaining: (label: string, text: string) => string;
+  countdownDone: (label: string) => string;
   /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
   mixerPan: string;
   mixerPanValue: (percent: number) => string;
@@ -1018,6 +1021,8 @@ export const japaneseLabels: GassanLabels = {
   signaturePlaceholder: 'ここに署名',
   signatureClear: '書き直す',
   signatureStatus: (strokes) => (strokes === 0 ? '署名は空です' : `線は ${String(strokes)} 本`),
+  countdownRemaining: (label, text) => `${label}、残り ${text}`,
+  countdownDone: (label) => `${label}、時間になりました`,
   mixerPan: 'パン',
   mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'ソロ',
@@ -1445,6 +1450,8 @@ export const englishLabels: GassanLabels = {
   signaturePlaceholder: 'Sign here',
   signatureClear: 'Clear',
   signatureStatus: (strokes) => (strokes === 0 ? 'The signature is empty' : strokes === 1 ? '1 stroke' : `${String(strokes)} strokes`),
+  countdownRemaining: (label, text) => `${label}: ${text} left`,
+  countdownDone: (label) => `${label}: time is up`,
   mixerPan: 'Pan',
   mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'Solo',

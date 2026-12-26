@@ -357,11 +357,13 @@ import { gzipSync } from 'node:zlib';
  * 新しい束は SignaturePad 16,950 B、関数だけの束は signatureSvg 10,713 B。
  * 同日、バーコード（U-81 Barcode・barcodeBars、文言は足していない）を足した。予算は変えていない（残りは CJS で約 0.8 KB、CSS で約 0.2 KB）。
  * 新しい束は Barcode 13,041 B、関数だけの束は barcodeBars 11,364 B。次に部品を足すときは、JS と CSS の予算を上げる。
- * 残りは JS が約 3.0 KB（CJS）、templates.css が約 1.0 KB、styles.css が約 0.2 KB。次に部品を足すときは、JS と CSS の予算を上げる。
+ * 同日、残り時間（U-82 Countdown、文言は部品 2 語）を足した。CJS が予算を 541 B 超えたので、JS を 355 → 363 KiB に上げた
+ * （前の引き上げと同じ 8 KiB。数字は VERIFICATION.md の同じ日の行）。styles.css は 78 B の増加で収まった（残りは約 0.1 KB。次に CSS を足すときは上げる）。
+ * 新しい束は Countdown 12,397 B。Modal だけ 49,132 → 49,171 B・Button だけ 14,884 → 14,923 B（文言 2 語のぶん）。
  */
 const BUDGETS = {
-  'dist/index.js': 355 * 1024,
-  'dist/index.cjs': 355 * 1024,
+  'dist/index.js': 363 * 1024,
+  'dist/index.cjs': 363 * 1024,
   'dist/styles.css': 42 * 1024,
   'dist/templates.css': 15 * 1024,
 };
@@ -790,6 +792,7 @@ const REQUIRED_EXPORTS = [
   'signatureSvg',
   'Barcode',
   'barcodeBars',
+  'Countdown',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];

@@ -427,6 +427,8 @@ const labels: GassanLabels = {
   signaturePlaceholder: '在此签名',
   signatureClear: '重写',
   signatureStatus: (strokes) => (strokes === 0 ? '签名为空' : `${String(strokes)} 条笔画`),
+  countdownRemaining: (label, text) => `${label}：还剩 ${text}`,
+  countdownDone: (label) => `${label}：时间到了`,
   mixerPan: '声像',
   mixerPanValue: (percent) => (percent === 0 ? '居中' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: '独奏',

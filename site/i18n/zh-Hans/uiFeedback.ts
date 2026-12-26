@@ -42,6 +42,23 @@ export default {
     codeCaption: '导览的用法',
     code: "import { Tour } from '@genelab/gassan';\n\n<Tour\n  open={open}\n  onOpenChange={(next, reason) => {\n    setOpen(next);\n    if (reason === 'submit') markTourAsSeen();\n  }}\n  steps={[\n    { id: 'welcome', title: '欢迎', content: '用 3 个步骤介绍使用方法。' },\n    { id: 'create', target: '#create-project', title: '创建项目', content: '可以从这里创建。' },\n    { id: 'search', target: searchRef, title: '查找', content: '用名称的一部分就能筛选。', side: 'above' },\n  ]}\n/>",
   },
+  countdown: {
+    title: '剩余时间',
+    intro: '`Countdown` 倒数距离结束时刻的剩余时间，每秒一次。用于促销的结束、预约时段的保留、重新发送验证码之前的等待时间。',
+    exampleTitle: '促销的结束与预约时段的保留',
+    exampleDescription: '上面是按单位分开的格子。下面是可以放在句子里的时钟形式。点击“把剩余时间设为 10 秒”，可以看到到 0 时的行为（确认按钮会变得无法按下）。',
+    notes: [
+      '传入的不是剩余的时长，而是结束的时刻（`to`）。重绘也不会从头数起，把标签页切到后台再回来，也会显示正确的剩余时间。结束的时刻要使用服务器决定的值。浏览者的时钟不准时，剩余时间也会跟着有偏差，所以想精确到秒时，要加上与服务器时刻的差值再传入。',
+      '显示方式（`variant`）有 2 种。`units` 是按单位分开的格子，放在想要突出的地方。`clock` 是“9:59”的形式，可以放在句子里。',
+      '决定了最大的单位（`largest`）之后，即使剩余时间减少，格子的数量也不会变（不会中途有格子消失，导致周围移动）。超出的部分并入该单位（`minute` 时，90 分钟就是“90”）。`clock` 不显示天，而是并入小时。',
+      '数字每秒都在变，所以不会每次都播报（`role="timer"`）。会播报的是时间节点（剩余 1 小时、10 分钟、5 分钟、1 分钟、10 秒）和结束的时候。名称（`label`）一定要加。',
+      '到 0 时，调用 1 次 `onComplete`。传入 `done` 后，会显示其内容来代替数字。一开始就已经过了结束时刻时，不调用 `onComplete`（`done` 会显示）。',
+      '对于有时间限制的操作，不能只显示剩余时间，还要提供延长的手段，或者超时后重新来过的手段（WCAG 2.2.1）。这是使用方的责任。',
+      '在服务器上也能绘制。即使服务器绘制时的时刻与浏览器的时刻有偏差，也只是数字被替换，不会出现 hydration 不匹配（`done` 的内容在 hydration 之后才显示）。',
+      '单位的名称（天、小时、分钟、秒）使用浏览器自带的该语言的写法（`Intl.NumberFormat`）。在英语里会像“1 hour”“2 hours”这样，随数字变化。',
+    ],
+    code: "import { Countdown } from '@genelab/gassan';\n\n<Countdown to={saleEndsAt} label=\"距促销结束还有\" />\n\n// 放在句子里。到 0 时，停用确认按钮\n<p>\n  还剩 <Countdown variant=\"clock\" largest=\"minute\" to={holdUntil} label=\"预约时段保留的剩余时间\" done=\"已超时\" onComplete={() => setExpired(true)} />\n</p>",
+  },
   banner: {
     title: '通知横幅',
     intro: '维护预告、付款失败、试用期剩余天数等与整个页面相关的通知。用低调的底色与正文区分开，不用边框或左侧粗线把它框起来。只有在之后才显示时，才用 live 播报。',

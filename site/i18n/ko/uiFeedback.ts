@@ -42,6 +42,23 @@ export default {
     codeCaption: '투어 사용법',
     code: "import { Tour } from '@genelab/gassan';\n\n<Tour\n  open={open}\n  onOpenChange={(next, reason) => {\n    setOpen(next);\n    if (reason === 'submit') markTourAsSeen();\n  }}\n  steps={[\n    { id: 'welcome', title: '환영합니다', content: '3단계로 사용법을 소개합니다.' },\n    { id: 'create', target: '#create-project', title: '프로젝트 만들기', content: '여기에서 만들 수 있습니다.' },\n    { id: 'search', target: searchRef, title: '찾기', content: '이름의 일부로 좁힐 수 있습니다.', side: 'above' },\n  ]}\n/>",
   },
+  countdown: {
+    title: '남은 시간',
+    intro: '`Countdown`은 끝나는 시각까지 남은 시간을 1초마다 센다. 세일 종료, 예약 시간대의 확보, 인증 코드를 다시 보낼 때까지의 대기 시간에 쓴다.',
+    exampleTitle: '세일 종료와 예약 시간대의 확보',
+    exampleDescription: '위는 단위별 칸. 아래는 문장 안에 둘 수 있는 시계 모양. “남은 시간을 10초로 바꾸기”를 누르면 0이 되었을 때의 동작을 볼 수 있다(확정 버튼을 누를 수 없게 된다).',
+    notes: [
+      '넘기는 것은 남은 길이가 아니라 끝나는 시각(`to`)이다. 다시 렌더링해도 다시 세지 않고, 탭을 뒤로 보냈다가 돌아와도 올바른 남은 시간을 표시한다. 끝나는 시각은 서버가 정한 값을 쓴다. 보는 사람의 시계가 어긋나 있으면 남은 시간도 어긋나므로, 초 단위까지 맞추고 싶을 때는 서버 시각과의 차이를 더해서 넘긴다.',
+      '표시 방식(`variant`)은 두 가지다. `units`는 단위별 칸으로, 눈에 띄게 하고 싶은 곳에 둔다. `clock`은 “9:59” 모양으로, 문장 안에 둘 수 있다.',
+      '가장 큰 단위(`largest`)를 정하면 칸의 수는 남은 시간이 줄어도 바뀌지 않는다(도중에 칸이 사라져 주변이 움직이는 일이 없다). 그보다 큰 몫은 그 단위에 포함한다(`minute`이면 90분은 “90”). `clock`은 일을 표시하지 않고 시간에 포함한다.',
+      '숫자는 매초 바뀌므로 그때마다 읽어 주지는 않는다(`role="timer"`). 읽어 주어 알리는 것은 주요 시점(남은 시간 1시간·10분·5분·1분·10초)과 끝났을 때다. 이름(`label`)은 반드시 붙인다.',
+      '0이 되면 `onComplete`를 한 번 호출한다. `done`을 넘기면 숫자 대신 그 내용을 표시한다. 처음부터 이미 지나 있을 때는 `onComplete`를 호출하지 않는다(`done`은 표시한다).',
+      '시간 제한이 있는 조작에서는 남은 시간을 보여 주는 데 그치지 않고, 시간을 늘리는 수단이나 시간이 만료된 뒤에 다시 하는 수단을 마련한다(WCAG 2.2.1). 이것은 사용하는 쪽의 책임이다.',
+      '서버에서도 렌더링할 수 있다. 서버가 렌더링한 시각과 브라우저의 시각이 어긋나 있어도 숫자가 바뀔 뿐이고, hydration은 어긋나지 않는다(`done`의 내용은 hydration 뒤에 표시한다).',
+      '단위의 이름(일·시간·분·초)은 브라우저가 가진 그 언어의 표기를 쓴다(`Intl.NumberFormat`). 영어에서는 “1 hour”, “2 hours”처럼 수에 맞춘다.',
+    ],
+    code: "import { Countdown } from '@genelab/gassan';\n\n<Countdown to={saleEndsAt} label=\"세일 종료까지\" />\n\n// 문장 안에 둔다. 0이 되면 확정 버튼을 막는다\n<p>\n  남은 시간 <Countdown variant=\"clock\" largest=\"minute\" to={holdUntil} label=\"예약 시간대 확보의 남은 시간\" done=\"시간 만료\" onComplete={() => setExpired(true)} />\n</p>",
+  },
   banner: {
     title: '배너',
     intro: '점검 예고·결제 실패·체험 기간의 남은 날짜처럼 페이지 전체에 관련된 알림. 은은한 바탕색으로 본문과 구분하고, 테두리나 왼쪽의 굵은 선으로 감싸지 않는다. 나중에 표시할 때만 live로 읽어 준다.',

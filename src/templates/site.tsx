@@ -1,6 +1,7 @@
-import { createContext, useContext, useMemo, useSyncExternalStore, type ComponentType, type MouseEventHandler, type ReactNode } from 'react';
+import { createContext, useContext, useMemo, type ComponentType, type MouseEventHandler, type ReactNode } from 'react';
 
 import { ButtonBody } from '../internal/button-body';
+import { useHydrated } from '../internal/use-hydrated';
 import { useLabels } from '../labels';
 import { usePhrase } from '../phrase';
 import { commonLabels, englishTemplateLabels, japaneseTemplateLabels, type TemplateLabelGroup, type TemplateLabelPair, type TemplateLabels } from './labels';
@@ -130,8 +131,6 @@ export function useTemplateLabels<K extends TemplateLabelGroup>(pairs: { readonl
   }, [labels, ja, pairs]);
 }
 
-const subscribeNothing = (): (() => void) => () => undefined;
-
 /**
  * 日時を見せる時間帯。SiteProvider の timeZone か、無ければ見ている人の時間帯（undefined）。
  * サーバーと hydration の間は UTC にする。サーバー（多くは UTC）とブラウザで時間帯が違っても文字が食い違わず、
@@ -139,11 +138,7 @@ const subscribeNothing = (): (() => void) => () => undefined;
  */
 export function useTimeZone(): string | undefined {
   const { timeZone } = useContext(SiteContext);
-  const hydrated = useSyncExternalStore(
-    subscribeNothing,
-    () => true,
-    () => false,
-  );
+  const hydrated = useHydrated();
   return timeZone ?? (hydrated ? undefined : 'UTC');
 }
 

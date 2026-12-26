@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import { Banner, Button, Progress, Skeleton, Spinner } from '@genelab/gassan';
 
 import type { PageProps } from '../../routes';
+import CountdownBasic from '../../demos/CountdownBasic';
+import countdownBasicSource from '../../demos/CountdownBasic.tsx?raw';
 import ChecklistStart from '../../demos/ChecklistStart';
 import checklistStartSource from '../../demos/ChecklistStart.tsx?raw';
 import NotifyBell from '../../demos/NotifyBell';
@@ -14,12 +16,12 @@ import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
 import { ComponentPage } from '../../ui/ComponentPage';
 import { Example } from '../../ui/Example';
-import { Paras } from '../../ui/Markdown';
+import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { Specimens } from '../../ui/Specimens';
 
-const IDS = ['U-06', 'U-07', 'U-08', 'U-16', 'U-32', 'U-33', 'U-75'];
+const IDS = ['U-06', 'U-07', 'U-08', 'U-16', 'U-32', 'U-33', 'U-75', 'U-82'];
 
 export function UiFeedbackPage({ rest }: PageProps): ReactNode {
   const { nav, uiFeedback: t } = useT();
@@ -122,6 +124,16 @@ export function UiFeedbackPage({ rest }: PageProps): ReactNode {
             </Prose>
           </Section>
 
+          <Section id="countdown" title={t.countdown.title} intro={md(t.countdown.intro)}>
+            <Example title={t.countdown.exampleTitle} description={t.countdown.exampleDescription} code={countdownBasicSource} demo="countdownBasic">
+              <CountdownBasic />
+            </Example>
+            <Prose>
+              <Paras items={t.countdown.notes} />
+            </Prose>
+            <CodeBlock lang="tsx" code={t.countdown.code} />
+          </Section>
+
           <Section id="usage" title={t.codeCaption}>
             <CodeBlock lang="tsx" code={t.code} />
           </Section>
@@ -143,6 +155,7 @@ export function UiFeedbackPage({ rest }: PageProps): ReactNode {
           <ApiTable name="ChecklistItem" />
           <ApiTable name="TourProps" title="Tour" />
           <ApiTable name="TourStep" />
+          <ApiTable name="CountdownProps" title="Countdown" />
         </>
       )}
       a11y={() => <SpecTable ids={[...IDS, 'V-02']} caption={t.a11yCaption} />}

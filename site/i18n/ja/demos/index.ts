@@ -77,6 +77,7 @@ import maskPainterBasic from './maskPainterBasic';
 import playerAudio from './playerAudio';
 import qrCodeBasic from './qrCodeBasic';
 import barcodeBasic from './barcodeBasic';
+import countdownBasic from './countdownBasic';
 import signatureBasic from './signatureBasic';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
@@ -222,6 +223,7 @@ export default {
   providerEnglish,
   qrCodeBasic,
   barcodeBasic,
+  countdownBasic,
   signatureBasic,
   quickStart,
   rangeReport,

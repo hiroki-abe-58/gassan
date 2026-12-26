@@ -42,6 +42,23 @@ export default {
     codeCaption: 'Using the tour',
     code: "import { Tour } from '@genelab/gassan';\n\n<Tour\n  open={open}\n  onOpenChange={(next, reason) => {\n    setOpen(next);\n    if (reason === 'submit') markTourAsSeen();\n  }}\n  steps={[\n    { id: 'welcome', title: 'Welcome', content: 'Three steps show you how to use this screen.' },\n    { id: 'create', target: '#create-project', title: 'Create a project', content: 'Create one from here.' },\n    { id: 'search', target: searchRef, title: 'Find', content: 'Type part of a name to narrow the list.', side: 'above' },\n  ]}\n/>",
   },
+  countdown: {
+    title: 'Countdown',
+    intro: '`Countdown` counts the time left until an end time, once a second. Use it for the end of a sale, the hold on a booking slot, or the wait before a verification code can be sent again.',
+    exampleTitle: 'The end of a sale and the hold on a booking slot',
+    exampleDescription: 'The top one has a cell for each unit. The bottom one is the clock form, which can sit inside a sentence. Press “Set the time left to 10 seconds” to see what happens when it reaches 0 (the confirm button can no longer be pressed).',
+    notes: [
+      'What you pass is the end time (`to`), not the length of time left. A re-render does not start the count over, and when the tab goes to the background and comes back, it shows the correct time left. For the end time, use a value decided by the server. If the viewer’s clock is off, the time left is off too, so to be accurate to the second, add the difference from the server’s time before passing it.',
+      'There are two ways to show it (`variant`). `units` has a cell for each unit, for places where it should stand out. `clock` takes the form “9:59” and can sit inside a sentence.',
+      'Once you decide the largest unit (`largest`), the number of cells does not change as the time left goes down (no cell disappears partway through and moves what is around it). Anything larger than that is folded into that unit (with `minute`, 90 minutes is “90”). `clock` does not show days; it folds them into the hours.',
+      'The digits change every second, so they are not announced each time (`role="timer"`). What is announced is the milestones (1 hour, 10 minutes, 5 minutes, 1 minute and 10 seconds left) and the end. Always give it a name (`label`).',
+      'When it reaches 0, `onComplete` is called once. If you pass `done`, its content is shown in place of the digits. If the end time has already passed at the start, `onComplete` is not called (`done` is still shown).',
+      'For an action with a time limit, do not just show the time left: provide a way to extend it, or a way to start over after the time is up (WCAG 2.2.1). This is the responsibility of your app.',
+      'It can be rendered on the server. Even if the time the server rendered and the browser’s time differ, only the digits are swapped and hydration does not mismatch (the content of `done` is shown after hydration).',
+      'The unit names (days, hours, minutes, seconds) come from what the browser has for the language (`Intl.NumberFormat`), so the unit follows the number: "1 hour", "2 hours".',
+    ],
+    code: "import { Countdown } from '@genelab/gassan';\n\n<Countdown to={saleEndsAt} label=\"Sale ends in\" />\n\n// Place it inside a sentence. When it reaches 0, disable the confirm button\n<p>\n  Time left <Countdown variant=\"clock\" largest=\"minute\" to={holdUntil} label=\"Time left on the hold of the booking slot\" done=\"Time is up\" onComplete={() => setExpired(true)} />\n</p>",
+  },
   banner: {
     title: 'Banner',
     intro: 'Notices that concern the whole page, such as upcoming maintenance, a failed payment or the time left in a trial. A subtle background color sets it apart from the body text; it is not boxed in with a border or a thick line on the left. Only a banner that appears later is announced, with live.',

@@ -426,6 +426,8 @@ const labels: GassanLabels = {
   signaturePlaceholder: '여기에 서명',
   signatureClear: '다시 쓰기',
   signatureStatus: (strokes) => (strokes === 0 ? '서명이 비어 있습니다' : `선 ${String(strokes)}개`),
+  countdownRemaining: (label, text) => `${label}, ${text} 남음`,
+  countdownDone: (label) => `${label}, 시간이 다 되었습니다`,
   mixerPan: '팬',
   mixerPanValue: (percent) => (percent === 0 ? '가운데' : `${percent < 0 ? '왼쪽' : '오른쪽'} ${String(Math.abs(percent))}%`),
   mixerSolo: '솔로',

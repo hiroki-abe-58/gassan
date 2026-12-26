@@ -434,6 +434,8 @@ const labels: GassanLabels = {
   signaturePlaceholder: 'เซ็นชื่อที่นี่',
   signatureClear: 'เขียนใหม่',
   signatureStatus: (strokes) => (strokes === 0 ? 'ลายเซ็นว่างเปล่า' : `${String(strokes)} เส้น`),
+  countdownRemaining: (label, text) => `${label}: เหลือ ${text}`,
+  countdownDone: (label) => `${label}: หมดเวลาแล้ว`,
   mixerPan: 'แพน',
   mixerPanValue: (percent) => (percent === 0 ? 'กึ่งกลาง' : `${percent < 0 ? 'ซ้าย' : 'ขวา'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'โซโล',
