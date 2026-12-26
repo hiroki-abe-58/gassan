@@ -201,6 +201,8 @@ import {
   diffLines,
   SignaturePad,
   signatureSvg,
+  Barcode,
+  barcodeBars,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3126,6 +3128,23 @@ if (
   ok('SignaturePad renders the strokes as SVG paths and the placeholder when empty on the server, and signatureSvg returns the same shape as a string');
 } else {
   fail('SignaturePad renders the strokes as SVG paths and the placeholder when empty on the server, and signatureSvg returns the same shape as a string');
+}
+
+// バーコード（U-81）。サーバーでも、白の地・黒の棒・下の字を描く。バーコードにできない値では、何も描かない
+const barcodeHtml = render(h(Barcode, { value: '7351353', format: 'ean8', label: '商品' }));
+if (
+  barcodeHtml.startsWith(
+    '<svg class="g-barcode" role="img" aria-label="商品" viewBox="0 0 81 44" style="--g-barcode-size:162px"><path fill="#fff" d="M0 0h81v44h-81z"></path><path fill="#000" shape-rendering="crispEdges" d="M7 2h1v37h-1zM9 2h1v37h-1zM11 2h3v32h-3z',
+  ) &&
+  barcodeHtml.endsWith('<tspan x="60.5">3</tspan><tspan x="67.5">7</tspan></text></svg>') &&
+  render(h(Barcode, { value: 'ORDER-42', label: '注文', showText: false })).includes('viewBox="0 0 143 36"') &&
+  render(h(Barcode, { value: '73513538', format: 'ean8', label: '商品' })) === '' &&
+  barcodeBars('5901234123457', 'ean13')?.length === 95 &&
+  barcodeBars('日本語') === null
+) {
+  ok('Barcode renders the ground, the bars with longer guards and the digits on the server, nothing for a value that cannot be encoded, and barcodeBars returns the bars or null');
+} else {
+  fail('Barcode renders the ground, the bars with longer guards and the digits on the server, nothing for a value that cannot be encoded, and barcodeBars returns the bars or null');
 }
 
 if (failed) {

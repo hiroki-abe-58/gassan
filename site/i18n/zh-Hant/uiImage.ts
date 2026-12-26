@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom、ImageViewer 與 ImageCompare 是用來放大檢視圖片、翻閱多張圖片、比較兩張圖片的元件。適合用在商品照片、工程圖、檢查影像、加工前後這類想讓人看清圖片細節的畫面。QrCode 則把字串當場轉成 QR 碼的圖片。SignaturePad 用來接收手寫的簽名。',
+  lead: 'ImageZoom、ImageViewer 與 ImageCompare 是用來放大檢視圖片、翻閱多張圖片、比較兩張圖片的元件。適合用在商品照片、工程圖、檢查影像、加工前後這類想讓人看清圖片細節的畫面。QrCode 則把字串當場轉成 QR 碼的圖片。Barcode 把編號轉成一維條碼。SignaturePad 用來接收手寫的簽名。',
   zoom: {
     title: '可放大的圖片',
     intro: '`ImageZoom` 把圖片放在可捲動的區域中。放大可以用按鈕、按鍵、按兩下、Ctrl 加滾輪、雙指捏合來進行。放大後的圖片以捲動來移動（手指、滾輪、按鍵、捲軸都照常有效）。',
@@ -35,6 +35,23 @@ export default {
       '想自己繪製時（canvas 或 PDF），請使用 `qrMatrix(value, level)`。它會傳回各列的陣列，其中深色的模組為 `true`（不含留白）。放不下時傳回 `null`。',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 給驗證器應用程式掃描的設定。金鑰（secret）由伺服器產生\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"驗證器應用程式用的 QR 碼\" />\n<p>\n  無法掃描時，請輸入這組金鑰：<code>{secret}</code>\n  <CopyButton value={secret} label=\"複製金鑰\" />\n</p>\n\n// 自己繪製（canvas 等）。深色模組為 true 的各列陣列，放不下時為 null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  barcode: {
+    title: '條碼',
+    intro: '`Barcode` 把編號或字串當場轉成一維條碼的圖片。用於商品條碼（EAN / JAN）、訂單編號、會員證、票券。不需要圖片檔，也不需要產生圖片的外部服務。',
+    exampleTitle: '把輸入的值轉成條碼',
+    exampleDescription: '選擇種類並輸入值，圖片就會跟著變。值無法轉成條碼時，會改為告知這件事，不顯示圖片。',
+    notes: [
+      '種類（`format`）有 3 種。`ean13` 是 EAN-13（13 位數的商品條碼，在日本稱為 JAN 碼），`ean8` 是 EAN-8（8 位數），`code128` 是英數字與符號（訂單編號、會員編號、單據編號等）。EAN 的最後 1 位是檢查碼。傳入省略檢查碼的值（12 位、7 位）就會補上，已附上檢查碼的值則會加以驗證。',
+      '不論是深色模式還是強制色彩模式，顏色都維持白底黑色。左右依規格保留留白（靜區）。留白不足就不容易掃描。',
+      '大小以最細線條的寬度（`barWidth`，預設 2px）與線條的高度（`height`，預設 64px）決定。容器較窄時，整張圖片會跟著縮小。縮得太小就掃描不出來，所以較長的值請放在寬度足夠的地方，或改用 QR 碼。',
+      '線條下方會以文字顯示相同的內容（`showText`，預設顯示）。掃描不出來時，可以由人看著輸入。EAN 會依慣例把數字排在線條下方，並把兩端與中央的線條向下延伸。',
+      'Code 128 可以放入的是英數字、符號與空白（ASCII 的 32〜126）。連續的數字會每 2 位壓成一組，讓圖片變短（自動）。日文等文字放不進去，請改用 QR 碼。',
+      '值無法轉成條碼時（位數或檢查碼不符、含有放不進去的字元），不會畫出任何東西，開發環境會出現警告。要先確認輸入的值，請使用 `barcodeBars(value, format)`（無法轉換時傳回 `null`）。它會傳回線條的排列，所以想自己繪製時（canvas 或列印）也能使用。',
+      '務必加上名稱（`label`）。圖片中的文字不會被朗讀，所以想連編號也傳達時，請把它寫進名稱，或在附近以文字顯示。',
+      '產生的圖片，已用掃描器（Chrome 的 BarcodeDetector）確認可以還原成原本的值（EAN-13 涵蓋開頭數字 0〜9，Code 128 涵蓋所有符號）。',
+    ],
+    code: "import { Barcode, barcodeBars } from '@genelab/gassan';\n\n<Barcode value=\"4901234567894\" format=\"ean13\" label=\"商品的條碼\" />\n<Barcode value=\"ORDER-2026-0042\" label=\"訂單編號的條碼\" />\n\n// 先確認輸入的值（無法轉成條碼時為 null）\nconst valid = barcodeBars(value, 'ean13') !== null;",
   },
   signature: {
     title: '簽名欄',

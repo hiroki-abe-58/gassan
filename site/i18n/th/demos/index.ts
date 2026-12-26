@@ -73,6 +73,7 @@ import layerPanelBasic from './layerPanelBasic';
 import maskPainterBasic from './maskPainterBasic';
 import playerAudio from './playerAudio';
 import qrCodeBasic from './qrCodeBasic';
+import barcodeBasic from './barcodeBasic';
 import signatureBasic from './signatureBasic';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
@@ -217,6 +218,7 @@ export default {
   projectSettings,
   providerEnglish,
   qrCodeBasic,
+  barcodeBasic,
   signatureBasic,
   quickStart,
   rangeReport,

@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom, ImageViewer and ImageCompare are components for looking at an image up close, paging through several, and comparing two. Use them on screens that need to show the detail of an image, such as product photos, drawings, inspection images and before-and-after edits. QrCode turns a string into a QR code image on the spot. SignaturePad takes a handwritten signature.',
+  lead: 'ImageZoom, ImageViewer and ImageCompare are components for looking at an image up close, paging through several, and comparing two. Use them on screens that need to show the detail of an image, such as product photos, drawings, inspection images and before-and-after edits. QrCode turns a string into a QR code image on the spot. Barcode turns a number into a one-dimensional barcode. SignaturePad takes a handwritten signature.',
   zoom: {
     title: 'Zoomable image',
     intro: '`ImageZoom` puts the image inside a scrollable viewport. Zoom with the buttons, the keys, a double-click or double-tap, Ctrl and the wheel, or two fingers. A zoomed image is moved by scrolling (touch, the wheel, the keys and the scrollbar all work as they are).',
@@ -35,6 +35,23 @@ export default {
       'To draw the image yourself (on a canvas or in a PDF), use `qrMatrix(value, level)`. It returns an array of rows in which the dark cells are `true` (the margin is not included). When the value does not fit, it returns `null`.',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// The setup an authenticator app scans. The key (secret) is made by the server\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"QR code for the authenticator app\" />\n<p>\n  If you cannot scan it, enter this key: <code>{secret}</code>\n  <CopyButton value={secret} label=\"Copy key\" />\n</p>\n\n// Draw it yourself (on a canvas, for example). Rows in which the dark cells are true; null when the value does not fit\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  barcode: {
+    title: 'Barcode',
+    intro: '`Barcode` turns a number or a string into a one-dimensional barcode image on the spot. Use it for product codes (EAN / JAN), order numbers, membership cards and tickets. It needs no image file and no outside service to make the image.',
+    exampleTitle: 'Turn a typed value into a barcode',
+    exampleDescription: 'Choose a format and type a value, and the image changes. When the value cannot be turned into a barcode, a message says so in place of the image.',
+    notes: [
+      'There are three formats (`format`). `ean13` is EAN-13 (the 13-digit product code, called JAN in Japan), `ean8` is EAN-8 (the short product code, 8 digits), and `code128` takes letters, digits and symbols (order numbers, membership numbers, slip numbers and so on). In EAN, the last digit is the check digit. Pass a value without the check digit (12 or 7 digits), and it is added; pass a value that has one, and it is checked.',
+      'The colors stay black on white, in a dark color scheme and in forced colors mode alike. On the left and right there is a margin (quiet zone), as the specification requires (with too little margin, the code is hard to scan).',
+      'The size is set with the width of the narrowest bar (`barWidth`; 2px by default) and the height of the bars (`height`; 64px by default). When the container is narrow, the whole image shrinks. A barcode that shrinks too far cannot be scanned, so put a long value where there is width, or use a QR code.',
+      'Below the bars, the same content is shown as text (`showText`; shown by default). When the code cannot be scanned, a person can read it and type it in. For EAN, as is the convention, the digits are laid out under the bars, and the bars at the ends and in the middle extend downward.',
+      'Code 128 takes letters, digits, symbols and spaces (ASCII 32 to 126). Runs of digits are packed two at a time to make the image shorter (automatically). Japanese text and the like does not fit, so use a QR code for it.',
+      'When a value cannot be turned into a barcode (the number of digits or the check digit does not match, or it has a character that does not fit), nothing is drawn and a warning is logged in development. To check a typed value first, use `barcodeBars(value, format)` (it returns `null` when the value cannot be encoded). It returns the sequence of bars, so you can also use it to draw the barcode yourself (on a canvas or for print).',
+      'Always give the image a name (`label`). The text inside the image is not read out, so to convey the number too, include it in the name or show it as text nearby.',
+      'The generated images have been checked with a reader (Chrome’s BarcodeDetector) to decode back to the original value (for EAN-13, the leading digits 0 to 9; for Code 128, every symbol).',
+    ],
+    code: "import { Barcode, barcodeBars } from '@genelab/gassan';\n\n<Barcode value=\"4901234567894\" format=\"ean13\" label=\"Product barcode\" />\n<Barcode value=\"ORDER-2026-0042\" label=\"Barcode for the order number\" />\n\n// Check a typed value first (null when it cannot be turned into a barcode)\nconst valid = barcodeBars(value, 'ean13') !== null;",
   },
   signature: {
     title: 'Signature pad',

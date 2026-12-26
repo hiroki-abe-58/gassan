@@ -1,5 +1,5 @@
 export default {
-  lead: 'ImageZoom・ImageViewer・ImageCompare は、絵を大きく見る・何枚もめくる・2 枚を比べるための部品。商品の写真、図面、検査の画像、加工の前後のように、絵の細かい所を見せたい画面で使う。QrCode は、文字列を、その場で QR コードの絵にする。SignaturePad は、手書きの署名を受け取る。',
+  lead: 'ImageZoom・ImageViewer・ImageCompare は、絵を大きく見る・何枚もめくる・2 枚を比べるための部品。商品の写真、図面、検査の画像、加工の前後のように、絵の細かい所を見せたい画面で使う。QrCode は、文字列を、その場で QR コードの絵にする。Barcode は、番号を 1 次元のバーコードにする。SignaturePad は、手書きの署名を受け取る。',
   zoom: {
     title: '拡大できる画像',
     intro: '`ImageZoom` は、絵を送れる窓の中に置く。拡大は、ボタン・キー・2 度押し・Ctrl とホイール・2 本指でできる。拡大した絵は、スクロールで動かす（指・ホイール・キー・スクロールバーが、そのまま効く）。',
@@ -33,6 +33,23 @@ export default {
       '絵を自分で描きたいとき（canvas や PDF）は、`qrMatrix(value, level)` を使う。暗いセルを `true` にした、行の並びを返す（余白は含まない）。入らないときは `null` を返す。',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 認証アプリに読ませる設定。鍵（secret）は、サーバーが作る\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"認証アプリ用の QR コード\" />\n<p>\n  読み取れないときは、この鍵を打ってください: <code>{secret}</code>\n  <CopyButton value={secret} label=\"鍵をコピー\" />\n</p>\n\n// 自分で描く（canvas など）。暗いセルが true の、行の並び。入らなければ null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  barcode: {
+    title: 'バーコード',
+    intro: '`Barcode` は、番号や文字列を、その場で 1 次元のバーコードの絵にする。商品の JAN コード、注文番号、会員証、チケットに使う。画像のファイルも、絵を作る外のサービスも要らない。',
+    exampleTitle: '打った値をバーコードにする',
+    exampleDescription: '種類を選んで、値を打つと、絵が変わる。バーコードにできない値のときは、絵の代わりに、そのことを知らせる。',
+    notes: [
+      '種類（`format`）は 3 つ。`ean13` は JAN コード（13 桁）、`ean8` は短い JAN コード（8 桁）、`code128` は英数字と記号（注文番号・会員番号・伝票の番号など）。EAN は、最後の 1 桁が検査の数字。検査の数字を省いた値（12 桁・7 桁）を渡せば足し、付いている値は確かめる。',
+      '色は、配色がダークでも、強制カラーでも、白の地に黒のまま。左右には、仕様どおりの余白を持つ（余白が足りないと、読み取りにくい）。',
+      '大きさは、いちばん細い棒の幅（`barWidth`。既定 2px）と、棒の高さ（`height`。既定 64px）で決める。器が狭ければ、絵ごと縮む。縮みすぎると読み取れないので、長い値は、幅のある所に置くか、QR コードにする。',
+      '棒の下に、同じ中身を字で出す（`showText`。既定で出す）。読み取れないときに、人が見て打てる。EAN は、慣例どおり、数字を棒の下に並べ、端と真ん中の棒を下へ伸ばす。',
+      'Code 128 に入るのは、英数字・記号・空白（ASCII の 32〜126）。数字の並びは、2 桁ずつ詰めて、絵を短くする（自動）。日本語などは入らないので、QR コードを使う。',
+      '値をバーコードにできないとき（桁数や検査の数字が合わない、入らない字がある）は、何も描かず、開発時に警告する。打った値を先に確かめるには `barcodeBars(value, format)` を使う（できなければ `null`）。これは棒の並びを返すので、自分で描くとき（canvas や印刷）にも使える。',
+      '名前（`label`）は必ず付ける。絵の中の字は読み上げられないので、番号も伝えたいときは、名前に含めるか、近くに字で出す。',
+      '作った絵は、読み取り機（Chrome の BarcodeDetector）で、元の値に戻ることを確かめてある（EAN-13 は先頭の数字 0〜9、Code 128 はすべての記号）。',
+    ],
+    code: "import { Barcode, barcodeBars } from '@genelab/gassan';\n\n<Barcode value=\"4901234567894\" format=\"ean13\" label=\"商品のバーコード\" />\n<Barcode value=\"ORDER-2026-0042\" label=\"注文番号のバーコード\" />\n\n// 打った値を、先に確かめる（バーコードにできなければ null）\nconst valid = barcodeBars(value, 'ean13') !== null;",
   },
   signature: {
     title: '署名の欄',

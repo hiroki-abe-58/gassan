@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom、ImageViewer 和 ImageCompare 是用来放大查看图片、翻看多张图片、对比两张图片的组件。适合商品照片、图纸、检测图像、处理前后的对比这类需要展示图片细节的界面。QrCode 把字符串当场变成二维码的图片。SignaturePad 接收手写的签名。',
+  lead: 'ImageZoom、ImageViewer 和 ImageCompare 是用来放大查看图片、翻看多张图片、对比两张图片的组件。适合商品照片、图纸、检测图像、处理前后的对比这类需要展示图片细节的界面。QrCode 把字符串当场变成二维码的图片。Barcode 把编号变成一维条形码。SignaturePad 接收手写的签名。',
   zoom: {
     title: '可放大的图片',
     intro: '`ImageZoom` 把图片放在可滚动的区域里。可以用按钮、按键、双击、Ctrl 加滚轮、双指来放大。放大后的图片靠滚动来移动（手指、滚轮、按键、滚动条都照常可用）。',
@@ -35,6 +35,23 @@ export default {
       '想自己绘制时（canvas 或 PDF），使用 `qrMatrix(value, level)`。它返回按行排列的数组，深色模块为 `true`（不含留白）。放不下时返回 `null`。',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 让身份验证器应用读取的设置。密钥（secret）由服务器生成\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"用于身份验证器应用的二维码\" />\n<p>\n  无法扫码时，请输入这个密钥：<code>{secret}</code>\n  <CopyButton value={secret} label=\"复制密钥\" />\n</p>\n\n// 自己绘制（canvas 等）。按行排列，深色模块为 true。放不下时为 null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  barcode: {
+    title: '条形码',
+    intro: '`Barcode` 把编号或字符串当场变成一维条形码的图片。用于商品编码（EAN / JAN）、订单编号、会员卡、票券。不需要图片文件，也不需要生成图片的外部服务。',
+    exampleTitle: '把输入的值变成条形码',
+    exampleDescription: '选择种类，输入值，图片就会改变。值无法变成条形码时，不显示图片，而是给出提示。',
+    notes: [
+      '种类（`format`）有 3 种。`ean13` 是 EAN-13（13 位的商品编码，在日本称为 JAN），`ean8` 是 EAN-8（8 位），`code128` 是字母、数字和符号（订单编号、会员编号、单据的编号等）。EAN 的最后 1 位是校验位。传入省略了校验位的值（12 位、7 位）时，会把它补上。带有校验位的值，则会检查。',
+      '无论配色是深色，还是强制颜色模式，颜色始终是白底黑色。左右按规范留出留白（静区）。留白不够时，不容易扫出来。',
+      '大小由最细的条的宽度（`barWidth`，默认 2px）和条的高度（`height`，默认 64px）决定。容器较窄时，整张图片会一起缩小。缩得太小就扫不出来，所以较长的值，要放在够宽的地方，或者改用二维码。',
+      '在条的下方，用文字显示同样的内容（`showText`，默认显示）。扫不出来时，人可以看着输入。EAN 按照惯例，把数字排在条的下方，并把两端和中间的条向下延长。',
+      'Code 128 能放进去的是字母、数字、符号和空格（ASCII 的 32〜126）。连续的数字会每 2 位压缩在一起，让图片变短（自动）。中文等放不进去，要使用二维码。',
+      '值无法变成条形码时（位数或校验位不对，或含有放不进去的字符），什么也不绘制，并在开发时给出警告。想先检查输入的值，使用 `barcodeBars(value, format)`（不行时返回 `null`）。它返回条的排列，所以想自己绘制时（canvas 或打印）也能用。',
+      '一定要加上名称（`label`）。图片里的文字不会被朗读，所以想把编号也传达出来时，要把它写进名称里，或者在旁边用文字给出。',
+      '生成的图片，已经用扫码器（Chrome 的 BarcodeDetector）确认过，能还原成原来的值（EAN-13 是首位数字 0〜9，Code 128 是全部符号）。',
+    ],
+    code: "import { Barcode, barcodeBars } from '@genelab/gassan';\n\n<Barcode value=\"4901234567894\" format=\"ean13\" label=\"商品的条形码\" />\n<Barcode value=\"ORDER-2026-0042\" label=\"订单编号的条形码\" />\n\n// 先检查输入的值（无法变成条形码时为 null）\nconst valid = barcodeBars(value, 'ean13') !== null;",
   },
   signature: {
     title: '签名栏',

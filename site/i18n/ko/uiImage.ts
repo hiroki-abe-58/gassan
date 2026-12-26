@@ -1,7 +1,7 @@
 import type ja from '../ja/uiImage';
 
 export default {
-  lead: 'ImageZoom, ImageViewer, ImageCompare는 이미지를 크게 보고, 여러 장을 넘겨 보고, 두 장을 비교하기 위한 컴포넌트. 상품 사진, 도면, 검사 이미지, 가공 전후처럼 이미지의 세세한 부분을 보여 주고 싶은 화면에서 쓴다. QrCode는 문자열을 그 자리에서 QR 코드 이미지로 만든다. SignaturePad는 손으로 쓴 서명을 받는다.',
+  lead: 'ImageZoom, ImageViewer, ImageCompare는 이미지를 크게 보고, 여러 장을 넘겨 보고, 두 장을 비교하기 위한 컴포넌트. 상품 사진, 도면, 검사 이미지, 가공 전후처럼 이미지의 세세한 부분을 보여 주고 싶은 화면에서 쓴다. QrCode는 문자열을 그 자리에서 QR 코드 이미지로 만든다. Barcode는 번호를 1차원 바코드로 만든다. SignaturePad는 손으로 쓴 서명을 받는다.',
   zoom: {
     title: '확대할 수 있는 이미지',
     intro: '`ImageZoom`은 이미지를 스크롤할 수 있는 표시 영역 안에 둔다. 확대는 버튼, 키, 두 번 누르기, Ctrl과 휠, 두 손가락으로 할 수 있다. 확대한 이미지는 스크롤로 움직인다(손가락, 휠, 키, 스크롤바가 그대로 동작한다).',
@@ -35,6 +35,23 @@ export default {
       '이미지를 직접 그리고 싶을 때(canvas나 PDF)는 `qrMatrix(value, level)`을 쓴다. 어두운 셀을 `true`로 한 행의 배열을 돌려준다(여백은 포함하지 않는다). 들어가지 않을 때는 `null`을 돌려준다.',
     ],
     code: "import { CopyButton, QrCode, qrMatrix } from '@genelab/gassan';\n\n// 인증 앱에 읽힐 설정. 키(secret)는 서버가 만든다\nconst uri = `otpauth://totp/Atlas:${encodeURIComponent(email)}?secret=${secret}&issuer=Atlas`;\n\n<QrCode value={uri} label=\"인증 앱용 QR 코드\" />\n<p>\n  읽을 수 없을 때는 이 키를 입력해 주세요: <code>{secret}</code>\n  <CopyButton value={secret} label=\"키 복사\" />\n</p>\n\n// 직접 그린다(canvas 등). 어두운 셀이 true인 행의 배열. 들어가지 않으면 null\nconst cells = qrMatrix('https://example.com', 'H');",
+  },
+  barcode: {
+    title: '바코드',
+    intro: '`Barcode`는 번호나 문자열을 그 자리에서 1차원 바코드 이미지로 만든다. 상품 코드(EAN / JAN), 주문 번호, 회원증, 티켓에 쓴다. 이미지 파일도, 이미지를 만들어 주는 외부 서비스도 필요 없다.',
+    exampleTitle: '입력한 값을 바코드로 만들기',
+    exampleDescription: '종류를 고르고 값을 입력하면 이미지가 바뀐다. 바코드로 만들 수 없는 값일 때는 이미지 대신 그 사실을 알린다.',
+    notes: [
+      '종류(`format`)는 세 가지. `ean13`은 EAN-13(13자리 상품 코드. 일본에서는 JAN이라고 부른다), `ean8`은 EAN-8(짧은 8자리 코드), `code128`은 영문자·숫자와 기호(주문 번호, 회원 번호, 전표 번호 등). EAN은 마지막 한 자리가 체크 디지트. 체크 디지트를 뺀 값(12자리·7자리)을 넘기면 덧붙이고, 붙어 있는 값은 확인한다.',
+      '색은 색 구성이 다크여도, 강제 색상 모드에서도 흰 바탕에 검정 그대로다. 좌우에는 규격대로 여백을 둔다(여백이 모자라면 읽기 어렵다).',
+      '크기는 가장 가는 막대의 폭(`barWidth`. 기본값 2px)과 막대의 높이(`height`. 기본값 64px)로 정한다. 컨테이너가 좁으면 이미지째로 줄어든다. 너무 줄어들면 읽을 수 없으므로, 긴 값은 폭이 넉넉한 곳에 두거나 QR 코드로 만든다.',
+      '막대 아래에 같은 내용을 글자로 표시한다(`showText`. 기본으로 표시한다). 읽히지 않을 때 사람이 보고 입력할 수 있다. EAN은 관례대로 숫자를 막대 아래에 늘어놓고, 양 끝과 가운데의 막대를 아래로 늘인다.',
+      'Code 128에 들어가는 것은 영문자·숫자, 기호, 공백(ASCII 32〜126). 이어지는 숫자는 두 자리씩 묶어 넣어 이미지를 짧게 한다(자동). 한글 등은 들어가지 않으므로 QR 코드를 쓴다.',
+      '값을 바코드로 만들 수 없을 때(자릿수나 체크 디지트가 맞지 않는다, 들어가지 않는 글자가 있다)는 아무것도 그리지 않고, 개발 중에 경고한다. 입력한 값을 먼저 확인하려면 `barcodeBars(value, format)`을 쓴다(만들 수 없으면 `null`). 이것은 막대의 배열을 돌려주므로, 직접 그릴 때(canvas나 인쇄)에도 쓸 수 있다.',
+      '이름(`label`)은 반드시 붙인다. 이미지 안의 글자는 읽어 주지 않으므로, 번호도 전하고 싶을 때는 이름에 포함하거나 가까이에 글자로 표시한다.',
+      '만든 이미지는 스캐너(Chrome의 BarcodeDetector)로 읽어 원래 값으로 돌아오는 것을 확인해 두었다(EAN-13은 첫 숫자 0〜9, Code 128은 모든 기호).',
+    ],
+    code: "import { Barcode, barcodeBars } from '@genelab/gassan';\n\n<Barcode value=\"4901234567894\" format=\"ean13\" label=\"상품 바코드\" />\n<Barcode value=\"ORDER-2026-0042\" label=\"주문 번호 바코드\" />\n\n// 입력한 값을 먼저 확인한다(바코드로 만들 수 없으면 null)\nconst valid = barcodeBars(value, 'ean13') !== null;",
   },
   signature: {
     title: '서명란',

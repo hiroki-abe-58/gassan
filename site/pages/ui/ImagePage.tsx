@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 
 import type { PageProps } from '../../routes';
+import BarcodeBasic from '../../demos/BarcodeBasic';
+import barcodeBasicSource from '../../demos/BarcodeBasic.tsx?raw';
 import ImageCompareGrade from '../../demos/ImageCompareGrade';
 import imageCompareGradeSource from '../../demos/ImageCompareGrade.tsx?raw';
 import ImageViewerThumbs from '../../demos/ImageViewerThumbs';
@@ -21,7 +23,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-48', 'U-49', 'U-50', 'U-78', 'U-80'];
+const IDS = ['U-48', 'U-49', 'U-50', 'U-78', 'U-81', 'U-80'];
 
 export function UiImagePage({ rest }: PageProps): ReactNode {
   const { nav, uiImage: t } = useT();
@@ -63,6 +65,16 @@ export function UiImagePage({ rest }: PageProps): ReactNode {
             <CodeBlock lang="tsx" code={t.qr.code} />
           </Section>
 
+          <Section id="barcode" title={t.barcode.title} intro={md(t.barcode.intro)}>
+            <Example title={t.barcode.exampleTitle} description={t.barcode.exampleDescription} code={barcodeBasicSource} demo="barcodeBasic">
+              <BarcodeBasic />
+            </Example>
+            <Prose>
+              <Paras items={t.barcode.notes} />
+            </Prose>
+            <CodeBlock lang="tsx" code={t.barcode.code} />
+          </Section>
+
           <Section id="signature" title={t.signature.title} intro={md(t.signature.intro)}>
             <Example title={t.signature.exampleTitle} description={t.signature.exampleDescription} code={signatureBasicSource} demo="signatureBasic">
               <SignatureBasic />
@@ -100,6 +112,7 @@ export function UiImagePage({ rest }: PageProps): ReactNode {
           <ApiTable name="ImageCompareProps" title="ImageCompare" />
           <ApiTable name="CompareImage" />
           <ApiTable name="QrCodeProps" title="QrCode" />
+          <ApiTable name="BarcodeProps" title="Barcode" />
           <ApiTable name="SignaturePadProps" title="SignaturePad" />
           <ApiTable name="SignatureSvgOptions" />
         </>

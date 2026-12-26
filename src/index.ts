@@ -152,6 +152,8 @@ export { DiffView } from './diff-view';
 export { diffLines } from './internal/diff';
 export { SignaturePad } from './signature-pad';
 export { signatureSvg } from './internal/signature';
+export { Barcode } from './barcode';
+export { barcodeBars } from './internal/barcode';
 export { Badge, Avatar, AvatarGroup, Kbd, Divider, Card, Stat, EmptyState, DescriptionList, Timeline } from './display';
 export { Progress, Spinner, Skeleton, Banner } from './feedback';
 export { Tabs } from './tabs';
@@ -500,6 +502,8 @@ export type { DiffViewProps } from './diff-view';
 export type { DiffLine, DiffSpan } from './internal/diff';
 export type { SignaturePadProps } from './signature-pad';
 export type { SignatureStroke, SignatureSvgOptions } from './internal/signature';
+export type { BarcodeProps } from './barcode';
+export type { BarcodeFormat } from './internal/barcode';
 export type {
   StatusTone,
   BadgeProps,

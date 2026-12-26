@@ -6048,6 +6048,12 @@
   .g-sign-cursor { position: absolute; inline-size: 9px; aspect-ratio: 1; border: 2px solid var(--g-focus); border-radius: 50%; translate: -50% -50%; pointer-events: none; visibility: hidden; }
   .g-sign-surface:focus-visible ~ .g-sign-cursor { visibility: visible; }
   .g-sign-tools { display: flex; justify-content: flex-end; gap: 4px; }
+
+  /* --- 9.71 barcode（U-81） -----------------------------------------------------------------------
+   * 横に長い絵。幅は --g-barcode-size（JS が書く。棒の並びの長さ × いちばん細い棒の幅）で、器が狭ければ器の幅まで縮む（縦も一緒に）。
+   * 色は絵が自分で持つ（白の地に黒）。QR コードと同じく、配色がダークでも、強制カラーでも、塗り替えない。 */
+  .g-barcode { display: block; inline-size: var(--g-barcode-size, auto); max-inline-size: 100%; block-size: auto; forced-color-adjust: none; }
+  .g-barcode text { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre; }
 }
 
 /* ===========================================================================

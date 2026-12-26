@@ -355,6 +355,8 @@ import { gzipSync } from 'node:zlib';
  * 同日、署名の欄（U-80 SignaturePad・signatureSvg、文言は部品 5 語）を足した。予算は変えていない（CSS は 198 B の増加で、収まった）。
  * 線は SVG で描くので、canvas も画像の処理も持たない。Modal だけ 49,041 → 49,132 B・Button だけ 14,795 → 14,884 B。
  * 新しい束は SignaturePad 16,950 B、関数だけの束は signatureSvg 10,713 B。
+ * 同日、バーコード（U-81 Barcode・barcodeBars、文言は足していない）を足した。予算は変えていない（残りは CJS で約 0.8 KB、CSS で約 0.2 KB）。
+ * 新しい束は Barcode 13,041 B、関数だけの束は barcodeBars 11,364 B。次に部品を足すときは、JS と CSS の予算を上げる。
  * 残りは JS が約 3.0 KB（CJS）、templates.css が約 1.0 KB、styles.css が約 0.2 KB。次に部品を足すときは、JS と CSS の予算を上げる。
  */
 const BUDGETS = {
@@ -786,6 +788,8 @@ const REQUIRED_EXPORTS = [
   'diffLines',
   'SignaturePad',
   'signatureSvg',
+  'Barcode',
+  'barcodeBars',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];
