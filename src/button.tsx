@@ -12,6 +12,7 @@ import {
 
 import { ButtonBody } from './internal/button-body';
 import { Icon } from './internal/icons';
+import { useLiveStatus } from './internal/live-status';
 import { domPassthrough, stripReservedData, type DataAttributes } from './internal/passthrough';
 import { useLabels } from './labels';
 import type { ButtonVariant } from './types';
@@ -222,6 +223,19 @@ export function CopyButton({ value, children, label, onCopy, onError, variant = 
   const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // 印が出ている間にもう一度写しても読み上げるよう、知らせるたびに節を作り直す
+  const [status, tell] = useLiveStatus();
+
+  /** 印と読み上げを替え、2 秒で戻す。書き込みを待つ間に張られた前のタイマーは止める（古いタイマーで早く消さない）。 */
+  const show = (next: 'copied' | 'failed'): void => {
+    setState(next);
+    tell(next === 'copied' ? labels.copied : labels.copyFailed);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      setState('idle');
+      tell('');
+    }, COPIED_MS);
+  };
 
   const copy = async (): Promise<void> => {
     const text = typeof value === 'function' ? value() : value;
@@ -229,13 +243,12 @@ export function CopyButton({ value, children, label, onCopy, onError, variant = 
     try {
       if (!navigator.clipboard) throw new Error('Clipboard API is not available.');
       await navigator.clipboard.writeText(text);
-      setState('copied');
+      show('copied');
       onCopy?.(text);
     } catch (error) {
-      setState('failed');
+      show('failed');
       onError?.(error);
     }
-    timer.current = setTimeout(() => setState('idle'), COPIED_MS);
   };
 
   const icon = <Icon name={state === 'copied' ? 'check' : 'copy'} className="g-copy-icon" />;
@@ -251,9 +264,7 @@ export function CopyButton({ value, children, label, onCopy, onError, variant = 
           {icon}
         </IconButton>
       )}
-      <span className="g-sr-only" role="status">
-        {state === 'copied' ? labels.copied : state === 'failed' ? labels.copyFailed : ''}
-      </span>
+      {status}
     </span>
   );
 }

@@ -249,7 +249,11 @@ export interface MaintenancePageProps extends DataAttributes {
   className?: string;
 }
 
-const toDate = (value: Date | string): Date => (value instanceof Date ? value : new Date(value));
+/** 日時として読めない値（Invalid Date）は、無いものとして扱う。Intl と toISOString が RangeError を投げ、ページごと落ちる。 */
+const toDate = (value: Date | string | undefined): Date | undefined => {
+  const date = value instanceof Date ? value : new Date(value ?? Number.NaN);
+  return Number.isNaN(date.getTime()) ? undefined : date;
+};
 
 /**
  * 予定の文（「10月24日(土) 2:00〜4:00 (JST)」）を、折ってはいけないまとまり（日付・時刻の範囲・時間帯）に分けて返す。
@@ -304,11 +308,12 @@ export function MaintenancePage({
   const updatesId = `${useId()}-updates`;
   const { common, maintenance } = labels;
   const short = new Intl.DateTimeFormat(labels.locale, { month: 'numeric', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone });
-  const plan = scheduleParts(labels.locale, timeZone, maintenance.range, start ? toDate(start) : undefined, end ? toDate(end) : undefined);
+  const from = toDate(start);
+  const plan = scheduleParts(labels.locale, timeZone, maintenance.range, from, toDate(end));
   // 終わりだけなら文にする（「… に終わる予定です」）。それ以外は、まとまりの中で折らない（「上午｜4:00」と折れないように）。
   const schedule = !plan
     ? null
-    : end && !start
+    : end && !from
       ? phrase(maintenance.until(plan.parts.join(' ')))
       : plan.parts.map((part, index) => (
           <Fragment key={part}>
@@ -353,7 +358,7 @@ export function MaintenancePage({
           <Timeline
             items={updates.map((update, index) => {
               const at = toDate(update.time);
-              return { key: update.key ?? String(index), title: update.text, time: at.toISOString(), timeLabel: short.format(at) };
+              return { key: update.key ?? String(index), title: update.text, time: at?.toISOString(), timeLabel: at && short.format(at) };
             })}
           />
         </section>

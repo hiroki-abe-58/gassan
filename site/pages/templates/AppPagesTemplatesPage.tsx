@@ -9,7 +9,7 @@ import { Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { TemplateFrame } from '../../ui/TemplateFrame';
 
-const IDS = ['P-13', 'P-14', 'P-15', 'P-16', 'P-17'];
+const IDS = ['P-13', 'P-14', 'P-15', 'P-16', 'P-17', 'P-74'];
 
 export function AppPagesTemplatesPage({ rest }: PageProps): ReactNode {
   const { nav, templateDocs } = useT();
@@ -35,6 +35,9 @@ export function AppPagesTemplatesPage({ rest }: PageProps): ReactNode {
           </Section>
           <Section id="billing" title={t.billing.title} intro={t.billing.intro}>
             <TemplateFrame title={t.billing.title} height={760} variants={[{ name: 'app-billing', label: t.billing.title }]} />
+          </Section>
+          <Section id="invoice" title={t.invoice.title} intro={t.invoice.intro}>
+            <TemplateFrame title={t.invoice.title} height={760} variants={[{ name: 'app-invoice', label: t.invoice.title }]} />
           </Section>
           <Section id="onboarding" title={t.onboarding.title} intro={t.onboarding.intro}>
             <TemplateFrame title={t.onboarding.title} height={680} variants={[{ name: 'onboarding', label: t.onboarding.title }]} />
@@ -72,6 +75,11 @@ export function AppPagesTemplatesPage({ rest }: PageProps): ReactNode {
           <ApiTable name="BillingUsage" />
           <ApiTable name="BillingPaymentMethod" />
           <ApiTable name="BillingInvoice" />
+          <ApiTable name="InvoicePageProps" title="InvoicePage" />
+          <ApiTable name="InvoiceIssuer" />
+          <ApiTable name="InvoiceParty" />
+          <ApiTable name="InvoiceItem" />
+          <ApiTable name="InvoiceTax" />
           <ApiTable name="OnboardingPageProps" title="OnboardingPage" />
           <ApiTable name="OnboardingStep" />
           <ApiTable name="InviteAcceptPageProps" title="InviteAcceptPage" />

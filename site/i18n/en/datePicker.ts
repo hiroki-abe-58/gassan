@@ -12,6 +12,7 @@ export default {
       timePicker: 'Time',
       time12: '12-hour clock',
       businessHours: '10:00–18:00, every 15 minutes',
+      dateTimePicker: 'Date and time',
       colorPicker: 'Color',
       date: 'Date (native)',
       time: 'Time (native)',
@@ -23,6 +24,13 @@ export default {
     intro: 'When users should see the dates as they choose, as with open booking slots or business days, place a Calendar. size="lg" stretches to fill its container and writes holiday names under the days.',
     exampleTitle: 'Book a visit',
     exampleDescription: 'Wednesdays are the regular closing day and cannot be chosen. Days with a dot have only a few slots left.',
+  },
+  slots: {
+    title: 'Time slots',
+    intro:
+      'When users choose one of a fixed set of times, as with open booking slots, delivery windows or candidate times for a meeting, place a TimeSlots. Inside it is a group of radios, so the arrow keys move between them and it submits with a form. Times are written by the convention of the language (hourCycle can also decide it).',
+    exampleTitle: 'Visit time',
+    exampleDescription: 'Taken slots are kept and made unselectable. “Only 1 left” is read as the description of the time.',
   },
   range: {
     title: 'Date ranges',
@@ -68,6 +76,17 @@ export default {
       { key: 'Enter / Space', action: 'Selects, closes and returns to the button' },
       { key: 'Esc', action: 'Closes without selecting and returns to the button (the modal stays open)' },
     ],
+  },
+  dateTime: {
+    title: 'Date and time',
+    intro: 'DateTimePicker puts a date field and a time field side by side and combines them into one value. Use it when the day and the time are decided together, as with the start of an event or a deadline.',
+    body: [
+      'The value is `YYYY-MM-DDTHH:mm`, the same as the native `type="datetime-local"`, and carries no time zone. Your app decides which place’s local time it is, and stores that.',
+      '`onValueChange` is called once both the date and the time are set. One of them alone does not make a value. Pass `defaultTime`, and just choosing a date fills in that time.',
+      'Pass `min` / `max` as a date and time. The date part limits the date field, and the time part limits the time field only while the boundary day is selected. If changing the date puts the time out of range, the value snaps to the boundary date and time.',
+    ],
+    exampleTitle: 'Start and end of an event',
+    exampleDescription: 'The end cannot be earlier than the start. Choose the end date, and the same time as the start is filled in.',
   },
   color: {
     title: 'Color',
@@ -125,6 +144,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: 'Specification items date, time and color inputs satisfy',

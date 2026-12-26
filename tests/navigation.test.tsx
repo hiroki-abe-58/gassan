@@ -32,6 +32,26 @@ describe('タブ / U-17', () => {
     expect(screen.getByText('メンバーの中身').closest('[role="tabpanel"]')).not.toBeVisible();
   });
 
+  it('U-17 選んでいる値がタブに無い（古い URL の値）・使えないタブを指すときも、最初の使えるタブが Tab で止まり、→ で隣へ移れる', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { rerender } = render(<Tabs label="プロジェクト" items={PLAN_TABS} value="archived" onValueChange={onValueChange} />);
+    const tabs = within(screen.getByRole('tablist', { name: 'プロジェクト' })).getAllByRole('tab');
+    expect(tabs.map((tab) => tab.getAttribute('tabindex'))).toEqual(['0', '-1', '-1', '-1']);
+    await user.tab();
+    expect(tabs[0]).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(tabs[1]).toHaveFocus();
+    expect(onValueChange).toHaveBeenLastCalledWith(PLAN_TABS[1]?.value);
+    // 使えないタブを選んだ値にしていても同じ（key で作り直して、フォーカスの記憶を持ち越さない）
+    rerender(<Tabs key="disabled" label="プロジェクト" items={PLAN_TABS} value={PLAN_TABS[2]?.value} onValueChange={onValueChange} />);
+    expect(
+      within(screen.getByRole('tablist', { name: 'プロジェクト' }))
+        .getAllByRole('tab')
+        .map((tab) => tab.getAttribute('tabindex')),
+    ).toEqual(['0', '-1', '-1', '-1']);
+  });
+
   it('←→ で隣へ移って選び（使えないタブは飛ばし、端で回る）、Home / End で端へ', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
@@ -162,6 +182,40 @@ describe('ページ送り / U-23', () => {
     render(<Pagination count={3} defaultPage={2} />);
     await user.click(screen.getByRole('button', { name: '次のページ' }));
     expect(screen.getByRole('button', { name: '次のページ' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: '3ページ目' })).toHaveFocus();
+  });
+
+  it('U-23 渡したページがページ数を超えていたら、最後のページを今のページに見せ、押すとそのページを知らせる（利用側の値と食い違ったままにしない）', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+    render(<Pagination count={3} page={5} onPageChange={onPageChange} />);
+    const current = screen.getByRole('button', { name: '3ページ目' });
+    expect(current).toHaveAttribute('aria-current', 'page');
+    await user.click(current);
+    expect(onPageChange).toHaveBeenCalledWith(3);
+  });
+
+  it('U-23 利用側が受けなかった端への「次へ」のあとで、別の理由でページが変わっても、操作している所からフォーカスを奪わない', async () => {
+    const user = userEvent.setup();
+    const pager = (page: number) => (
+      <>
+        <input aria-label="検索" />
+        <Pagination count={3} page={page} onPageChange={vi.fn()} />
+      </>
+    );
+    const { rerender } = render(pager(2));
+    // 最後のページへ送ろうとするが、利用側は受けない（page は 2 のまま）
+    await user.click(screen.getByRole('button', { name: '次のページ' }));
+    const search = screen.getByRole('textbox', { name: '検索' });
+    await user.click(search);
+    // 探し直して 1 ページ目に戻った。送ろうとしたのは 3 ページ目なので、フォーカスは動かさない
+    rerender(pager(1));
+    expect(search).toHaveFocus();
+    // 送ろうとしたページになったときは、これまでどおり今のページへ移す
+    await user.click(screen.getByRole('button', { name: '2ページ目' }));
+    rerender(pager(2));
+    await user.click(screen.getByRole('button', { name: '次のページ' }));
+    rerender(pager(3));
     expect(screen.getByRole('button', { name: '3ページ目' })).toHaveFocus();
   });
 

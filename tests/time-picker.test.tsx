@@ -37,6 +37,22 @@ describe('時刻の選択 / I-20', () => {
     expect(screen.queryByRole('listbox', { name: '午前・午後' })).toBeNull();
   });
 
+  it('I-20 非制御の時刻は form の reset で初めの値に戻る（送られる値・見えている値の両方）', async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <Modal.TimePicker aria-label="時刻" name="at" defaultValue="09:05" />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    await user.click(trigger());
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(trigger()).toHaveTextContent('10:05');
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('at')).toBe('09:05');
+    expect(trigger()).toHaveTextContent('09:05');
+  });
+
   it('↑↓ で値、→ で次の列。Enter で決めて閉じ、ボタンへ戻る', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

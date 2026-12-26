@@ -1,13 +1,15 @@
 import { useState, type ReactNode } from 'react';
 
-import { Button } from '../button';
+import { Button, ButtonLink, CopyButton } from '../button';
 import { ModalCheckbox } from '../choices';
 import { ModalAlert, ModalField } from '../fields';
 import { ModalCodeInput, ModalPasswordInput } from '../inputs';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { ModalPasswordStrength } from '../password-strength';
 import { usePhrase } from '../phrase';
+import { QrCode } from '../qr-code';
 import {
+  CodeForm,
   EmailForm,
   Resend,
   SignInForm,
@@ -28,6 +30,7 @@ import {
   signOutLabels,
   signUpLabels,
   twoFactorLabels,
+  twoFactorSetupLabels,
   verifyEmailLabels,
 } from './labels';
 import { AuthLayout } from './layouts';
@@ -417,6 +420,12 @@ export function TwoFactorPage({
       <form className="g-auth-form" noValidate onSubmit={form.handleSubmit}>
         <ErrorSummary title={common.errorSummary} items={form.summary} summaryRef={form.summaryRef} />
         <FormError>{form.formError}</FormError>
+        {/* コードの欄より上に置く。桁がそろうと送るので、下にあると選ぶ前に送ってしまう */}
+        {trustDays ? (
+          <ModalCheckbox name="trust" checked={form.values.trust} onCheckedChange={(checked) => form.set('trust', checked)}>
+            {twoFactor.trust(trustDays)}
+          </ModalCheckbox>
+        ) : null}
         <ModalField id={form.idOf('code')} label={twoFactor.code} required requiredBadge={false} error={form.errors.code}>
           {(control) => (
             <ModalCodeInput
@@ -429,11 +438,6 @@ export function TwoFactorPage({
             />
           )}
         </ModalField>
-        {trustDays ? (
-          <ModalCheckbox name="trust" checked={form.values.trust} onCheckedChange={(checked) => form.set('trust', checked)}>
-            {twoFactor.trust(trustDays)}
-          </ModalCheckbox>
-        ) : null}
         <Button type="submit" variant="primary" block loading={form.pending}>
           {twoFactor.submit}
         </Button>
@@ -443,6 +447,135 @@ export function TwoFactorPage({
         <p className="g-auth-after-inline">
           <SiteLink href={otherHref} className="g-auth-link">
             {twoFactor.other}
+          </SiteLink>
+        </p>
+      ) : null}
+    </AuthLayout>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* TwoFactorSetupPage                                                          */
+/* -------------------------------------------------------------------------- */
+
+export interface TwoFactorSetupPageProps extends PageText {
+  /** 認証アプリに読ませる設定（`otpauth://totp/…` の URI）。QR コードにする。鍵と一緒に、サーバーが作る。 */
+  uri: string;
+  /** QR コードを読み取れない人が、認証アプリに手で打つ鍵（Base32）。4 文字ずつ区切って見せる（コピーは区切らない）。 */
+  secret: string;
+  /** 認証アプリのコードを確かめて、2 段階認証を有効にする。違えば { error: true }（既定の文）。コードを消して入力欄へ戻す。 */
+  onSubmit: (values: { code: string }) => SubmitResult | Promise<SubmitResult>;
+  /** バックアップコード（認証アプリを使えないときのため）。確かめた後に見せる。onSubmit が終わるまでに渡す。 */
+  backupCodes?: readonly string[];
+  /** 終わった後の行き先（「完了」）。 */
+  doneHref?: string;
+  /** やめるときの行き先（設定の画面など）。 */
+  cancelHref?: string;
+  /** コードの桁数。既定 6。 */
+  length?: number;
+}
+
+const TWO_FACTOR_SETUP_LABELS = { twoFactor: twoFactorLabels, twoFactorSetup: twoFactorSetupLabels } as const;
+
+/** バックアップコードを保存するファイルの名前。 */
+const BACKUP_FILE = 'backup-codes.txt';
+
+/**
+ * 2 段階認証の登録（認証アプリ）。P-73。
+ *
+ * 手順は 2 つ。QR コードを認証アプリで読み取り、アプリに出たコードを入れて確かめる。QR コードはその場で描く
+ * （鍵を、絵を作る外のサービスへ送らない）。読み取れない人のために、同じ鍵を字でも出し、同じ端末のアプリで開くリンクも置く。
+ * 確かめたら、見出しへフォーカスを移して、バックアップコード（渡したとき）を見せる。
+ */
+export function TwoFactorSetupPage({
+  uri,
+  secret,
+  onSubmit,
+  backupCodes = [],
+  doneHref,
+  cancelHref,
+  length = 6,
+  title,
+  description,
+  aside,
+  className,
+  ...rest
+}: TwoFactorSetupPageProps): ReactNode {
+  const labels = useTemplateLabels(TWO_FACTOR_SETUP_LABELS);
+  const { twoFactor, twoFactorSetup: setup } = labels;
+  const phrase = usePhrase();
+  const [done, setDone] = useState(false);
+  const headingRef = useFocusOnChange(done);
+  const layout = { ...domPassthrough(rest, 'TwoFactorSetupPage'), className, aside };
+  const finish = doneHref ? (
+    <SiteButtonLink href={doneHref} variant="primary" block>
+      {setup.done}
+    </SiteButtonLink>
+  ) : null;
+
+  if (done && backupCodes.length > 0) {
+    const text = backupCodes.join('\n');
+    return (
+      <AuthLayout {...layout} headingRef={headingRef} title={setup.backupTitle} description={setup.backupDescription}>
+        <ul className="g-auth-codes" role="list" aria-label={setup.backupCodes}>
+          {backupCodes.map((code) => (
+            <li key={code}>
+              <code>{code}</code>
+            </li>
+          ))}
+        </ul>
+        <div className="g-auth-code-actions">
+          <CopyButton value={text} variant="tonal">
+            {setup.copyCodes}
+          </CopyButton>
+          <ButtonLink href={`data:text/plain;charset=utf-8,${encodeURIComponent(text)}`} download={BACKUP_FILE} variant="tertiary">
+            {setup.download}
+          </ButtonLink>
+        </div>
+        {finish}
+      </AuthLayout>
+    );
+  }
+  if (done) {
+    return (
+      <AuthLayout {...layout} headingRef={headingRef} title={setup.doneTitle} description={setup.doneDescription}>
+        {finish}
+      </AuthLayout>
+    );
+  }
+  return (
+    <AuthLayout {...layout} title={title ?? setup.title} description={description ?? setup.description}>
+      <ol className="g-auth-steps">
+        <li>
+          <p>{phrase(setup.scan)}</p>
+          <QrCode className="g-auth-qr" value={uri} label={setup.qr} size={176} />
+          <p>
+            <a href={uri} className="g-auth-link">
+              {phrase(setup.open)}
+            </a>
+          </p>
+          <p>{phrase(setup.manual)}</p>
+          <p className="g-auth-secret">
+            <code>{secret.replace(/(.{4})(?=.)/g, '$1 ')}</code>
+            <CopyButton value={secret} label={setup.copySecret} />
+          </p>
+        </li>
+        <li>
+          <p>{phrase(setup.enter(length))}</p>
+          <CodeForm
+            label={twoFactor.code}
+            length={length}
+            onSubmit={onSubmit}
+            onSuccess={() => setDone(true)}
+            submit={setup.submit}
+            failed={twoFactor.failed}
+          />
+        </li>
+      </ol>
+      {cancelHref ? (
+        <p className="g-auth-after-inline">
+          <SiteLink href={cancelHref} className="g-auth-link">
+            {setup.cancel}
           </SiteLink>
         </p>
       ) : null}
@@ -486,7 +619,8 @@ export function VerifyEmailPage({
 }: VerifyEmailPageProps): ReactNode {
   const labels = useTemplateLabels(VERIFY_EMAIL_LABELS);
   const { verifyEmail } = labels;
-  const layout = { ...domPassthrough(rest, 'VerifyEmailPage'), className, aside };
+  // status が変わると、押していたボタンごと画面が入れ替わる。フォーカスを文書の頭に落とさず、見出しへ
+  const layout = { ...domPassthrough(rest, 'VerifyEmailPage'), className, aside, headingRef: useFocusOnChange(status) };
   if (status === 'verified') {
     return (
       <AuthLayout {...layout} title={verifyEmail.verifiedTitle} description={verifyEmail.verifiedDescription}>
@@ -532,7 +666,7 @@ export function SignOutPage({ status = 'done', onConfirm, cancelHref, title, des
   const { links } = useSiteConfig();
   const labels = useTemplateLabels(SIGN_OUT_LABELS);
   const { common, signOut } = labels;
-  const layout = { ...domPassthrough(rest, 'SignOutPage'), className, aside };
+  const layout = { ...domPassthrough(rest, 'SignOutPage'), className, aside, headingRef: useFocusOnChange(status) };
   if (status === 'confirm') {
     const back = cancelHref ?? links.home;
     return (

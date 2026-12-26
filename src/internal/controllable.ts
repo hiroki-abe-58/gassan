@@ -1,17 +1,39 @@
-import { useLayoutEffect, useRef, useState, type MutableRefObject, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject, type Ref, type RefObject } from 'react';
+
+import { useEvent } from './use-event';
+
+/**
+ * ref の要素を含む form が reset されたら、reset を呼ぶ。
+ * ブラウザの reset は DOM の値だけを戻し、React の state は知らないまま残る（その後に 1 つ選ぶと、消したはずの値が一緒に戻る）。
+ */
+export function useFormReset(ref: RefObject<Element | null> | undefined, reset: () => void): void {
+  const run = useEvent(reset);
+  useEffect(() => {
+    if (!ref) return undefined;
+    // document で受ける: form や利用側の onReset が止めた（preventDefault）reset には付いていかない
+    const onReset = (event: Event): void => {
+      if (!event.defaultPrevented && event.target instanceof Node && event.target.contains(ref.current)) run();
+    };
+    document.addEventListener('reset', onReset);
+    return () => document.removeEventListener('reset', onReset);
+  }, [ref, run]);
+}
 
 /**
  * 制御（value を渡す）と非制御（defaultValue だけ渡す）の両方を受ける値。I-01。
  *
  * 制御かどうかは「value が undefined でないか」で決める。null は「未選択」という制御された値。
  * 途中で制御と非制御を行き来させない（React の input と同じ約束）。
+ * resetRef（form の中に置く自分の要素）を渡すと、非制御の値は form の reset で defaultValue に戻る。
  */
 export function useControllable<T>(
   value: T | undefined,
   defaultValue: T,
   onChange: ((next: T) => void) | undefined,
+  resetRef?: RefObject<Element | null>,
 ): [T, (next: T) => void] {
   const [inner, setInner] = useState(defaultValue);
+  useFormReset(resetRef, () => setInner(defaultValue));
   const controlled = value !== undefined;
   const current = controlled ? value : inner;
   const set = (next: T): void => {
@@ -47,11 +69,18 @@ export function usePatchable<T extends object>(
  * 数を範囲に収め、min から step 刻みの格子に乗せて、step の桁で丸める
  * （0.1 + 0.2 の誤差を値に残さない）。min が無限なら 0 を起点にする。
  */
-export function clampToStep(value: number, min: number, max: number, step: number): number {
-  const decimals = (String(step).split('.')[1] ?? '').length;
+export function clampToStep(value: number, min: number, max: number, step: number, round: (n: number) => number = Math.round): number {
+  // 小数の桁。'1e-7' のような書き方も数える。step より細かい min（0.5 から 1 刻み）の桁も残す
+  const digits = (n: number): number => {
+    const [mantissa = '', exponent] = String(n).split('e');
+    return Math.max(0, (mantissa.split('.')[1] ?? '').length - Number(exponent ?? 0));
+  };
   const origin = Number.isFinite(min) ? min : 0;
-  const stepped = origin + Math.round((value - origin) / step) * step;
-  return Number(Math.min(max, Math.max(min, stepped)).toFixed(decimals));
+  // 割り算の誤差（7.999…）を落としてから丸める
+  let count = round(Number(((value - origin) / step).toFixed(9)));
+  // max を越えたら、max へ寄せずに最後の格子へ（格子に乗らない値は、ブラウザの検証が step の違いとして止める）
+  if (origin + count * step > max) count = Math.floor((max - origin) / step + 1e-9);
+  return Number(Math.max(min, origin + count * step).toFixed(Math.min(100, Math.max(digits(step), digits(origin)))));
 }
 
 /** ref をまとめる。部品の内側でも要素を掴みつつ、利用側の ref にも渡すため。 */

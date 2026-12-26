@@ -59,6 +59,7 @@ export interface ChatMessage {
 }
 
 const toDate = (value: string | Date): Date => (value instanceof Date ? value : new Date(value));
+const isValidDate = (date: Date): boolean => !Number.isNaN(date.getTime());
 
 /** 同じ人の続けてのメッセージを 1 つにまとめる間隔（名前と顔を繰り返さない）。 */
 const GROUP_GAP_MS = 5 * 60 * 1000;
@@ -156,8 +157,13 @@ export function ChatThread({
     } else if (first !== before.first && last === before.last) {
       el.scrollTop = before.top + (el.scrollHeight - before.height);
     } else if (last !== before.last) {
+      const added = messages.length - before.count;
       if (atBottom.current) el.scrollTop = el.scrollHeight;
-      else setUnseen((count) => count + Math.max(1, messages.length - before.count));
+      // 数えるのは増えたぶんだけ（最後のメッセージの取り消しや、仮の id の差し替えでは増やさない）
+      else if (added > 0) setUnseen((count) => count + added);
+    } else if (atBottom.current && el.scrollHeight !== before.height) {
+      // 同じメッセージの中身が伸びた（流しながら書く回答）。いちばん下を見ている間は付いていく
+      el.scrollTop = el.scrollHeight;
     }
     seen.current = { first, last, count: messages.length, height: el.scrollHeight, top: el.scrollTop };
   }, [messages]);
@@ -179,12 +185,18 @@ export function ChatThread({
     if (atBottom.current && unseen > 0) setUnseen(0);
   };
 
+  // 読めない日時（送っている途中でまだ無い、など）のメッセージは、時刻を空にして描く（1 通のために列ごと落とさない）。
+  // 日付の区切りは、読める日時どうしで比べる（読めない 1 通をはさんでも、同じ日の区切りを 2 度置かない）
+  let lastDay = '';
   const rows: ReactNode[] = [];
   messages.forEach((message, index) => {
     const date = toDate(message.sentAt);
+    const valid = isValidDate(date);
     const previous = messages[index - 1];
     const previousDate = previous ? toDate(previous.sentAt) : null;
-    const newDay = !previousDate || dayKey(previousDate) !== dayKey(date);
+    const day = valid ? dayKey(date) : lastDay;
+    const newDay = day !== lastDay;
+    lastDay = day;
     if (newDay) {
       rows.push(
         <p key={`day-${message.id}`} className="g-chat-day">
@@ -214,8 +226,8 @@ export function ChatThread({
         message={message}
         own={message.author.id === currentUserId}
         grouped={grouped}
-        time={time.format(date)}
-        iso={date.toISOString()}
+        time={valid ? time.format(date) : ''}
+        iso={valid ? date.toISOString() : undefined}
       />,
     );
   });
@@ -260,7 +272,7 @@ export function ChatThread({
   );
 }
 
-function ChatBubble({ message, own, grouped, time, iso }: { message: ChatMessage; own: boolean; grouped: boolean; time: string; iso: string }): ReactNode {
+function ChatBubble({ message, own, grouped, time, iso }: { message: ChatMessage; own: boolean; grouped: boolean; time: string; iso?: string }): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
   const id = useId();

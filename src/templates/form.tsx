@@ -28,6 +28,38 @@ interface TemplateFormOptions<V> {
 }
 
 /**
+ * 直す所のまとめ（ErrorSummary）へフォーカスを移す手立て。P-03。
+ *
+ * まとめがもう出ていれば、その場で移す。まだ無ければ、描いた後に移す（まとめは描いた後にしか無い）。
+ * 描いた後だけに頼ると、直す所を残したまま 2 度送ったときに状態が変わらず、描き直しが起きないので移らない
+ * （次に何かを打って描き直したときに、打っている途中のフォーカスを奪ってしまう）。
+ */
+export function useSummaryFocus() {
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const pending = useRef(false);
+  useEffect(() => {
+    if (!pending.current) return;
+    pending.current = false;
+    summaryRef.current?.focus();
+  });
+  const focusSummary = (): void => {
+    if (summaryRef.current) summaryRef.current.focus();
+    else pending.current = true;
+  };
+  return { summaryRef, focusSummary };
+}
+
+/**
+ * 送った値が、返事が届いたときも今の値のままかを返す関数。値は変えるたびに作り直すので、同じものかどうかで見る。
+ * 保存の返事を待つ間に変えた（まだ保存していない）値に、「保存しました」と言わないために使う。
+ */
+export function useIsCurrent<V extends object>(value: V): (sent: V) => boolean {
+  const latest = useRef(value);
+  latest.current = value;
+  return (sent) => latest.current === sent;
+}
+
+/**
  * テンプレートのフォームの状態。P-03。
  *
  * 送信するまではエラーを出さない（打っている途中で責めない）。送信して直す所があれば、フォームの上に
@@ -48,8 +80,7 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState(false);
   const [formError, setFormError] = useState<ReactNode>(null);
-  const summaryRef = useRef<HTMLDivElement>(null);
-  const focusSummary = useRef(false);
+  const { summaryRef, focusSummary } = useSummaryFocus();
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -57,13 +88,6 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
       mounted.current = false;
     };
   }, []);
-
-  // まとめは描いた後にしか無いので、描き終えてからフォーカスを移す。
-  useEffect(() => {
-    if (!focusSummary.current) return;
-    focusSummary.current = false;
-    summaryRef.current?.focus();
-  });
 
   const errors: FormErrors<V> = submitted ? validate(values) : {};
   const idOf = (name: keyof V & string): string => `${base}-${name}`;
@@ -92,7 +116,7 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
     setSubmitted(true);
     if (Object.keys(validate(current)).length > 0) {
       setFormError(null);
-      focusSummary.current = true;
+      focusSummary();
       return;
     }
     void run(current);
@@ -124,11 +148,20 @@ export function useTemplateForm<V extends { [K in keyof V]: string | boolean }>(
   return { values, set, errors, pending, formError, handleSubmit, submitWith, reset, idOf, summary, summaryRef };
 }
 
+/** 束（name・address）の中の、欄ごとの直す所（'name.familyName' → familyName）。 */
+export function partsOf(errors: Record<string, string>, prefix: string): Record<string, string> {
+  const parts: Record<string, string> = {};
+  for (const [key, message] of Object.entries(errors)) if (key.startsWith(`${prefix}.`)) parts[key.slice(prefix.length + 1)] = message;
+  return parts;
+}
+
 /**
  * 送信したときの、直す所のまとめ。P-03。
  *
  * 器にフォーカスを移し、中の role="alert" で読み上げる。各行は欄へのリンクで、押すと欄へフォーカスを移す
  * （ページ内リンクの既定の動きは、スクロールするだけで入力欄にフォーカスを渡さないブラウザがある）。
+ * 行き先が欄そのものではなく、欄の束（住所・選択肢のカード）なら、その中の最初の直す所（無ければ最初の欄）へ移す。
+ * 欄の無い束（カレンダー）では、Tab で止まる所（今の日）へ移す。
  */
 export function ErrorSummary({
   title,
@@ -155,6 +188,11 @@ export function ErrorSummary({
                   if (!target) return;
                   event.preventDefault();
                   target.focus();
+                  // 束はフォーカスを受け取らないので、中の欄へ
+                  if (document.activeElement !== target) {
+                    const inside = (query: string): HTMLElement | null => target.querySelector<HTMLElement>(query);
+                    (inside('[aria-invalid="true"]') ?? inside('input:not(:disabled)') ?? inside('[tabindex="0"]'))?.focus();
+                  }
                 }}
               >
                 {phrase(message)}
@@ -182,13 +220,26 @@ export async function runAction(action: () => SubmitResult | Promise<SubmitResul
   }
 }
 
+/** 見せる文と、機械が読む値（time 要素の dateTime）。読めない日時のときは、機械が読む値を持たない。 */
+export interface FormattedDate {
+  text: string;
+  iso: string | undefined;
+}
+
+/**
+ * 日時として読めない値（Invalid Date）のときに返す形。Intl と toISOString は RangeError を投げるので、
+ * 1 件の壊れた値でページごと落ちる。値が無いときと同じ「—」を出し、time 要素には dateTime を付けない。
+ */
+const UNREADABLE_DATE: FormattedDate = { text: '—', iso: undefined };
+
 /**
  * 日付を見せる（「2026年4月1日」）。機械が読む値と組にして time 要素に入れる。
  * 日付だけの文字列（'2026-04-01'）は UTC の 0 時として読み、UTC で書く（時差で前の日にならないように）。
  */
-export function formatDate(value: Date | string, locale: string, timeZone?: string): { text: string; iso: string } {
+export function formatDate(value: Date | string, locale: string, timeZone?: string): FormattedDate {
   const dateOnly = typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
   const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return UNREADABLE_DATE;
   const text = new Intl.DateTimeFormat(locale, { year: 'numeric', month: 'long', day: 'numeric', timeZone: dateOnly ? 'UTC' : timeZone }).format(date);
   return { text, iso: dateOnly ? (value as string) : date.toISOString() };
 }
@@ -197,14 +248,17 @@ export function formatDate(value: Date | string, locale: string, timeZone?: stri
  * 日時を見せる（「2026/10/23 9:12」。seconds なら秒まで）。機械が読む値と組にして time 要素に入れる。
  * 時間帯は useTimeZone() で決める。
  */
-export function formatDateTime(value: Date | string, locale: string, timeZone?: string, seconds = false): { text: string; iso: string } {
+export function formatDateTime(value: Date | string, locale: string, timeZone?: string, seconds = false): FormattedDate {
   const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return UNREADABLE_DATE;
   return { text: new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: seconds ? 'medium' : 'short', timeZone }).format(date), iso: date.toISOString() };
 }
 
 /** 時間帯の短い名前（「JST」「GMT+9」）。夏時間で名前が変わるので、見せる日時（at）の時点の名前にする。 */
 export function timeZoneName(locale: string, timeZone: string | undefined, at: Date | string): string {
   const date = at instanceof Date ? at : new Date(at);
+  // 読めない日時からは名前を決められない。落とさずに、名前なしにする
+  if (Number.isNaN(date.getTime())) return '';
   return new Intl.DateTimeFormat(locale, { timeZoneName: 'short', timeZone }).formatToParts(date).find((part) => part.type === 'timeZoneName')?.value ?? '';
 }
 

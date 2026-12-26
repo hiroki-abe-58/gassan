@@ -9,7 +9,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -138,6 +138,7 @@ describe('骨組みと共有の設定 / P-01', () => {
       ForgotPasswordPage: () => <ForgotPasswordPage onSubmit={vi.fn()} data-testid="probe" />,
       ResetPasswordPage: () => <ResetPasswordPage onSubmit={vi.fn()} data-testid="probe" />,
       TwoFactorPage: () => <TwoFactorPage onSubmit={vi.fn()} data-testid="probe" />,
+      TwoFactorSetupPage: () => <auth.TwoFactorSetupPage uri="otpauth://totp/a?secret=JBSWY3DP" secret="JBSWY3DP" onSubmit={vi.fn()} data-testid="probe" />,
       VerifyEmailPage: () => <VerifyEmailPage email="a@example.com" data-testid="probe" />,
       SignOutPage: () => <SignOutPage data-testid="probe" />,
       ErrorPage: () => <ErrorPage data-testid="probe" />,
@@ -249,6 +250,21 @@ describe('送信の流れ / P-03', () => {
     await user.type(email, 'hana@');
     expect(email).toHaveAccessibleDescription('メールアドレスの形で入力してください（例: name@example.com）');
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('直す所を残したまま 2 度送っても、まとめへフォーカスを移す。その後に打っても、フォーカスを奪わない', async () => {
+    const user = userEvent.setup();
+    renderInSite(<SignInPage onSubmit={vi.fn()} />);
+    const submit = screen.getByRole('button', { name: 'ログイン' });
+    await user.click(submit);
+    const summary = document.querySelector('.g-form-summary') as HTMLElement;
+    expect(summary).toHaveFocus();
+    // 2 度目は状態が変わらない（描き直しが起きない）。それでも、その場でまとめへ移す
+    await user.click(submit);
+    expect(summary).toHaveFocus();
+    const email = screen.getByLabelText('メールアドレス');
+    await user.type(email, 'h');
+    expect(email).toHaveFocus();
   });
 
   it('送信の間はボタンが処理中になり、二度押しで二度送らない', async () => {
@@ -374,6 +390,43 @@ describe('再設定と確認 / P-04', () => {
     expect(screen.getByRole('link', { name: 'もう一度ログインする' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'ホームへ戻る' })).toHaveAttribute('href', '/');
   });
+
+  it('P-04 2 段階認証の「このデバイスを信頼する」は、コードの欄より上に置く（桁がそろうと送るので、後から選べない）', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn(() => new Promise<undefined>(() => undefined));
+    renderInSite(<TwoFactorPage onSubmit={onSubmit} trustDays={30} />);
+    const trust = screen.getByRole('checkbox', { name: 'このデバイスを 30 日間信頼する' });
+    const code = screen.getByLabelText('確認コード');
+    expect(trust.compareDocumentPosition(code) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // 上から順に: チェックボックスで選び、Tab の次がコードの欄
+    trust.focus();
+    await user.keyboard(' ');
+    await user.tab();
+    expect(code).toHaveFocus();
+    await user.keyboard('123456');
+    expect(onSubmit.mock.calls).toEqual([[{ code: '123456', trust: true }]]);
+  });
+
+  it('P-04 メールの確認とログアウトは、status が変わって押していたボタンが消えても、フォーカスを見出しへ移す', async () => {
+    const user = userEvent.setup();
+    const { rerender, unmount } = renderInSite(<VerifyEmailPage email="hana@example.com" onResend={vi.fn()} resendAfter={0} continueHref="/app" />);
+    screen.getByRole('button', { name: 'もう一度送る' }).focus();
+    rerender(
+      <Site>
+        <VerifyEmailPage email="hana@example.com" status="verified" onResend={vi.fn()} resendAfter={0} continueHref="/app" />
+      </Site>,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'メールアドレスを確認できました' })).toHaveFocus();
+    unmount();
+
+    function Leaving() {
+      const [status, setStatus] = useState<'confirm' | 'done'>('confirm');
+      return <SignOutPage status={status} onConfirm={() => Promise.resolve().then(() => setStatus('done'))} />;
+    }
+    renderInSite(<Leaving />);
+    await user.click(screen.getByRole('button', { name: 'ログアウト' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'ログアウトしました' })).toHaveFocus();
+  });
 });
 
 const NAV = [
@@ -426,6 +479,35 @@ describe('公開ページの外枠 / P-01', () => {
     expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(button.closest('.g-site-bar')).toHaveAttribute('data-open');
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('P-01 狭い器で開いた案内は、案内のリンクを押したら畳む（クライアントで移るリンクでは枠が残るので、開いたままにしない）', () => {
+    /** クライアントで移るリンク（Next.js の Link の代わり。ページは読み込み直さない）。 */
+    function RouterLink({ href, children, onClick, ...rest }: SiteLinkProps): ReactNode {
+      return (
+        <a
+          href={href}
+          {...rest}
+          onClick={(event) => {
+            onClick?.(event);
+            event.preventDefault();
+          }}
+        >
+          {children}
+        </a>
+      );
+    }
+    render(
+      <SiteProvider name="Atlas" nav={NAV} linkComponent={RouterLink}>
+        <SiteLayout current="/pricing">本文</SiteLayout>
+      </SiteProvider>,
+    );
+    const menu = screen.getByRole('button', { name: 'メニュー' });
+    fireEvent.click(menu);
+    expect(menu).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'サイトの案内' })).getByRole('link', { name: 'よくある質問' }));
+    expect(menu).toHaveAttribute('aria-expanded', 'false');
+    expect(menu.closest('.g-site-bar')).not.toHaveAttribute('data-open');
   });
 });
 
@@ -583,6 +665,22 @@ describe('よくある質問 / P-08', () => {
     expect((document.getElementById('refund') as HTMLDetailsElement).open).toBe(false);
     window.location.hash = '';
   });
+
+  it('P-08 アドレスの # の後ろが % の形として壊れていても（#100%）、ページを落とさない', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    window.location.hash = '#100%';
+    try {
+      render(
+        <PublicSite>
+          <FaqPage items={ITEMS} />
+        </PublicSite>,
+      );
+      expect(screen.getByRole('heading', { level: 1, name: 'よくある質問' })).toBeInTheDocument();
+      expect(document.querySelector('details[open]')).toBeNull();
+    } finally {
+      window.location.hash = '';
+    }
+  });
 });
 
 describe('料金 / P-09', () => {
@@ -685,6 +783,25 @@ describe('お問い合わせ / P-10', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ topic: 'billing', agree: true, company: '' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'お問い合わせを受け付けました' })).toHaveFocus();
     expect(document.querySelector('.g-contact-done')).toHaveTextContent('hana@example.com に受付の控えを送りました');
+  });
+
+  it('P-10 メールアドレスの前後に空白（全角も）を打ったまま送っても、空白を落とした値を onSubmit に渡す', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(
+      <PublicSite>
+        <ContactPage onSubmit={onSubmit} />
+      </PublicSite>,
+    );
+    await user.type(screen.getByLabelText(/お名前/), '山田 花子');
+    // 確かめるときは空白を落として見ているので、送る値も同じ形にする
+    await user.type(screen.getByLabelText(/メールアドレス/), ` hana@example.com${String.fromCharCode(0x3000)}`);
+    await user.type(screen.getByRole('textbox', { name: /お問い合わせの内容/ }), '請求書の宛名を変えたい');
+    await user.click(screen.getByRole('combobox', { name: /お問い合わせの種類/ }));
+    await user.click(screen.getByRole('option', { name: '料金・請求について' }));
+    await user.click(screen.getByRole('checkbox', { name: 'プライバシーポリシーに同意します' }));
+    await user.click(screen.getByRole('button', { name: '送信する' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ email: 'hana@example.com', name: '山田 花子' }));
   });
 });
 
@@ -890,5 +1007,24 @@ describe('エラーとメンテナンス / P-05 / P-06', () => {
     expect(within(updates).getByRole('listitem')).toHaveTextContent('データベースの移行を始めました');
     expect(updates.querySelector('time')).toHaveAttribute('dateTime', '2026-10-23T17:10:00.000Z');
     expect(screen.getByRole('link', { name: '稼働状況を見る' })).toHaveAttribute('data-variant', 'primary');
+  });
+
+  it('P-06 メンテナンスの予定や経過の時刻が日時として読めなくてもページを落とさず、読めない日時は無いものとして出す', () => {
+    const { rerender } = renderInSite(
+      <MaintenancePage start="未定" end="2026-10-24T04:00:00+09:00" timeZone="Asia/Tokyo" updates={[{ time: '', text: '作業を始めました' }]} />,
+    );
+    // 始まりが読めなければ、終わりだけの文
+    expect(document.querySelector('.g-status-schedule > dd')).toHaveTextContent(/10月24日\(土\) 4:00 \((JST|GMT\+9)\).*終わる予定/);
+    const updates = screen.getByRole('region', { name: '最新の情報' });
+    expect(within(updates).getByRole('listitem')).toHaveTextContent('作業を始めました');
+    expect(updates.querySelector('time')).toBeNull();
+    // どちらも読めなければ、予定は出さない
+    rerender(
+      <Site>
+        <MaintenancePage start="未定" end={new Date(Number.NaN)} />
+      </Site>,
+    );
+    expect(screen.getByRole('heading', { level: 1 })).toBeInTheDocument();
+    expect(document.querySelector('.g-status-schedule')).toBeNull();
   });
 });

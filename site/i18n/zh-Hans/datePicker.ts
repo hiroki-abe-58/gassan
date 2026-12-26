@@ -12,6 +12,7 @@ export default {
       timePicker: '时间',
       time12: '12 小时制',
       businessHours: '10:00〜18:00，间隔 15 分钟',
+      dateTimePicker: '日期时间',
       colorPicker: '颜色',
       date: '日期（原生）',
       time: '时间（原生）',
@@ -23,6 +24,13 @@ export default {
     intro: '像预约空位或营业日这样，想让用户边看日期边选择时，就放一个 Calendar。size="lg" 会撑满容器，并在日期下方写出节假日名称。',
     exampleTitle: '到店预约',
     exampleDescription: '周三是固定休息日，不能选择。带圆点的日期余位不多。',
+  },
+  slots: {
+    title: '时段',
+    intro:
+      '像预约的空位、配送的时间段、面谈的候选时间这样，要让用户从固定的几个时间里选一个时，就放一个 TimeSlots。内部是一组单选按钮，所以可以用方向键移动，也能随表单提交。时间的写法遵循语言的习惯（也可以用 hourCycle 指定）。',
+    exampleTitle: '到店时间',
+    exampleDescription: '已约满的时段会保留，但不能选择。“仅剩 1 位”会作为时间的说明被读出。',
   },
   range: {
     title: '日期范围',
@@ -68,6 +76,17 @@ export default {
       { key: 'Enter / Space', action: '确定并关闭，回到按钮' },
       { key: 'Esc', action: '不确定直接关闭，回到按钮（模态框不关闭）' },
     ],
+  },
+  dateTime: {
+    title: '日期时间',
+    intro: 'DateTimePicker 把日期和时间两个输入项排在一起，合成一个值。像日程的开始时间或截止时间这样，需要同时确定日期和时间时使用。',
+    body: [
+      '值与原生的 `type="datetime-local"` 一样，是 `YYYY-MM-DDTHH:mm`，不带时区。是哪个地方的时间，由使用方决定并保存。',
+      '日期和时间都选好时调用 `onValueChange`。只有其中一个时不构成值。传入 `defaultTime` 后，只要选了日期就会填入该时间。',
+      '`min` / `max` 以日期时间传入。日期的输入项按其中的日期限制；时间的输入项只在选中端点那一天时，按其中的时间限制。改了日期后时间如果超出范围，就调整为端点的日期时间。',
+    ],
+    exampleTitle: '日程的开始与结束',
+    exampleDescription: '结束不能选择早于开始的时间。选择结束的日期后，会填入与开始相同的时间。',
   },
   color: {
     title: '颜色',
@@ -125,6 +144,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: '日期、时间与颜色满足的规范',

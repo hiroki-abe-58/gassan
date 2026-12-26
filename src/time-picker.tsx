@@ -6,48 +6,13 @@ import { motionStill } from './internal/dom';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { Popup } from './internal/popup';
+import { DAY_MINUTES, formatTime, hourCycleOf, parseTime, timeAsDate as asDate, timeFormatter } from './internal/times';
 import { useLabels } from './labels';
 
-/*
- * 時刻は 'HH:mm'（24 時間）の文字列で持ち、計算は 0 時からの分で行う。ネイティブの input type="time" の値と同じ形。
- */
-const DAY_MINUTES = 24 * 60;
+/* 時刻の持ち方（'HH:mm'）と計算は internal/times.ts（予定表と共有）。 */
 const HALF_DAY = 12 * 60;
 
-/** 'HH:mm' → 0 時からの分。読めなければ null。 */
-function parseTime(value: string | null | undefined): number | null {
-  const match = /^(\d{1,2}):(\d{2})$/.exec(value ?? '');
-  if (!match) return null;
-  const hours = Number(match[1]);
-  const minutes = Number(match[2]);
-  return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
-}
-
-/** 0 時からの分 → 'HH:mm'。 */
-function formatTime(total: number): string {
-  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
-}
-
-type HourCycle = NonNullable<ModalTimePickerProps['hourCycle']>;
 type Column = 'hour' | 'minute' | 'period';
-
-/** その言語の慣習の時計（ja-JP は 24 時間、en-US は 12 時間）。 */
-function hourCycleOf(locale: string): HourCycle {
-  const resolved = new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hourCycle;
-  return resolved === 'h11' || resolved === 'h12' ? 'h12' : 'h23';
-}
-
-/** 時刻の書き方は Intl に任せる（「09:05」「午前9:05」「9:05 AM」）。日付は要らないので UTC の 1970-01-01 に載せる。 */
-function timeFormatter(locale: string, cycle: HourCycle): Intl.DateTimeFormat {
-  return new Intl.DateTimeFormat(locale, {
-    hour: cycle === 'h23' ? '2-digit' : 'numeric',
-    minute: '2-digit',
-    hourCycle: cycle,
-    timeZone: 'UTC',
-  });
-}
-
-const asDate = (total: number): Date => new Date(Date.UTC(1970, 0, 1, Math.floor(total / 60), total % 60));
 
 /** 午前・午後の名前（その言語の Intl から）。 */
 function dayPeriods(locale: string): [string, string] {
@@ -117,13 +82,11 @@ export function ModalTimePicker({
 }: ModalTimePickerProps): ReactNode {
   const labels = useLabels();
   const { locale } = labels;
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), anchorRef);
   const [open, setOpen] = useState(false);
   /** 開いている間に動かしている時刻（0 時からの分）。決めるまで value は変えない。 */
   const [pending, setPending] = useState(0);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const columnsRef = useRef<HTMLDivElement>(null);
   /** 開いてから列を合わせたか。開いた直後の 1 回だけは、滑らせずに合わせてフォーカスを入れる。 */
@@ -344,7 +307,8 @@ export function ModalTimePicker({
         role="dialog"
         aria-label={labels.chooseTime}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          // ほかの窓（吹き出し）が受けた Esc では閉じない
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
           // モーダルの cancel まで届かせない。閉じるのは時刻の選択だけ。
           event.preventDefault();
           close(true);

@@ -85,7 +85,11 @@ const AUDIT = `(${(scope) => {
   const AFTER_OK = /[\s、。，．,.!?！？)）\]］}｝」』】〕〉》〙〗・·:;：；%％…‥/／＼|｜=＝+＋〜～\-–—→]/;
   const BEFORE_OK = /[\s(（[［{｛「『【〔〈《〘〖←→–—]/;
   // [data-mode="browser"] は折り返しのページの「ブラウザ任せ」の見本。崩れて見えるのが正しい。
-  const SKIP = 'pre, textarea, input, select, script, style, svg, math, .g-sr-only, .s-sr-only, [data-mode="browser"]';
+  // [contenteditable] は使う人が打つ文字（textarea と同じ。文節の切れ目を入れると、打った文字と値がずれる）。
+  // 使えなくした欄（contenteditable="false"）も、使えない textarea と同じく中身は打った文字のまま。
+  // .g-diff-text は差分の表示（U-79）の内容。比べる 2 つの文字列をそのまま出す所（pre と同じ。空白も 1 文字ずつ残す）で、
+  // 横にスクロールさせないために、どこでも折る。文節の切れ目は入れない（どの字が変わったかを見せる所に、字でない物を足さない）。
+  const SKIP = 'pre, textarea, input, select, [contenteditable], script, style, svg, math, .g-sr-only, .s-sr-only, [data-mode="browser"], .g-diff-text';
   // 文中の code は測る（前後の日本語との境目を正しい位置で見るため）が、code の中どうしの改行は数えない。
   const CODE = 'code, kbd, samp';
 

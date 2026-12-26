@@ -39,6 +39,8 @@ export interface NameFieldsProps extends DataAttributes {
   help?: ReactNode;
   required?: boolean;
   disabled?: boolean;
+  /** autocomplete の頭（'shipping' / 'billing'）。同じ頭の住所（I-27）と 1 組として、自動入力される。 */
+  autoCompleteSection?: 'shipping' | 'billing';
   /** ネイティブの form 送信の名前の頭。"customer" なら customer.familyName など。 */
   name?: string;
   className?: string;
@@ -65,6 +67,7 @@ export function NameFields({
   help,
   required = false,
   disabled,
+  autoCompleteSection,
   name,
   className,
   ...rest
@@ -84,7 +87,7 @@ export function NameFields({
   const nameInput = (part: NamePart): ModalInputProps => ({
     name: fieldName(NAME_KEY[part]),
     value: current[NAME_KEY[part]],
-    autoComplete: part === 'family' ? 'family-name' : 'given-name',
+    autoComplete: `${autoCompleteSection ? `${autoCompleteSection} ` : ''}${part === 'family' ? 'family-name' : 'given-name'}`,
     normalize: normalizeText,
     onCompositionStart: (event: CompositionEvent<HTMLInputElement>) => {
       const input = event.currentTarget;
@@ -92,10 +95,11 @@ export function NameFields({
       replacing.current[part] = input.value !== '' && input.selectionStart === 0 && input.selectionEnd === input.value.length;
     },
     onCompositionUpdate: (event: CompositionEvent<HTMLInputElement>) => {
-      if (READING.test(event.data)) readings.current[part] = event.data;
+      // 空は、打ちかけを全部消した。前の読みを残すと、何も確定していないのにフリガナへ入る
+      if (!event.data || READING.test(event.data)) readings.current[part] = event.data;
     },
     onCompositionEnd: (event: CompositionEvent<HTMLInputElement>) => {
-      const reading = READING.test(event.data) ? event.data : readings.current[part];
+      const reading = !event.data || READING.test(event.data) ? event.data : readings.current[part];
       readings.current[part] = '';
       if (!reading || !auto(part)) return;
       const before = replacing.current[part] ? '' : latest.current[KANA_KEY[part]];

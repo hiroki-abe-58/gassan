@@ -682,13 +682,15 @@
   /* --- T11〜T13 アプリの中のページ（P-13〜P-15） -------------------------------------
    * 設定・メンバー・請求は AppShell の main に置く中身。自分を器にして、置いた所の幅で形を決める。
    * 見出しの帯の下は、知らせの帯・数・表・節を同じ間隔で積む。 */
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results) {
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item, .g-cart, .g-checkout, .g-order-detail, .g-invoice, .g-booking, .g-booking-detail) {
     container-type: inline-size;
     display: grid;
+    /* 列は器の幅まで。中身の最小幅（折れない 1 文節の題・1 行の金額）で列が広がると、ページごと横にはみ出す */
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
     min-inline-size: 0;
   }
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results) > .g-page-header { margin-block-end: 8px; }
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-cart, .g-checkout, .g-order-detail, .g-invoice, .g-booking, .g-booking-detail) > .g-page-header { margin-block-end: 8px; }
   .g-app-subtitle { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
 
   /* T11 settings（P-13）。節ごとに見出しと説明を左、中身を右に置く（器が狭いときは縦に積む）。節の間は 1px の線、
@@ -1044,10 +1046,10 @@
   .g-order-item-name { display: block; font-weight: 600; }
   .g-order-item-note { display: block; color: var(--g-fg-muted); font-size: 0.8125rem; font-weight: 400; }
   .g-order-number,
-  .g-order-amounts dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .g-order-amounts dd:not(.g-order-amount-note) { font-variant-numeric: tabular-nums; white-space: nowrap; }
   /* Chrome は nowrap の中でも <wbr> で折るので消す（§10-35） */
   .g-order-number wbr,
-  .g-order-amounts dd wbr { display: none; }
+  .g-order-amounts dd:not(.g-order-amount-note) wbr { display: none; }
   .g-order-address { display: grid; gap: 2px; font-style: normal; line-height: 1.6; }
   .g-order-text { margin: 0; line-height: 1.7; }
   .g-order-summary { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
@@ -1121,11 +1123,11 @@
   .g-api-key-expiry { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
   .g-api-key-secret { display: grid; gap: 8px; }
   .g-api-key-secret > .g-copy { justify-self: start; }
-  .g-audit-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .g-list-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .g-search-form { display: flex; flex: 1 1 18rem; gap: 8px; min-inline-size: 0; }
   .g-search-form > .g-search { flex: 1; min-inline-size: 0; }
-  .g-audit-filter { flex: 0 1 14rem; min-inline-size: 0; }
-  .g-audit-count { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-list-filter { flex: 0 1 14rem; min-inline-size: 0; }
+  .g-list-count { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
   .g-notification-fixed { display: inline-flex; color: var(--g-success); }
   .g-notification-fixed > svg { inline-size: 18px; block-size: 18px; }
   .g-notification-paused { margin: 0 0 8px; color: var(--g-fg-muted); font-size: 0.875rem; }
@@ -1141,7 +1143,7 @@
   .g-service-section { display: grid; gap: 16px; }
   :is(.g-service-heading, .g-results-heading) { margin: 0; font-weight: 700; line-height: 1.4; }
   .g-service-heading { font-size: 1.25rem; }
-  :is(.g-service-heading, .g-results-heading):focus-visible { border-radius: 4px; outline: 2px solid var(--g-focus); outline-offset: 4px; }
+  :is(.g-service-heading, .g-results-heading, .g-shop-heading, .g-billing-plan-name, .g-cart-heading, .g-cart-empty):focus-visible { border-radius: 4px; outline: 2px solid var(--g-focus); outline-offset: 4px; }
   .g-service-components { display: grid; margin: 0; padding: 0; border: 1px solid var(--g-border); border-radius: var(--g-radius); list-style: none; }
   .g-service-component { display: grid; gap: 10px; padding: 16px 20px; }
   .g-service-component + .g-service-component { border-block-start: 1px solid var(--g-border); }
@@ -1194,12 +1196,611 @@
     .g-results-facets { display: grid; gap: 16px; align-content: start; }
     .g-results-filter-button { display: none; }
   }
+
+  /* --- T24 業務アプリの土台（P-41〜P-44） ----------------------------------------------
+   * 記録の一覧は、監査ログと同じ絞り込みの行（.g-list-filters）と件数を使う。
+   * 詳細は節（面）を積み、横の柱は広い器でだけ右に並べる。 */
+  .g-resource-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+  .g-resource-meta-text { color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-btn.g-resource-delete { color: var(--g-danger); }
+  .g-resource-layout { display: grid; align-items: start; gap: 16px; min-inline-size: 0; }
+  :is(.g-resource-main, .g-resource-aside) { display: grid; gap: 16px; min-inline-size: 0; }
+  .g-resource-empty { margin: 0; color: var(--g-fg-muted); }
+  /* 作成と編集。節は設定（P-13）と同じ形。保存の帯は画面の下に貼り付き、面と線で本文から浮かせる */
+  .g-resource-fields { display: grid; gap: 16px; min-inline-size: 0; }
+  .g-resource-bar {
+    position: sticky;
+    inset-block-end: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    background: var(--g-surface);
+  }
+  /* ダッシュボード。主な数字は入るだけ並べ、カードは 6 列の格子に幅（3 分の 1・半分・1 行）で置く */
+  .g-dashboard-updated { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-dashboard-range { inline-size: 15rem; max-inline-size: 100%; }
+  .g-dashboard-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .g-dashboard-stat {
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    min-inline-size: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    background: var(--g-surface);
+  }
+  .g-dashboard-stat-chart { min-inline-size: 0; }
+  .g-dashboard-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .g-dashboard-cell { display: grid; grid-column: span 6; min-inline-size: 0; }
+  .g-dashboard-cell > .g-card { align-content: start; min-inline-size: 0; }
+  .g-dashboard-state { display: grid; justify-items: start; gap: 8px; color: var(--g-fg-muted); }
+  .g-dashboard-state > p,
+  .g-dashboard-hidden { margin: 0; }
+  .g-dashboard-hidden { color: var(--g-fg-muted); }
+  /* 器の幅で決める形は、各部品の規則より後に書く（@container は詳細度を足さないので） */
+  @container (min-width: 640px) {
+    .g-dashboard-cell:is([data-size="half"], [data-size="third"]) { grid-column: span 3; }
+  }
+  @container (min-width: 960px) {
+    .g-resource-layout[data-aside] { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); }
+    .g-dashboard-cell[data-size="third"] { grid-column: span 2; }
+  }
+
+  /* --- T25 ファイルの管理（P-45）・CSV の取り込み（P-46） ----------------------------------
+   * 道筋はパンくず（U-22）の形のまま、フォルダをボタンにする。探す欄と表示の切り替えは、一覧の絞り込みの行
+   * （.g-list-filters）に並べ、表示の切り替えは行の端へ寄せる。取り込みは、段ごとの面を 1 つ積む。 */
+  .g-file-manager-crumb { padding: 0; border: 0; background: transparent; font: inherit; cursor: pointer; }
+  .g-file-manager .g-breadcrumbs-text:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; border-radius: 4px; }
+  .g-file-manager-view { margin-inline-start: auto; }
+  .g-import-step {
+    display: grid;
+    gap: 16px;
+    min-inline-size: 0;
+    padding: 20px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    background: var(--g-surface);
+  }
+  .g-import-heading { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+  .g-import-heading:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 4px; border-radius: 4px; }
+  .g-import-subheading { margin: 0 0 8px; font-size: 0.875rem; font-weight: 650; }
+  :is(.g-import-note, .g-import-more) { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-import-field-list { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; }
+  .g-import-field-list > li { display: inline-flex; align-items: center; gap: 6px; }
+  .g-import-map { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: start; gap: 12px 16px; }
+  .g-import-issues { display: grid; gap: 6px; min-inline-size: 0; }
+  .g-import-preview { min-inline-size: 0; }
+  .g-import-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+
+  /* --- T26 商品の一覧（P-47）・商品の詳細（P-48） ------------------------------------------
+   * 一覧は検索結果（T23）の形に、件数と並び順の帯を足す（件数を始めの端、並び順を終わりの端へ）。詳細は、器が
+   * 760px 以上なら写真を左、買うための欄を右に並べる（狭ければ縦に積む。どちらでも DOM の順のまま）。 */
+  .g-shop-bar > .g-results-count { margin-inline-end: auto; }
+  .g-shop-sort { flex: 0 1 13rem; min-inline-size: 0; }
+  .g-shop-item { gap: 40px; }
+  .g-shop-layout { display: grid; gap: 24px; min-inline-size: 0; }
+  .g-shop-gallery { display: grid; gap: 8px; align-content: start; min-inline-size: 0; }
+  .g-shop-photo {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: var(--g-ratio, 1 / 1);
+    padding: 0;
+    border: 0;
+    border-radius: var(--g-radius);
+    background: var(--g-hover);
+    overflow: hidden;
+    cursor: zoom-in;
+  }
+  .g-shop-photo-image { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-shop-thumbs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  /* いまの写真は枠で示す（枠の場所は、選んでいないサムネイルにも取っておく） */
+  .g-shop-thumb {
+    display: block;
+    inline-size: 64px;
+    aspect-ratio: var(--g-ratio, 1 / 1);
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: var(--g-radius-control);
+    background: var(--g-hover);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .g-shop-thumb > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-shop-thumb[aria-current="true"] { border-color: var(--g-accent); }
+  :is(.g-shop-photo, .g-shop-thumb):focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-shop-info { display: grid; gap: 12px; align-content: start; min-inline-size: 0; }
+  .g-shop-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  :is(.g-shop-meta, .g-shop-empty, .g-shop-review-meta, .g-shop-note) { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-shop-name { margin: 0; font-size: 1.5rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+  .g-shop-rating { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 0.875rem; }
+  :is(.g-shop-price, .g-shop-stock, .g-shop-more) { margin: 0; }
+  .g-shop-buy { display: grid; gap: 16px; margin-block-start: 8px; }
+  .g-shop-quantity { max-inline-size: 10rem; }
+  .g-shop-section { display: grid; gap: 12px; min-inline-size: 0; }
+  .g-shop-heading { scroll-margin-block-start: 24px; }
+  .g-shop-description { max-inline-size: 44rem; line-height: 1.8; }
+  .g-shop-description > p { margin: 0; }
+  .g-shop-reviews { display: grid; margin: 0; padding: 0; list-style: none; }
+  .g-shop-review { display: grid; gap: 6px; padding-block: 16px; border-block-start: 1px solid var(--g-border); }
+  .g-shop-review-title { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+  .g-shop-review-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; }
+  /* 書いた人の改行を残す。切れ目の無い長い文字（URL など）は折る */
+  .g-shop-review-body { max-inline-size: 44rem; margin: 0; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+  @container (min-width: 760px) {
+    .g-shop-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; gap: 40px; }
+    .g-shop-name { font-size: 1.75rem; }
+  }
+
+  /* --- T27 カート（P-49）・注文の手続き（P-50）・注文の詳細（P-51） --------------------------
+   * どれも最終確認（T20）の形を使う（主な列と金額の面。器が 760px 以上なら、金額の面を右の列に置く）。
+   * カートの行は、絵の横に、名前・数量と削除・金額を置く。一覧が 520px 以上なら 1 行に並べ、狭ければ縦に積む
+   * （スマートフォンの幅では、数量と削除で 1 行が埋まる。金額を横に置くと、削除が折れて金額が宙に浮く）。
+   * 一覧を器にするのは、右の列がある間は、ページより一覧のほうが狭いため。 */
+  .g-cart-items { gap: 12px; align-content: start; }
+  .g-cart-lines { container-type: inline-size; display: grid; margin: 0; padding: 0; list-style: none; }
+  .g-cart-line { display: flex; gap: 12px; padding-block: 16px; border-block-start: 1px solid var(--g-border); }
+  .g-cart-image { flex: none; inline-size: 72px; block-size: 72px; border-radius: var(--g-radius-control); background: var(--g-hover); object-fit: cover; }
+  .g-cart-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 8px 12px; min-inline-size: 0; }
+  .g-cart-body { display: grid; gap: 2px; min-inline-size: 0; }
+  .g-cart-name { margin: 0; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+  .g-cart-meta { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; }
+  .g-cart-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-inline-size: 0; }
+  .g-cart-quantity { inline-size: 8.5rem; }
+  .g-cart-amount { margin: 0; font-weight: 600; text-align: end; }
+  :is(.g-cart-continue, .g-checkout-back) { margin: 0; font-size: 0.875rem; }
+  .g-cart-coupon { display: grid; gap: 8px; padding-block-start: 14px; border-block-start: 1px solid var(--g-border); }
+  .g-cart-coupon-row { display: flex; gap: 8px; }
+  .g-cart-coupon-row > .g-input { flex: 1; min-inline-size: 0; }
+  .g-cart-coupon-applied { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0; font-size: 0.875rem; }
+  @container (min-width: 520px) {
+    .g-cart-main { grid-template-columns: minmax(0, 1fr) auto minmax(5.5rem, auto); }
+    .g-cart-main > .g-alert { grid-column: 1 / -1; }
+  }
+  .g-checkout-fields { display: grid; gap: 16px; }
+  /* 束の名前は節の見出しと同じことを言うので、読み上げにだけ残す（中身は .g-sr-only）。空の legend に、行の隙間を取らせない。
+   * 幅は中身（0）に合わせる。legend の 100%（styles.css）のままだと、置いた位置から画面の幅だけ伸びて、ページが横に伸びる */
+  .g-checkout-choice > legend { position: absolute; inline-size: auto; }
+  .g-order-progress { display: grid; gap: 14px; min-inline-size: 0; }
+
+  /* --- T28 予約の申し込み（P-52）・予約の詳細（P-53） ----------------------------------------
+   * 申し込みは最終確認（T20）の形を使う（主な列と、予約の内容の面）。節の中の束と欄は、注文の手続き（T27）と同じ間隔で積む。
+   * 日付・時刻の範囲・時間帯の名前は、それぞれの途中で折らない（「14:00〜」で行が終わると、終わりの時刻を読み落とす）。 */
+  .g-booking-state { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; line-height: 1.6; }
+  .g-booking-end { display: grid; justify-items: end; gap: 2px; }
+  .g-booking-duration { color: var(--g-fg-muted); font-size: 0.8125rem; }
+  .g-booking-keep { white-space: nowrap; }
+  .g-booking-keep wbr { display: none; }
+  .g-booking-link { margin: 0; font-size: 0.9375rem; }
+  .g-booking-policy { font-size: 0.9375rem; line-height: 1.7; }
+
+  /* --- T29 記事の一覧（P-54）・記事（P-55） ---------------------------------------------------
+   * 記事は、読みやすい行の長さ（46rem）の 1 列。目次があって器が広ければ、本文の横に目次の列を足して付いてこさせる
+   * （目次は DOM では本文の前。行と列を名指しして置く）。記事の後の案内は、目次の列まで含めた幅にそろえる。 */
+  .g-articles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .g-articles > .g-public-header { margin-block-end: 0; }
+  .g-articles-feed { margin: 0; font-size: 0.9375rem; }
+  .g-articles-categories ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .g-articles-category {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 36px;
+    padding-inline: 14px;
+    border: 1px solid var(--g-border);
+    border-radius: 999px;
+    color: var(--g-fg);
+    font-size: 0.875rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+  .g-articles-category:hover { background: var(--g-hover); }
+  .g-articles-category[aria-current="page"] { border-color: var(--g-accent); background: var(--g-accent); color: var(--g-on-accent); }
+  :is(.g-articles-category, .g-article-tag, .g-pager-link):focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-article { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; max-inline-size: 46rem; margin-inline: auto; }
+  .g-article-header { display: grid; gap: 14px; }
+  .g-article-category { margin: 0; font-size: 0.875rem; font-weight: 650; }
+  .g-article-title { margin: 0; font-size: clamp(1.75rem, 5cqi, 2.75rem); font-weight: 750; line-height: 1.3; letter-spacing: -0.02em; }
+  .g-article-lead { margin: 0; color: var(--g-fg-muted); font-size: 1.125rem; line-height: 1.8; }
+  .g-article-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-article-author { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--g-fg); font-weight: 600; }
+  :is(.g-article-author, .g-article-about) > [aria-hidden] { display: flex; flex: none; }
+  .g-article-meta { display: flex; flex-wrap: wrap; gap: 2px 16px; margin: 0; padding: 0; list-style: none; }
+  :is(.g-article-meta, .g-docs-updated) time { font-variant-numeric: tabular-nums; }
+  .g-article-cover { display: grid; gap: 8px; margin: 10px 0 0; }
+  .g-article-cover img { display: block; inline-size: 100%; aspect-ratio: var(--g-ratio, 16 / 9); border-radius: var(--g-radius-control); background: var(--g-hover); object-fit: cover; }
+  .g-article-cover figcaption { color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.6; }
+  :is(.g-article-toc, .g-docs-toc) { align-self: start; padding: 14px 8px; border: 1px solid var(--g-border); border-radius: var(--g-radius-control); background: var(--g-surface); }
+  .g-article-footer { display: grid; gap: 24px; padding-block-start: 24px; border-block-start: 1px solid var(--g-border); }
+  .g-article-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .g-article-tag { display: inline-flex; align-items: center; min-block-size: 32px; padding-inline: 12px; border-radius: 999px; background: var(--g-hover); color: var(--g-fg); font-size: 0.8125rem; text-decoration: none; }
+  .g-article-tag:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .g-article-about { display: flex; gap: 16px; align-items: start; }
+  .g-article-about-text { display: grid; gap: 4px; min-inline-size: 0; }
+  .g-article-about-title { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; font-weight: 650; line-height: 1.5; }
+  .g-article-about-name { margin: 0; font-weight: 700; }
+  .g-article-about-bio { color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.8; }
+  .g-article-about-bio > * { margin: 0; }
+  .g-article-after { display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; max-inline-size: calc(60rem + 56px); margin: 48px auto 0; }
+  .g-article-related { display: grid; gap: 20px; }
+  .g-article-related-title { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+  @container (min-width: 960px) {
+    .g-article[data-toc] { grid-template-columns: minmax(0, 46rem) 14rem; column-gap: 56px; justify-content: center; max-inline-size: none; }
+    .g-article[data-toc] > * { grid-column: 1; }
+    .g-article[data-toc] > .g-article-header { grid-row: 1; }
+    .g-article[data-toc] > .g-article-body { grid-row: 2; }
+    .g-article[data-toc] > .g-article-toc { grid-column: 2; grid-row: 2; position: sticky; inset-block-start: 24px; padding: 0; border: 0; background: none; }
+  }
+
+  /* 本文（記事・ドキュメント）。要素の形は詳細度を 0 にして、本文に置いた部品の形を上書きしない。
+   * リッチテキストの表示（I-43）を置いたときは、行の高さと間隔を本文に合わせる。 */
+  .g-prose { min-inline-size: 0; font-size: 1.0625rem; line-height: 1.9; overflow-wrap: break-word; }
+  :where(.g-prose) > :where(*) { margin-block: 0; }
+  :where(.g-prose) > :where(* + *) { margin-block-start: 1.25em; }
+  :where(.g-prose) :where(h2) { margin-block-start: 2em; font-size: 1.5em; font-weight: 700; line-height: 1.4; }
+  :where(.g-prose) :where(h3) { margin-block-start: 1.75em; font-size: 1.2em; font-weight: 700; line-height: 1.5; }
+  :where(.g-prose) :where(ul, ol) { padding-inline-start: 1.4em; }
+  :where(.g-prose) :where(li + li) { margin-block-start: 0.35em; }
+  :where(.g-prose) :where(a) { color: var(--g-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+  :where(.g-prose) :where(img, video) { max-inline-size: 100%; block-size: auto; border-radius: var(--g-radius-control); }
+  :where(.g-prose) :where(blockquote) { margin-inline: 0; padding-inline-start: 16px; border-inline-start: 1px solid var(--g-border-strong); color: var(--g-fg-muted); }
+  :where(.g-prose) :where(hr) { border: 0; border-block-start: 1px solid var(--g-border); }
+  /* コードは折り返す（横に送る器にすると、キーで送れる手当てが要る）。行の中のコードにだけ、地の色を敷く */
+  :where(.g-prose) :where(pre, code) { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  :where(.g-prose) :where(pre) { padding: 12px 14px; border-radius: var(--g-radius-control); background: color-mix(in srgb, var(--g-fg) 5%, var(--g-surface)); font-size: 0.875em; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+  :where(.g-prose) :where(:not(pre) > code) { padding: 1px 5px; border-radius: 4px; background: color-mix(in srgb, var(--g-fg) 7%, transparent); font-size: 0.875em; overflow-wrap: anywhere; }
+  .g-prose :is(h2, h3) { scroll-margin-block-start: 24px; }
+  .g-prose .g-rich-text { line-height: inherit; }
+  .g-prose .g-rich-text :is(p, h2, h3, ul, ol, blockquote, pre) + :is(p, h2, h3, ul, ol, blockquote, pre) { margin-block-start: 1.25em; }
+  .g-prose .g-rich-text * + h2 { margin-block-start: 2em; }
+  .g-prose .g-rich-text * + h3 { margin-block-start: 1.75em; }
+  .g-prose .g-rich-text h2 { font-size: 1.5em; }
+  .g-prose .g-rich-text h3 { font-size: 1.2em; }
+
+  /* 前後のページ。前は始めの側、次は終わりの側（片方だけでも同じ側）。狭い器では縦に積む。 */
+  .g-pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .g-pager-link { display: grid; gap: 4px; align-content: start; padding: 14px 16px; border: 1px solid var(--g-border); border-radius: var(--g-radius-control); color: var(--g-fg); text-decoration: none; }
+  .g-pager-next { grid-column: 2; text-align: end; }
+  .g-pager-link:hover { border-color: var(--g-border-strong); background: var(--g-hover); }
+  .g-pager-direction { color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.5; }
+  .g-pager-title { font-weight: 650; line-height: 1.5; }
+  @container (max-width: 480px) {
+    .g-pager { grid-template-columns: minmax(0, 1fr); }
+    .g-pager-next { grid-column: 1; }
+  }
+
+  /* --- T30 ドキュメント（P-56） ---------------------------------------------------------------
+   * 自分を器にして、置いた所の幅で形を決める。800px から横の案内を出し（狭い器では「ページの一覧」のボタンから
+   * 開く面に移す）、1040px から目次を本文の横に置く。横の案内は付いてこさせ、長ければ自分の中で送る。 */
+  .g-docs { container-type: inline-size; min-inline-size: 0; }
+  .g-docs-frame { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .g-docs-bar { margin-block-end: 20px; }
+  .g-docs-sidebar { display: none; }
+  .g-docs-sidebar-scroll { padding-block-end: 16px; }
+  .g-docs-nav { display: grid; gap: 20px; }
+  .g-docs-nav-section { display: grid; gap: 4px; }
+  .g-docs-nav-title { margin: 0 0 2px; padding-inline: 10px; font-size: 0.8125rem; font-weight: 700; line-height: 1.5; }
+  .g-docs-nav-list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+  .g-docs-nav-list .g-docs-nav-list { margin-block-start: 2px; padding-inline-start: 12px; }
+  .g-docs-nav-link { display: flex; align-items: center; min-block-size: 36px; padding: 4px 10px; border-radius: 6px; color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.5; text-decoration: none; }
+  .g-docs-nav-link:hover { background: var(--g-hover); color: var(--g-fg); }
+  .g-docs-nav-link[aria-current="page"] { background: color-mix(in srgb, var(--g-accent) 9%, var(--g-surface)); color: var(--g-fg); font-weight: 650; }
+  .g-docs-nav-link:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-docs-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-content: start; min-inline-size: 0; }
+  .g-docs-header { display: grid; gap: 12px; }
+  .g-docs-title { margin: 0; font-size: clamp(1.75rem, 6cqi, 2.25rem); font-weight: 750; line-height: 1.3; letter-spacing: -0.02em; }
+  .g-docs-description { margin: 0; color: var(--g-fg-muted); font-size: 1.0625rem; line-height: 1.8; }
+  .g-docs-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding-block-start: 20px; border-block-start: 1px solid var(--g-border); color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-docs-updated { margin: 0; }
+  @container (min-width: 800px) {
+    .g-docs-frame { grid-template-columns: 14rem minmax(0, 1fr); column-gap: 40px; align-items: start; }
+    .g-docs-bar { display: none; }
+    .g-docs-sidebar { display: grid; position: sticky; inset-block-start: 24px; max-block-size: calc(100dvh - 48px); }
+  }
+  @container (min-width: 1040px) {
+    .g-docs-main[data-toc] { grid-template-columns: minmax(0, 1fr) 12rem; column-gap: 40px; }
+    .g-docs-main[data-toc] > * { grid-column: 1; }
+    .g-docs-main[data-toc] > .g-docs-header { grid-row: 1; }
+    .g-docs-main[data-toc] > .g-docs-body { grid-row: 2; }
+    .g-docs-main[data-toc] > .g-docs-toc { grid-column: 2; grid-row: 2; position: sticky; inset-block-start: 24px; padding: 0; border: 0; background: none; }
+  }
+
+  /* --- T31 フィード（P-57）・投稿の詳細（P-58）・プロフィール（P-59） -------------------------
+   * 1 列で、読む幅（42rem）まで。投稿は面に載せず、1px の線で区切る。書く欄だけを面に載せる。
+   * プロフィールは、上の帯の絵にアバターを半分重ねる。 */
+  :is(.g-feed, .g-post-detail, .g-profile) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; max-inline-size: 42rem; }
+  .g-feed-composer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
+  .g-feed-composer:not(:has(> .g-feed-composer-avatar)) { grid-template-columns: minmax(0, 1fr); }
+  .g-feed-composer-avatar { display: flex; }
+  .g-feed-composer-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-inline-size: 0; }
+  .g-feed-composer-actions { display: flex; justify-content: flex-end; }
+  :is(.g-feed-new, .g-feed-more) { display: flex; justify-content: center; }
+  .g-feed-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+  .g-feed-list > li { min-inline-size: 0; padding-block: 16px; border-block-start: 1px solid var(--g-border); }
+  .g-feed-list > li:last-child { border-block-end: 1px solid var(--g-border); }
+  .g-feed-loading { display: grid; gap: 28px; padding-block: 16px; }
+  .g-feed-skeleton { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .g-post-detail-back { margin: 0; font-size: 0.875rem; }
+  .g-post-detail > .g-post { padding-block-end: 16px; border-block-end: 1px solid var(--g-border); }
+  .g-post-detail > .g-post .g-post-body { font-size: 1.0625rem; }
+  .g-post-detail-comments { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .g-post-detail-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
+  .g-post-detail-count { color: var(--g-fg-muted); font-size: 0.875rem; font-weight: 400; font-variant-numeric: tabular-nums; }
+  .g-profile-cover { aspect-ratio: 4 / 1; overflow: hidden; border-radius: var(--g-radius); background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface)); }
+  .g-profile-cover > img { display: block; inline-size: 100%; block-size: 100%; object-fit: cover; }
+  .g-profile-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-block-start: -60px; padding-inline: 16px; }
+  .g-profile-avatar { display: flex; border-radius: 50%; box-shadow: 0 0 0 4px var(--g-surface); }
+  .g-profile-avatar > .g-avatar { --g-avatar: 88px; }
+  .g-profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .g-profile-identity { display: grid; gap: 2px; }
+  .g-profile-name { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+  .g-profile-handle { margin: 0; color: var(--g-fg-muted); font-size: 0.9375rem; overflow-wrap: anywhere; }
+  .g-profile-bio { font-size: 0.9375rem; line-height: 1.75; white-space: pre-line; overflow-wrap: anywhere; }
+  :is(.g-profile-details, .g-profile-stats) { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; color: var(--g-fg-muted); font-size: 0.875rem; line-height: 1.6; list-style: none; }
+  :is(.g-profile-details, .g-profile-stats) > li { min-inline-size: 0; overflow-wrap: anywhere; }
+  .g-profile-details > li { color: var(--g-fg); }
+  .g-profile-detail-label { color: var(--g-fg-muted); }
+  .g-profile-details a { color: var(--g-accent); text-decoration: underline; text-underline-offset: 0.2em; }
+  .g-profile-stats a { border-radius: 4px; color: inherit; text-decoration: none; }
+  .g-profile-stats a:hover { text-decoration: underline; }
+  :is(.g-profile-details, .g-profile-stats) a:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-profile-stats strong { color: var(--g-fg); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  /* --- T32 ランディングの節（P-60〜P-63）・順番待ち（P-64） ------------------------------------
+   * 節は、自分の器の幅で形を決める。節どうしの間は、隣り合ったときだけ空ける（置く側が余白を書かなくてよい）。
+   * 地の色で囲むのは、行動を促す節だけ。声のカードは 1px の線と面の色だけで、太い線や影では囲まない。 */
+  :is(.g-hero, .g-features, .g-testimonials, .g-cta) { container-type: inline-size; min-inline-size: 0; }
+  :is(.g-hero, .g-features, .g-testimonials, .g-cta) + :is(.g-hero, .g-features, .g-testimonials, .g-cta) { margin-block-start: 80px; }
+  .g-hero-inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; }
+  .g-hero-text { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: start; }
+  .g-hero[data-variant="center"] .g-hero-text { justify-items: center; text-align: center; }
+  .g-hero-title { margin: 0; font-size: clamp(2rem, 6.5cqi, 3.5rem); font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+  .g-hero[data-variant="split"] .g-hero-title { font-size: clamp(2rem, 4.5cqi, 3rem); }
+  .g-hero-description { max-inline-size: 38em; margin: 0; color: var(--g-fg-muted); font-size: clamp(1.0625rem, 2.4cqi, 1.25rem); line-height: 1.7; }
+  .g-hero-media { min-inline-size: 0; }
+  .g-hero-media > :is(img, video) { display: block; inline-size: 100%; block-size: auto; border: 1px solid var(--g-border); border-radius: var(--g-radius); }
+  @container (min-width: 60rem) {
+    .g-hero[data-variant="split"] .g-hero-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px; }
+  }
+  .g-landing-eyebrow { margin: 0; color: var(--g-accent); font-size: 0.875rem; font-weight: 700; line-height: 1.5; }
+  .g-landing-actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: inherit; }
+  :is(.g-hero[data-variant="center"], .g-cta) .g-landing-actions { justify-content: center; }
+  .g-landing-slot { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: inherit; inline-size: 100%; text-align: start; }
+  .g-landing-note { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; line-height: 1.6; }
+  .g-landing-header { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-block-end: 32px; }
+  .g-landing-title { margin: 0; font-size: clamp(1.5rem, 4cqi, 2rem); font-weight: 750; line-height: 1.3; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .g-landing-description { max-inline-size: 40em; margin: 0; color: var(--g-fg-muted); font-size: 1.0625rem; line-height: 1.7; }
+  .g-feature-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px 24px; margin: 0; padding: 0; list-style: none; }
+  .g-feature { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start; min-inline-size: 0; }
+  .g-feature-icon { display: grid; place-items: center; inline-size: 40px; block-size: 40px; margin-block-end: 4px; border-radius: 10px; background: color-mix(in srgb, var(--g-accent) 12%, var(--g-surface)); color: var(--g-accent); }
+  .g-feature-icon > svg { inline-size: 20px; block-size: 20px; }
+  .g-feature-title { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.5; }
+  .g-feature-description { margin: 0; color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.75; }
+  @container (min-width: 36rem) {
+    .g-feature-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container (min-width: 60rem) {
+    .g-feature-list[data-cols="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .g-feature-list[data-cols="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  .g-logos { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 40px; margin: 0 0 32px; padding: 0; list-style: none; }
+  .g-logos img { display: block; inline-size: auto; max-inline-size: 100%; block-size: 28px; }
+  .g-logo-name { color: var(--g-fg-muted); font-size: 1.0625rem; font-weight: 750; letter-spacing: -0.01em; }
+  .g-logos a { display: block; border-radius: 4px; color: inherit; text-decoration: none; }
+  .g-testimonial-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .g-testimonial-list > li { display: grid; min-inline-size: 0; }
+  .g-testimonial { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; grid-auto-rows: auto; gap: 16px; margin: 0; padding: 24px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
+  .g-testimonial-quote { margin: 0; }
+  .g-testimonial-quote > p { margin: 0; font-size: 1rem; line-height: 1.8; overflow-wrap: anywhere; }
+  .g-testimonial-list[data-single] .g-testimonial-quote > p { font-size: clamp(1.125rem, 3cqi, 1.5rem); line-height: 1.7; }
+  .g-testimonial-by { display: flex; align-items: center; gap: 12px; min-inline-size: 0; }
+  .g-testimonial-avatar { display: flex; flex: none; }
+  .g-testimonial-who { display: grid; min-inline-size: 0; font-size: 0.875rem; line-height: 1.5; }
+  .g-testimonial-name { font-weight: 700; overflow-wrap: anywhere; }
+  .g-testimonial-role { color: var(--g-fg-muted); }
+  .g-testimonial-link { margin: 0; font-size: 0.875rem; line-height: 1.6; }
+  :is(.g-feature-title, .g-testimonial-link) > a { border-radius: 4px; text-decoration: underline; text-underline-offset: 0.2em; }
+  .g-feature-title > a { color: inherit; }
+  .g-testimonial-link > a { color: var(--g-accent); }
+  :is(.g-feature-title, .g-testimonial-link, .g-logos) a:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-cta-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; justify-items: center; padding: clamp(32px, 8cqi, 64px) 24px; border-radius: calc(var(--g-radius) * 2); background: color-mix(in srgb, var(--g-accent) 8%, var(--g-surface)); text-align: center; }
+  .g-cta .g-landing-header { justify-items: center; margin-block-end: 8px; }
+  .g-cta .g-landing-description { color: var(--g-fg); }
+  .g-waitlist { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; inline-size: min(100%, 26rem); }
+  .g-waitlist-count { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; line-height: 1.6; }
+  .g-waitlist-done { gap: 4px; padding: 20px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
+  .g-waitlist-done-title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.5; }
+  .g-waitlist-check { flex: none; inline-size: 20px; block-size: 20px; color: var(--g-success); }
+  :is(.g-waitlist-done-description, .g-waitlist-position) { margin: 0; font-size: 0.9375rem; line-height: 1.7; overflow-wrap: anywhere; }
+  .g-waitlist-done-description { color: var(--g-fg-muted); }
+  .g-waitlist-position { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .g-waitlist-page { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .g-waitlist-page > .g-public-header { margin-block-end: 0; }
+
+  /* --- T33 ヘルプセンター（P-65）・問い合わせの一覧（P-66）・問い合わせの詳細（P-67） ------------
+   * ヘルプセンターは、節を 48px ずつ空けて積む。カテゴリーは、幅に入るだけ並べる。
+   * 問い合わせは 1 列で、やりとりは読む幅（48rem）まで。1 通ずつを 1px の線の面に載せ、書いた人は色で分けない。 */
+  .g-helpcenter { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .g-helpcenter > .g-public-header { margin-block-end: 0; }
+  .g-helpcenter > .g-public-header > .g-search-form { max-inline-size: 36rem; margin-block-start: 8px; }
+  .g-helpcenter-heading { margin: 0 0 16px; font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+  .g-helpcenter-categories { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .g-helpcenter-category { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; align-content: start; min-inline-size: 0; padding: 20px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
+  .g-helpcenter-category-title { margin: 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.5; }
+  .g-helpcenter-category-description { margin: 0; color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.7; }
+  .g-helpcenter-category-count { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
+  .g-helpcenter-links { margin: 0; padding: 0; list-style: none; }
+  .g-helpcenter-links > li { padding-block: 12px; border-block-end: 1px solid var(--g-border); line-height: 1.6; }
+  .g-helpcenter-links > li:first-child { border-block-start: 1px solid var(--g-border); }
+  :is(.g-helpcenter-category-title, .g-helpcenter-links, .g-ticket-row-subject) a { border-radius: 4px; color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+  :is(.g-helpcenter-category-title, .g-helpcenter-links, .g-ticket-row-subject, .g-ticket-attachments) a:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  :is(.g-tickets, .g-ticket-detail) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; max-inline-size: 48rem; }
+  .g-ticket-loading { display: grid; gap: 28px; padding-block: 16px; }
+  .g-ticket-list { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+  .g-ticket-row { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: 8px 16px; min-inline-size: 0; padding-block: 16px; border-block-start: 1px solid var(--g-border); }
+  .g-ticket-row:last-child { border-block-end: 1px solid var(--g-border); }
+  .g-ticket-row-main { display: grid; flex: 1 1 16rem; grid-template-columns: minmax(0, 1fr); gap: 4px; min-inline-size: 0; }
+  /* 狭い器では、状態の印をいつも件名の下に置く（印の長さで、右に出る行と下に落ちる行が混ざらないように）。 */
+  @container (max-width: 36rem) {
+    .g-ticket-row-main { flex-basis: 100%; }
+  }
+  .g-ticket-row-subject { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+  .g-ticket-row-excerpt { display: -webkit-box; overflow: hidden; margin: 0; color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.6; overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .g-ticket-row-meta { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; line-height: 1.6; }
+  .g-ticket-number { font-variant-numeric: tabular-nums; }
+  :is(.g-ticket-row-status, .g-ticket-state) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+  .g-ticket-state { color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-ticket-back { margin: 0; font-size: 0.875rem; }
+  .g-ticket-messages { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .g-ticket-message { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 16px; border: 1px solid var(--g-border); border-radius: var(--g-radius); background: var(--g-surface); }
+  .g-ticket-message-avatar { display: flex; }
+  .g-ticket-message-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; min-inline-size: 0; }
+  .g-ticket-message-byline { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 0.875rem; line-height: 1.5; }
+  .g-ticket-message-name { font-weight: 700; overflow-wrap: anywhere; }
+  .g-ticket-message-time { color: var(--g-fg-muted); }
+  .g-ticket-message-body { margin: 0; font-size: 0.9375rem; line-height: 1.8; white-space: pre-line; overflow-wrap: anywhere; }
+  .g-ticket-attachments { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font-size: 0.875rem; line-height: 1.6; }
+  .g-ticket-attachments a { border-radius: 4px; color: var(--g-accent); text-decoration: underline; text-underline-offset: 0.2em; overflow-wrap: anywhere; }
+  .g-ticket-attachment-size { margin-inline-start: 6px; color: var(--g-fg-muted); font-variant-numeric: tabular-nums; }
+  .g-ticket-note { margin: 0; padding: 16px; border-radius: var(--g-radius); background: var(--g-hover); color: var(--g-fg-muted); font-size: 0.9375rem; line-height: 1.7; }
+
+  /* --- T34 写真の編集（P-68） ----------------------------------------------------------------
+   * 上から、見出しの帯（道具のタブを含む）・絵・道具の面。器が広いときは、調整とフィルターの面を絵の横に置く
+   * （切り抜きは、絵の下に数値の欄を持つので、1 列のまま）。DOM の順は、どの幅でも同じ。 */
+  :is(.g-photo-editor, .g-generation, .g-inpaint, .g-video-editor, .g-audio-editor) { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
+  :is(.g-photo-editor-body, .g-generation-body, .g-inpaint-body) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
+  :is(.g-photo-editor-stage, .g-photo-editor-panel) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
+  .g-photo-editor-stage > :is(.g-segmented, .g-btn) { justify-self: center; }
+  .g-photo-editor-stage > .g-segmented { inline-size: min(100%, 26rem); }
+  /* 「元の色を見る」を押している間（ツールバーの中の、押したボタンと同じ見た目） */
+  .g-photo-editor-stage > .g-btn[aria-pressed="true"] {
+    background: color-mix(in srgb, var(--g-accent) 14%, var(--g-surface));
+    color: color-mix(in srgb, var(--g-accent) 82%, var(--g-fg));
+  }
+  @media (forced-colors: active) {
+    .g-photo-editor-stage > .g-btn[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  }
+  @container (min-width: 52rem) {
+    .g-photo-editor-body:not([data-tool="crop"]) { grid-template-columns: minmax(0, 1fr) 20rem; }
+  }
+
+  /* --- T35 画像の生成（P-69） ----------------------------------------------------------------
+   * 上から、設定のフォーム・待ち行列・結果。器が広いときは、フォームを始めの側に置き、待ち行列と結果を横に並べる
+   * （根と、2 列になる器の形は、T34 と同じ規則）。DOM の順は、どの幅でも同じ。 */
+  :is(.g-generation-form, .g-generation-output, .g-generation-results) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; min-inline-size: 0; }
+  .g-generation-form > .g-btn { justify-self: start; }
+  /* 空の待ち行列は、場所も隙間も取らない（読み上げの領域は残すので、display: none にはしない） */
+  .g-generation-output > .g-uploads:not(:has(.g-uploads-item)) { position: absolute; }
+  .g-generation-results-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  :is(.g-generation-heading, .g-inpaint-heading, .g-edit-heading) { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.4; }
+  .g-generation-count { color: var(--g-fg-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  @container (min-width: 52rem) {
+    .g-generation-body { grid-template-columns: 22rem minmax(0, 1fr); }
+  }
+
+  /* --- T36 描き直し（P-70） ------------------------------------------------------------------
+   * 上から、塗る面・指示のフォーム。器が広いときは、フォームを絵の横に置く。描き直した絵が届くと、前後の比較に替わる
+   * （ボタンは、フォームのあった側）。根と、2 列になる器の形は、T34 と同じ規則。DOM の順は、どの幅でも同じ。 */
+  :is(.g-inpaint-stage, .g-inpaint-form, .g-inpaint-compare) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-inline-size: 0; }
+  .g-inpaint-form > .g-btn { justify-self: start; }
+  :is(.g-inpaint-hint, .g-edit-hint) { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  /* 面が替わったときに、フォーカスを受ける */
+  .g-inpaint-heading:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  /* 比較は、塗る面と同じ大きさにする（面が替わっても、絵の大きさが変わらない） */
+  .g-inpaint-compare > .g-image-compare { inline-size: min(100%, calc(var(--g-mask-max-block-size, 26rem) * var(--g-ratio))); margin-inline: auto; }
+  .g-inpaint-actions { display: flex; flex-wrap: wrap; align-self: start; gap: 8px; }
+  @container (min-width: 52rem) {
+    .g-inpaint-body { grid-template-columns: minmax(0, 1fr) 20rem; }
+    /* 比較も同じ 2 列。見出し（と理由の帯）は上に通し、ボタンを、フォームのあった側に置く（面が替わっても、絵の位置が変わらない） */
+    .g-inpaint-compare { grid-template-columns: minmax(0, 1fr) 20rem; column-gap: 24px; }
+    .g-inpaint-compare > :not(.g-image-compare, .g-inpaint-actions) { grid-column: 1 / -1; }
+  }
+
+  /* --- T37 動画の編集（P-71） ----------------------------------------------------------------
+   * 上から、試写と、素材・字幕の面。その下に、タイムラインと、選んだ物を直す所。器が広いときは、面を試写の横に置いて、
+   * 高さを試写に合わせる（面の中は、自作のスクロールバーで送る）。根は、T34 と同じ規則。DOM の順は、どの幅でも同じ。 */
+  .g-video-editor-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .g-video-editor-panel { max-block-size: 26rem; border: 1px solid var(--g-border); border-radius: var(--g-radius-control); background: var(--g-surface); }
+  .g-video-editor-panel-body { padding: 12px; }
+  @container (min-width: 52rem) {
+    .g-video-editor-body { grid-template-columns: minmax(0, 1fr) 22rem; }
+    /* 行の高さは、試写が決める（面は、自分の中身では行を広げず、行いっぱいに伸びる） */
+    .g-video-editor-panel { block-size: 0; min-block-size: 100%; max-block-size: none; }
+  }
+  /* 動画の編集（P-71）と音の編集（P-72）で同じ物: 素材の一覧と、選んだ物を直す枠 */
+  .g-edit-media { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 0; list-style: none; }
+  .g-edit-media > li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+  .g-edit-media-title { overflow-wrap: anywhere; }
+  .g-edit-media-time { color: var(--g-fg-muted); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+  .g-edit-inspector { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; max-inline-size: 32rem; }
+  .g-edit-inspector > .g-btn { justify-self: start; }
+  /* マーカーを消したときに、フォーカスを受ける */
+  .g-edit-inspector:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+
+  /* --- T38 音の編集（P-72） ------------------------------------------------------------------
+   * 上から、再生の操作・タイムライン・ミキサー・素材の一覧・選んだ物を直す所。器が広いときは、素材の一覧と、選んだ物を
+   * 直す所を、ミキサーの横に置く。根は、T34 と同じ規則。DOM の順は、どの幅でも同じ。 */
+  .g-audio-editor-transport { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .g-audio-editor-body { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 24px; }
+  :is(.g-audio-editor-side, .g-audio-editor-bin) { display: grid; grid-template-columns: minmax(0, 1fr); min-inline-size: 0; }
+  .g-audio-editor-side { gap: 24px; }
+  .g-audio-editor-bin { gap: 12px; }
+  @container (min-width: 52rem) {
+    .g-audio-editor-body { grid-template-columns: minmax(0, 1fr) 22rem; }
+  }
+
+  /* --- T40 請求書（P-74） --------------------------------------------------------------------
+   * 節と表と金額は、注文のページ（T20）の形を使う。請求先と請求元は、器が広ければ横に並べる（DOM の順は同じ）。 */
+  .g-invoice-parties { display: grid; gap: 16px; }
+  .g-invoice-party { display: grid; align-content: start; gap: 4px; min-inline-size: 0; }
+  .g-invoice-name { margin: 0; font-weight: 700; line-height: 1.5; }
+  .g-invoice-registration { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .g-invoice-notes { line-height: 1.7; }
+  @container (min-width: 560px) {
+    .g-invoice-parties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  /* 明細は 4 列。器が狭いと、見出しの語（Description・Quantity）だけで器を越えるので、字と余白を詰める
+   * （320px・英語・幅の広い字で、表が 318px、器が 288px だった） */
+  @container (max-width: 20rem) {
+    .g-invoice .g-order-items { font-size: 0.8125rem; }
+    .g-invoice .g-order-items :is(th, td) { padding-inline: 3px; }
+    .g-invoice .g-order-items thead th { font-size: 0.75rem; }
+  }
+
+  /* --- T39 2 段階認証の登録（P-73） ------------------------------------------------------------
+   * 手順は番号つきの一覧（番号は、一覧の印のまま）。QR コードは中央に置く。鍵とバックアップコードは等幅の字で、
+   * 器が狭ければ折り返す。 */
+  .g-auth-steps { margin: 0; padding-inline-start: 1.5em; }
+  .g-auth-steps > li + li { margin-block-start: 20px; }
+  .g-auth-steps > li::marker { font-weight: 600; }
+  .g-auth-steps > li > * { margin-block: 0; }
+  .g-auth-steps > li > * + * { margin-block-start: 12px; }
+  .g-auth-qr { margin-inline: auto; }
+  /* 鍵は折り返しても、コピーのボタンは右に残す */
+  .g-auth-secret { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+  :is(.g-auth-secret, .g-auth-codes) code {
+    min-inline-size: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+  .g-auth-codes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 16px;
+    margin: 0;
+    padding: 16px;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    list-style: none;
+  }
+  .g-auth-code-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 }
 
 @layer gassan.theme {
   /* 印刷するときは、外枠と目次を省いて本文だけにする（規約やプライバシーポリシーを紙で残すとき）。 */
   @media print {
     :is(.g-site-header, .g-site-footer, .g-doc-toc, .g-skip, .g-site-menu, .g-app-sidebar, .g-app-topbar, .g-cookie-consent) { display: none; }
+    :is(.g-article-toc, .g-article-after, .g-docs-toc, .g-docs-sidebar, .g-docs-bar, .g-pager) { display: none; }
     .g-page { min-block-size: 0; background: none; }
   }
 }
@@ -1209,7 +1810,7 @@
     /* 地の色が消えるので、地で分けていた面には線を出す。 */
     :is(.g-form-summary, .g-status-reference) { border: 1px solid CanvasText; }
     /* いまのページの地の色は消えるので、選んだ色で示す */
-    .g-app-nav-link[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
+    :is(.g-app-nav-link, .g-docs-nav-link, .g-articles-category)[aria-current="page"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
     .g-split-item[aria-current="true"] { forced-color-adjust: none; background: SelectedItem; color: SelectedItemText; }
     /* 未読の数の地の色は消えるので、枠で数を囲む */
     .g-chat-page-item-unread { border: 1px solid CanvasText; }
@@ -1224,5 +1825,8 @@
     .g-uptime-day[data-status="maintenance"] { background: Highlight; }
     .g-uptime-day[data-status="none"] { background: Canvas; box-shadow: inset 0 0 0 1px GrayText; }
     .g-result-mark { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    /* 透明の枠は系統色になって見えてしまうので、地の色に沈めて、いまの写真だけ選んだ色の枠にする */
+    .g-shop-thumb { border-color: Canvas; }
+    .g-shop-thumb[aria-current="true"] { border-color: Highlight; }
   }
 }

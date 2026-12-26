@@ -16,6 +16,7 @@ import {
   SignUpPage,
   SiteProvider,
   TwoFactorPage,
+  TwoFactorSetupPage,
   VerifyEmailPage,
   toast,
   type ChangelogTag,
@@ -26,8 +27,14 @@ import {
 import { useT } from '../i18n';
 import { AtlasApp, InviteSample, OnboardingSample } from './AppPreviews';
 import { AuthPatternPreview } from './AuthPreviews';
+import { BookingPreview } from './BookingPreviews';
+import { LandingPreview } from './LandingPreviews';
+import { ReadingPreview } from './ReadingPreviews';
+import { HelpCenterPreview } from './HelpCenterPreview';
+import { CheckoutPreview } from './CheckoutPreviews';
 import { CommercePreview } from './CommercePreviews';
 import { RegistrationPresetPreview } from './RegistrationPreviews';
+import { ShopPreview } from './ShopPreviews';
 import { StatusSearchPreview } from './StatusSearchPreviews';
 import { go, preview, wait } from './shared';
 
@@ -44,6 +51,10 @@ function AtlasLogo({ name }: { name: string }): ReactNode {
   );
 }
 
+/** 2 段階認証の登録の見本の鍵（Base32）と、バックアップコード。どれも見本の値で、本物ではない。 */
+const SETUP_SECRET = 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP';
+const SETUP_CODES = ['7k2m-9qxd', 'p4vn-c8ht', 'w3rj-5ygb', 'h6zt-2fla', 'b9cs-4mke', 'x5nd-8wpu', 'q2fy-7jrv', 'd8gh-3tzc'];
+
 /** プレビューの一覧（ドキュメントのページの枠が使う名前）。 */
 export const PREVIEWS = [
   'sign-in',
@@ -52,6 +63,7 @@ export const PREVIEWS = [
   'reset-password',
   'reset-password-expired',
   'two-factor',
+  'two-factor-setup',
   'verify-email',
   'sign-out',
   'sign-out-confirm',
@@ -142,10 +154,50 @@ export const PREVIEWS = [
   'app-mail',
   'app-assistant',
   'app-billing',
+  'app-invoice',
   'app-settings',
   'app-api-keys',
   'app-audit-log',
   'app-notifications',
+  'app-customers',
+  'app-customers-empty',
+  'app-customer',
+  'app-customer-edit',
+  'app-customer-new',
+  'app-analytics',
+  'app-files',
+  'app-import',
+  'app-feed',
+  'app-post',
+  'app-profile',
+  'app-tickets',
+  'app-ticket',
+  'app-photo-editor',
+  'app-generation',
+  'app-inpaint',
+  'app-video-editor',
+  'app-audio-editor',
+  'shop-list',
+  'shop-product',
+  'shop-cart',
+  'shop-checkout',
+  'shop-checkout-member',
+  'shop-review',
+  'shop-order',
+  'shop-order-thanks',
+  'booking',
+  'booking-table',
+  'booking-detail',
+  'booking-thanks',
+  'blog',
+  'blog-empty',
+  'article',
+  'article-short',
+  'docs',
+  'landing',
+  'landing-soon',
+  'waitlist',
+  'help-center',
   'onboarding',
   'invite',
   'invite-signed-out',
@@ -168,13 +220,13 @@ function errorStatus(name: string): ErrorStatus | number {
 export function TemplatePreview({ name }: { name: string }): ReactNode {
   const { templates, registration, templateSamples: s, authPatterns } = useT();
   const links = {
-    home: preview('pricing'),
+    home: preview('landing'),
     signIn: preview('sign-in'),
     signUp: preview('sign-up'),
     forgotPassword: preview('forgot-password'),
     terms: preview('terms'),
     privacy: preview('privacy'),
-    help: preview('faq'),
+    help: preview('help-center'),
     contact: preview('contact'),
     pricing: preview('pricing'),
     faq: preview('faq'),
@@ -270,6 +322,21 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
               if (code !== '123456') return { error: true };
               toast.success(s.signedIn);
               return undefined;
+            }}
+          />
+        );
+      case 'two-factor-setup':
+        return (
+          <TwoFactorSetupPage
+            uri={`otpauth://totp/Atlas:${encodeURIComponent(s.email)}?secret=${SETUP_SECRET}&issuer=Atlas`}
+            secret={SETUP_SECRET}
+            backupCodes={SETUP_CODES}
+            description={`${templates.twoFactorSetup.description} ${s.twoFactorHint}`}
+            cancelHref={preview('app-settings')}
+            doneHref={preview('app-settings')}
+            onSubmit={async ({ code }) => {
+              await wait(700);
+              return code === '123456' ? undefined : { error: true };
             }}
           />
         );
@@ -415,10 +482,29 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'app-mail':
       case 'app-assistant':
       case 'app-billing':
+      case 'app-invoice':
       case 'app-settings':
       case 'app-api-keys':
       case 'app-audit-log':
       case 'app-notifications':
+      case 'app-customers':
+      case 'app-customers-empty':
+      case 'app-customer':
+      case 'app-customer-edit':
+      case 'app-customer-new':
+      case 'app-analytics':
+      case 'app-files':
+      case 'app-import':
+      case 'app-feed':
+      case 'app-post':
+      case 'app-profile':
+      case 'app-tickets':
+      case 'app-ticket':
+      case 'app-photo-editor':
+      case 'app-generation':
+      case 'app-inpaint':
+      case 'app-video-editor':
+      case 'app-audio-editor':
         return <AtlasApp page={name} />;
       case 'onboarding':
         return <OnboardingSample />;
@@ -458,6 +544,33 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'service-status':
       case 'search':
         return <StatusSearchPreview name={name} />;
+      case 'shop-list':
+      case 'shop-product':
+        return <ShopPreview name={name} />;
+      case 'shop-cart':
+      case 'shop-checkout':
+      case 'shop-checkout-member':
+      case 'shop-review':
+      case 'shop-order':
+      case 'shop-order-thanks':
+        return <CheckoutPreview name={name} />;
+      case 'booking':
+      case 'booking-table':
+      case 'booking-detail':
+      case 'booking-thanks':
+        return <BookingPreview name={name} />;
+      case 'blog':
+      case 'blog-empty':
+      case 'article':
+      case 'article-short':
+      case 'docs':
+        return <ReadingPreview name={name} />;
+      case 'landing':
+      case 'landing-soon':
+      case 'waitlist':
+        return <LandingPreview name={name} />;
+      case 'help-center':
+        return <HelpCenterPreview />;
       case 'invite':
         return <InviteSample variant="pending" />;
       case 'invite-signed-out':

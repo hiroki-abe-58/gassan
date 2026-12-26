@@ -22,6 +22,22 @@ export default {
     exampleTitle: 'API examples',
     exampleDescription: 'Copy with the button at the top right, and its icon turns into a check mark and “Copied” is announced.',
   },
+  diff: {
+    title: 'Diff view',
+    intro: '`DiffView` shows the differences between two strings, line by line. Use it to review changes to terms or settings, for the change history of a document, and for the “before / after” of an audit log.',
+    exampleTitle: 'Show changes to the terms',
+    exampleDescription: 'Added and removed lines are marked with a background color and a sign (+ / −). Words that changed within a line are shaded darker. Lines far from a change are left out, and a button shows them all.',
+    notes: [
+      'Added and removed lines are not told apart by color alone. Each has a sign (+ / −), and screen readers announce “Added” or “Removed”. In forced colors mode the background colors disappear, so the differences within a line are shown with an underline and a strikethrough.',
+      'Where a removed line and an added line form a pair, the two are compared inside as well, and only the words that differ are shaded darker. English and Hangul are compared word by word; kanji, kana and Thai script character by character; a number stays one unit together with its digit separators (“1,200”). Lines that are not alike (one sentence simply swapped for another) are not shaded.',
+      'Lines far from a change are left out, and only their count is shown. `context` (3 by default) sets how many lines to keep before and after a change, and `Infinity` shows every line from the start. When lines are left out, a button that shows all the lines is added.',
+      'The content wraps (it does not scroll sideways). The line numbers and the signs do not come along when you select and copy.',
+      'Always give it a name (`label`). Say what the diff compares, as in “Changes to the terms of service”.',
+      'The comparison is line by line. It looks for the shortest diff, so even a few thousand lines finish quickly when the differences are few. When the differences exceed 2,000 lines, it does not compare in detail, and shows everything as removed and then added.',
+      'To draw it yourself (side by side, or only the counts), use `diffLines(before, after)`. It returns the unchanged, removed and added lines, with their line numbers and the differences within each line (`spans`).',
+    ],
+    code: "import { DiffView, diffLines } from '@genelab/gassan';\n\n<DiffView before={previous.body} after={current.body} label=\"Changes to the terms of service\" />\n\n// Show a change to settings (JSON) together with every line\n<DiffView\n  before={JSON.stringify(before, null, 2)}\n  after={JSON.stringify(after, null, 2)}\n  label=\"Changes to the notification settings\"\n  context={Infinity}\n/>\n\n// When you only want the counts\nconst lines = diffLines(previous.body, current.body);\nconst added = lines.filter((line) => line.type === 'added').length;",
+  },
   labels: {
     full: 'Breadcrumbs and actions',
     narrow: 'Narrow container',

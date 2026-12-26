@@ -27,6 +27,10 @@ export default {
       title: 'Two-step verification',
       intro: 'A single field (autocomplete="one-time-code") supports SMS autofill and pasting. Once every digit is in, it submits by itself; if the code is wrong, it clears the code and returns to the field. In the example, the verification code is “123456”.',
     },
+    twoFactorSetup: {
+      title: 'Two-step verification setup',
+      intro: 'The screen for adding an authenticator app. The QR code is drawn on the spot, so the key is not sent to an outside service. For people who cannot scan it, the same key is shown as text, with a link that opens an app on the same device. Once the code is verified, focus moves to the heading and the backup codes are shown (with copy and save-as-file). In the example, the verification code is “123456”.',
+    },
     verifyEmail: {
       title: 'Email verification',
       intro: 'Shows where the email went, and offers sending it again, changing the address, and what comes next once it is verified.',
@@ -126,6 +130,10 @@ export default {
     billing: {
       title: 'Plan and billing',
       intro: 'The current plan and next renewal date, the payment method (only the card’s last 4 digits), usage, and a table of invoices. Usage turns the warning color at 80% and the error color at the limit, and is shown in numbers too. If a payment has failed, a banner at the top of the page says so. Canceling in the example switches the display to the last day the plan can be used.',
+    },
+    invoice: {
+      title: 'Invoice',
+      intro: 'A page for reading one invoice: its number, issue date and due date, who it is billed to and who it is from (with a registration number), the items (description, quantity, tax rate, amount), the taxable amount and tax for each rate, and the total due. The values you pass can cover what a Japanese qualified invoice must state. The page does not calculate tax; it writes the amounts the issuer calculated (how to round is the issuer’s decision). A reduced rate is written in words next to the rate on that line, not as a symbol with a legend.',
     },
     onboarding: {
       title: 'Getting started',

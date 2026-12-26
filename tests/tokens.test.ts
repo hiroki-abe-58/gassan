@@ -523,12 +523,18 @@ describe('tokens / focus ring (K-07)', () => {
       '.g-time-col:focus-visible': '.g-time-col:focus-visible > [aria-selected="true"]',
       // カードのリンクは当たりがカード全体なので、リングはカードに描く（U-11）。
       '.g-card-link:focus-visible': '.g-card:has(.g-card-link:focus-visible)',
+      // 商品のカードも同じ（U-53）。
+      '.g-product-link:focus-visible': '.g-product:has(.g-product-link:focus-visible)',
+      // 記事のカードも同じ（U-55）。
+      '.g-article-card-link:focus-visible': '.g-article-card:has(.g-article-card-link:focus-visible)',
       // チャットの入力欄は、添付と送信のボタンを含む枠にリングを描く（E-05）。
       '.g-composer-input': '.g-composer-field:focus-within',
       // ツリーの項目は子の枝まで包むので、リングは行に描く（U-31）。
       '.g-tree-item': '.g-tree-item:focus-visible > .g-tree-row',
       // 色相の帯はスライダーと同じく、リングを摘みに描く（I-23）。
       '.g-color-hue:focus-visible': '.g-color-hue:focus-visible::-webkit-slider-thumb',
+      // 切り抜きのつまみは、当たりが絵の端で切れるので、リングは枠の内側の印に描く（U-60）。
+      '.g-cropper-handle:focus-visible': '.g-cropper-handle:focus-visible::before',
     };
     const naked = [...css.matchAll(/([^\n{}]*)\{[^{}]*outline:\s*none[^{}]*\}/g)].map((m) =>
       (m[1] ?? '').trim(),
@@ -614,6 +620,28 @@ describe('sheet detents and handle', () => {
       // グラフ（Q-02〜Q-05）。系列の色と、描く領域の高さ。どちらも要素ごとに書く。
       '--g-viz-color',
       '--g-viz-height',
+      // 拡大できる画像（U-48）の比率と拡大率、前後の比較（U-50）の仕切りの位置。
+      '--g-zoom-ratio',
+      '--g-zoom-scale',
+      '--g-compare-at',
+      // 波形（U-69）の再生位置と、範囲の両端。
+      '--g-wave-at',
+      '--g-wave-start',
+      '--g-wave-end',
+      // タイムライン（U-70）。面の幅・目盛りの間・再生位置と、クリップの位置と幅
+      '--g-tl-width',
+      '--g-tl-tick',
+      '--g-tl-at',
+      '--g-clip-start',
+      '--g-clip-size',
+      '--g-tl-clip',
+      // レベルメーター（U-72）。棒の長さ
+      '--g-level',
+      // ツアー（U-75）。的を囲む穴の位置と大きさ
+      '--g-tour-x',
+      '--g-tour-y',
+      '--g-tour-w',
+      '--g-tour-h',
     ]);
     const missing = [...sheets.matchAll(/var\((--g-[\w-]+)(\s*,)?/g)]
       .filter((m) => !m[2] && !defined.has(m[1] ?? '') && !setByScript.has(m[1] ?? ''))

@@ -76,8 +76,8 @@ export function ModalCheckbox({
   ...rest
 }: ModalCheckboxProps): ReactNode {
   const phrase = usePhrase();
-  const [on, setOn] = useControllable(checked, defaultChecked, onCheckedChange);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [on, setOn] = useControllable(checked, defaultChecked, onCheckedChange, inputRef);
   const descriptionId = `${useId()}-desc`;
 
   useEffect(() => {
@@ -104,7 +104,11 @@ export function ModalCheckbox({
             required={required}
             aria-invalid={invalid}
             aria-describedby={[describedBy, description ? descriptionId : null].filter(Boolean).join(' ') || undefined}
-            onChange={(event) => setOn(event.target.checked)}
+            onChange={(event) => {
+              // ブラウザは押した時点で indeterminate を外す。利用側が外すまでは、渡された値のままにする
+              event.target.indeterminate = indeterminate;
+              setOn(event.target.checked);
+            }}
           />
           <Icon name={indeterminate ? 'minus' : 'check'} className="g-check-icon" />
         </span>
@@ -174,14 +178,14 @@ export function ModalRadioGroup({
 }: ModalRadioGroupProps): ReactNode {
   const phrase = usePhrase();
   const autoName = useId();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   useWarnDuplicateValues('Modal.RadioGroup', options);
 
   return (
     <div
       {...domPassthrough(rest, 'Modal.RadioGroup')}
+      ref={rootRef}
       {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })}
       className={className ? `g-choices ${className}` : 'g-choices'}
       data-orientation={orientation}
@@ -208,6 +212,114 @@ export function ModalRadioGroup({
               <span className="g-choice-text">{phrase(option.label)}</span>
             </label>
             <ChoiceDescription id={descriptionId}>{option.description}</ChoiceDescription>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* RadioCards                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export interface RadioCardOption extends ChipOption {
+  /** 名前の下の補足（「3〜5 日でお届け」）。説明として読み上げる。 */
+  description?: ReactNode;
+  /** 終わりの端に添える語（「¥500」「無料」）。これも説明として読み上げる。 */
+  end?: ReactNode;
+  /** 色の見本（CSS の色）。色の名前は label が持つので、見本は飾り。 */
+  swatch?: string;
+  disabled?: boolean;
+}
+
+export interface RadioCardsProps extends GroupAria, DataAttributes {
+  options: readonly RadioCardOption[];
+  value?: string | null;
+  defaultValue?: string | null;
+  onValueChange?: (value: string) => void;
+  /** 省略すると自動で付く。フォームで送るなら渡す。 */
+  name?: string;
+  disabled?: boolean;
+  required?: boolean;
+  /** 'card'（既定）は縦に積む面（配送の方法・支払いの方法）。'chip' は短い語を横に並べる（サイズ・色）。 */
+  variant?: 'card' | 'chip';
+  className?: string;
+}
+
+/**
+ * カードの形の選択肢。I-44。
+ *
+ * 中身はネイティブの radio（矢印キーでの移動と選択、Tab で束に 1 回だけ止まる、フォームでの送信は、ブラウザが持つ）。
+ * radio を面いっぱいに重ねて、面のどこを押しても選べるようにする。名前は label だけにして、補足と終わりの語は
+ * 説明（aria-describedby）で結ぶ（label の中に置くと、名前が「標準配送 3〜5 日でお届け ¥500」になる）。
+ * 選んでいることは、色のほかに、枠の太さと印（card）・地の反転（chip）でも示す。
+ * 選べない選択肢（在庫なし）は disabled にする。chip では、名前に取り消し線も引く。
+ * 束の名前は Modal.Fieldset の legend か、aria-label で付ける。
+ */
+export function RadioCards({
+  options,
+  value,
+  defaultValue = null,
+  onValueChange,
+  name,
+  disabled = false,
+  required,
+  variant = 'card',
+  className,
+  'aria-label': ariaLabel,
+  'aria-labelledby': ariaLabelledBy,
+  ...rest
+}: RadioCardsProps): ReactNode {
+  const phrase = usePhrase();
+  const base = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
+  useWarnDuplicateValues('RadioCards', options);
+
+  return (
+    <div
+      {...domPassthrough(rest, 'RadioCards')}
+      ref={rootRef}
+      {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })}
+      className={className ? `g-tiles ${className}` : 'g-tiles'}
+      data-variant={variant}
+    >
+      {options.map((option, index) => {
+        const id = `${base}-${String(index)}`;
+        const off = disabled || option.disabled;
+        const describedBy = [option.description ? `${id}-desc` : null, option.end ? `${id}-end` : null].filter(Boolean).join(' ') || undefined;
+        return (
+          <div key={option.value} className="g-tile" data-disabled={off ? '' : undefined}>
+            <input
+              type="radio"
+              className="g-tile-input"
+              id={id}
+              name={name ?? base}
+              value={option.value}
+              checked={selected === option.value}
+              disabled={off}
+              required={required}
+              aria-describedby={describedBy}
+              onChange={() => setSelected(option.value)}
+            />
+            {option.swatch ? <span className="g-tile-swatch" style={{ backgroundColor: option.swatch }} aria-hidden="true" /> : null}
+            <span className="g-tile-text">
+              <label className="g-tile-label" htmlFor={id}>
+                {phrase(option.label)}
+              </label>
+              {option.description ? (
+                <span className="g-tile-desc" id={`${id}-desc`}>
+                  {phrase(option.description)}
+                </span>
+              ) : null}
+            </span>
+            {option.end ? (
+              <span className="g-tile-end" id={`${id}-end`}>
+                {phrase(option.end)}
+              </span>
+            ) : null}
+            <Icon name="check" className="g-tile-check" />
           </div>
         );
       })}
@@ -255,7 +367,8 @@ export function ModalCheckboxGroup({
 }: ModalCheckboxGroupProps): ReactNode {
   const phrase = usePhrase();
   const autoName = useId();
-  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]), rootRef);
   useWarnDuplicateValues('Modal.CheckboxGroup', options);
   const toggle = (target: string, on: boolean): void => {
     setSelected(options.filter((option) => (option.value === target ? on : selected.includes(option.value))).map((option) => option.value));
@@ -264,6 +377,7 @@ export function ModalCheckboxGroup({
   return (
     <div
       {...domPassthrough(rest, 'Modal.CheckboxGroup')}
+      ref={rootRef}
       {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy }, 'group')}
       className={className ? `g-choices ${className}` : 'g-choices'}
       data-orientation={orientation}
@@ -335,11 +449,9 @@ export function ModalSegmented({
 }: ModalSegmentedProps): ReactNode {
   const phrase = usePhrase();
   const autoName = useId();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
-  useWarnDuplicateValues('Modal.Segmented', options);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), containerRef);
+  useWarnDuplicateValues('Modal.Segmented', options);
   useIndicator(containerRef, checkedSegment, selected);
 
   return (
@@ -406,14 +518,14 @@ export function ModalRating({
 }: ModalRatingProps): ReactNode {
   const labels = useLabels();
   const autoName = useId();
-  const [rating, setRating] = useControllable<number | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [rating, setRating] = useControllable<number | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   const steps = Array.from({ length: max }, (_, index) => index + 1);
 
   return (
     <div
       {...domPassthrough(rest, 'Modal.Rating')}
+      ref={rootRef}
       {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })}
       className={className ? `g-rating ${className}` : 'g-rating'}
       data-disabled={disabled ? '' : undefined}

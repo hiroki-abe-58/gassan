@@ -5,7 +5,7 @@
  * 根拠の説明・送ろうとした後の直す所・未成年の保護者の同意・年齢の下限・本人確認・保存と登録への値の渡し方を見る。
  * 形は templates.css。
  */
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -135,6 +135,28 @@ describe('届出と表明 / I-34', () => {
     expect(screen.queryByRole('group', { name: '1つ目の国' })).toBeNull();
   });
 
+  it('I-34 国を外して行（と外すボタン）が消えても、フォーカスを文書の頭に落とさず、残った行の国の欄へ移す', async () => {
+    const user = userEvent.setup();
+    function Residency({ count }: { count: number }) {
+      const [value, setValue] = useState<TaxResidency>({ residency: 'other', countries: ['米国', '英国', '仏国'].slice(0, count).map((country) => ({ country, tin: '' })) });
+      return <TaxResidencyField value={value} onValueChange={setValue} />;
+    }
+    // 2 つ → 1 つ: 外すボタンが全部消える
+    const { unmount } = render(<Residency count={2} />);
+    screen.getByRole('button', { name: '2つ目の国を外す' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('button', { name: /国を外す/ })).toBeNull();
+    expect(within(screen.getByRole('group', { name: '1つ目の国' })).getByRole('textbox', { name: /^国/ })).toHaveFocus();
+    unmount();
+    // 3 つ → 2 つ（最後を外す）: 1 つ前の行の国の欄
+    render(<Residency count={3} />);
+    screen.getByRole('button', { name: '3つ目の国を外す' }).focus();
+    await user.keyboard('{Enter}');
+    const second = within(screen.getByRole('group', { name: '2つ目の国' })).getByRole('textbox', { name: /^国/ });
+    expect(second).toHaveValue('英国');
+    expect(second).toHaveFocus();
+  });
+
   it('DeclarationField は表明のチェックボックスと、開け閉めできる範囲の説明を持ち、エラーを欄に結ぶ', () => {
     const r = japaneseRegistrationLabels;
     render(
@@ -190,6 +212,32 @@ describe('番号 / I-35', () => {
     await user.type(number, '3000012010001');
     await vi.waitFor(() => expect(lookup).toHaveBeenLastCalledWith('3000012010001'));
     expect(name).toHaveValue('自分で打った会社');
+  });
+
+  it('I-35 CompanyFields の lookup をその場の関数（描くたびに新しい関数）で渡しても、同じ番号は 1 度しか引かない', async () => {
+    const calls: string[] = [];
+    function Company() {
+      const [value, setValue] = useState<CompanyInfo>({ name: '', corporateNumber: '', department: '', position: '', employees: '' });
+      return (
+        <CompanyFields
+          value={value}
+          onValueChange={setValue}
+          lookup={(number) => {
+            calls.push(number);
+            return Promise.resolve({ name: '国税庁' });
+          }}
+        />
+      );
+    }
+    const { unmount } = render(<Company />);
+    // 13 桁を一度に入れる（貼り付け・自動入力と同じ）
+    fireEvent.change(screen.getByRole('textbox', { name: /法人番号/ }), { target: { value: '8700110005901' } });
+    await vi.waitFor(() => expect(screen.getByRole('textbox', { name: /会社名/ })).toHaveValue('国税庁'));
+    // 引き直しが続くなら、この間に回数が増える（act で待つと終わらないので、時間で区切る）
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const count = calls.length;
+    unmount();
+    expect(count).toBe(1);
   });
 });
 
@@ -336,6 +384,59 @@ describe('業種ごとの登録 / P-31', () => {
     await vi.waitFor(() => expect(document.querySelector('.g-registration-verify')).toHaveTextContent('本人確認ができました。'));
     await user.click(screen.getByRole('button', { name: '次へ' }));
     expect(await screen.findByRole('heading', { level: 1, name: '入力内容の確認' })).toBeInTheDocument();
+  });
+
+  it('P-31 本人確認の返事を待つ間に方法を変えたら、前の方法の結果で「確認済み」にしない', async () => {
+    const user = userEvent.setup();
+    let finish: (() => void) | undefined;
+    const onVerifyIdentity = vi.fn(
+      (_method: IdentityMethod) =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(<RegistrationPresetPage preset="telecom" defaultStep="identity" defaultValues={{ name: NAME, birthDate: ADULT, address: ADDRESS }} onVerifyIdentity={onVerifyIdentity} onSubmit={vi.fn()} />);
+    await user.click(screen.getByRole('radio', { name: 'IC チップと顔の撮影' }));
+    await user.click(screen.getByRole('button', { name: 'この方法で本人確認をする' }));
+    expect(onVerifyIdentity).toHaveBeenCalledWith('icSelfie', expect.anything());
+    await user.click(screen.getByRole('radio', { name: 'スマートフォンのマイナンバーカード' }));
+    await act(async () => {
+      finish?.();
+      await Promise.resolve();
+    });
+    // いま選んでいる方法（スマートフォンのマイナンバーカード）は、まだ確かめていない
+    expect(document.querySelector('.g-registration-verify')).not.toHaveTextContent('本人確認ができました。');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('本人確認を済ませてください');
+  });
+
+  it('P-31 確認の画面から生年月日を未成年に直したら、足された保護者の同意の手順を通らずには登録できない', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    render(<RegistrationPresetPage preset="telecom" defaultStep="identity" defaultValues={{ name: NAME, birthDate: ADULT, address: ADDRESS, identity: 'jpki' }} onSubmit={onSubmit} />);
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    await screen.findByRole('heading', { level: 1, name: '入力内容の確認' });
+    await user.click(screen.getByRole('button', { name: 'お客様情報を修正する' }));
+    const year = document.querySelector<HTMLSelectElement>('select[autocomplete="bday-year"]');
+    expect(year).not.toBeNull();
+    if (year) await user.selectOptions(year, String(thisYear - 12));
+    await user.click(screen.getByRole('button', { name: '確認に戻る' }));
+    await vi.waitFor(() => expect(screen.getByRole('list', { name: '登録の手順' })).toHaveTextContent('保護者の同意'));
+    await user.click(await screen.findByRole('button', { name: '登録する' }));
+    expect(await screen.findByRole('heading', { level: 1, name: '保護者の同意' })).toHaveFocus();
+    expect(screen.getByRole('alert')).toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('P-31 郵便番号が 7 桁に足りないままでは、住所の手順を進めず、郵便番号の欄に直す所を出す', async () => {
+    const user = userEvent.setup();
+    render(<RegistrationPresetPage preset="telecom" defaultStep="address" defaultValues={{ name: NAME, birthDate: ADULT, address: { ...ADDRESS, postalCode: '100' } }} onSubmit={vi.fn()} />);
+    const postal = screen.getByRole('textbox', { name: /郵便番号/ });
+    expect(postal).toHaveValue('100');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('ご住所');
+    expect(screen.getByRole('alert')).toHaveTextContent('ご住所を入力してください');
+    expect(postal).toHaveAttribute('aria-invalid', 'true');
   });
 
   const SECURITIES = {

@@ -115,6 +115,12 @@ export default {
     osaka: 'Osaka',
     enableHint: 'This is an example, so it turns on without setting up an authenticator app.',
     paymentHint: 'This is an example, so it doesn’t take you to the payment provider’s page.',
+    invoice: {
+      tea: 'Tea for meetings',
+      notes: 'Pay to: Sample Bank, Head Office, account 1234567 (transfer fees are yours to pay)',
+      print: 'Print',
+      printHint: 'This is an example, so it doesn’t print.',
+    },
     deleteHint: 'This is an example, so the account isn’t deleted.',
     onboarding: {
       workspaceTitle: 'Create a workspace',

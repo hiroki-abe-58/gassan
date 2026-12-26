@@ -10,6 +10,7 @@ import { ModalChart } from './chart';
 import { ModalCheckbox, ModalCheckboxGroup, ModalRadioGroup, ModalRating, ModalSegmented } from './choices';
 import { ModalCalendar, ModalDateRangePicker, ModalRangeCalendar } from './calendar';
 import { ModalDatePicker } from './date-picker';
+import { ModalDateTimePicker } from './date-time-picker';
 import { ModalAlert, ModalChips, ModalField, ModalFieldset, ModalSwitch, ModalTable } from './fields';
 import { ModalFileDrop } from './file-drop';
 import {
@@ -23,7 +24,7 @@ import {
 import { ModalPasswordStrength } from './password-strength';
 import { ModalNativeSelect } from './native-select';
 import { ModalEmailInput } from './email-input';
-import { ModalCombobox, ModalSelect } from './select';
+import { ModalCombobox, ModalMultiSelect, ModalSelect } from './select';
 import { ModalRangeSlider, ModalSlider } from './slider';
 import { ModalTagInput } from './tag-input';
 import { ModalTimePicker } from './time-picker';
@@ -62,8 +63,9 @@ export {
 } from './inputs';
 export { ModalCheckbox, ModalCheckboxGroup, ModalRadioGroup, ModalSegmented, ModalRating } from './choices';
 export { ModalSlider, ModalRangeSlider } from './slider';
-export { ModalSelect, ModalCombobox } from './select';
+export { ModalSelect, ModalCombobox, ModalMultiSelect } from './select';
 export { ModalDatePicker } from './date-picker';
+export { ModalDateTimePicker } from './date-time-picker';
 export { ModalCalendar, ModalRangeCalendar, ModalDateRangePicker, commonDateRanges } from './calendar';
 export { ModalTimePicker } from './time-picker';
 export { ModalColorPicker } from './color-picker';
@@ -79,6 +81,28 @@ export { NameFields } from './name-fields';
 export { AddressFields } from './address-fields';
 export { BirthDateInput } from './birth-date-input';
 export { BankAccountFields } from './bank-account-fields';
+// その場の編集（I-40）と、支払いのカードの欄（I-41）。カードの番号と有効期限の関数は、単体でも使える。
+export { InlineEdit } from './inline-edit';
+export { PaymentCardFields } from './payment-card-fields';
+export { cardBrand, cardCodeLength, formatCardNumber, isCardNumber, formatCardExpiry, isCardExpiry, CARD_BRAND_NAMES } from './payment';
+export { RichTextEditor } from './rich-text-editor';
+export { RichTextContent } from './rich-text-content';
+export { sanitizeRichText, parseRichText, richTextOutline, linkHref } from './rich-text';
+// 動画と音声のプレーヤー（U-46 / U-47）。
+export { VideoPlayer, AudioPlayer } from './media-player';
+// 拡大できる画像・画像のビューア・前後の比較（U-48〜U-50）。
+export { ImageZoom } from './image-zoom';
+export { ImageViewer } from './image-viewer';
+export { ImageCompare } from './image-compare';
+// 価格・評価の表示・商品のカード（U-51〜U-53）と、カードの形の選択肢（I-44）。
+export { Price, RatingStars, ProductCard, ProductGrid } from './product';
+export { RadioCards } from './choices';
+// 時刻の枠（I-45）と、予定表のファイル（iCalendar）。
+export { TimeSlots } from './time-slots';
+export { toICalendar } from './icalendar';
+// 目次（U-54）と、記事のカード（U-55）。
+export { TableOfContents } from './table-of-contents';
+export { ArticleCard, ArticleGrid } from './article';
 export {
   toHalfWidth,
   toFullWidth,
@@ -121,6 +145,20 @@ export { CodeBlock } from './code-block';
 export { TreeView } from './tree-view';
 export { NotificationCenter } from './notification-center';
 export { Checklist } from './checklist';
+export { Tour } from './tour';
+export { QrCode } from './qr-code';
+export { qrMatrix } from './internal/qr';
+export { DiffView } from './diff-view';
+export { diffLines } from './internal/diff';
+export { SignaturePad } from './signature-pad';
+export { signatureSvg } from './internal/signature';
+export { Barcode } from './barcode';
+export { barcodeBars } from './internal/barcode';
+export { Countdown } from './countdown';
+export { SeatMap } from './seat-map';
+export { Poll } from './poll';
+export { TransferList } from './transfer-list';
+export { Cascader } from './cascader';
 export { Badge, Avatar, AvatarGroup, Kbd, Divider, Card, Stat, EmptyState, DescriptionList, Timeline } from './display';
 export { Progress, Spinner, Skeleton, Banner } from './feedback';
 export { Tabs } from './tabs';
@@ -143,13 +181,27 @@ export { Carousel } from './carousel';
 export { ChatThread, ChatComposer, TypingIndicator, ChatSuggestions } from './chat';
 export { ChatWidget } from './chat-widget';
 export { ScrollArea, PageScrollbar, SCROLLBAR_VISIBILITIES } from './scroll-area';
+// 土台の部品（U-36〜U-39）。アプリの種類を問わずに使う、操作の列・面の分割・下の案内・長い一覧。
+export { Toolbar, ToolbarGroup } from './toolbar';
+export { SplitPane } from './split-pane';
+export { BottomNav } from './bottom-nav';
+export { VirtualList } from './virtual-list';
+// 並べ替え（U-40・U-41）。つまみを掴んで引く・つまみのメニュー・Alt + 矢印で、項目やカードを動かす。
+export { SortableList } from './sortable';
+export { KanbanBoard } from './kanban';
+export { Scheduler } from './scheduler';
+// ファイル（U-44・U-45）。ファイルとフォルダの一覧と、アップロードの進み具合。
+export { FileBrowser } from './file-browser';
+export { UploadList } from './upload-list';
+// CSV の読み書き（P-46 の取り込みが使う。表の書き出しにも使える）。
+export { parseCsv, toCsv, decodeCsv, readCsvFile } from './csv';
 
 /* ------------------------------------------------------------------ templates */
 
 // SaaS のページのテンプレート（P-01〜）。見た目は templates.css（styles.css の後に読み込む）。
 export { SiteProvider, SiteLink, useSite } from './templates/site';
 export { AuthLayout, StatusLayout } from './templates/layouts';
-export { SignInPage, SignUpPage, ForgotPasswordPage, ResetPasswordPage, TwoFactorPage, VerifyEmailPage, SignOutPage } from './templates/auth';
+export { SignInPage, SignUpPage, ForgotPasswordPage, ResetPasswordPage, TwoFactorPage, TwoFactorSetupPage, VerifyEmailPage, SignOutPage } from './templates/auth';
 export { AuthDialog } from './templates/auth-dialog';
 export { EmailFirstPage, MagicLinkPage, PhoneSignInPage } from './templates/passwordless';
 export { QuickSignUpPage, RegistrationWizardPage, GuestAccountCard } from './templates/registration';
@@ -185,6 +237,109 @@ export { AuditLogPage } from './templates/audit-log';
 export { NotificationSettingsPage } from './templates/notification-settings';
 export { ServiceStatusPage } from './templates/service-status';
 export { SearchPage } from './templates/search';
+// 商品を見せる（P-47・P-48）。商品の一覧と詳細。
+export { ProductListPage, ProductDetailPage } from './templates/shop';
+// 買う（P-49〜P-51）。カート・注文の手続き・注文の詳細。
+export { CartPage } from './templates/cart';
+export { CheckoutPage } from './templates/checkout';
+export { OrderDetailPage } from './templates/order-detail';
+export { InvoicePage } from './templates/invoice';
+export { BookingPage, BookingDetailPage } from './templates/booking';
+export { ArticleListPage, ArticlePage } from './templates/articles';
+export { DocsPage } from './templates/docs';
+// 数つきの切り替えボタン（U-56）・投稿（U-57）・コメントのスレッド（U-58）と、そのページ（P-57〜P-59）。
+export { ReactionButton, Post, CommentThread } from './community';
+export { FeedPage, PostDetailPage, ProfilePage } from './templates/community';
+// ランディングの節（P-60〜P-63）と、順番待ち（P-64）。
+export { HeroSection, FeatureSection, TestimonialSection, CtaSection, WaitlistForm, WaitlistPage } from './templates/landing';
+export type {
+  HeroSectionProps,
+  LandingSectionProps,
+  FeatureSectionProps,
+  TestimonialSectionProps,
+  CtaSectionProps,
+  WaitlistFormProps,
+  WaitlistPageProps,
+  LandingAction,
+  LandingFeature,
+  LandingLogo,
+  Testimonial,
+  WaitlistResult,
+} from './templates/landing';
+// 「役に立ちましたか」（U-59）・勧める可能性のアンケート（I-46）と、ヘルプセンター・問い合わせのページ（P-65〜P-67）。
+export { ArticleFeedback, NpsSurvey } from './survey';
+export type { ArticleFeedbackProps, NpsSurveyProps, NpsValues } from './survey';
+export { HelpCenterPage, TicketListPage, TicketDetailPage } from './templates/support';
+// 画像の切り抜き・回転・反転（U-60）と、その書き出し。
+export { ImageCropper } from './image-cropper';
+export type { ImageCropperProps } from './image-cropper';
+export { FULL_CROP, cropPixels } from './internal/crop';
+export type { ImageCrop, CropPixels } from './internal/crop';
+export { renderImage, readImageHistogram, renderMask, flattenLayers } from './image-edit';
+export type { ImageSource, ImageEditOptions, RenderImageOptions, RenderMaskOptions, FlattenLayer, FlattenLayersOptions } from './image-edit';
+export { LayerPanel } from './layer-panel';
+export type { LayerPanelProps, ImageLayer, LayerChange } from './layer-panel';
+export { MaskPainter } from './mask-painter';
+export type { MaskPainterProps } from './mask-painter';
+export type { MaskStroke } from './internal/mask';
+export { ImageAdjustPanel, ImageFilterPicker, ImageHistogram } from './image-adjust';
+export type { ImageAdjustPanelProps, ImageFilterPickerProps, ImageHistogramProps } from './image-adjust';
+export { ImagePreview } from './image-preview';
+export type { ImagePreviewProps } from './image-preview';
+export { IMAGE_FILTERS, NO_ADJUSTMENTS, imageColorMatrix } from './internal/color-matrix';
+export type { ColorMatrix, ImageAdjustmentKey, ImageAdjustments, ImageFilter, ImageFilterId, ImageHistogramData } from './internal/color-matrix';
+// 生成の待ち行列（U-67）・サムネイルの一覧（U-68）。
+export { GenerationQueue } from './generation-queue';
+export type { GenerationQueueProps, GenerationJob, GenerationStatus } from './generation-queue';
+export { ThumbnailGrid } from './thumbnail-grid';
+export type { ThumbnailGridProps, ThumbnailItem } from './thumbnail-grid';
+export { Waveform } from './waveform';
+export type { WaveformProps } from './waveform';
+export { readAudioPeaks } from './audio-peaks';
+export type { AudioPeaks, ReadAudioPeaksOptions } from './audio-peaks';
+export { LevelMeter } from './level-meter';
+export type { LevelMeterProps } from './level-meter';
+export { Mixer, mixerGain } from './mixer';
+export type { MixerProps, MixerChannel, MixerChange } from './mixer';
+export { CaptionEditor } from './caption-editor';
+export type { CaptionEditorProps, CaptionChange } from './caption-editor';
+export { parseCaptions, formatCaptions } from './captions';
+export type { CaptionCue, CaptionFormat } from './captions';
+export { MediaTimeline } from './media-timeline';
+export type { MediaTimelineProps, MediaTrack, MediaClip, MediaClipChange, MediaClipSplit, MediaClipRemove, MediaMarker, MediaMarkerChange } from './media-timeline';
+// 写真の編集のページ（P-68）。
+export { PhotoEditorPage } from './templates/photo-editor';
+export type { PhotoEditorPageProps, PhotoEdits, PhotoAspect } from './templates/photo-editor';
+// 画像の生成のページ（P-69）。
+export { GenerationStudioPage } from './templates/generation-studio';
+export type { GenerationStudioPageProps, GenerationRequest, GenerationResult, GenerationSize } from './templates/generation-studio';
+// 描き直しのページ（P-70）。
+export { InpaintPage } from './templates/inpaint';
+export type { InpaintPageProps, InpaintRequest, InpaintResult } from './templates/inpaint';
+// 動画の編集のページ（P-71）。
+export { VideoEditorPage } from './templates/video-editor';
+export type { VideoEditorPageProps, VideoProject, VideoEditorTrack, VideoEditorClip, VideoEditorMedia } from './templates/video-editor';
+export { AudioEditorPage } from './templates/audio-editor';
+export type { AudioEditorPageProps, AudioProject, AudioEditorTrack, AudioEditorClip, AudioEditorMedia } from './templates/audio-editor';
+export type {
+  HelpCenterPageProps,
+  HelpCategory,
+  HelpArticleLink,
+  TicketListPageProps,
+  TicketSummary,
+  TicketStatus,
+  TicketDetailPageProps,
+  TicketMessage,
+  TicketAttachment,
+} from './templates/support';
+// 業務アプリの土台（P-41〜P-44）。記録の一覧・詳細・作成と編集、ダッシュボード。
+export { ResourceListPage } from './templates/resource-list';
+export { ResourceDetailPage } from './templates/resource-detail';
+export { ResourceFormPage } from './templates/resource-form';
+export { DashboardPage } from './templates/dashboard';
+// ファイルの管理（P-45）と、CSV の取り込み（P-46）。
+export { FileManagerPage } from './templates/file-manager';
+export { ImportPage } from './templates/import';
 export { ErrorPage, MaintenancePage } from './templates/status';
 export { SiteLayout } from './templates/site-layout';
 export { DocumentPage, FaqPage, PricingPage, ContactPage, ChangelogPage } from './templates/public';
@@ -219,8 +374,9 @@ export {
   ModalRating as Rating,
 } from './choices';
 export { ModalSlider as Slider, ModalRangeSlider as RangeSlider } from './slider';
-export { ModalSelect as Select, ModalCombobox as Combobox } from './select';
+export { ModalSelect as Select, ModalCombobox as Combobox, ModalMultiSelect as MultiSelect } from './select';
 export { ModalDatePicker as DatePicker } from './date-picker';
+export { ModalDateTimePicker as DateTimePicker } from './date-time-picker';
 export { ModalCalendar as Calendar, ModalRangeCalendar as RangeCalendar, ModalDateRangePicker as DateRangePicker } from './calendar';
 export { ModalTimePicker as TimePicker } from './time-picker';
 export { ModalColorPicker as ColorPicker } from './color-picker';
@@ -301,8 +457,9 @@ export type {
   ModalRatingProps,
 } from './choices';
 export type { ModalSliderProps, ModalRangeSliderProps } from './slider';
-export type { SelectOption, ModalSelectProps, ModalComboboxProps } from './select';
+export type { SelectOption, ModalSelectProps, ModalComboboxProps, ModalMultiSelectProps } from './select';
 export type { ModalDatePickerProps, CalendarOptions } from './date-picker';
+export type { ModalDateTimePickerProps } from './date-time-picker';
 export type { ModalCalendarProps, ModalRangeCalendarProps, ModalDateRangePickerProps, DateRangePreset } from './calendar';
 export type { ModalTimePickerProps } from './time-picker';
 export type { ModalColorPickerProps, ColorSwatch } from './color-picker';
@@ -314,6 +471,22 @@ export type { NameFieldsProps, PersonName } from './name-fields';
 export type { AddressFieldsProps, JapaneseAddress, PostalAddress } from './address-fields';
 export type { BirthDateInputProps } from './birth-date-input';
 export type { BankAccountFieldsProps, BankAccount, BankAccountType } from './bank-account-fields';
+export type { InlineEditProps } from './inline-edit';
+export type { PaymentCardFieldsProps, PaymentCard } from './payment-card-fields';
+export type { RichTextEditorProps } from './rich-text-editor';
+export type { RichTextContentProps } from './rich-text-content';
+export type { RichTextTool, RichTextTag, RichTextNode, RichTextElement, RichTextOptions, RichTextHeading } from './rich-text';
+export type { PlayerBaseProps, VideoPlayerProps, AudioPlayerProps, PlayerSource, PlayerTrack } from './media-player';
+export type { ImageZoomProps } from './image-zoom';
+export type { ImageViewerProps, ViewerImage } from './image-viewer';
+export type { ImageCompareProps, CompareImage } from './image-compare';
+export type { PriceProps, RatingStarsProps, ProductCardProps, ProductGridProps } from './product';
+export type { RadioCardsProps, RadioCardOption } from './choices';
+export type { TimeSlotsProps, TimeSlot } from './time-slots';
+export type { ICalendarEvent } from './icalendar';
+export type { TableOfContentsProps, TocItem } from './table-of-contents';
+export type { ArticleCardProps, ArticleGridProps } from './article';
+export type { CardBrand } from './payment';
 export type { YuchoTransferAccount } from './japanese';
 export type {
   ToastAction,
@@ -328,6 +501,21 @@ export type { CodeBlockProps } from './code-block';
 export type { TreeViewProps, TreeNode } from './tree-view';
 export type { NotificationCenterProps, NotificationEntry } from './notification-center';
 export type { ChecklistProps, ChecklistItem } from './checklist';
+export type { TourProps, TourStep } from './tour';
+export type { QrCodeProps } from './qr-code';
+export type { QrLevel } from './internal/qr';
+export type { DiffViewProps } from './diff-view';
+export type { DiffLine, DiffSpan } from './internal/diff';
+export type { SignaturePadProps } from './signature-pad';
+export type { SignatureStroke, SignatureSvgOptions } from './internal/signature';
+export type { BarcodeProps } from './barcode';
+export type { BarcodeFormat } from './internal/barcode';
+export type { CountdownProps } from './countdown';
+export type { CountdownUnit } from './internal/countdown';
+export type { SeatMapProps, SeatMapRow, SeatMapSeat, SeatMapZone } from './seat-map';
+export type { PollOption, PollProps } from './poll';
+export type { TransferItem, TransferListProps } from './transfer-list';
+export type { CascaderOption, CascaderProps } from './cascader';
 export type {
   StatusTone,
   BadgeProps,
@@ -385,6 +573,16 @@ export type {
 } from './chat';
 export type { ChatWidgetProps } from './chat-widget';
 export type { ScrollAreaProps, PageScrollbarProps, ScrollbarVisibility } from './scroll-area';
+export type { ToolbarProps, ToolbarGroupProps } from './toolbar';
+export type { SplitPaneProps } from './split-pane';
+export type { BottomNavProps, BottomNavItem } from './bottom-nav';
+export type { VirtualListProps, VirtualListHandle } from './virtual-list';
+export type { SortableListProps, SortableMove } from './sortable';
+export type { KanbanBoardProps, KanbanColumn, KanbanMove } from './kanban';
+export type { SchedulerProps, SchedulerEvent, SchedulerView, SchedulerSlot, SchedulerChange } from './scheduler';
+export type { FileBrowserProps, FileBrowserView, FileEntry } from './file-browser';
+export type { UploadListProps, UploadItem, UploadStatus } from './upload-list';
+export type { ParseCsvOptions, ToCsvOptions, ReadCsvOptions, CsvValue } from './csv';
 export type { AccordionItem, AccordionProps } from './disclosure';
 export type { TooltipProps, PopoverProps, MenuItem, MenuSeparator, MenuGroup, MenuEntry, MenuProps, ContextMenuProps } from './overlay';
 export type { BreadcrumbItem, BreadcrumbsProps, PaginationProps, StepItem, StepsProps } from './navigation';
@@ -432,6 +630,7 @@ export type {
   ForgotPasswordPageProps,
   ResetPasswordPageProps,
   TwoFactorPageProps,
+  TwoFactorSetupPageProps,
   VerifyEmailPageProps,
   SignOutPageProps,
 } from './templates/auth';
@@ -506,6 +705,51 @@ export type {
   IncidentStage,
 } from './templates/service-status';
 export type { SearchPageProps, SearchResult, SearchFacet, SearchFacetOption, SearchQuery } from './templates/search';
+export type {
+  ProductListPageProps,
+  ProductListQuery,
+  ProductDetailPageProps,
+  ShopProduct,
+  ProductRating,
+  ProductOptionGroup,
+  ProductOptionValues,
+  ProductReview,
+  ProductStock,
+} from './templates/shop';
+export type { CartPageProps, CartLine, CartCoupon } from './templates/cart';
+export type { CheckoutPageProps, CheckoutMethod, CheckoutSavedAddress, CheckoutValues } from './templates/checkout';
+export type { OrderDetailPageProps, OrderProgress, OrderShipment } from './templates/order-detail';
+export type { InvoicePageProps, InvoiceParty, InvoiceIssuer, InvoiceItem, InvoiceTax } from './templates/invoice';
+export type {
+  BookingPageProps,
+  BookingService,
+  BookingStaff,
+  BookingValues,
+  BookingDetailPageProps,
+  BookingPlace,
+  BookingCalendarEvent,
+} from './templates/booking';
+export type { ArticleListPageProps, ArticlePageProps, ArticleAuthor, ArticleSummary, ArticleTopic, ArticleCover } from './templates/articles';
+export type { DocsPageProps, DocsNavItem, DocsNavSection } from './templates/docs';
+export type { PagerLink } from './templates/reading-parts';
+export type { ReactionButtonProps, PostProps, PostAuthor, PostImage, CommentThreadProps, ThreadComment } from './community';
+export type {
+  FeedPageProps,
+  PostDetailPageProps,
+  ProfilePageProps,
+  CommunityPost,
+  CommunityView,
+  PostHandlers,
+  ProfileUser,
+  ProfileDetail,
+  ProfileStat,
+} from './templates/community';
+export type { ResourceListPageProps, ResourceQuery, ResourceView, ResourceFilter, ResourceFilterValue } from './templates/resource-list';
+export type { ResourceDetailPageProps, ResourceSection } from './templates/resource-detail';
+export type { ResourceFormPageProps, ResourceFormSection } from './templates/resource-form';
+export type { DashboardPageProps, DashboardStat, DashboardWidget, DashboardLayout } from './templates/dashboard';
+export type { FileManagerPageProps, FileFolder } from './templates/file-manager';
+export type { ImportPageProps, ImportField, ImportRow, ImportFailure, ImportResult } from './templates/import';
 export type { ErrorPageProps, MaintenancePageProps, MaintenanceUpdate } from './templates/status';
 export type { ErrorStatus, TemplateLabels } from './templates/labels';
 export type { SubmitResult } from './templates/form';
@@ -573,7 +817,9 @@ export const Modal = {
   RangeSlider: ModalRangeSlider,
   Select: ModalSelect,
   Combobox: ModalCombobox,
+  MultiSelect: ModalMultiSelect,
   DatePicker: ModalDatePicker,
+  DateTimePicker: ModalDateTimePicker,
   DateRangePicker: ModalDateRangePicker,
   Calendar: ModalCalendar,
   RangeCalendar: ModalRangeCalendar,

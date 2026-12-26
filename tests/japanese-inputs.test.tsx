@@ -233,6 +233,29 @@ describe('I-28 NameFields', () => {
     expect(screen.getByRole('textbox', { name: '名' })).toHaveAccessibleDescription('名を入力してください');
     expect(container.querySelector('input[name="customer.familyNameKana"]')).not.toBeNull();
   });
+
+  it('I-28 打ちかけた読みを全部消して変換をやめたら（確定した文字が無い）、フリガナを足さない', () => {
+    render(<NameFields label="お名前" />);
+    const family = screen.getByRole('textbox', { name: '姓' }) as HTMLInputElement;
+    const kana = screen.getByRole('textbox', { name: 'セイ' });
+    // 「やま」と打ち、Backspace で全部消す（変換は空の文字列で終わり、名前の欄には何も入らない）
+    fireEvent.compositionStart(family, { data: '' });
+    for (const step of ['や', 'やま', 'や', '']) fireEvent.compositionUpdate(family, { data: step });
+    fireEvent.compositionEnd(family, { data: '' });
+    expect(family).toHaveValue('');
+    expect(kana).toHaveValue('');
+    // 続けて打ち直せば、その読みだけが入る
+    compose(family, ['やまだ'], '山田');
+    expect(kana).toHaveValue('ヤマダ');
+  });
+
+  it('I-28 姓に旧字体（互換漢字の 塚）を打っても、打った字のまま残る', () => {
+    const tsuka = String.fromCharCode(0xfa10);
+    render(<NameFields label="お名前" />);
+    const family = screen.getByRole('textbox', { name: '姓' }) as HTMLInputElement;
+    fireEvent.change(family, { target: { value: `大${tsuka}` } });
+    expect(family.value.charCodeAt(1).toString(16)).toBe('fa10');
+  });
 });
 
 describe('I-27 AddressFields', () => {
@@ -323,6 +346,35 @@ describe('I-27 AddressFields', () => {
     const line1 = screen.getByRole('textbox', { name: '町名・番地' });
     fireEvent.change(line1, { target: { value: '１−２‐３ ﾒｿﾞﾝ' } });
     expect(line1).toHaveValue('1-2-3 メゾン');
+  });
+
+  it('I-27 郵便番号の結果を待つ間に、同じ state のほかの欄を打っても、結果が届いたときに巻き戻さない（いまの onValueChange を呼ぶ）', async () => {
+    let finish: ((list: readonly PostalAddress[]) => void) | undefined;
+    const lookup = (): Promise<readonly PostalAddress[]> =>
+      new Promise((resolve) => {
+        finish = resolve;
+      });
+    function Form() {
+      // 利用側がふつうに書く形: 1 つの state に、住所とほかの欄を持つ
+      const [form, setForm] = useState<{ note: string; address: JapaneseAddress }>({ note: '', address: { postalCode: '', prefecture: '', city: '', line1: '', line2: '' } });
+      return (
+        <>
+          <AddressFields label="住所" value={form.address} onValueChange={(address) => setForm({ ...form, address })} lookup={lookup} />
+          <input aria-label="備考" value={form.note} onChange={(event) => setForm({ ...form, note: event.target.value })} />
+        </>
+      );
+    }
+    render(<Form />);
+    fireEvent.change(screen.getByRole('textbox', { name: '郵便番号' }), { target: { value: '1000001' } });
+    await settle();
+    expect(finish).toBeDefined();
+    fireEvent.change(screen.getByRole('textbox', { name: '備考' }), { target: { value: '置き配で' } });
+    await act(async () => {
+      finish?.([chiyoda]);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(screen.getByRole('textbox', { name: '町名・番地' })).toHaveValue('千代田'));
+    expect(screen.getByRole('textbox', { name: '備考' })).toHaveValue('置き配で');
   });
 });
 

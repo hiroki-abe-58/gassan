@@ -20,6 +20,22 @@ export default {
     exampleTitle: 'API の例',
     exampleDescription: '右上のボタンで写すと、印がチェックに替わって「コピーしました」を読み上げる。',
   },
+  diff: {
+    title: '差分の表示',
+    intro: '`DiffView` は、2 つの文字列の違いを、行ごとに見せる。規約や設定の変更の確認、文書の変更の履歴、監査ログの「変更前・変更後」に使う。',
+    exampleTitle: '規約の変更を見せる',
+    exampleDescription: '足した行と消した行を、地の色と印（+ / −）で示す。行の中で変わった語は、濃く塗る。離れた行は省き、ボタンで全部を出せる。',
+    notes: [
+      '足した行と消した行は、色だけで分けない。印（+ / −）を付け、読み上げには「追加」「削除」と伝える。強制カラーでは地の色が消えるので、行の中の違いを下線と取り消し線で示す。',
+      '消した行と足した行が組になる所は、行の中も比べて、違う語だけを濃く塗る。英語やハングルは語の単位、漢字・かな・タイ文字は 1 文字の単位で比べ、数字は桁区切りごと 1 つにする（「1,200」）。似ていない行（別の文に入れ替わっただけ）は、塗らない。',
+      '変わった所から離れた行は省いて、行数だけを出す。前後に残す行数は `context`（既定 3）で決め、`Infinity` ではじめから全部を出す。省いた行があるときは、全部の行を出すボタンが付く。',
+      '内容は折り返す（横にスクロールさせない）。行番号と印は、選んで写すときに付いてこない。',
+      '名前（`label`）は必ず付ける。「利用規約の変更」のように、何の差分かを書く。',
+      '比べる単位は行。差分はいちばん短いものを求めるので、数千行でも、違いが少なければすぐ終わる。違いが 2,000 行を越えるときは、細かく比べずに、全部を消して足したものとして見せる。',
+      '自分で描くとき（左右に並べる・数だけ出す）は、`diffLines(before, after)` を使う。変わらない行・消した行・足した行を、行番号と、行の中の違い（`spans`）と一緒に返す。',
+    ],
+    code: "import { DiffView, diffLines } from '@genelab/gassan';\n\n<DiffView before={previous.body} after={current.body} label=\"利用規約の変更\" />\n\n// 設定（JSON）の変更を、全部の行と一緒に見せる\n<DiffView\n  before={JSON.stringify(before, null, 2)}\n  after={JSON.stringify(after, null, 2)}\n  label=\"通知の設定の変更\"\n  context={Infinity}\n/>\n\n// 数だけ欲しいとき\nconst lines = diffLines(previous.body, current.body);\nconst added = lines.filter((line) => line.type === 'added').length;",
+  },
   labels: {
     full: '道筋と操作',
     narrow: '狭い器',

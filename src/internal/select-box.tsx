@@ -42,7 +42,11 @@ export function SelectBox({
           aria-label={label}
           aria-labelledby={labelledBy}
           disabled={disabled}
-          onChange={(event) => onChange(event.target.checked)}
+          onChange={(event) => {
+            // ブラウザは押した時点で indeterminate を外す。利用側の選択が変わるまでは、渡された値のままにする
+            event.target.indeterminate = indeterminate;
+            onChange(event.target.checked);
+          }}
         />
         <Icon name={indeterminate ? 'minus' : 'check'} className="g-check-icon" />
       </span>

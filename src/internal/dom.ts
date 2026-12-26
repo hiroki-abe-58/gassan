@@ -167,12 +167,38 @@ export function isComposing(event: ReactKeyboardEvent): boolean {
   return event.nativeEvent.isComposing || event.keyCode === 229;
 }
 
+/**
+ * 複数行の欄で、⌘ / Ctrl + Enter を押したら、その欄のフォームを送る（変換中は送らない）。
+ * 既定の動きは止める。送った後にフォーカスが動くと、同じ Enter の続き（keypress）が、移った先のボタンを押してしまう。
+ */
+export function submitOnModEnter(event: ReactKeyboardEvent<HTMLTextAreaElement>): void {
+  if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || isComposing(event)) return;
+  event.preventDefault();
+  // 押しっぱなしの繰り返しでは送らない（すぐ受け付ける送り先だと、待つ間がすぐ終わり、繰り返しのたびに送ってしまう）
+  if (event.repeat) return;
+  event.currentTarget.form?.requestSubmit();
+}
+
 /** 入力欄の枠の余白を押しても、中の入力欄にフォーカスを移す。中のボタンやリンクはそのまま。 */
 export function focusInputOnFrame(event: ReactMouseEvent<HTMLElement>): void {
   const target = event.target as Element;
   if (target.closest('input, button, a, textarea, select')) return;
   event.preventDefault();
   event.currentTarget.querySelector('input')?.focus();
+}
+
+/**
+ * ページの中の見出しへ移る。スクロールして、見出しにフォーカスを渡す（フォーカスを受け取れない見出しには、tabindex="-1" を付ける）。
+ * アドレスの # は、ハッシュでページを切り替えるアプリ（#/…）では書き換えない（ページが変わってしまう）。
+ */
+export function jumpTo(event: ReactMouseEvent<HTMLAnchorElement>, id: string): void {
+  const target = document.getElementById(id);
+  if (!target) return;
+  event.preventDefault();
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.scrollIntoView({ block: 'start' });
+  target.focus({ preventScroll: true });
+  if (!window.location.hash.startsWith('#/')) window.history.replaceState(null, '', `#${id}`);
 }
 
 /** 実際に focus() を受け取れる見込みがあるか。ざっくりで良い。 */

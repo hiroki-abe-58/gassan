@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 
 import { ModalBody } from '../body';
 import { Button, ButtonLink } from '../button';
@@ -118,6 +118,7 @@ export function BillingPage({
   const [canceling, setCanceling] = useState(false);
   const [cancelError, setCancelError] = useState<ReactNode>(null);
   const [notice, setNotice] = useState<ReactNode>(null);
+  const planRef = useRef<HTMLParagraphElement>(null);
   const status = plan.status ?? 'active';
   const currency = plan.currency ?? 'JPY';
   const money = (amount: number, code = currency): string => new Intl.NumberFormat(labels.locale, { style: 'currency', currency: code }).format(amount);
@@ -193,7 +194,9 @@ export function BillingPage({
             ) : undefined
           }
         >
-          <p className="g-billing-plan-name">{phrase(plan.name)}</p>
+          <p ref={planRef} tabIndex={-1} className="g-billing-plan-name">
+            {phrase(plan.name)}
+          </p>
           {plan.price !== undefined && plan.price !== null ? <p className="g-billing-price">{b.price(money(plan.price), plan.interval ?? 'month')}</p> : null}
           {period && periodEnd ? (
             <p className="g-billing-period">
@@ -276,7 +279,8 @@ export function BillingPage({
       ) : null}
 
       {onCancel ? (
-        <ModalRoot open={canceling} onOpenChange={setCanceling} kind="confirm">
+        // 解約済みになると、窓を開いた「解約する」は消える。戻る先が無いので、結果の出るプランの名前へ移す
+        <ModalRoot open={canceling} onOpenChange={setCanceling} kind="confirm" finalFocus={status === 'canceled' ? planRef : undefined}>
           <ModalHeader>
             <ModalTitle>{b.cancelTitle}</ModalTitle>
           </ModalHeader>

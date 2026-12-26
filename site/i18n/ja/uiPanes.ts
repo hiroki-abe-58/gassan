@@ -1,0 +1,77 @@
+export default {
+  lead: '画面を組み立てる土台の部品。操作を 1 列にまとめるツールバー、引いて大きさを変えられる面の分割、狭い画面の下に置く案内、何千件でも軽く送れる一覧。管理画面だけでなく、ファイルの整理・エディタ・スマホ向けのアプリのように、画面いっぱいを使うアプリの骨組みになる。',
+  toolbar: {
+    title: 'ツールバー',
+    intro: 'Toolbar は、中の操作をまとめて 1 つの Tab の止まり先にする。操作が 10 個あっても Tab は 1 回で通り抜け、中では矢印キーで移る。中に置くのは Button・IconButton・Menu・Select など何でもよく、専用の部品で包まなくてよい。',
+    exampleTitle: '書式のツールバー',
+    exampleDescription: 'Tab で入って ←→ で移る。Home / End で端へ。取り消すものが無い間の「取り消す」のように、使えない操作は飛ばす。',
+    keysCaption: 'ツールバーのキー操作',
+    head: { key: 'キー', action: '動き' },
+    rows: [
+      { key: 'Tab', action: 'ツールバーに入る・出る（止まるのは、前にフォーカスのあった操作の 1 つ）' },
+      { key: '← →', action: '前・次の操作へ。端では反対の端へ回る（縦のツールバーでは ↑ ↓）' },
+      { key: 'Home / End', action: '最初・最後の操作へ' },
+    ],
+    notes: [
+      '文字の欄・ラジオ・スライダーのように矢印キーを自分で使う操作の上では、ツールバーは矢印を奪わない。入れるなら 1 つだけにして、最後に置く。',
+      '使えない理由を伝えたい操作は、disabled ではなく aria-disabled にする。フォーカスが止まるので、理由を読める。',
+      '押した状態を持つボタンには aria-pressed を付ける。ツールバーの中では、地の色と文字の色でも示す。',
+    ],
+  },
+  split: {
+    title: '面の分割',
+    intro: 'SplitPane は 2 つの面を並べ、間の仕切りで片方の大きさを変える。大きさを持つのは片方（primary）だけで、もう片方は残りを埋める。collapsible を付けると、たためる。',
+    exampleTitle: 'フォルダ・本文・詳細',
+    exampleDescription: '左右の仕切りはフォルダの幅を、上下の仕切りは詳細の高さを変える。仕切りにフォーカスして、矢印キーでも動かせる。',
+    keysCaption: '仕切りのキー操作',
+    head: { key: 'キー', action: '動き' },
+    rows: [
+      { key: '← →（上下に積むなら ↑ ↓）', action: 'step（既定 16px）ずつ動かす' },
+      { key: 'Home / End', action: '下限（min）・上限（max）へ' },
+      { key: 'Enter', action: 'collapsible のとき、たたむ・元の大きさに戻す' },
+    ],
+    notes: [
+      '面は中身を切り抜くだけで、スクロールはしない。あふれる中身は、面の中に ScrollArea を置いて送る（面の直下に置くと、面の高さいっぱいに広がる）。',
+      '大きさを覚えておくなら、onSizeChange で受けて保存し、次に開いたときに defaultSize へ渡す。',
+      '掴める幅は線の両側 4px（指では 12px）。線は 1px のままで、掴める所にポインタが来るとアクセントの色になる。',
+      '3 つ以上に分けるときは、面の中に SplitPane を入れる。',
+    ],
+  },
+  bottomNav: {
+    title: '下の案内',
+    intro: 'BottomNav は、狭い画面のアプリで主な画面を行き来する案内。項目は 3〜5 個にして、印の下に名前をいつも出す。広い画面では横の案内（AppShell）に任せて、狭い画面でだけ出すとよい。',
+    exampleTitle: 'スマホ向けのアプリ',
+    exampleDescription: '「お知らせ」を開くと、件数の印が消える。印は飾りで、読み上げでは「お知らせ 未読 3件」と名前に添える。',
+    notes: [
+      'href を渡した項目はリンク、渡さない項目はボタンになる。どちらも、押すと onSelect が呼ばれる。',
+      'fixed を付けると画面の下の端に固定し、端末の下の余白を空ける。本文の下には、案内の高さぶんの余白を取る。',
+      '項目が 6 個以上あると、開発時に警告する（幅 320px の画面で名前が入らず、押し間違える）。',
+    ],
+  },
+  virtualList: {
+    title: '長い一覧',
+    intro: 'VirtualList は、窓に見えている項目とその前後だけを DOM に置く。1 万件あっても描くのは十数件で、スクロールはブラウザに任せる（バーは ScrollArea と同じ）。項目の高さは、先に決めておく。',
+    exampleTitle: '1 万件の注文',
+    exampleDescription: '送っても、DOM に置くのは見えている十数行だけ。上のボタンは scrollToIndex で、その項目が見える所まで送る。',
+    notes: [
+      '項目は全体の数と位置（aria-setsize / aria-posinset）を持つ。描いていない項目があっても、「10000 件中 42 件目」と読める。',
+      '高さが項目ごとに違うなら、itemSize に関数を渡す。columns を 2 以上にすると格子になる（写真の一覧など）。',
+      'onRangeChange は、見えている範囲が変わるたびに呼ばれる。最後の項目が近づいたら続きを読み込む、という使い方ができる。',
+      '行と列のある表には使わない。行の選択や並べ替えが要る一覧は、DataTable とページ送りを使う。',
+    ],
+  },
+  choose: {
+    title: 'どれを使うか',
+    tableCaption: '土台の部品の使い分け',
+    head: { part: '部品', when: '使う場面' },
+    rows: [
+      { part: 'Toolbar', when: '同じ対象への操作が 3 つ以上並ぶ所（書式・表示の切り替え・選んだ行への操作）' },
+      { part: 'SplitPane', when: '一覧と中身、キャンバスとプロパティのように、2 つの面を同時に見て、割合を利用者が決めたい所' },
+      { part: 'BottomNav', when: '狭い画面で、主な画面が 3〜5 個ある所' },
+      { part: 'VirtualList', when: '数百件を超える一覧を、ページ送りなしで続けて見せたい所（ログ・履歴・写真）' },
+    ],
+  },
+  codeCaption: '使い方',
+  code: "import { BottomNav, IconButton, ScrollArea, SplitPane, Toolbar, ToolbarGroup, VirtualList } from '@genelab/gassan';\n\n// ツールバー（中の操作は何でもよい）\n<Toolbar label=\"書式\">\n  <ToolbarGroup label=\"文字\">\n    <IconButton label=\"太字\" aria-pressed={bold} onClick={toggleBold}>\n      <BoldIcon />\n    </IconButton>\n    <IconButton label=\"斜体\" aria-pressed={italic} onClick={toggleItalic}>\n      <ItalicIcon />\n    </IconButton>\n  </ToolbarGroup>\n</Toolbar>\n\n// 面の分割（高さは器に付ける）\n<div style={{ blockSize: 480 }}>\n  <SplitPane\n    label=\"フォルダ\"\n    defaultSize={240}\n    collapsible\n    start={\n      <ScrollArea label=\"フォルダ\">\n        <FolderTree />\n      </ScrollArea>\n    }\n    end={<Messages />}\n  />\n</div>\n\n// 下の案内\n<BottomNav label=\"メイン\" items={items} current={screen} onSelect={setScreen} fixed />\n\n// 長い一覧\n<VirtualList\n  label=\"注文の履歴\"\n  count={orders.length}\n  itemSize={44}\n  height={400}\n  renderItem={(index) => <OrderRow order={orders[index]} />}\n/>",
+  a11yCaption: '土台の部品の振る舞い',
+};

@@ -160,6 +160,25 @@ const FACETS: SearchFacet[] = [
 ];
 
 describe('検索結果 / P-40', () => {
+  it('P-40 濁点が別の文字になっている言葉（半角カナ・分解された形）も、濁点ごと mark で示す', () => {
+    // 「ｶﾞ」は 2 文字（ｶ + ﾞ）、分解された「ガ」も 2 文字（カ + 結合する濁点）。1 文字ずつそろえると「が」にならない
+    const decomposed = 'ガイド'.normalize('NFD');
+    expect([...decomposed]).toHaveLength(5);
+    renderInSite(
+      <SearchPage
+        query={{ text: 'がいど ぱす', facets: {}, page: 1 }}
+        onQueryChange={vi.fn()}
+        results={[{ id: 'guide', title: 'ｶﾞｲﾄﾞを読む', href: '/guide', snippet: `${decomposed}と、ﾊﾟｽﾜｰﾄﾞの決め方。` }]}
+        total={1}
+      />,
+    );
+    const title = screen.getAllByRole('heading', { level: 3 })[0] as HTMLElement;
+    expect(title).toHaveTextContent('ｶﾞｲﾄﾞを読む');
+    expect([...title.querySelectorAll('mark')].map((mark) => mark.textContent)).toEqual(['ｶﾞｲﾄﾞ']);
+    const snippet = title.closest('li')?.querySelector('.g-result-snippet');
+    expect([...(snippet?.querySelectorAll('mark') ?? [])].map((mark) => mark.textContent)).toEqual([decomposed, 'ﾊﾟｽ']);
+  });
+
   it('P-40 探した言葉に当たる所を mark で示し（かなと全角半角を区別しない）、件数を role="status" で伝える', () => {
     renderInSite(<SearchPage query={{ text: 'ＡＰＩ　きー', facets: {}, page: 1 }} onQueryChange={vi.fn()} results={RESULTS} total={12} />);
     expect(screen.getByRole('search', { name: 'サイト内の検索' })).toBeInTheDocument();
@@ -205,6 +224,35 @@ describe('検索結果 / P-40', () => {
     await user.click(screen.getByRole('button', { name: '2ページ目' }));
     expect(onQueryChange).toHaveBeenLastCalledWith({ text: '請求', facets: { category: ['billing'] }, page: 2 });
     expect(screen.getByRole('heading', { level: 2, name: '検索結果' })).toHaveFocus();
+  });
+
+  it('P-40 利用側が受けなかったページ送りのあとで探し直しても、探す欄からフォーカスを奪わない', async () => {
+    const user = userEvent.setup();
+    function Harness(): ReactNode {
+      const [query, setQuery] = useState<SearchQuery>({ text: '請求', facets: {}, page: 2 });
+      return (
+        <SearchPage
+          query={query}
+          onQueryChange={(next) => {
+            // 次のページの読み込みに失敗した、など。ページの移動だけを受けない
+            if (next.page !== query.page && next.text === query.text) return;
+            setQuery(next);
+          }}
+          results={RESULTS}
+          total={30}
+          pageCount={3}
+        />
+      );
+    }
+    renderInSite(<Harness />);
+    await user.click(screen.getByRole('button', { name: '次のページ' }));
+    expect(screen.getByRole('button', { name: '2ページ目' })).toHaveAttribute('aria-current', 'page');
+    const box = screen.getByRole('searchbox');
+    await user.clear(box);
+    await user.type(box, '領収書{Enter}');
+    // 言葉を変えたので 1 ページ目に戻る。送ろうとしたページ（3）ではないので、見出しへは移さない
+    expect(screen.getByRole('button', { name: '1ページ目' })).toHaveAttribute('aria-current', 'page');
+    expect(box).toHaveFocus();
   });
 
   it('P-40 まだ探していない画面と当てはまらない画面を分け、当てはまらないときは絞り込みを外す道を出す', async () => {

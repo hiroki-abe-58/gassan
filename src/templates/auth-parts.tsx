@@ -67,6 +67,8 @@ export function ProviderButtons({
           <Button
             block
             onAction={async () => {
+              // 前の失敗の文は先に消す（同じ文で失敗しても、出し直して読ませる）
+              setError(null);
               const failure = await runAction(onPasskey, labels.common.submitFailed);
               setError(failure);
               if (!failure) onPasskeyDone?.();

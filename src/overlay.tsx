@@ -17,6 +17,8 @@ import {
 } from 'react';
 
 import { mergeRefs, useControllable } from './internal/controllable';
+import { useFocusAfterGone } from './internal/focus-after';
+import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { Popup } from './internal/popup';
 import { useEvent } from './internal/use-event';
@@ -140,9 +142,10 @@ export function Tooltip({ content, children, side = 'above', delay = 400 }: Tool
       hide();
     };
     // ポインタを乗せただけ（フォーカスは別の場所）でも Esc で消せるよう、文書全体で受ける。
-    document.addEventListener('keydown', handleKey);
+    // capture で受ける: 外側の窓（ポップオーバー）の onKeyDown より先に止めて、吹き出しだけを消す。
+    document.addEventListener('keydown', handleKey, true);
     return () => {
-      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('keydown', handleKey, true);
       if (tooltips.hide === hide) tooltips.hide = null;
       tooltips.warmUntil = Date.now() + SKIP_DELAY;
     };
@@ -302,7 +305,8 @@ export function Popover({
         aria-labelledby={titleId}
         tabIndex={-1}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          // 中で開いた窓（メニュー・一覧・吹き出し）が受けた Esc では閉じない
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
           event.preventDefault();
           close(true);
         }}
@@ -337,6 +341,11 @@ export interface MenuItem {
   tone?: 'danger';
   /** 渡すとリンクになる（別のページへ移る項目）。 */
   href?: string;
+  /**
+   * いくつかの中からひとつを選ぶ項目（並び順・再生速度など）。渡すと role="menuitemradio" になり、選ばれている項目に印が付く。
+   * ひとつを選ぶ項目には全部に渡す（選ばれていない項目は false）。印が名前の前の場所を使うので、icon は出ない。
+   */
+  checked?: boolean;
   /** 選んだとき。 */
   onSelect?: () => void;
 }
@@ -423,6 +432,8 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
     if (at === 'menu') document.getElementById(id)?.focus();
     else focusItem(at === 'first' ? 0 : flat.length - 1);
   });
+  // フォーカスのある項目が items から消えると、フォーカスは文書の頭に落ち、Esc も届かない（開いたまま出られない）。メニューへ移す
+  const hold = useFocusAfterGone(() => document.getElementById(id));
 
   const select = (item: MenuItem): void => {
     item.onSelect?.();
@@ -446,7 +457,8 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
       onClose(false);
       return;
     } else if (key === 'Enter' || key === ' ') {
-      const item = flat[index];
+      // 押しっぱなし（起点を開いた Enter の繰り返し）では選ばない
+      const item = event.repeat ? undefined : flat[index];
       if (item?.href && !item.disabled) {
         // リンクの Enter はブラウザに任せる（修飾キーで新しいタブに開ける）。Space は押したことにする。
         if (key === 'Enter') return;
@@ -474,10 +486,11 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
       ref: (element: HTMLElement | null) => {
         itemRefs.current[at] = element;
       },
-      role: 'menuitem',
+      role: item.checked === undefined ? 'menuitem' : 'menuitemradio',
       tabIndex: -1,
       className: 'g-menu-item',
       'data-tone': item.tone,
+      'aria-checked': item.checked,
       'aria-disabled': item.disabled ? true : undefined,
       onPointerMove: (event: ReactPointerEvent<HTMLElement>) => {
         if (document.activeElement !== event.currentTarget) event.currentTarget.focus();
@@ -485,7 +498,14 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
     };
     const body = (
       <>
-        {item.icon ? <span className="g-menu-icon">{item.icon}</span> : null}
+        {item.checked === undefined ? (
+          item.icon ? (
+            <span className="g-menu-icon">{item.icon}</span>
+          ) : null
+        ) : (
+          // 選ばれていない項目も印の幅を取る（名前の頭がそろう）
+          <span className="g-menu-icon g-menu-check">{item.checked ? <Icon name="check" /> : null}</span>
+        )}
         <span className="g-menu-label">{phrase(item.label)}</span>
         {item.shortcut ? (
           <kbd className="g-menu-shortcut" aria-hidden="true">
@@ -529,6 +549,7 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
       id={id}
       tabIndex={-1}
       onKeyDown={handleKey}
+      onFocus={hold}
       onBlur={(event) => {
         if (focusLeft(event, trigger?.current ?? null)) onClose(false);
       }}
@@ -576,6 +597,12 @@ export function Menu({
   const landing = useRef<Landing | null>(null);
 
   const show = (at: Landing): void => {
+    if (isOpen) {
+      // もう開いていると描き直しが起きず、控えが残る（後の描き直しでフォーカスを奪う）。その場で項目へ移す
+      const all = document.getElementById(menuId)?.querySelectorAll<HTMLElement>('[role^="menuitem"]');
+      all?.[at === 'last' ? all.length - 1 : 0]?.focus();
+      return;
+    }
     landing.current = at;
     setOpen(true);
   };
@@ -665,18 +692,24 @@ export function ContextMenu({ children, label, items, onSelect, onOpenChange, cl
   const returnTo = useRef<HTMLElement | null>(null);
   /** キーで開いた時刻。キーを離したときに contextmenu を出す OS があり、それで開き直さないため。 */
   const keyOpenedAt = useRef(0);
+  /** 開いているか。point は、同じ合図の中で閉じた直後にはまだ古い。 */
+  const shown = useRef(false);
 
   const show = (at: Landing, next: { x: number; y: number }): void => {
     // 開いたまま別の所で右クリックしたときは、最初に開く前の場所を覚えたままにする
-    if (point === null) {
+    if (!shown.current) {
       const active = document.activeElement;
       returnTo.current = active instanceof HTMLElement ? active : null;
       onOpenChange?.(true);
     }
+    shown.current = true;
     landing.current = at;
     setPoint(next);
   };
   const close = (refocus: boolean): void => {
+    // フォーカスを戻すと、メニューの blur がもう一度ここへ来る。閉じたことは 1 度だけ伝える
+    if (!shown.current) return;
+    shown.current = false;
     setPoint(null);
     onOpenChange?.(false);
     if (refocus) returnTo.current?.focus();
@@ -694,7 +727,7 @@ export function ContextMenu({ children, label, items, onSelect, onOpenChange, cl
     onKeyDown: (event) => {
       remember(event.currentTarget);
       props.onKeyDown?.(event);
-      if (event.defaultPrevented || (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey))) return;
+      if (event.defaultPrevented || isEditable(event.target) || (event.key !== 'ContextMenu' && !(event.key === 'F10' && event.shiftKey))) return;
       event.preventDefault();
       keyOpenedAt.current = Date.now();
       const focused = event.target instanceof HTMLElement ? event.target : event.currentTarget;

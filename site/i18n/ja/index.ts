@@ -21,12 +21,28 @@ import gate from './gate';
 import header from './header';
 import home from './home';
 import imperative from './imperative';
+import inlineEdit from './inlineEdit';
+import paymentCard from './paymentCard';
+import richText from './richText';
 import toast from './toast';
 import uiBadges from './uiBadges';
 import uiButtons from './uiButtons';
 import uiCarousel from './uiCarousel';
 import uiChat from './uiChat';
+import uiPanes from './uiPanes';
 import uiScroll from './uiScroll';
+import uiSortable from './uiSortable';
+import uiScheduler from './uiScheduler';
+import uiFiles from './uiFiles';
+import uiPlayer from './uiPlayer';
+import uiImage from './uiImage';
+import uiProduct from './uiProduct';
+import uiReading from './uiReading';
+import uiCommunity from './uiCommunity';
+import uiSupport from './uiSupport';
+import uiPhoto from './uiPhoto';
+import uiGeneration from './uiGeneration';
+import uiMediaEdit from './uiMediaEdit';
 import uiCharts from './uiCharts';
 import uiCommand from './uiCommand';
 import uiData from './uiData';
@@ -62,6 +78,16 @@ import textInput from './textInput';
 import theme from './theme';
 import title from './title';
 import verification from './verification';
+import business from './business';
+import files from './files';
+import shop from './shop';
+import checkout from './checkout';
+import booking from './booking';
+import reading from './reading';
+import community from './community';
+import landing from './landing';
+import support from './support';
+import creative from './creative';
 import workspace from './workspace';
 
 const messages = {
@@ -97,6 +123,9 @@ const messages = {
   datePicker,
   fileDrop,
   japaneseInput,
+  inlineEdit,
+  paymentCard,
+  richText,
   media,
   chart,
   sheet,
@@ -113,7 +142,20 @@ const messages = {
   uiCharts,
   uiCarousel,
   uiChat,
+  uiPanes,
   uiScroll,
+  uiSortable,
+  uiScheduler,
+  uiFiles,
+  uiPlayer,
+  uiImage,
+  uiProduct,
+  uiReading,
+  uiCommunity,
+  uiSupport,
+  uiPhoto,
+  uiGeneration,
+  uiMediaEdit,
   templates,
   templateDocs,
   templateSamples,
@@ -122,6 +164,16 @@ const messages = {
   registrationPresets,
   commerce,
   workspace,
+  business,
+  files,
+  shop,
+  checkout,
+  booking,
+  reading,
+  community,
+  landing,
+  support,
+  creative,
   provider,
   spec,
   verification,

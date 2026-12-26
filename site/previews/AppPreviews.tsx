@@ -11,6 +11,7 @@ import {
   DescriptionList,
   IconButton,
   InviteAcceptPage,
+  InvoicePage,
   MailboxPage,
   MembersPage,
   ModalField,
@@ -35,10 +36,16 @@ import {
 import DashboardSample from '../demos/DashboardSample';
 import { fmt, useDemoText, useT } from '../i18n';
 import { USER_EMAIL, go, minutesAgo, preview, wait } from './shared';
+import { AnalyticsContent, CustomerContent, CustomerEditContent, CustomerNewContent, CustomersContent, CustomersEmptyContent } from './BusinessPreviews';
+import { FeedContent, PostContent, ProfileContent } from './CommunityPreviews';
+import { FilesContent, ImportContent } from './FilesPreviews';
+import { AudioEditorContent, GenerationStudioContent, InpaintContent, PhotoEditorContent, VideoEditorContent } from './CreativePreviews';
+import { TicketContent, TicketsContent } from './SupportPreviews';
 import { ApiKeysContent, AuditLogContent, NotificationsContent } from './WorkspacePreviews';
 
-/** アプリの枠の見本の案内の印（飾り）。 */
-const ICON_PATHS = {
+/** アプリの枠の見本の案内の印（飾り）。ランディングの見本の、機能の印にも使う。 */
+export const ICON_PATHS = {
+  calendar: 'M4.5 5.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM3.5 9h13M7 3.5v3M13 3.5v3',
   home: 'M3.5 9.5 10 4l6.5 5.5M5.5 8v8h9V8',
   members: 'M7.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM2.5 16c0-2.5 2.2-4 5-4s5 1.5 5 4M13 4.2a2.5 2.5 0 0 1 0 4.6M14.5 12c1.8.4 3 1.6 3 4',
   chat: 'M4.5 4.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H9l-3.5 3v-3h-1a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Z',
@@ -49,6 +56,10 @@ const ICON_PATHS = {
   archive: 'M3.5 4.5h13v3h-13v-3ZM4.5 7.5v7a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-7M8.5 10.5h3',
   trash: 'M4 6h12M8 6V4.5h4V6M5.75 6l.7 9.6a1 1 0 0 0 1 .9h5.1a1 1 0 0 0 1-.9l.7-9.6',
   assistant: 'M10 3.5l1.6 4.9 4.9 1.6-4.9 1.6L10 16.5l-1.6-4.9L3.5 10l4.9-1.6L10 3.5Z',
+  customers: 'M4.5 16.5v-11a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v11M11.5 8.5h3a1 1 0 0 1 1 1v7M3 16.5h14M7 7.5h2M7 10.5h2M7 13.5h2',
+  analytics: 'M3.5 16.5h13M6 16.5v-5M10 16.5v-9M14 16.5v-12',
+  files: 'M3.5 6a1 1 0 0 1 1-1h3.4l1.6 1.75h6a1 1 0 0 1 1 1V14.5a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1V6Z',
+  community: 'M3.5 4.5h8.5v6H7.5L5 12.5v-2H3.5v-6ZM14 7.5h2.5v6H15v2l-2.5-2H9.5V12.5',
   billing: 'M3 6.5A1.5 1.5 0 0 1 4.5 5h11A1.5 1.5 0 0 1 17 6.5v7a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 3 13.5v-7ZM3 8.5h14M6 12h3',
   settings: 'M3.5 6.5h6M13.5 6.5h3M11.5 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM3.5 13.5h2M9.5 13.5h7M7.5 15.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z',
   key: 'M13 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM10.5 9.5l-7 7M5.5 14.5l1.75 1.75M7.75 12.25l1.5 1.5',
@@ -57,9 +68,15 @@ const ICON_PATHS = {
   help: 'M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM8 8a2 2 0 1 1 2.8 1.8c-.5.2-.8.7-.8 1.2v.5M10 14h.01',
   search: 'M8.75 14.5a5.75 5.75 0 1 0 0-11.5 5.75 5.75 0 0 0 0 11.5ZM17 17l-4.1-4.1',
   bell: 'M5 13.5V9a5 5 0 0 1 10 0v4.5l1.5 1.5h-13L5 13.5ZM8.5 17h3',
+  ticket: 'M3.5 6h13v2.5a1.5 1.5 0 0 0 0 3V14h-13v-2.5a1.5 1.5 0 0 0 0-3V6ZM8 6v8',
+  photo: 'M4.5 4.5h11a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1ZM3.5 13l3.5-3.5 3 3 2.5-2.5 4 4M12.5 8.25a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z',
+  generate: 'M10.5 4.5h-6v11h11v-6M3.5 13.5l3.5-3.5 3 3 2-2 3.5 3.5M15 2.5v5M12.5 5h5',
+  inpaint: 'M16.5 3.5 9 11M11 13l-2-2M9 11c-2.2 0-3.2 1.1-3.5 2.6-.2 1.2-.8 2-2 2.4 2.9 1 6.5-.2 6.5-3',
+  video: 'M3.5 5.5h8.5a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1ZM13 8.75l4-2.25v7l-4-2.25',
+  audio: 'M3.5 8.5v3M6.75 6v8M10 3.5v13M13.25 6.5v7M16.5 8.5v3',
 } as const;
 
-function NavIcon({ d }: { d: string }): ReactNode {
+export function NavIcon({ d }: { d: string }): ReactNode {
   return (
     <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
       <path d={d} stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -159,6 +176,33 @@ function BillingContent(): ReactNode {
         await wait(800);
         setStatus('canceled');
       }}
+    />
+  );
+}
+
+/** 請求書（P-74）。10% と、軽減税率の 8% の行を 1 つずつ入れてある。税額は、見本の値を渡している。 */
+function InvoiceContent(): ReactNode {
+  const { templateSamples: s } = useT();
+  const { app, appPages, pricing } = s;
+  return (
+    <InvoicePage
+      number="INV-2026-010"
+      issuedAt="2026-10-01"
+      dueAt="2026-10-31"
+      breadcrumbs={[{ label: app.billing, href: preview('app-billing') }, { label: 'INV-2026-010' }]}
+      issuer={{ name: 'Atlas Inc.', registrationNumber: 'T1234567890123', lines: [appPages.tokyo, 'billing@atlas.example'] }}
+      recipient={{ name: appPages.workspace, lines: [appPages.osaka, 'billing@example.com'] }}
+      items={[
+        { name: pricing.pro.name, date: '2026-10-01', quantity: 1, unitPrice: 9000, taxRate: 10 },
+        { name: appPages.invoice.tea, date: '2026-09-18', quantity: 24, unitPrice: 100, taxRate: 8, reduced: true },
+      ]}
+      taxes={[
+        { rate: 10, taxable: 9000, tax: 900 },
+        { rate: 8, reduced: true, taxable: 2400, tax: 192 },
+      ]}
+      total={12492}
+      notes={appPages.invoice.notes}
+      actions={<Button onClick={() => toast(appPages.invoice.printHint)}>{appPages.invoice.print}</Button>}
     />
   );
 }
@@ -530,21 +574,54 @@ const APP_PAGES = {
   'app-mail': MailContent,
   'app-assistant': AssistantContent,
   'app-billing': BillingContent,
+  'app-invoice': InvoiceContent,
   'app-settings': SettingsContent,
   'app-api-keys': ApiKeysContent,
   'app-audit-log': AuditLogContent,
   'app-notifications': NotificationsContent,
+  'app-customers': CustomersContent,
+  'app-customers-empty': CustomersEmptyContent,
+  'app-customer': CustomerContent,
+  'app-customer-edit': CustomerEditContent,
+  'app-customer-new': CustomerNewContent,
+  'app-analytics': AnalyticsContent,
+  'app-files': FilesContent,
+  'app-import': ImportContent,
+  'app-feed': FeedContent,
+  'app-post': PostContent,
+  'app-profile': ProfileContent,
+  'app-tickets': TicketsContent,
+  'app-ticket': TicketContent,
+  'app-photo-editor': PhotoEditorContent,
+  'app-generation': GenerationStudioContent,
+  'app-inpaint': InpaintContent,
+  'app-video-editor': VideoEditorContent,
+  'app-audio-editor': AudioEditorContent,
 } as const;
 
 export type AppPreviewName = keyof typeof APP_PAGES;
+
+/** 案内に項目の無い見本が、案内のどこにいることにするか（顧客の詳細と編集・取り込みは「顧客」、投稿とプロフィールは「コミュニティ」、問い合わせの詳細は「問い合わせ」）。 */
+const NAV_HOME: Partial<Record<AppPreviewName, AppPreviewName>> = {
+  'app-invoice': 'app-billing',
+  'app-customers-empty': 'app-customers',
+  'app-customer': 'app-customers',
+  'app-customer-edit': 'app-customers',
+  'app-customer-new': 'app-customers',
+  'app-import': 'app-customers',
+  'app-post': 'app-feed',
+  'app-profile': 'app-feed',
+  'app-ticket': 'app-tickets',
+};
 
 /**
  * アプリの枠（P-12）に入れた見本。案内はほかの見本へつないであるので、ホーム・メンバー・請求・設定を行き来できる。
  * children を渡すと、page の中身の代わりに置く（案内で今いる所は page のまま。ログインし直す窓の見本が使う）。
  */
 export function AtlasApp({ page, children }: { page: AppPreviewName; children?: ReactNode }): ReactNode {
-  const { templateSamples: s } = useT();
+  const { templateSamples: s, business, files, community, support, creative } = useT();
   const app = s.app;
+  const sales = business.samples.nav;
   const Content = APP_PAGES[page];
   const [searchOpen, setSearchOpen] = useState(false);
   // 案内の帯と、検索（コマンドパレット）のページの候補は、同じ一覧から作る
@@ -555,7 +632,21 @@ export function AtlasApp({ page, children }: { page: AppPreviewName; children?: 
         { target: 'app-members', label: app.members, icon: ICON_PATHS.members, badge: <Badge>6</Badge> },
         { target: 'app-chat', label: app.chat, icon: ICON_PATHS.chat },
         { target: 'app-mail', label: app.mail, icon: ICON_PATHS.mail },
+        { target: 'app-files', label: files.samples.nav.files, icon: ICON_PATHS.files },
+        { target: 'app-feed', label: community.samples.nav, icon: ICON_PATHS.community },
+        { target: 'app-photo-editor', label: creative.samples.nav, icon: ICON_PATHS.photo },
+        { target: 'app-generation', label: creative.samples.generation.nav, icon: ICON_PATHS.generate },
+        { target: 'app-inpaint', label: creative.samples.inpaint.nav, icon: ICON_PATHS.inpaint },
+        { target: 'app-video-editor', label: creative.samples.video.nav, icon: ICON_PATHS.video },
+        { target: 'app-audio-editor', label: creative.samples.audio.nav, icon: ICON_PATHS.audio },
         { target: 'app-assistant', label: app.assistant, icon: ICON_PATHS.assistant },
+      ],
+    },
+    {
+      title: sales.sales,
+      items: [
+        { target: 'app-customers', label: sales.customers, icon: ICON_PATHS.customers },
+        { target: 'app-analytics', label: sales.analytics, icon: ICON_PATHS.analytics },
       ],
     },
     {
@@ -571,7 +662,8 @@ export function AtlasApp({ page, children }: { page: AppPreviewName; children?: 
       title: s.footer.support,
       items: [
         { target: 'changelog', label: app.changelog, icon: ICON_PATHS.changelog },
-        { target: 'faq', label: app.help, icon: ICON_PATHS.help },
+        { target: 'help-center', label: app.help, icon: ICON_PATHS.help },
+        { target: 'app-tickets', label: support.samples.nav, icon: ICON_PATHS.ticket },
       ],
     },
   ];
@@ -584,7 +676,7 @@ export function AtlasApp({ page, children }: { page: AppPreviewName; children?: 
   ];
   return (
     <AppShell
-      current={preview(page)}
+      current={preview(NAV_HOME[page] ?? page)}
       nav={sections.map((section) => ({
         title: section.title,
         items: section.items.map((item) => ({ label: item.label, href: preview(item.target), icon: <NavIcon d={item.icon} />, badge: item.badge })),

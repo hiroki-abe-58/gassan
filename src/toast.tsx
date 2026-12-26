@@ -339,7 +339,17 @@ export function ToastHost({ position = 'bottom-end', max = 3, className, ...rest
     const next = (live('nextElementSibling') ?? live('previousElementSibling'))?.querySelector<HTMLElement>('button');
     if (next) next.focus();
     else if (returnFocus.current?.isConnected) returnFocus.current.focus();
+    // 行き先が無いと、消える要素は blur を出さない。ここで下ろさないと、止めたままになる
+    else setFocused(false);
   });
+
+  // 乗ったまま・掴んだまま最後のトーストが消えると、離れた合図が来ない。空になったら、止める理由を下ろす
+  useEffect(() => {
+    if (list.length > 0) return;
+    setHovered(false);
+    setFocused(false);
+    setDragging(false);
+  }, [list]);
 
   if (!mounted) return null;
 

@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 
 import { Button } from '../button';
 import { ModalField } from '../fields';
@@ -180,6 +180,9 @@ export function RegistrationWizardPage({
   const [current, setCurrent] = useState(defaultStep && ids.includes(defaultStep) ? defaultStep : (ids[0] ?? REVIEW));
   const [fromReview, setFromReview] = useState(false);
   const [error, setError] = useState<ReactNode>(null);
+  // 同じ理由で続けて止めても読み直すよう、止めるたびに知らせ（FormError）を作り直す
+  const [turn, setTurn] = useState(0);
+  const busy = useRef(false);
   const [saved, setSaved] = useState('');
   const headingRef = useFocusOnChange(current);
   const index = ids.indexOf(current);
@@ -192,28 +195,56 @@ export function RegistrationWizardPage({
     setCurrent(next);
     onStepChange?.(next);
   };
+  const stop = (reason: ReactNode): void => {
+    setError(reason);
+    setTurn((before) => before + 1);
+  };
+  /**
+   * 手順を動かす操作は、1 つずつ。返事を待つ間のほかの操作（戻る・次へ・保存して離れる）は受けない（保存が重なり、手順が 2 つ動く）。
+   * 前の失敗の文は、走らせる前に消す。
+   */
+  const once = (work: () => void | Promise<void>) => async (): Promise<void> => {
+    if (busy.current) return;
+    busy.current = true;
+    setError(null);
+    try {
+      await work();
+    } finally {
+      busy.current = false;
+    }
+  };
   /** 保存してから動く。保存に失敗したら動かずに理由を読む。 */
   const save = async (stepId: string): Promise<boolean> => {
     if (!onSave) return true;
     setSaved('');
     const failure = await runAction(() => onSave(stepId), common.submitFailed);
     if (failure) {
-      setError(failure);
+      stop(failure);
       return false;
     }
     setSaved(wizard.saved);
     return true;
   };
   const submit = async (): Promise<void> => {
+    // 確認の画面から直した値で、ほかの手順の確かめが通らなくなることがある（生年月日を直して、保護者の同意が要るようになった）
+    for (const item of steps) {
+      const reason = item.validate?.();
+      if (reason) {
+        setFromReview(review);
+        go(item.id);
+        stop(reason);
+        return;
+      }
+    }
     const failure = await runAction(onSubmit, common.submitFailed);
-    if (failure) setError(failure);
+    if (failure) stop(failure);
     else go(DONE);
   };
   const forward = async (): Promise<void> => {
     if (!step) return;
     const reason = step.validate?.();
     if (reason) {
-      setError(reason);
+      stop(reason);
       return;
     }
     if (!(await save(step.id))) return;
@@ -251,7 +282,7 @@ export function RegistrationWizardPage({
   if (current === REVIEW || !step) {
     return (
       <AuthLayout {...layout} lead={progress} title={wizard.reviewTitle} description={wizard.reviewDescription}>
-        <FormError>{error}</FormError>
+        <FormError key={turn}>{error}</FormError>
         {steps.map((item, itemIndex) => (
           <section key={item.id} className="g-wizard-review" aria-labelledby={`${reviewId}-${String(itemIndex)}`}>
             <div className="g-wizard-review-head">
@@ -259,10 +290,10 @@ export function RegistrationWizardPage({
               <Button
                 variant="tertiary"
                 size="sm"
-                onClick={() => {
+                onClick={once(() => {
                   setFromReview(true);
                   go(item.id);
-                }}
+                })}
               >
                 {wizard.edit(item.title)}
               </Button>
@@ -280,7 +311,7 @@ export function RegistrationWizardPage({
           </section>
         ))}
         <div className="g-wizard-actions">
-          <Button variant="primary" block onAction={submit}>
+          <Button variant="primary" block onAction={once(submit)}>
             {wizard.submit}
           </Button>
         </div>
@@ -289,35 +320,33 @@ export function RegistrationWizardPage({
   }
   return (
     <AuthLayout {...layout} lead={progress} title={step.title} description={step.description}>
-      <FormError>{error}</FormError>
+      <FormError key={turn}>{error}</FormError>
       <div className="g-wizard-content">{step.content}</div>
       <div className="g-wizard-actions">
         {index > 0 && !fromReview ? (
           <Button
-            onAction={async () => {
+            onAction={once(async () => {
               if (await save(step.id)) go(ids[index - 1] ?? current);
-            }}
+            })}
           >
             {wizard.back}
           </Button>
         ) : null}
         {step.optional && !last && !fromReview ? (
-          <Button variant="tertiary" onClick={() => go(ids[index + 1] ?? REVIEW)}>
+          <Button variant="tertiary" onClick={once(() => go(ids[index + 1] ?? REVIEW))}>
             {wizard.skip}
           </Button>
         ) : null}
-        <Button variant="primary" onAction={forward}>
+        <Button variant="primary" onAction={once(forward)}>
           {fromReview ? wizard.backToReview : last && !review ? wizard.submit : wizard.next}
         </Button>
       </div>
       {onSaveAndExit ? (
         <SwitchButton
           label={wizard.saveAndExit}
-          onClick={() => {
-            void save(step.id).then((ok) => {
-              if (ok) onSaveAndExit(step.id);
-            });
-          }}
+          onClick={once(async () => {
+            if (await save(step.id)) onSaveAndExit(step.id);
+          })}
         />
       ) : null}
       {status}
@@ -355,6 +384,8 @@ export function GuestAccountCard({ email, onCreate, onDismiss, passwordMinLength
   const { common, guestAccount } = labels;
   const titleId = `${useId()}-title`;
   const [created, setCreated] = useState(false);
+  // 作れたらフォームが消える。フォーカスを文書の頭に落とさず、見出しへ移す
+  const headingRef = useFocusOnChange(created);
   const form = useTemplateForm<{ password: string }>({
     initial: { password: '' },
     validate: ({ password }) => {
@@ -368,7 +399,7 @@ export function GuestAccountCard({ email, onCreate, onDismiss, passwordMinLength
   const strengthId = `${form.idOf('password')}-strength`;
   return (
     <section {...domPassthrough(rest, 'GuestAccountCard')} className={className ? `g-guest-account ${className}` : 'g-guest-account'} aria-labelledby={titleId}>
-      <h2 id={titleId} className="g-guest-account-title">
+      <h2 ref={headingRef} id={titleId} className="g-guest-account-title" tabIndex={created ? -1 : undefined}>
         {phrase(created ? guestAccount.doneTitle : guestAccount.title)}
       </h2>
       <div className="g-live" role="status">

@@ -245,4 +245,11 @@ describe('ScrollArea / U-35', () => {
     expect(css).toContain(':where(html):has(dialog.g-dialog:modal) .g-page-scrollbar,');
     expect(css).toMatch(/@media print \{\s*\.g-scrollbar \{ display: none; \}/);
   });
+
+  it('U-35 CSS: スクロールの連鎖を止めるのは、あふれている向きだけ（あふれていない向きのホイールは、外のページへ渡す）', () => {
+    // 向きを問わずに止めると、横だけ送る表の上で、縦のホイールがページへ届かない（Chrome は、あふれていない器でも効かせる）
+    expect(css).toMatch(/\.g-scroll > \.g-scroll-viewport \{ position: relative; min-block-size: 0; overflow: auto; \}/);
+    expect(css).toContain('.g-scroll:has(> .g-scrollbar[data-axis="y"][data-overflow]) > .g-scroll-viewport { overscroll-behavior-y: contain; }');
+    expect(css).toContain('.g-scroll:has(> .g-scrollbar[data-axis="x"][data-overflow]) > .g-scroll-viewport { overscroll-behavior-x: contain; }');
+  });
 });

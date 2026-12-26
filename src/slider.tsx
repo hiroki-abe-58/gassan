@@ -1,8 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 
 import type { ControlAria } from './fields';
 import { percentOf, useControllable } from './internal/controllable';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
+import { RangePair } from './internal/range-pair';
 import { useLabels } from './labels';
 
 interface SliderBase extends DataAttributes {
@@ -23,6 +24,12 @@ function fill(start: number, end: number): CSSProperties {
   return { '--g-fill-start': `${String(start)}%`, '--g-fill-end': `${String(end)}%` } as CSSProperties;
 }
 
+/**
+ * 値を範囲の中に収める。数でない値（NaN）は、下の端。
+ * 範囲の外の値は、ブラウザが input の値を中に収める。表示・読み上げ・塗りにも、同じ値を使う。
+ */
+const within = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, Number.isNaN(value) ? min : value));
+
 /* -------------------------------------------------------------------------- */
 /* Slider                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -31,6 +38,10 @@ export interface ModalSliderProps extends SliderBase, ControlAria {
   value?: number;
   defaultValue?: number;
   onValueChange?: (value: number) => void;
+  /** 塗りの起点。既定は min。0 を中心にした値（-100〜100 の調整・左右のバランス）では 0 を渡すと、0 から値までを塗る。 */
+  origin?: number;
+  /** 向き。'vertical' は縦に置き、下が min（音量のフェーダーなど）。高さは器（className）で決める。既定は 10rem。 */
+  orientation?: 'horizontal' | 'vertical';
 }
 
 /**
@@ -40,6 +51,7 @@ export interface ModalSliderProps extends SliderBase, ControlAria {
  * 摘みと、値までの塗りはテーマのアクセント色（--g-accent）で描く。
  * accent-color に任せないのは、描き方（明るい色に足される縁取り、摘みの形）がブラウザごとに違い、
  * ほかの部品とそろわないため（§10-32）。
+ * 縦向きは、線の器の書字方向を縦にして、ネイティブの range ごと立てる（↑→ で増え、↓← で減るのもブラウザが持つ）。
  */
 export function ModalSlider({
   value,
@@ -48,6 +60,8 @@ export function ModalSlider({
   min = 0,
   max = 100,
   step = 1,
+  origin = min,
+  orientation = 'horizontal',
   formatValue,
   showValue = false,
   disabled = false,
@@ -61,15 +75,21 @@ export function ModalSlider({
   'aria-required': ariaRequired,
   ...rest
 }: ModalSliderProps): ReactNode {
-  const [current, setCurrent] = useControllable(value, defaultValue ?? min, onValueChange);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [stored, setCurrent] = useControllable(value, defaultValue ?? min, onValueChange, rootRef);
+  const current = within(stored, min, max);
   const text = formatValue ? formatValue(current) : String(current);
+  const from = percentOf(origin, min, max);
+  const to = percentOf(current, min, max);
   return (
     <div
       {...domPassthrough(rest, 'Modal.Slider')}
+      ref={rootRef}
       className={className ? `g-slider ${className}` : 'g-slider'}
       data-disabled={disabled ? '' : undefined}
+      data-orientation={orientation === 'vertical' ? 'vertical' : undefined}
     >
-      <div className="g-slider-track" style={fill(0, percentOf(current, min, max))}>
+      <div className="g-slider-track" style={fill(Math.min(from, to), Math.max(from, to))}>
         <input
           type="range"
           className="g-range"
@@ -85,6 +105,7 @@ export function ModalSlider({
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}
+          aria-orientation={orientation === 'vertical' ? 'vertical' : undefined}
           aria-valuetext={formatValue ? text : undefined}
           onChange={(event) => setCurrent(event.target.valueAsNumber)}
         />
@@ -142,38 +163,21 @@ export function ModalRangeSlider({
   ...rest
 }: ModalRangeSliderProps): ReactNode {
   const labels = useLabels();
-  const [[low, high], setRange] = useControllable<readonly [number, number]>(
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [range, setRange] = useControllable<readonly [number, number]>(
     value,
     defaultValue ?? [min, max],
     (next) => onValueChange?.([next[0], next[1]]),
+    rootRef,
   );
+  // 範囲の外の値と、逆さの値（下限 > 上限）は、中に収めてから描く（知らせる値も、収めた値から作る）
+  const low = within(range[0], min, max);
+  const high = Math.max(low, within(range[1], min, max));
   const show = formatValue ?? String;
-  const thumb = (which: 0 | 1): ReactNode => {
-    const own = which === 0 ? low : high;
-    return (
-      <input
-        type="range"
-        className="g-range"
-        name={name}
-        min={min}
-        max={max}
-        step={step}
-        value={own}
-        disabled={disabled}
-        aria-label={which === 0 ? labels.rangeStart : labels.rangeEnd}
-        aria-describedby={ariaDescribedBy}
-        aria-valuetext={formatValue ? formatValue(own) : undefined}
-        data-pass={which === 1 && low === high && low > (min + max) / 2 ? '' : undefined}
-        onChange={(event) => {
-          const next = event.target.valueAsNumber;
-          setRange(which === 0 ? [Math.min(next, high), high] : [low, Math.max(next, low)]);
-        }}
-      />
-    );
-  };
   return (
     <div
       {...domPassthrough(rest, 'Modal.RangeSlider')}
+      ref={rootRef}
       className={className ? `g-slider g-range-slider ${className}` : 'g-slider g-range-slider'}
       role={ariaLabel || ariaLabelledBy ? 'group' : undefined}
       aria-label={ariaLabel}
@@ -181,8 +185,19 @@ export function ModalRangeSlider({
       data-disabled={disabled ? '' : undefined}
     >
       <div className="g-slider-track" style={fill(percentOf(low, min, max), percentOf(high, min, max))}>
-        {thumb(0)}
-        {thumb(1)}
+        <RangePair
+          min={min}
+          max={max}
+          step={step}
+          low={low}
+          high={high}
+          onChange={setRange}
+          names={[labels.rangeStart, labels.rangeEnd]}
+          valueText={formatValue}
+          disabled={disabled}
+          name={name}
+          describedBy={ariaDescribedBy}
+        />
       </div>
       {showValue ? (
         <span className="g-slider-value" aria-hidden="true">

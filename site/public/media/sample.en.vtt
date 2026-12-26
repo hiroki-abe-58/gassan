@@ -1,0 +1,10 @@
+WEBVTT
+
+00:00.500 --> 00:04.500
+This is a sample caption.
+
+00:05.000 --> 00:09.500
+Move the seek bar and the caption for that position appears.
+
+00:10.000 --> 00:15.500
+Use the captions button in the bar to switch tracks.

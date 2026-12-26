@@ -5,6 +5,7 @@ import { ModalCheckbox, ModalCheckboxGroup, ModalRadioGroup } from '../choices';
 import { ModalEmailInput } from '../email-input';
 import { ModalField, ModalFieldset } from '../fields';
 import { ModalInput } from '../inputs';
+import { useFocusAfterGone } from '../internal/focus-after';
 import { Icon } from '../internal/icons';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { digitsOf, isCorporateNumber } from '../japanese';
@@ -249,6 +250,9 @@ export interface TaxResidencyFieldProps extends DataAttributes {
 export function TaxResidencyField({ value, onValueChange, errors, required = true, className, ...rest }: TaxResidencyFieldProps): ReactNode {
   const r = useRegistrationLabels();
   const t = r.taxResidency;
+  const rows = useRef<HTMLDivElement>(null);
+  // 外すと、その行（1 つになるときは外すボタンも）が消える。フォーカスは、残った最後の行の国の欄へ
+  const hold = useFocusAfterGone(() => rows.current?.querySelector<HTMLElement>('fieldset:last-of-type input'));
   const setCountry = (index: number, patch: Partial<{ country: string; tin: string }>): void =>
     onValueChange({ ...value, countries: value.countries.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)) });
   return (
@@ -268,7 +272,7 @@ export function TaxResidencyField({ value, onValueChange, errors, required = tru
         />
       </ModalFieldset>
       {value.residency === 'other' ? (
-        <div className="g-registration-rows">
+        <div ref={rows} className="g-registration-rows">
           {value.countries.map((entry, index) => (
             <ModalFieldset key={index} label={t.row(index + 1)} required requiredBadge={false} className="g-registration-row">
               <ModalField label={t.country} required requiredBadge={false} error={index === 0 ? errors?.countries : undefined}>
@@ -278,7 +282,13 @@ export function TaxResidencyField({ value, onValueChange, errors, required = tru
                 {(control) => <ModalInput {...control} autoComplete="off" value={entry.tin} onChange={(event) => setCountry(index, { tin: event.target.value })} />}
               </ModalField>
               {value.countries.length > 1 ? (
-                <IconButton label={t.remove(index + 1)} onClick={() => onValueChange({ ...value, countries: value.countries.filter((_, i) => i !== index) })}>
+                <IconButton
+                  label={t.remove(index + 1)}
+                  onClick={() => {
+                    hold();
+                    onValueChange({ ...value, countries: value.countries.filter((_, i) => i !== index) });
+                  }}
+                >
                   <Icon name="close" />
                 </IconButton>
               ) : null}
@@ -402,13 +412,14 @@ export function CompanyFields({ value, onValueChange, lookup, errors, required =
   // 法人番号から補った会社名。打ち直されていなければ、別の番号のときに差し替えてよい
   const filled = useRef('');
   // 番号が変わったときだけ引く。値・渡された関数・文言は最新を ref から読む（変わるたびに引き直さない）
-  const latest = useRef({ value, onValueChange, found: t.found });
-  latest.current = { value, onValueChange, found: t.found };
+  const latest = useRef({ value, onValueChange, found: t.found, lookup });
+  latest.current = { value, onValueChange, found: t.found, lookup };
   const number = digitsOf(value.corporateNumber);
   useEffect(() => {
-    if (!lookup || !isCorporateNumber(number)) return;
+    const find = latest.current.lookup;
+    if (!find || !isCorporateNumber(number)) return;
     let live = true;
-    void lookup(number).then((result) => {
+    void find(number).then((result) => {
       if (!live || !result) return;
       const { value: current, onValueChange: change, found: foundText } = latest.current;
       if (current.name !== '' && current.name !== filled.current) return;
@@ -419,7 +430,8 @@ export function CompanyFields({ value, onValueChange, lookup, errors, required =
     return () => {
       live = false;
     };
-  }, [number, lookup]);
+    // lookup そのものは見ない。その場の関数（描くたびに新しい）で渡されると、補うたびに同じ番号を引き直し続ける
+  }, [number, !lookup]);
   const set = (patch: Partial<CompanyInfo>): void => onValueChange({ ...value, ...patch });
   const isRequired = (key: keyof CompanyInfo): boolean => required.includes(key);
   return (

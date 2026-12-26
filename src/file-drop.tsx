@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type DragEvent, type ReactNode } from 'react';
 
 import type { ControlAria } from './fields';
+import { formatBytes } from './internal/bytes';
 import { useControllable } from './internal/controllable';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
@@ -69,24 +70,19 @@ export function ModalFileDrop({
 }: ModalFileDropProps): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
-  const [files, setFiles] = useControllable<readonly File[]>(value, defaultValue, (next) => onValueChange?.([...next]));
-  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const size = (bytes: number): string =>
-    new Intl.NumberFormat(labels.locale, {
-      style: 'unit',
-      unit: bytes < 1_000_000 ? 'kilobyte' : 'megabyte',
-      maximumFractionDigits: 1,
-    }).format(bytes < 1_000_000 ? bytes / 1000 : bytes / 1_000_000);
+  const [files, setFiles] = useControllable<readonly File[]>(value, defaultValue, (next) => onValueChange?.([...next]), inputRef);
+  const [dragging, setDragging] = useState(false);
 
   // 一覧と input の中身をそろえる。取り除いたファイルが form 送信に残らないように。
-  useEffect(() => {
+  const sync = (): void => {
     const input = inputRef.current;
     if (!input || typeof DataTransfer !== 'function') return;
     const transfer = new DataTransfer();
     for (const file of files) transfer.items.add(file);
     input.files = transfer.files;
-  }, [files]);
+  };
+  useEffect(sync, [files]);
 
   const add = (incoming: File[]): void => {
     const accepted = incoming.filter((file) => acceptsFile(file, accept));
@@ -136,7 +132,11 @@ export function ModalFileDrop({
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}
-          onChange={(event) => add([...(event.target.files ?? [])])}
+          onChange={(event) => {
+            add([...(event.target.files ?? [])]);
+            // 弾いた・利用側が受け取らなかったときは一覧が変わらず、上の effect が走らない。選んだものを input に残さない
+            sync();
+          }}
         />
         <Icon name="upload" className="g-dropzone-icon" />
         {/* 読み上げでは input そのものが「ファイルを選択」のボタンになるので、案内は重ねて読ませない。 */}
@@ -153,7 +153,7 @@ export function ModalFileDrop({
             <li key={`${file.name}-${String(file.lastModified)}-${String(index)}`} className="g-file-item">
               <Icon name="file" />
               <span className="g-file-name">{file.name}</span>
-              <span className="g-file-size">{size(file.size)}</span>
+              <span className="g-file-size">{formatBytes(file.size, labels.locale)}</span>
               <button
                 type="button"
                 className="g-input-action"

@@ -20,7 +20,7 @@ import { ModalSelect, normalizeForMatch } from '../select';
 import { ModalTagInput } from '../tag-input';
 import { FormError, formatDateTime, looksLikeEmail, runAction, type SubmitResult } from './form';
 import { commonLabels, membersLabels } from './labels';
-import { ConfirmDialog, useNotice } from './page-parts';
+import { ConfirmDialog, presentIds, useLast, useNotice } from './page-parts';
 import { useTemplateLabels, useTimeZone } from './site';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
@@ -111,15 +111,26 @@ export function MembersPage({
   const base = useId();
   const invitationsId = `${base}-invitations`;
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState<string[]>([]);
+  const [chosen, setSelected] = useState<string[]>([]);
+  // 一覧から消えた人（ほかの管理者が外した）は外す。探して隠れただけの人は、選んだままにする
+  const selected = presentIds(
+    chosen,
+    members.map((member) => member.id),
+  );
   const { notice, report, show } = useNotice();
-  const [removing, setRemoving] = useState<string[] | null>(null);
+  /** 外すのを確かめている人たち。題は、開いたときの名前で作っておく（外した後は一覧から名前を引けない）。 */
+  const [removing, setRemoving] = useState<{ ids: string[]; title: string } | null>(null);
+  const removal = useLast(removing);
   const [inviting, setInviting] = useState(false);
   // 外した行は消えるので、済んだらフォーカスを探す欄へ移す
   const searchRef = useRef<HTMLInputElement>(null);
 
   const roleLabel = (value: string): string => roles.find((role) => role.value === value)?.label ?? value;
-  const nameOf = (id: string): string => members.find((member) => member.id === id)?.name ?? id;
+  const askRemove = (ids: string[]): void => {
+    const only = ids.length === 1 ? ids[0] : undefined;
+    const title = only === undefined ? m.removeManyTitle(ids.length) : m.removeTitle(members.find((member) => member.id === only)?.name ?? only);
+    setRemoving({ ids, title });
+  };
   const needle = normalizeForMatch(query.trim());
   const shown = needle ? members.filter((member) => normalizeForMatch(`${member.name} ${member.email}`).includes(needle)) : members;
 
@@ -219,7 +230,8 @@ export function MembersPage({
           value={seats.used}
           max={seats.total}
           tone={seats.used >= seats.total ? 'warning' : undefined}
-          valueText={(used, total) => m.seatsValue(used, total)}
+          // Progress は値を上限に丸めて渡すので、文には元の値を使う（上限を超えたことを隠さない）
+          valueText={() => m.seatsValue(seats.used, seats.total)}
         />
       ) : null}
       <div className="g-members-toolbar">
@@ -237,7 +249,7 @@ export function MembersPage({
         bulkActions={
           onRemove
             ? (ids) => (
-                <Button size="sm" onClick={() => setRemoving(ids)}>
+                <Button size="sm" onClick={() => askRemove(ids)}>
                   {m.remove}
                 </Button>
               )
@@ -255,7 +267,7 @@ export function MembersPage({
                       </IconButton>
                     }
                     items={[{ value: 'remove', label: m.remove, tone: 'danger' }]}
-                    onSelect={() => setRemoving([member.id])}
+                    onSelect={() => askRemove([member.id])}
                   />
                 )
             : undefined
@@ -318,12 +330,12 @@ export function MembersPage({
         <ConfirmDialog
           open={removing !== null}
           onClose={() => setRemoving(null)}
-          title={removing && removing.length === 1 ? m.removeTitle(nameOf(removing[0] ?? '')) : m.removeManyTitle(removing?.length ?? 0)}
+          title={removal?.title ?? ''}
           description={m.removeDescription}
           confirm={m.remove}
-          onConfirm={() => onRemove(removing ?? [])}
+          onConfirm={() => onRemove(removal?.ids ?? [])}
           onDone={() => {
-            const ids = removing ?? [];
+            const ids = removal?.ids ?? [];
             setSelected((current) => current.filter((id) => !ids.includes(id)));
             show(m.removed(ids.length));
           }}
@@ -355,7 +367,8 @@ function InviteModal({
   const [emails, setEmails] = useState<string[]>([]);
   const [role, setRole] = useState(firstRole);
   const [message, setMessage] = useState('');
-  const [missing, setMissing] = useState(false);
+  /** 宛先の欄の直す所。missing は 1 人もいない。draft は、形の合わない打ちかけが欄に残っている。 */
+  const [problem, setProblem] = useState<'missing' | 'draft' | null>(null);
   const [error, setError] = useState<ReactNode>(null);
   const emailsRef = useRef<HTMLDivElement>(null);
   const close = (): void => {
@@ -363,7 +376,7 @@ function InviteModal({
     setEmails([]);
     setRole(firstRole);
     setMessage('');
-    setMissing(false);
+    setProblem(null);
     setError(null);
   };
   return (
@@ -375,7 +388,12 @@ function InviteModal({
       <ModalBody>
         <FormError>{error}</FormError>
         <div ref={emailsRef}>
-          <ModalField label={m.emails} help={m.emailsHelp} required error={missing ? m.emailsRequired : undefined}>
+          <ModalField
+            label={m.emails}
+            help={m.emailsHelp}
+            required
+            error={problem === 'missing' ? m.emailsRequired : problem === 'draft' ? common.invalidEmail : undefined}
+          >
             {(control) => (
               <ModalTagInput
                 {...control}
@@ -383,7 +401,7 @@ function InviteModal({
                 validate={looksLikeEmail}
                 onValueChange={(next) => {
                   setEmails(next);
-                  if (next.length > 0) setMissing(false);
+                  if (next.length > 0) setProblem(null);
                 }}
               />
             )}
@@ -403,9 +421,12 @@ function InviteModal({
         <ModalButton
           variant="primary"
           onAction={async () => {
-            if (emails.length === 0) {
-              setMissing(true);
-              emailsRef.current?.querySelector('input')?.focus();
+            const input = emailsRef.current?.querySelector('input');
+            // 形の合わない打ちかけは、欄を離れてもタグにならずに残る。黙って落として送らず、直してもらう
+            const found = input?.value.trim() ? 'draft' : emails.length === 0 ? 'missing' : null;
+            if (found) {
+              setProblem(found);
+              input?.focus();
               return;
             }
             const failure = await runAction(() => onInvite({ emails, role, message }), common.submitFailed);

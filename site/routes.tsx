@@ -23,7 +23,10 @@ import { ChoicePage } from './pages/components/ChoicePage';
 import { DatePickerPage } from './pages/components/DatePickerPage';
 import { FieldPage } from './pages/components/FieldPage';
 import { FileDropPage } from './pages/components/FileDropPage';
+import { InlineEditPage } from './pages/components/InlineEditPage';
 import { JapaneseInputPage } from './pages/components/JapaneseInputPage';
+import { PaymentCardPage } from './pages/components/PaymentCardPage';
+import { RichTextPage } from './pages/components/RichTextPage';
 import { FooterPage } from './pages/components/FooterPage';
 import { GatePage } from './pages/components/GatePage';
 import { HeaderPage } from './pages/components/HeaderPage';
@@ -35,6 +38,19 @@ import { UiCommandPage } from './pages/ui/CommandPage';
 import { UiChartsPage } from './pages/ui/ChartsPage';
 import { UiCarouselPage } from './pages/ui/CarouselPage';
 import { UiChatPage } from './pages/ui/ChatPage';
+import { UiPanesPage } from './pages/ui/PanesPage';
+import { UiSortablePage } from './pages/ui/SortablePage';
+import { UiSchedulerPage } from './pages/ui/SchedulerPage';
+import { UiFilesPage } from './pages/ui/FilesPage';
+import { UiPlayerPage } from './pages/ui/PlayerPage';
+import { UiImagePage } from './pages/ui/ImagePage';
+import { UiProductPage } from './pages/ui/ProductPage';
+import { UiReadingPage } from './pages/ui/ReadingPage';
+import { UiCommunityPage } from './pages/ui/CommunityPage';
+import { UiSupportPage } from './pages/ui/SupportPage';
+import { UiPhotoPage } from './pages/ui/PhotoPage';
+import { UiGenerationPage } from './pages/ui/GenerationPage';
+import { UiMediaEditPage } from './pages/ui/MediaEditPage';
 import { UiScrollPage } from './pages/ui/ScrollPage';
 import { UiDataPage } from './pages/ui/DataPage';
 import { UiFeedbackPage } from './pages/ui/FeedbackPage';
@@ -59,6 +75,16 @@ import { AuthTemplatesPage } from './pages/templates/AuthTemplatesPage';
 import { AuthPatternsTemplatesPage } from './pages/templates/AuthPatternsTemplatesPage';
 import { RegistrationPresetsTemplatesPage } from './pages/templates/RegistrationPresetsTemplatesPage';
 import { CommerceTemplatesPage } from './pages/templates/CommerceTemplatesPage';
+import { BusinessTemplatesPage } from './pages/templates/BusinessTemplatesPage';
+import { FilesTemplatesPage } from './pages/templates/FilesTemplatesPage';
+import { ShopTemplatesPage } from './pages/templates/ShopTemplatesPage';
+import { BookingTemplatesPage } from './pages/templates/BookingTemplatesPage';
+import { ReadingTemplatesPage } from './pages/templates/ReadingTemplatesPage';
+import { CommunityTemplatesPage } from './pages/templates/CommunityTemplatesPage';
+import { LandingTemplatesPage } from './pages/templates/LandingTemplatesPage';
+import { SupportTemplatesPage } from './pages/templates/SupportTemplatesPage';
+import { CreativeTemplatesPage } from './pages/templates/CreativeTemplatesPage';
+import { CheckoutTemplatesPage } from './pages/templates/CheckoutTemplatesPage';
 import { WorkspaceTemplatesPage } from './pages/templates/WorkspaceTemplatesPage';
 import { PublicTemplatesPage } from './pages/templates/PublicTemplatesPage';
 import { StatusTemplatesPage } from './pages/templates/StatusTemplatesPage';
@@ -126,6 +152,19 @@ export const PAGES: readonly PageDef[] = [
   { path: '/ui/carousel', key: 'uiCarousel', section: 'ui', Component: UiCarouselPage },
   { path: '/ui/chat', key: 'uiChat', section: 'ui', Component: UiChatPage },
   { path: '/ui/scroll', key: 'uiScroll', section: 'ui', Component: UiScrollPage },
+  { path: '/ui/panes', key: 'uiPanes', section: 'ui', Component: UiPanesPage },
+  { path: '/ui/sortable', key: 'uiSortable', section: 'ui', Component: UiSortablePage },
+  { path: '/ui/scheduler', key: 'uiScheduler', section: 'ui', Component: UiSchedulerPage },
+  { path: '/ui/files', key: 'uiFiles', section: 'ui', Component: UiFilesPage },
+  { path: '/ui/player', key: 'uiPlayer', section: 'ui', Component: UiPlayerPage },
+  { path: '/ui/image', key: 'uiImage', section: 'ui', Component: UiImagePage },
+  { path: '/ui/product', key: 'uiProduct', section: 'ui', Component: UiProductPage },
+  { path: '/ui/reading', key: 'uiReading', section: 'ui', Component: UiReadingPage },
+  { path: '/ui/community', key: 'uiCommunity', section: 'ui', Component: UiCommunityPage },
+  { path: '/ui/support', key: 'uiSupport', section: 'ui', Component: UiSupportPage },
+  { path: '/ui/photo', key: 'uiPhoto', section: 'ui', Component: UiPhotoPage },
+  { path: '/ui/generation', key: 'uiGeneration', section: 'ui', Component: UiGenerationPage },
+  { path: '/ui/media-edit', key: 'uiMediaEdit', section: 'ui', Component: UiMediaEditPage },
   { path: '/components/provider', key: 'provider', section: 'components', Component: ProviderPage },
 
   // 公開済みのリンクを壊さないよう、パスは /components の下のまま。ナビの節だけを分ける。
@@ -137,16 +176,29 @@ export const PAGES: readonly PageDef[] = [
   { path: '/components/date-picker', key: 'datePicker', section: 'forms', Component: DatePickerPage },
   { path: '/components/file-drop', key: 'fileDrop', section: 'forms', Component: FileDropPage },
   { path: '/components/japanese-input', key: 'japaneseInput', section: 'forms', Component: JapaneseInputPage },
+  { path: '/components/inline-edit', key: 'inlineEdit', section: 'forms', Component: InlineEditPage },
+  { path: '/components/payment-card', key: 'paymentCard', section: 'forms', Component: PaymentCardPage },
+  { path: '/components/rich-text', key: 'richText', section: 'forms', Component: RichTextPage },
 
   { path: '/templates/auth', key: 'templatesAuth', section: 'templates', Component: AuthTemplatesPage },
   { path: '/templates/auth-patterns', key: 'templatesAuthPatterns', section: 'templates', Component: AuthPatternsTemplatesPage },
   { path: '/templates/registration-presets', key: 'templatesRegistrationPresets', section: 'templates', Component: RegistrationPresetsTemplatesPage },
   { path: '/templates/commerce', key: 'templatesCommerce', section: 'templates', Component: CommerceTemplatesPage },
+  { path: '/templates/shop', key: 'templatesShop', section: 'templates', Component: ShopTemplatesPage },
+  { path: '/templates/checkout', key: 'templatesCheckout', section: 'templates', Component: CheckoutTemplatesPage },
+  { path: '/templates/booking', key: 'templatesBooking', section: 'templates', Component: BookingTemplatesPage },
+  { path: '/templates/reading', key: 'templatesReading', section: 'templates', Component: ReadingTemplatesPage },
+  { path: '/templates/community', key: 'templatesCommunity', section: 'templates', Component: CommunityTemplatesPage },
+  { path: '/templates/landing', key: 'templatesLanding', section: 'templates', Component: LandingTemplatesPage },
+  { path: '/templates/support', key: 'templatesSupport', section: 'templates', Component: SupportTemplatesPage },
+  { path: '/templates/creative', key: 'templatesCreative', section: 'templates', Component: CreativeTemplatesPage },
   { path: '/templates/status', key: 'templatesStatus', section: 'templates', Component: StatusTemplatesPage },
   { path: '/templates/public', key: 'templatesPublic', section: 'templates', Component: PublicTemplatesPage },
   { path: '/templates/app', key: 'templatesApp', section: 'templates', Component: AppTemplatesPage },
   { path: '/templates/app-pages', key: 'templatesAppPages', section: 'templates', Component: AppPagesTemplatesPage },
   { path: '/templates/workspace', key: 'templatesWorkspace', section: 'templates', Component: WorkspaceTemplatesPage },
+  { path: '/templates/business', key: 'templatesBusiness', section: 'templates', Component: BusinessTemplatesPage },
+  { path: '/templates/files', key: 'templatesFiles', section: 'templates', Component: FilesTemplatesPage },
   { path: '/templates/conversations', key: 'templatesConversations', section: 'templates', Component: ConversationTemplatesPage },
   { path: '/templates/mail', key: 'templatesMail', section: 'templates', Component: MailTemplatesPage },
 

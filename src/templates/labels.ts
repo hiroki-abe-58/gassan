@@ -782,6 +782,659 @@ export interface TemplateLabels {
     noResultsTitle: (query: string) => string;
     noResultsDescription: string;
   };
+  /** 記録の一覧（ResourceListPage）。P-41。 */
+  resourceList: {
+    /** 見方のタブの並びの名前。 */
+    views: string;
+    /** 絞り込みの目印（role="search"）の名前。 */
+    filters: string;
+    /** 選ぶ絞り込みの「すべて」の選択肢（「状態: すべて」）。 */
+    allOf: (label: string) => string;
+    clear: string;
+    /** 条件に合う数（「1,234 件」）。 */
+    count: (count: number) => string;
+    noMatch: string;
+  };
+  /** 記録の詳細（ResourceDetailPage）。P-42。 */
+  resourceDetail: {
+    /** 横の柱（補足の面）の名前。 */
+    aside: string;
+    activity: string;
+    noActivity: string;
+    delete: string;
+    deleteTitle: (name: string) => string;
+    deleteDescription: string;
+  };
+  /** 記録の作成と編集（ResourceFormPage）。P-43。 */
+  resourceForm: {
+    save: string;
+    create: string;
+    discard: string;
+    discardTitle: string;
+    discardDescription: string;
+    /** 保存の帯に出す、変えた所があるときの文。 */
+    unsaved: string;
+    saved: string;
+  };
+  /** ダッシュボード（DashboardPage）。P-44。 */
+  dashboard: {
+    title: string;
+    range: string;
+    refresh: string;
+    refreshed: string;
+    /** 最後に更新した時刻（「最終更新 14:05」）。 */
+    updated: (time: string) => string;
+    /** 主な数字の並びの名前。 */
+    stats: string;
+    customize: string;
+    customizeTitle: string;
+    customizeDescription: string;
+    /** 並べ替える一覧の名前。 */
+    widgets: string;
+    reset: string;
+    done: string;
+    /** カードを読み込めなかったときの文。 */
+    failed: string;
+    /** カードに出すものが無いときの文。 */
+    empty: string;
+    /** すべてのカードを隠しているときの文。 */
+    allHidden: string;
+  };
+  /** ファイルの管理（FileManagerPage）。P-45。 */
+  fileManager: {
+    title: string;
+    /** いまのフォルダまでの道筋（nav）の名前と、一番上の名前。 */
+    path: string;
+    root: string;
+    /** 探す欄・並べ替え・表示の切り替えの行（role="search"）の名前。 */
+    tools: string;
+    search: string;
+    view: string;
+    viewName: (view: 'list' | 'grid') => string;
+    /** 格子の表示の並べ替え（表の表示では、列の見出しで並べ替える）。 */
+    sort: string;
+    sortName: (key: 'name' | 'modified' | 'size') => string;
+    upload: string;
+    newFolder: string;
+    folderName: string;
+    create: string;
+    created: (name: string) => string;
+    rename: string;
+    renameTitle: (name: string) => string;
+    newName: string;
+    renamed: (name: string) => string;
+    save: string;
+    delete: string;
+    deleteTitle: (name: string) => string;
+    deleteManyTitle: (count: number) => string;
+    deleteDescription: string;
+    deleted: (count: number) => string;
+    /** 容量の線の名前と、値の書き方（「10 GB のうち 4.2 GB を使用中」）。 */
+    usage: string;
+    usageValue: (used: string, total: string) => string;
+    /** フォルダが空のときと、探した言葉に合うものが無いとき。 */
+    empty: string;
+    noMatch: string;
+  };
+  /** CSV の取り込み（ImportPage）。P-46。 */
+  dataImport: {
+    /** 段の並びの名前と、4 つの段の名前。 */
+    steps: string;
+    stepFile: string;
+    stepMap: string;
+    stepReview: string;
+    stepDone: string;
+    file: string;
+    fileHelp: string;
+    template: string;
+    /** 取り込める項目の一覧の見出し。 */
+    fields: string;
+    readFailed: string;
+    emptyFile: string;
+    tooManyRows: (max: number) => string;
+    /** 読み込んだファイルと行の数（2 段目の説明）。 */
+    loaded: (file: string, rows: number) => string;
+    hasHeader: string;
+    /** 見出しの無い列の名前（「列 3」）と、列の選択肢に添える値の例（「会社名（例: 山田商店）」）。 */
+    column: (index: number) => string;
+    sample: (name: string, sample: string) => string;
+    skip: string;
+    mapRequired: (field: string) => string;
+    /** 取り込める行の数（3 段目）。 */
+    summary: (valid: number, total: number) => string;
+    issues: (count: number) => string;
+    issuesNote: string;
+    /** 直す所の表の列の見出しと、行の書き方（「12 行目」）。 */
+    row: string;
+    field: string;
+    issue: string;
+    rowNumber: (row: number) => string;
+    more: (count: number) => string;
+    /** 必須の項目の値が空のとき。 */
+    requiredValue: string;
+    preview: (count: number) => string;
+    import: (count: number) => string;
+    nothing: string;
+    done: (count: number) => string;
+    failures: (count: number) => string;
+    again: string;
+  };
+  /** 商品の一覧（ProductListPage）。P-47。絞り込みの文言は searchResults を使う。 */
+  productList: {
+    /** 商品の並びの見出し。 */
+    products: string;
+    /** 件数（「128 件の商品」）。 */
+    count: (count: number) => string;
+    /** 並び順の欄の名前。 */
+    sort: string;
+    /** 在庫が無い商品に付ける印。 */
+    soldOut: string;
+    /** 商品が 1 つも無いとき（絞り込んでいない）。 */
+    emptyTitle: string;
+    /** 絞り込みに当てはまる商品が無いとき。 */
+    noMatchTitle: string;
+    noMatchDescription: string;
+  };
+  /** 商品の詳細（ProductDetailPage）。P-48。 */
+  productDetail: {
+    /** 写真のまとまりの名前（ビューアの題にも使う）。 */
+    images: string;
+    /** 大きい写真のボタンの説明（「拡大して見る」）。写真の alt の後ろに続く。 */
+    enlarge: string;
+    /** サムネイルの並びの名前と、サムネイルのボタンの名前（「写真 2」）。 */
+    thumbnails: string;
+    thumbnail: (index: number) => string;
+    /** 評価の横の、レビューの節へ飛ぶリンク。 */
+    toReviews: string;
+    /** 選んでいない束のエラー（「色を選んでください」）。 */
+    chooseOption: (label: string) => string;
+    quantity: string;
+    /** 在庫の状態。 */
+    inStock: string;
+    lowStock: string;
+    outOfStock: string;
+    addToCart: string;
+    /** カートに入れた知らせ（「リネンのシャツ をカートに入れました」）と、カートへのリンク。 */
+    added: (name: string) => string;
+    viewCart: string;
+    /** 節の見出し。 */
+    description: string;
+    specs: string;
+    reviews: string;
+    related: string;
+    /** レビューの数（「128 件のレビュー」）。 */
+    reviewsCount: (count: number) => string;
+    noReviews: string;
+    allReviews: string;
+  };
+  cart: {
+    title: string;
+    /** 商品の節の見出し（「カートの商品（3 点）」）。数は、数量の合計。 */
+    items: (count: number) => string;
+    /** 数量の欄の名前（「リネンのシャツ の数量」）。 */
+    quantityOf: (name: string) => string;
+    /** 行を消すボタンの見える文と、名前（「リネンのシャツ をカートから削除」）。 */
+    remove: string;
+    removeOf: (name: string) => string;
+    /** 結果の知らせ。 */
+    removed: (name: string) => string;
+    quantityChanged: (name: string, quantity: number) => string;
+    /** 送料がまだ決まらないときに、金額の代わりに書く文。 */
+    shippingLater: string;
+    /** クーポンの欄と、送るボタン。 */
+    couponCode: string;
+    applyCoupon: string;
+    /** 使っているクーポン（「クーポン SPRING10 を適用しています」）と、外すボタンの見える文と名前。 */
+    couponApplied: (code: string) => string;
+    removeCoupon: string;
+    removeCouponOf: (code: string) => string;
+    /** クーポンの結果の知らせ。 */
+    couponAdded: string;
+    couponRemoved: string;
+    /** 注文の手続きへのボタンと、商品の一覧へ戻るリンク。 */
+    checkout: string;
+    continueShopping: string;
+    /** 商品が無いとき。 */
+    empty: string;
+    emptyDescription: string;
+  };
+  checkout: {
+    title: string;
+    /** 節の見出し。お届け先・商品・金額の見出しは orderReview のものを使う。 */
+    contact: string;
+    shipping: string;
+    payment: string;
+    /** 商品と金額の節の見出し。 */
+    summary: string;
+    emailHelp: string;
+    /** 登録済みのお届け先の束の名前と、新しく入力する選択肢。 */
+    savedAddresses: string;
+    newAddress: string;
+    /** 住所の束の名前。 */
+    address: string;
+    phone: string;
+    phoneHelp: string;
+    /** 選んでいない束のエラー（「配送の方法を選んでください」）。 */
+    chooseRequired: (label: string) => string;
+    invalidPostalCode: string;
+    /** 送料がまだ決まらないときに、金額の代わりに書く文。 */
+    shippingLater: string;
+    /** 送るボタンと、その下の注記（まだ注文は確定しない）。 */
+    submit: string;
+    submitNote: string;
+    backToCart: string;
+  };
+  orderDetail: {
+    title: string;
+    /** 注文の番号・日・状態の項目の名前。 */
+    number: string;
+    placedAt: string;
+    status: string;
+    /** 進み具合の節の見出し（手順の一覧の名前にも使う）。 */
+    progress: string;
+    carrier: string;
+    trackingNumber: string;
+    /** 配送業者の追跡のページへのリンク。 */
+    track: string;
+  };
+  booking: {
+    title: string;
+    /** 節の見出し。メニュー・担当・日時は、予約の内容と、予約の詳細の項目の名前にも使う。 */
+    service: string;
+    staff: string;
+    when: string;
+    customer: string;
+    summary: string;
+    /** カレンダーの束の名前。 */
+    date: string;
+    /** 枠の束の名前。日を選ぶ前（time）と、選んだ後（timeOn。「12月24日(木)の時刻」）。 */
+    time: string;
+    timeOn: (date: string) => string;
+    /** 枠の上の知らせ。日を選ぶ前・確かめている間・空きが無い・空きの数。 */
+    pickDateFirst: string;
+    loadingSlots: string;
+    noSlots: string;
+    slotsFound: (count: number) => string;
+    emailHelp: string;
+    phone: string;
+    phoneHelp: string;
+    /** ご要望の欄。 */
+    note: string;
+    noteHelp: string;
+    duration: string;
+    minutes: (count: number) => string;
+    price: string;
+    free: string;
+    /** まだ選んでいない項目の値。 */
+    notChosen: string;
+    /** 時刻の範囲（「14:00〜15:00」）。 */
+    range: (start: string, end: string) => string;
+    /** 選んでいない束のエラー（「日付を選んでください」）。 */
+    chooseRequired: (label: string) => string;
+    submit: string;
+  };
+  bookingDetail: {
+    title: string;
+    /** 予約の番号・受け付けた日・状態の項目の名前。 */
+    number: string;
+    placedAt: string;
+    status: string;
+    payment: string;
+    /** 場所の節の見出しと、地図へのリンク。 */
+    place: string;
+    map: string;
+    /** 変更とキャンセルの決まりの節の見出し。 */
+    policy: string;
+    /** 予定表のファイル（.ics）を受け取るリンク。 */
+    addToCalendar: string;
+  };
+  /** 記事の一覧（ArticleListPage）。P-54。 */
+  articleList: {
+    title: string;
+    /** カテゴリーの案内（nav）の名前。 */
+    categories: string;
+    /** フィード（RSS / Atom）へのリンク。 */
+    subscribe: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  };
+  /** 記事（ArticlePage）。P-55。 */
+  article: {
+    published: string;
+    updated: string;
+    /** タグの一覧の名前。 */
+    tags: string;
+    /** 書いた人の紹介の見出し。 */
+    author: string;
+    /** 前後の記事の案内（nav）の名前と、向きの語。 */
+    pager: string;
+    previous: string;
+    next: string;
+    related: string;
+  };
+  /** ドキュメント（DocsPage）。P-56。 */
+  docs: {
+    /** ページの一覧の案内（nav）の名前と、狭い器でそれを開くボタン。 */
+    nav: string;
+    menu: string;
+    updated: string;
+    edit: string;
+    /** 前後のページの案内（nav）の名前と、向きの語。 */
+    pager: string;
+    previous: string;
+    next: string;
+  };
+  /** 投稿の一覧（フィードとプロフィールで共有）。P-57・P-59。 */
+  posts: {
+    /** 一覧の名前。 */
+    list: string;
+    loadMore: string;
+    loading: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  };
+  /** フィード（FeedPage）。P-57。 */
+  feed: {
+    title: string;
+    /** 投稿の欄の名前と、プレースホルダ。 */
+    compose: string;
+    placeholder: string;
+    post: string;
+    posted: string;
+    /** 表示の切り替え（タブ）の名前。 */
+    views: string;
+    newPosts: (count: number) => string;
+  };
+  /** 投稿の詳細（PostDetailPage）。P-58。 */
+  postDetail: {
+    title: string;
+    back: string;
+    comments: string;
+    /** 見出しの横の数（「12件」）。 */
+    commentCount: (count: number) => string;
+    /** コメントの欄の名前。 */
+    compose: string;
+    send: string;
+    sent: string;
+    loadMore: string;
+    emptyTitle: string;
+    emptyDescription: string;
+  };
+  /** プロフィール（ProfilePage）。P-59。 */
+  profile: {
+    follow: string;
+    following: string;
+    /** 「フォロー中」のボタンの名前に続けて読む、押すと起きること。 */
+    unfollowHint: string;
+    followed: (name: string) => string;
+    unfollowed: (name: string) => string;
+    edit: string;
+    /** 場所・Web サイトなどの一覧の名前。 */
+    details: string;
+    /** 投稿・フォローの数の一覧の名前。 */
+    stats: string;
+    /** 表示の切り替え（タブ）の名前。 */
+    views: string;
+  };
+  landing: {
+    /** 使っている会社のロゴの並びの名前。 */
+    logos: string;
+  };
+  waitlist: {
+    title: string;
+    description: string;
+    submit: string;
+    doneTitle: string;
+    doneDescription: (email: string) => string;
+    /** 順番（数は、言語の書式にした文字）。 */
+    position: (position: string) => string;
+    /** いま登録している人の数。 */
+    joined: (count: string) => string;
+  };
+  helpCenter: {
+    title: string;
+    description: string;
+    /** 検索の欄の名前（目印の名前にもなる）。 */
+    search: string;
+    categories: string;
+    articleCount: (count: number) => string;
+    popular: string;
+    contactTitle: string;
+    contactDescription: string;
+    contact: string;
+  };
+  tickets: {
+    title: string;
+    create: string;
+    /** 表示の切り替え（タブ）の名前。 */
+    views: string;
+    /** 一覧の名前。 */
+    list: string;
+    status: { open: string; pending: string; solved: string; closed: string };
+    /** 読んでいない返信がある印。 */
+    unread: string;
+    /** 最後に動いた日時の前に置く語（「更新」）。 */
+    updated: string;
+    emptyTitle: string;
+    emptyDescription: string;
+    loading: string;
+    loadMore: string;
+  };
+  ticketDetail: {
+    back: string;
+    /** やりとりの一覧の名前。 */
+    messages: string;
+    /** サポートの担当者の印。 */
+    staff: string;
+    /** 添付の一覧の名前。 */
+    attachments: string;
+    /** 返信の欄の名前。 */
+    reply: string;
+    send: string;
+    sent: string;
+    solve: string;
+    solved: string;
+    reopen: string;
+    reopened: string;
+    solvedNote: string;
+    closedNote: string;
+  };
+  photoEditor: {
+    /** 道具のタブの並びの名前。 */
+    tools: string;
+    crop: string;
+    adjust: string;
+    filter: string;
+    /** 切り抜く比率の選択肢の名前。 */
+    aspect: string;
+    /** 比率を固定しない。 */
+    aspectFree: string;
+    /** 明るさの分布の図の名前。 */
+    histogram: string;
+    /** 調整とフィルターを掛ける前の色を見せる切り替え。 */
+    original: string;
+    save: string;
+    saveFailed: string;
+    /** 元に戻した・やり直したときに読み上げる。 */
+    undone: string;
+    redone: string;
+  };
+  /** 画像の生成。P-69。 */
+  generationStudio: {
+    /** 設定のフォームの名前（読み上げ）。 */
+    settings: string;
+    prompt: string;
+    promptRequired: string;
+    /** 絵に入れたくないものを書く欄（ネガティブプロンプト）。 */
+    negativePrompt: string;
+    size: string;
+    count: string;
+    seed: string;
+    /** シードの欄が空のときに見せる語。 */
+    seedRandom: string;
+    seedHelp: string;
+    generate: string;
+    generateFailed: string;
+    /** 結果の見出しと、一覧・ビューアの名前。 */
+    results: string;
+    resultsCount: (count: string) => string;
+    empty: string;
+    emptyDescription: string;
+  };
+  /** 描き直し。P-70。 */
+  inpaint: {
+    /** 範囲を塗る部品の名前（読み上げ）。 */
+    mask: string;
+    maskHelp: string;
+    maskRequired: string;
+    /** 指示のフォームの名前（読み上げ）。 */
+    form: string;
+    prompt: string;
+    promptRequired: string;
+    generate: string;
+    generateFailed: string;
+    /** 前後の比較の見出しと、その部品の名前。 */
+    compare: string;
+    accept: string;
+    acceptFailed: string;
+    /** 塗る面に戻る（塗る部品の「やり直す」= redo と、同じ語にしない）。 */
+    discard: string;
+  };
+  /** 動画の編集。P-71。 */
+  videoEditor: {
+    /** 試写のプレーヤーの名前（読み上げ）。 */
+    preview: string;
+    /** タイムラインの名前（読み上げ）。 */
+    timeline: string;
+    /** 素材と字幕を切り替えるタブの並びの名前（読み上げ）。 */
+    panels: string;
+    /** 素材のタブと、その一覧の名前。 */
+    media: string;
+    /** 字幕のタブ・字幕の編集の面・タイムラインの字幕のトラックの名前。 */
+    captions: string;
+    /** 文をまだ書いていない字幕の、タイムラインの上の名前。 */
+    captionEmpty: string;
+    /** 素材をタイムラインに足すボタン（見える字）。 */
+    add: string;
+    /** 素材をタイムラインに足すボタンの名前（読み上げ。見える字を含む）。 */
+    addMedia: (title: string) => string;
+    /** 素材を足したときに読み上げる。 */
+    added: (title: string, track: string) => string;
+    /** 素材を置ける空きが、どのトラックにも無いとき。 */
+    noRoom: (title: string) => string;
+    /** 選んだクリップ・マーカーを直す所の見出し。 */
+    inspector: string;
+    inspectorEmpty: string;
+    clipTitle: string;
+    captionText: string;
+    markerTitle: string;
+    markerTime: string;
+    /** 時間の欄の単位。 */
+    seconds: string;
+    /** 足したマーカーの名前（番号から作る）。 */
+    markerName: (serial: number) => string;
+    removeMarker: string;
+    markerRemoved: (title: string) => string;
+    save: string;
+    saveFailed: string;
+    /** 元に戻した・やり直したときに読み上げる。 */
+    undone: string;
+    redone: string;
+  };
+  /** 音の編集。P-72。 */
+  audioEditor: {
+    /** タイムラインの名前（読み上げ）。 */
+    timeline: string;
+    /** 再生の操作のまとまりの名前（読み上げ）。 */
+    transport: string;
+    /** 再生位置を、先頭へ戻すボタン。 */
+    toStart: string;
+    /** ミキサーの名前（読み上げ）。 */
+    mixer: string;
+    /** 全体の音量のチャンネルの名前。 */
+    master: string;
+    /** 素材の一覧の見出し。 */
+    media: string;
+    /** 素材をタイムラインに足すボタン（見える字）。 */
+    add: string;
+    /** 素材をタイムラインに足すボタンの名前（読み上げ。見える字を含む）。 */
+    addMedia: (title: string) => string;
+    /** 素材を足したときに読み上げる。 */
+    added: (title: string, track: string) => string;
+    /** 素材を置ける空きが、どのトラックにも無いとき。 */
+    noRoom: (title: string) => string;
+    /** 選んだクリップ・マーカーを直す所の見出し。 */
+    inspector: string;
+    inspectorEmpty: string;
+    clipTitle: string;
+    markerTitle: string;
+    markerTime: string;
+    /** 時間の欄の単位。 */
+    seconds: string;
+    /** 足したマーカーの名前（番号から作る）。 */
+    markerName: (serial: number) => string;
+    removeMarker: string;
+    markerRemoved: (title: string) => string;
+    save: string;
+    saveFailed: string;
+    /** 元に戻した・やり直したときに読み上げる。 */
+    undone: string;
+    redone: string;
+  };
+  /** 2 段階認証の登録（TwoFactorSetupPage）。確認コードの欄と、違ったときの文は twoFactor の文言を使う。P-73。 */
+  twoFactorSetup: {
+    title: string;
+    description: string;
+    /** 手順 1。QR コードを読み取る。 */
+    scan: string;
+    /** QR コードの名前（読み上げ）。 */
+    qr: string;
+    /** 同じ端末の認証アプリで開くリンク。 */
+    open: string;
+    /** 読み取れない人のための、鍵の説明。 */
+    manual: string;
+    copySecret: string;
+    /** 手順 2。length はコードの桁数。 */
+    enter: (length: number) => string;
+    submit: string;
+    cancel: string;
+    doneTitle: string;
+    doneDescription: string;
+    backupTitle: string;
+    backupDescription: string;
+    /** バックアップコードの一覧の名前（読み上げ）。 */
+    backupCodes: string;
+    copyCodes: string;
+    download: string;
+    done: string;
+  };
+  /** 請求書（InvoicePage）。数量と単価の書き方は orderReview の文言を使う。P-74。 */
+  invoice: {
+    title: string;
+    /** 請求書の番号・発行日・支払いの期限・状態の項目の名前。 */
+    number: string;
+    issuedAt: string;
+    dueAt: string;
+    status: string;
+    /** 請求先と請求元の節の見出し。 */
+    recipient: string;
+    issuer: string;
+    /** 請求元の登録番号（日本の適格請求書発行事業者の「T1234567890123」など）。 */
+    registrationNumber: (number: string) => string;
+    /** 明細の節の見出しと、表の列の名前。金額と対象額は、税抜で書くか税込で書くかで名前を替える。 */
+    items: string;
+    description: string;
+    taxRate: string;
+    amount: { exclusive: string; inclusive: string };
+    /** 税率の書き方。軽減税率の対象なら、そう書き添える（「8%（軽減税率）」）。 */
+    rate: (percent: string, reduced: boolean) => string;
+    /** 税率ごとの合計の節の見出しと、表の列の名前。 */
+    taxes: string;
+    taxable: { exclusive: string; inclusive: string };
+    tax: string;
+    total: string;
+    notes: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -2498,6 +3151,1058 @@ export const searchResultsLabels: TemplateLabelPair<'searchResults'> = {
   },
 };
 
+export const resourceListLabels: TemplateLabelPair<'resourceList'> = {
+  ja: {
+    views: '表示の切り替え',
+    filters: '一覧の絞り込み',
+    allOf: (label) => `${label}: すべて`,
+    clear: '条件をクリア',
+    count: (count) => `${count.toLocaleString('ja-JP')} 件`,
+    noMatch: '条件に合うものはありません',
+  },
+  en: {
+    views: 'Views',
+    filters: 'Filter the list',
+    allOf: (label) => `${label}: All`,
+    clear: 'Clear filters',
+    count: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'item' : 'items'}`,
+    noMatch: 'Nothing matches these filters',
+  },
+};
+
+export const resourceDetailLabels: TemplateLabelPair<'resourceDetail'> = {
+  ja: {
+    aside: '補足',
+    activity: '履歴',
+    noActivity: 'まだ履歴はありません',
+    delete: '削除',
+    deleteTitle: (name) => `${name} を削除しますか`,
+    deleteDescription: '削除すると、元に戻せません。',
+  },
+  en: {
+    aside: 'Details',
+    activity: 'Activity',
+    noActivity: 'No activity yet',
+    delete: 'Delete',
+    deleteTitle: (name) => `Delete ${name}?`,
+    deleteDescription: 'This can’t be undone.',
+  },
+};
+
+export const resourceFormLabels: TemplateLabelPair<'resourceForm'> = {
+  ja: {
+    save: '保存',
+    create: '作成',
+    discard: '変更を破棄',
+    discardTitle: '変更を破棄しますか',
+    discardDescription: '保存していない変更は失われます。',
+    unsaved: '保存していない変更があります',
+    saved: '保存しました',
+  },
+  en: {
+    save: 'Save',
+    create: 'Create',
+    discard: 'Discard changes',
+    discardTitle: 'Discard changes?',
+    discardDescription: 'Your unsaved changes will be lost.',
+    unsaved: 'You have unsaved changes',
+    saved: 'Saved',
+  },
+};
+
+export const dashboardLabels: TemplateLabelPair<'dashboard'> = {
+  ja: {
+    title: 'ダッシュボード',
+    range: '期間',
+    refresh: '更新',
+    refreshed: '最新の内容に更新しました',
+    updated: (time) => `最終更新 ${time}`,
+    stats: '主な数字',
+    customize: '表示を変える',
+    customizeTitle: 'ダッシュボードの表示を変える',
+    customizeDescription: '出すカードを選び、つまみで並べ替えます。',
+    widgets: 'カードの並び',
+    reset: '既定に戻す',
+    done: '完了',
+    failed: 'このカードを読み込めませんでした',
+    empty: 'この期間のデータはありません',
+    allHidden: 'カードをすべて隠しています。「表示を変える」から出せます。',
+  },
+  en: {
+    title: 'Dashboard',
+    range: 'Date range',
+    refresh: 'Refresh',
+    refreshed: 'Updated to the latest data',
+    updated: (time) => `Last updated ${time}`,
+    stats: 'Key numbers',
+    customize: 'Customize',
+    customizeTitle: 'Customize the dashboard',
+    customizeDescription: 'Choose which cards to show, and drag the handles to reorder them.',
+    widgets: 'Card order',
+    reset: 'Reset to default',
+    done: 'Done',
+    failed: 'Couldn’t load this card',
+    empty: 'No data for this period',
+    allHidden: 'All cards are hidden. Use “Customize” to show them.',
+  },
+};
+
+export const fileManagerLabels: TemplateLabelPair<'fileManager'> = {
+  ja: {
+    title: 'ファイル',
+    path: 'フォルダの場所',
+    root: 'すべてのファイル',
+    tools: '検索と表示',
+    search: 'ファイルを検索',
+    view: '表示',
+    viewName: (view) => (view === 'list' ? 'リスト' : 'グリッド'),
+    sort: '並べ替え',
+    sortName: (key) => ({ name: '名前順', modified: '新しい順', size: '大きい順' })[key],
+    upload: 'アップロード',
+    newFolder: '新しいフォルダ',
+    folderName: 'フォルダの名前',
+    create: '作成',
+    created: (name) => `フォルダ「${name}」を作成しました`,
+    rename: '名前を変更',
+    renameTitle: (name) => `「${name}」の名前を変更`,
+    newName: '新しい名前',
+    renamed: (name) => `名前を「${name}」に変更しました`,
+    save: '保存',
+    delete: '削除',
+    deleteTitle: (name) => `「${name}」を削除しますか`,
+    deleteManyTitle: (count) => `${count.toLocaleString('ja-JP')} 件を削除しますか`,
+    deleteDescription: 'フォルダを削除すると、中のファイルも削除されます。この操作は取り消せません。',
+    deleted: (count) => `${count.toLocaleString('ja-JP')} 件を削除しました`,
+    usage: '使用中の容量',
+    usageValue: (used, total) => `${total} のうち ${used} を使用中`,
+    empty: 'このフォルダは空です',
+    noMatch: '条件に合うファイルはありません',
+  },
+  en: {
+    title: 'Files',
+    path: 'Folder location',
+    root: 'All files',
+    tools: 'Search and view',
+    search: 'Search files',
+    view: 'View',
+    viewName: (view) => (view === 'list' ? 'List' : 'Grid'),
+    sort: 'Sort',
+    sortName: (key) => ({ name: 'By name', modified: 'Newest first', size: 'Largest first' })[key],
+    upload: 'Upload',
+    newFolder: 'New folder',
+    folderName: 'Folder name',
+    create: 'Create',
+    created: (name) => `Created the folder “${name}”`,
+    rename: 'Rename',
+    renameTitle: (name) => `Rename “${name}”`,
+    newName: 'New name',
+    renamed: (name) => `Renamed to “${name}”`,
+    save: 'Save',
+    delete: 'Delete',
+    deleteTitle: (name) => `Delete “${name}”?`,
+    deleteManyTitle: (count) => `Delete ${count.toLocaleString('en-US')} items?`,
+    deleteDescription: 'Deleting a folder also deletes the files inside it. This can’t be undone.',
+    deleted: (count) => (count === 1 ? 'Deleted 1 item' : `Deleted ${count.toLocaleString('en-US')} items`),
+    usage: 'Storage used',
+    usageValue: (used, total) => `${used} of ${total} used`,
+    empty: 'This folder is empty',
+    noMatch: 'No files match',
+  },
+};
+
+export const dataImportLabels: TemplateLabelPair<'dataImport'> = {
+  ja: {
+    steps: '取り込みの手順',
+    stepFile: 'ファイルを選ぶ',
+    stepMap: '列を対応づける',
+    stepReview: '内容を確かめる',
+    stepDone: '完了',
+    file: 'CSV ファイル',
+    fileHelp: 'CSV（カンマ区切り）か TSV（タブ区切り）のファイルを 1 つ選びます。',
+    template: '雛形をダウンロード',
+    fields: '取り込める項目',
+    readFailed: 'ファイルを読めませんでした。CSV か TSV のファイルを選んでください。',
+    emptyFile: 'ファイルに行がありません。',
+    tooManyRows: (max) => `一度に取り込めるのは ${max.toLocaleString('ja-JP')} 行までです。ファイルを分けてください。`,
+    loaded: (file, rows) => `「${file}」から ${rows.toLocaleString('ja-JP')} 行を読み込みました。項目ごとに、ファイルの列を選びます。`,
+    hasHeader: '1 行目は見出し',
+    column: (index) => `列 ${String(index)}`,
+    sample: (name, sample) => `${name}（例: ${sample}）`,
+    skip: '取り込まない',
+    mapRequired: (field) => `${field}に対応する列を選んでください`,
+    summary: (valid, total) => `${total.toLocaleString('ja-JP')} 行のうち ${valid.toLocaleString('ja-JP')} 行を取り込めます。`,
+    issues: (count) => `直す所のある行（${count.toLocaleString('ja-JP')} 行）`,
+    issuesNote: '直す所のある行は取り込みません。ファイルを直して、選び直すこともできます。',
+    row: '行',
+    field: '項目',
+    issue: '内容',
+    rowNumber: (row) => `${row.toLocaleString('ja-JP')} 行目`,
+    more: (count) => `ほか ${count.toLocaleString('ja-JP')} 件`,
+    requiredValue: '値がありません',
+    preview: (count) => `取り込む内容（はじめの ${String(count)} 行）`,
+    import: (count) => `${count.toLocaleString('ja-JP')} 行を取り込む`,
+    nothing: '取り込める行がありません。ファイルを直して、選び直してください。',
+    done: (count) => `${count.toLocaleString('ja-JP')} 行を取り込みました`,
+    failures: (count) => `${count.toLocaleString('ja-JP')} 行は取り込めませんでした`,
+    again: '別のファイルを取り込む',
+  },
+  en: {
+    steps: 'Import steps',
+    stepFile: 'Choose a file',
+    stepMap: 'Match columns',
+    stepReview: 'Review',
+    stepDone: 'Done',
+    file: 'CSV file',
+    fileHelp: 'Choose one CSV (comma-separated) or TSV (tab-separated) file.',
+    template: 'Download the template',
+    fields: 'Fields you can import',
+    readFailed: 'Couldn’t read the file. Choose a CSV or TSV file.',
+    emptyFile: 'The file has no rows.',
+    tooManyRows: (max) => `You can import up to ${max.toLocaleString('en-US')} rows at a time. Split the file and try again.`,
+    loaded: (file, rows) => `Read ${rows.toLocaleString('en-US')} ${rows === 1 ? 'row' : 'rows'} from “${file}”. Choose the file column for each field.`,
+    hasHeader: 'The first row is a header',
+    column: (index) => `Column ${String(index)}`,
+    sample: (name, sample) => `${name} (e.g. ${sample})`,
+    skip: 'Don’t import',
+    mapRequired: (field) => `Choose the column for ${field}`,
+    summary: (valid, total) => `${valid.toLocaleString('en-US')} of ${total.toLocaleString('en-US')} rows can be imported.`,
+    issues: (count) => `Rows that need fixing (${count.toLocaleString('en-US')})`,
+    issuesNote: 'Rows that need fixing are not imported. You can also fix the file and choose it again.',
+    row: 'Row',
+    field: 'Field',
+    issue: 'Problem',
+    rowNumber: (row) => `Row ${row.toLocaleString('en-US')}`,
+    more: (count) => `${count.toLocaleString('en-US')} more`,
+    requiredValue: 'No value',
+    preview: (count) => `What will be imported (first ${String(count)} rows)`,
+    import: (count) => (count === 1 ? 'Import 1 row' : `Import ${count.toLocaleString('en-US')} rows`),
+    nothing: 'No rows can be imported. Fix the file and choose it again.',
+    done: (count) => (count === 1 ? 'Imported 1 row' : `Imported ${count.toLocaleString('en-US')} rows`),
+    failures: (count) => (count === 1 ? '1 row couldn’t be imported' : `${count.toLocaleString('en-US')} rows couldn’t be imported`),
+    again: 'Import another file',
+  },
+};
+
+export const productListLabels: TemplateLabelPair<'productList'> = {
+  ja: {
+    products: '商品',
+    count: (count) => `${count.toLocaleString('ja-JP')} 件の商品`,
+    sort: '並び順',
+    soldOut: '在庫なし',
+    emptyTitle: 'まだ商品がありません',
+    noMatchTitle: '条件に当てはまる商品はありません',
+    noMatchDescription: '絞り込みを減らすと、見つかるかもしれません。',
+  },
+  en: {
+    products: 'Products',
+    count: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'product' : 'products'}`,
+    sort: 'Sort by',
+    soldOut: 'Sold out',
+    emptyTitle: 'No products yet',
+    noMatchTitle: 'No products match these filters',
+    noMatchDescription: 'Try removing some filters.',
+  },
+};
+
+export const productDetailLabels: TemplateLabelPair<'productDetail'> = {
+  ja: {
+    images: '商品の写真',
+    enlarge: '拡大して見る',
+    thumbnails: '写真の一覧',
+    thumbnail: (index) => `写真 ${String(index)}`,
+    toReviews: 'レビューを見る',
+    chooseOption: (label) => `${label}を選んでください`,
+    quantity: '数量',
+    inStock: '在庫あり',
+    lowStock: '残りわずか',
+    outOfStock: '在庫なし',
+    addToCart: 'カートに入れる',
+    added: (name) => `${name} をカートに入れました`,
+    viewCart: 'カートを見る',
+    description: '商品の説明',
+    specs: '仕様',
+    reviews: 'レビュー',
+    related: '関連する商品',
+    reviewsCount: (count) => `${count.toLocaleString('ja-JP')} 件のレビュー`,
+    noReviews: 'まだレビューはありません。',
+    allReviews: 'すべてのレビューを見る',
+  },
+  en: {
+    images: 'Product photos',
+    enlarge: 'View larger',
+    thumbnails: 'Photo list',
+    thumbnail: (index) => `Photo ${String(index)}`,
+    toReviews: 'See reviews',
+    chooseOption: (label) => `Choose a ${label.toLowerCase()}`,
+    quantity: 'Quantity',
+    inStock: 'In stock',
+    lowStock: 'Only a few left',
+    outOfStock: 'Out of stock',
+    addToCart: 'Add to cart',
+    added: (name) => `${name} was added to your cart`,
+    viewCart: 'View cart',
+    description: 'Description',
+    specs: 'Details',
+    reviews: 'Reviews',
+    related: 'Related products',
+    reviewsCount: (count) => `${count.toLocaleString('en-US')} ${count === 1 ? 'review' : 'reviews'}`,
+    noReviews: 'No reviews yet.',
+    allReviews: 'See all reviews',
+  },
+};
+
+export const cartLabels: TemplateLabelPair<'cart'> = {
+  ja: {
+    title: 'カート',
+    items: (count) => `カートの商品（${String(count)} 点）`,
+    quantityOf: (name) => `${name} の数量`,
+    remove: '削除',
+    removeOf: (name) => `${name} をカートから削除`,
+    removed: (name) => `${name} をカートから削除しました`,
+    quantityChanged: (name, quantity) => `${name} の数量を ${String(quantity)} にしました`,
+    shippingLater: '注文の手続きで決まります',
+    couponCode: 'クーポンコード',
+    applyCoupon: '適用する',
+    couponApplied: (code) => `クーポン ${code} を適用しています`,
+    removeCoupon: '外す',
+    removeCouponOf: (code) => `クーポン ${code} を外す`,
+    couponAdded: 'クーポンを適用しました',
+    couponRemoved: 'クーポンを外しました',
+    checkout: '注文の手続きへ進む',
+    continueShopping: '買い物を続ける',
+    empty: 'カートに商品はありません',
+    emptyDescription: '気になる商品を、カートに入れてみてください。',
+  },
+  en: {
+    title: 'Cart',
+    items: (count) => `Items in your cart (${String(count)})`,
+    quantityOf: (name) => `Quantity of ${name}`,
+    remove: 'Remove',
+    removeOf: (name) => `Remove ${name} from your cart`,
+    removed: (name) => `${name} was removed from your cart`,
+    quantityChanged: (name, quantity) => `Quantity of ${name} changed to ${String(quantity)}`,
+    shippingLater: 'Calculated at checkout',
+    couponCode: 'Coupon code',
+    applyCoupon: 'Apply',
+    couponApplied: (code) => `Coupon ${code} is applied`,
+    removeCoupon: 'Remove',
+    removeCouponOf: (code) => `Remove coupon ${code}`,
+    couponAdded: 'Coupon applied',
+    couponRemoved: 'Coupon removed',
+    checkout: 'Proceed to checkout',
+    continueShopping: 'Continue shopping',
+    empty: 'Your cart is empty',
+    emptyDescription: 'Add something you like to your cart.',
+  },
+};
+
+export const checkoutLabels: TemplateLabelPair<'checkout'> = {
+  ja: {
+    title: 'ご注文の手続き',
+    contact: '連絡先',
+    shipping: '配送の方法',
+    payment: 'お支払いの方法',
+    summary: 'ご注文の内容',
+    emailHelp: 'ご注文の確認のメールを、このアドレスへお送りします。',
+    savedAddresses: '登録済みのお届け先',
+    newAddress: '新しいお届け先を入力する',
+    address: '住所',
+    phone: '電話番号',
+    phoneHelp: '配送についてご連絡することがあります。',
+    chooseRequired: (label) => `${label}を選んでください`,
+    invalidPostalCode: '郵便番号は 7 桁の数字で入力してください',
+    shippingLater: '配送の方法を選ぶと決まります',
+    submit: '注文内容の確認へ進む',
+    submitNote: 'まだ注文は確定しません。次の画面で内容を確かめられます。',
+    backToCart: 'カートに戻る',
+  },
+  en: {
+    title: 'Checkout',
+    contact: 'Contact',
+    shipping: 'Shipping method',
+    payment: 'Payment method',
+    summary: 'Your order',
+    emailHelp: 'We will send the order confirmation to this address.',
+    savedAddresses: 'Saved addresses',
+    newAddress: 'Enter a new address',
+    address: 'Address',
+    phone: 'Phone number',
+    phoneHelp: 'We may contact you about the delivery.',
+    chooseRequired: (label) => `Choose a ${label.toLowerCase()}`,
+    invalidPostalCode: 'Enter the postal code as 7 digits',
+    shippingLater: 'Depends on the shipping method',
+    submit: 'Continue to review',
+    submitNote: 'Your order is not placed yet. You can check everything on the next screen.',
+    backToCart: 'Back to cart',
+  },
+};
+
+export const orderDetailLabels: TemplateLabelPair<'orderDetail'> = {
+  ja: {
+    title: 'ご注文の詳細',
+    number: '注文番号',
+    placedAt: '注文日',
+    status: '状態',
+    progress: 'お届けの状況',
+    carrier: '配送業者',
+    trackingNumber: '追跡番号',
+    track: '配送の状況を見る',
+  },
+  en: {
+    title: 'Order details',
+    number: 'Order number',
+    placedAt: 'Order date',
+    status: 'Status',
+    progress: 'Delivery status',
+    carrier: 'Carrier',
+    trackingNumber: 'Tracking number',
+    track: 'Track the delivery',
+  },
+};
+
+export const bookingLabels: TemplateLabelPair<'booking'> = {
+  ja: {
+    title: 'ご予約',
+    service: 'メニュー',
+    staff: '担当',
+    when: '日時',
+    customer: 'お客様の情報',
+    summary: 'ご予約の内容',
+    date: '日付',
+    time: '時刻',
+    timeOn: (date) => `${date}の時刻`,
+    pickDateFirst: '先に日付を選んでください。',
+    loadingSlots: '空きを確かめています…',
+    noSlots: 'この日に空きはありません。別の日を選んでください。',
+    slotsFound: (count) => `空きが ${count} 枠あります。`,
+    emailHelp: 'ご予約の確認のメールを、このアドレスへお送りします。',
+    phone: '電話番号',
+    phoneHelp: 'ご予約についてご連絡することがあります。',
+    note: 'ご要望',
+    noteHelp: '事前に伝えておきたいことがあれば、お書きください。',
+    duration: '所要時間',
+    minutes: (count) => `${count} 分`,
+    price: '料金（税込）',
+    free: '無料',
+    notChosen: '未選択',
+    range: (start, end) => `${start}〜${end}`,
+    chooseRequired: (label) => `${label}を選んでください`,
+    submit: '予約を確定する',
+  },
+  en: {
+    title: 'Book an appointment',
+    service: 'Service',
+    staff: 'Staff',
+    when: 'Date and time',
+    customer: 'Your details',
+    summary: 'Your booking',
+    date: 'Date',
+    time: 'Time',
+    timeOn: (date) => `Times on ${date}`,
+    pickDateFirst: 'Choose a date first.',
+    loadingSlots: 'Checking availability…',
+    noSlots: 'No times are available on this day. Choose another day.',
+    slotsFound: (count) => (count === 1 ? '1 time is available.' : `${count} times are available.`),
+    emailHelp: 'We will send the booking confirmation to this address.',
+    phone: 'Phone number',
+    phoneHelp: 'We may contact you about your booking.',
+    note: 'Requests',
+    noteHelp: 'Tell us anything we should know in advance.',
+    duration: 'Duration',
+    minutes: (count) => `${count} min`,
+    price: 'Price (tax included)',
+    free: 'Free',
+    notChosen: 'Not chosen',
+    range: (start, end) => `${start} – ${end}`,
+    chooseRequired: (label) => `Choose a ${label.toLowerCase()}`,
+    submit: 'Confirm booking',
+  },
+};
+
+export const bookingDetailLabels: TemplateLabelPair<'bookingDetail'> = {
+  ja: {
+    title: 'ご予約の詳細',
+    number: '予約番号',
+    placedAt: '受付日',
+    status: '状態',
+    payment: 'お支払い',
+    place: '場所',
+    map: '地図を見る',
+    policy: '変更とキャンセル',
+    addToCalendar: '予定表に追加',
+  },
+  en: {
+    title: 'Booking details',
+    number: 'Booking number',
+    placedAt: 'Booked on',
+    status: 'Status',
+    payment: 'Payment',
+    place: 'Location',
+    map: 'View map',
+    policy: 'Changes and cancellation',
+    addToCalendar: 'Add to calendar',
+  },
+};
+
+export const articleListLabels: TemplateLabelPair<'articleList'> = {
+  ja: {
+    title: 'ブログ',
+    categories: 'カテゴリー',
+    subscribe: 'RSS で購読する',
+    emptyTitle: 'まだ記事がありません',
+    emptyDescription: '記事が公開されると、ここに並びます。',
+  },
+  en: {
+    title: 'Blog',
+    categories: 'Categories',
+    subscribe: 'Subscribe via RSS',
+    emptyTitle: 'No articles yet',
+    emptyDescription: 'Articles will appear here once they are published.',
+  },
+};
+
+export const articleLabels: TemplateLabelPair<'article'> = {
+  ja: {
+    published: '公開日',
+    updated: '更新日',
+    tags: 'タグ',
+    author: 'この記事を書いた人',
+    pager: '前後の記事',
+    previous: '前の記事',
+    next: '次の記事',
+    related: '関連する記事',
+  },
+  en: {
+    published: 'Published',
+    updated: 'Updated',
+    tags: 'Tags',
+    author: 'About the author',
+    pager: 'Previous and next articles',
+    previous: 'Previous article',
+    next: 'Next article',
+    related: 'Related articles',
+  },
+};
+
+export const docsLabels: TemplateLabelPair<'docs'> = {
+  ja: {
+    nav: 'ドキュメントのページ',
+    menu: 'ページの一覧',
+    updated: '最終更新日',
+    edit: 'このページを編集する',
+    pager: '前後のページ',
+    previous: '前のページ',
+    next: '次のページ',
+  },
+  en: {
+    nav: 'Documentation pages',
+    menu: 'All pages',
+    updated: 'Last updated',
+    edit: 'Edit this page',
+    pager: 'Previous and next pages',
+    previous: 'Previous',
+    next: 'Next',
+  },
+};
+
+export const postsLabels: TemplateLabelPair<'posts'> = {
+  ja: {
+    list: '投稿',
+    loadMore: 'さらに読み込む',
+    loading: '投稿を読み込んでいます',
+    emptyTitle: 'まだ投稿がありません',
+    emptyDescription: '投稿されると、ここに並びます。',
+  },
+  en: {
+    list: 'Posts',
+    loadMore: 'Load more',
+    loading: 'Loading posts',
+    emptyTitle: 'No posts yet',
+    emptyDescription: 'Posts will appear here.',
+  },
+};
+
+export const feedLabels: TemplateLabelPair<'feed'> = {
+  ja: {
+    title: 'ホーム',
+    compose: '投稿の内容',
+    placeholder: '気づいたことを書く',
+    post: '投稿する',
+    posted: '投稿しました',
+    views: '表示する投稿',
+    newPosts: (count) => `新しい投稿を表示（${String(count)}件）`,
+  },
+  en: {
+    title: 'Home',
+    compose: 'Post text',
+    placeholder: 'Share what you noticed',
+    post: 'Post',
+    posted: 'Posted',
+    views: 'Feed view',
+    newPosts: (count) => (count === 1 ? 'Show 1 new post' : `Show ${String(count)} new posts`),
+  },
+};
+
+export const postDetailLabels: TemplateLabelPair<'postDetail'> = {
+  ja: {
+    title: '投稿',
+    back: 'フィードへ戻る',
+    comments: 'コメント',
+    commentCount: (count) => `${String(count)}件`,
+    compose: 'コメントを書く',
+    send: 'コメントする',
+    sent: 'コメントを送信しました',
+    loadMore: 'コメントをさらに読み込む',
+    emptyTitle: 'まだコメントがありません',
+    emptyDescription: '最初のコメントを書いてみましょう。',
+  },
+  en: {
+    title: 'Post',
+    back: 'Back to feed',
+    comments: 'Comments',
+    commentCount: (count) => String(count),
+    compose: 'Write a comment',
+    send: 'Comment',
+    sent: 'Comment posted',
+    loadMore: 'Load more comments',
+    emptyTitle: 'No comments yet',
+    emptyDescription: 'Be the first to comment.',
+  },
+};
+
+export const profileLabels: TemplateLabelPair<'profile'> = {
+  ja: {
+    follow: 'フォローする',
+    following: 'フォロー中',
+    unfollowHint: '押すと、フォローをやめます',
+    followed: (name) => `${name}さんをフォローしました`,
+    unfollowed: (name) => `${name}さんのフォローをやめました`,
+    edit: 'プロフィールを編集',
+    details: 'プロフィールの情報',
+    stats: '投稿とフォローの数',
+    views: '表示する内容',
+  },
+  en: {
+    follow: 'Follow',
+    following: 'Following',
+    unfollowHint: 'Press to unfollow',
+    followed: (name) => `You are now following ${name}`,
+    unfollowed: (name) => `You unfollowed ${name}`,
+    edit: 'Edit profile',
+    details: 'Profile details',
+    stats: 'Post and follow counts',
+    views: 'Profile view',
+  },
+};
+
+export const landingLabels: TemplateLabelPair<'landing'> = {
+  ja: { logos: 'ご利用いただいている企業' },
+  en: { logos: 'Companies using this product' },
+};
+
+export const waitlistLabels: TemplateLabelPair<'waitlist'> = {
+  ja: {
+    title: '順番待ちに登録',
+    description: '準備ができしだい、登録の順にご案内します。メールアドレスだけで登録できます。',
+    submit: '順番待ちに登録する',
+    doneTitle: '登録しました',
+    doneDescription: (email) => `順番が来たら、${email} にお知らせします。`,
+    position: (position) => `いまの順番は ${position} 番目です。`,
+    joined: (count) => `${count} 人が登録しています`,
+  },
+  en: {
+    title: 'Join the waitlist',
+    description: 'We will invite you in the order you signed up, as soon as we are ready. All we need is your email address.',
+    submit: 'Join the waitlist',
+    doneTitle: 'You are on the list',
+    doneDescription: (email) => `We will email ${email} when it is your turn.`,
+    position: (position) => `You are number ${position} in line.`,
+    joined: (count) => `${count} people have joined`,
+  },
+};
+
+export const helpCenterLabels: TemplateLabelPair<'helpCenter'> = {
+  ja: {
+    title: 'ヘルプセンター',
+    description: '知りたいことを言葉で探すか、カテゴリーから選んでください。',
+    search: 'ヘルプを検索',
+    categories: 'カテゴリー',
+    articleCount: (count) => `${String(count)} 件の記事`,
+    popular: 'よく読まれている記事',
+    contactTitle: '解決しませんでしたか？',
+    contactDescription: 'サポートの担当者が、メールでお答えします。',
+    contact: '問い合わせる',
+  },
+  en: {
+    title: 'Help center',
+    description: 'Search for what you want to know, or pick a category.',
+    search: 'Search help',
+    categories: 'Categories',
+    articleCount: (count) => (count === 1 ? '1 article' : `${String(count)} articles`),
+    popular: 'Popular articles',
+    contactTitle: 'Still need help?',
+    contactDescription: 'Our support team will answer by email.',
+    contact: 'Contact support',
+  },
+};
+
+export const ticketsLabels: TemplateLabelPair<'tickets'> = {
+  ja: {
+    title: 'お問い合わせ',
+    create: '新しい問い合わせ',
+    views: '表示する問い合わせ',
+    list: '問い合わせの一覧',
+    status: { open: '対応中', pending: '返信をお待ちしています', solved: '解決済み', closed: '終了' },
+    unread: '新しい返信',
+    updated: '更新',
+    emptyTitle: '問い合わせはありません',
+    emptyDescription: '困ったときは、新しい問い合わせを作成してください。',
+    loading: '問い合わせを読み込んでいます',
+    loadMore: 'さらに読み込む',
+  },
+  en: {
+    title: 'Support requests',
+    create: 'New request',
+    views: 'Requests to show',
+    list: 'Support requests',
+    status: { open: 'In progress', pending: 'Waiting for your reply', solved: 'Solved', closed: 'Closed' },
+    unread: 'New reply',
+    updated: 'Updated',
+    emptyTitle: 'No requests',
+    emptyDescription: 'When you need help, create a new request.',
+    loading: 'Loading requests',
+    loadMore: 'Load more',
+  },
+};
+
+export const ticketDetailLabels: TemplateLabelPair<'ticketDetail'> = {
+  ja: {
+    back: '問い合わせの一覧へ戻る',
+    messages: 'やりとり',
+    staff: 'サポート',
+    attachments: '添付ファイル',
+    reply: '返信を書く',
+    send: '返信する',
+    sent: '返信を送信しました',
+    solve: '解決済みにする',
+    solved: '解決済みにしました',
+    reopen: '問い合わせを再開する',
+    reopened: '問い合わせを再開しました',
+    solvedNote: 'この問い合わせは解決済みです。まだ解決していなければ、再開できます。',
+    closedNote: 'この問い合わせは終了しました。続きは、新しい問い合わせで受け付けます。',
+  },
+  en: {
+    back: 'Back to support requests',
+    messages: 'Conversation',
+    staff: 'Support',
+    attachments: 'Attachments',
+    reply: 'Write a reply',
+    send: 'Reply',
+    sent: 'Reply sent',
+    solve: 'Mark as solved',
+    solved: 'Marked as solved',
+    reopen: 'Reopen request',
+    reopened: 'Request reopened',
+    solvedNote: 'This request is solved. If it is not, you can reopen it.',
+    closedNote: 'This request is closed. To continue, create a new request.',
+  },
+};
+
+export const photoEditorLabels: TemplateLabelPair<'photoEditor'> = {
+  ja: {
+    tools: '編集の道具',
+    crop: '切り抜き',
+    adjust: '調整',
+    filter: 'フィルター',
+    aspect: '比率',
+    aspectFree: '自由',
+    histogram: 'ヒストグラム',
+    original: '元の色を見る',
+    save: '保存',
+    saveFailed: '保存できませんでした。もう一度お試しください。',
+    undone: '元に戻しました',
+    redone: 'やり直しました',
+  },
+  en: {
+    tools: 'Editing tools',
+    crop: 'Crop',
+    adjust: 'Adjust',
+    filter: 'Filters',
+    aspect: 'Aspect ratio',
+    aspectFree: 'Free',
+    histogram: 'Histogram',
+    original: 'Show original colors',
+    save: 'Save',
+    saveFailed: 'Could not save. Try again.',
+    undone: 'Undone',
+    redone: 'Redone',
+  },
+};
+
+export const generationStudioLabels: TemplateLabelPair<'generationStudio'> = {
+  ja: {
+    settings: '生成の設定',
+    prompt: 'プロンプト',
+    promptRequired: 'プロンプトを入力してください。',
+    negativePrompt: '入れたくないもの',
+    size: '大きさ',
+    count: '枚数',
+    seed: 'シード',
+    seedRandom: 'ランダム',
+    seedHelp: '空のままなら、毎回ちがう絵になります。同じ数を入れると、同じ絵を作り直せます。',
+    generate: '生成する',
+    generateFailed: '生成を始められませんでした。もう一度お試しください。',
+    results: '結果',
+    resultsCount: (count) => `${count} 枚`,
+    empty: 'まだ絵がありません',
+    emptyDescription: 'プロンプトを入れて「生成する」を押すと、ここに並びます。',
+  },
+  en: {
+    settings: 'Generation settings',
+    prompt: 'Prompt',
+    promptRequired: 'Enter a prompt.',
+    negativePrompt: 'Things to leave out',
+    size: 'Size',
+    count: 'Number of images',
+    seed: 'Seed',
+    seedRandom: 'Random',
+    seedHelp: 'Leave it empty to get a different image each time. Enter the same number to make the same image again.',
+    generate: 'Generate',
+    generateFailed: 'Could not start generating. Try again.',
+    results: 'Results',
+    resultsCount: (count) => (count === '1' ? '1 image' : `${count} images`),
+    empty: 'No images yet',
+    emptyDescription: 'Enter a prompt and press Generate. The images will appear here.',
+  },
+};
+
+export const inpaintLabels: TemplateLabelPair<'inpaint'> = {
+  ja: {
+    mask: '描き直す範囲',
+    maskHelp: '描き直したい所を、ブラシで塗ってください。',
+    maskRequired: '描き直す範囲を塗ってください。',
+    form: '描き直しの指示',
+    prompt: 'プロンプト',
+    promptRequired: 'プロンプトを入力してください。',
+    generate: '描き直す',
+    generateFailed: '描き直せませんでした。もう一度お試しください。',
+    compare: '描き直しの前後',
+    accept: 'この絵にする',
+    acceptFailed: '保存できませんでした。もう一度お試しください。',
+    discard: '戻って直す',
+  },
+  en: {
+    mask: 'Area to redraw',
+    maskHelp: 'Paint over the part you want redrawn.',
+    maskRequired: 'Paint the area to redraw.',
+    form: 'Redraw instructions',
+    prompt: 'Prompt',
+    promptRequired: 'Enter a prompt.',
+    generate: 'Redraw',
+    generateFailed: 'Could not redraw. Try again.',
+    compare: 'Before and after',
+    accept: 'Use this image',
+    acceptFailed: 'Could not save. Try again.',
+    discard: 'Go back and edit',
+  },
+};
+
+export const videoEditorLabels: TemplateLabelPair<'videoEditor'> = {
+  ja: {
+    preview: '試写',
+    timeline: 'タイムライン',
+    panels: '素材と字幕',
+    media: '素材',
+    captions: '字幕',
+    captionEmpty: '（文なし）',
+    add: '足す',
+    addMedia: (title) => `「${title}」をタイムラインに足す`,
+    added: (title, track) => `「${title}」を ${track} に足しました`,
+    noRoom: (title) => `「${title}」を置ける空きがありません。クリップを動かすか、短くしてください。`,
+    inspector: '選んでいる物',
+    inspectorEmpty: 'クリップかマーカーを選ぶと、ここで直せます。',
+    clipTitle: 'クリップの名前',
+    captionText: '字幕の文',
+    markerTitle: 'マーカーの名前',
+    markerTime: '時間',
+    seconds: '秒',
+    markerName: (serial) => `マーカー ${String(serial)}`,
+    removeMarker: 'マーカーを削除',
+    markerRemoved: (title) => `「${title}」を削除しました`,
+    save: '保存',
+    saveFailed: '保存できませんでした。もう一度お試しください。',
+    undone: '元に戻しました',
+    redone: 'やり直しました',
+  },
+  en: {
+    preview: 'Preview',
+    timeline: 'Timeline',
+    panels: 'Media and captions',
+    media: 'Media',
+    captions: 'Captions',
+    captionEmpty: '(No text)',
+    add: 'Add',
+    addMedia: (title) => `Add ${title} to the timeline`,
+    added: (title, track) => `Added ${title} to ${track}`,
+    noRoom: (title) => `There is no room for ${title}. Move or shorten a clip.`,
+    inspector: 'Selection',
+    inspectorEmpty: 'Select a clip or a marker to edit it here.',
+    clipTitle: 'Clip name',
+    captionText: 'Caption text',
+    markerTitle: 'Marker name',
+    markerTime: 'Time',
+    seconds: 's',
+    markerName: (serial) => `Marker ${String(serial)}`,
+    removeMarker: 'Delete marker',
+    markerRemoved: (title) => `Deleted ${title}`,
+    save: 'Save',
+    saveFailed: 'Could not save. Try again.',
+    undone: 'Undone',
+    redone: 'Redone',
+  },
+};
+
+export const audioEditorLabels: TemplateLabelPair<'audioEditor'> = {
+  ja: {
+    timeline: 'タイムライン',
+    transport: '再生の操作',
+    toStart: '先頭へ戻る',
+    mixer: 'ミキサー',
+    master: '全体',
+    media: '素材',
+    add: '足す',
+    addMedia: (title) => `「${title}」をタイムラインに足す`,
+    added: (title, track) => `「${title}」を ${track} に足しました`,
+    noRoom: (title) => `「${title}」を置ける空きがありません。クリップを動かすか、短くしてください。`,
+    inspector: '選んでいる物',
+    inspectorEmpty: 'クリップかマーカーを選ぶと、ここで直せます。',
+    clipTitle: 'クリップの名前',
+    markerTitle: 'マーカーの名前',
+    markerTime: '時間',
+    seconds: '秒',
+    markerName: (serial) => `マーカー ${String(serial)}`,
+    removeMarker: 'マーカーを削除',
+    markerRemoved: (title) => `「${title}」を削除しました`,
+    save: '保存',
+    saveFailed: '保存できませんでした。もう一度お試しください。',
+    undone: '元に戻しました',
+    redone: 'やり直しました',
+  },
+  en: {
+    timeline: 'Timeline',
+    transport: 'Transport',
+    toStart: 'Back to start',
+    mixer: 'Mixer',
+    master: 'Master',
+    media: 'Media',
+    add: 'Add',
+    addMedia: (title) => `Add ${title} to the timeline`,
+    added: (title, track) => `Added ${title} to ${track}`,
+    noRoom: (title) => `There is no room for ${title}. Move or shorten a clip.`,
+    inspector: 'Selection',
+    inspectorEmpty: 'Select a clip or a marker to edit it here.',
+    clipTitle: 'Clip name',
+    markerTitle: 'Marker name',
+    markerTime: 'Time',
+    seconds: 's',
+    markerName: (serial) => `Marker ${String(serial)}`,
+    removeMarker: 'Delete marker',
+    markerRemoved: (title) => `Deleted ${title}`,
+    save: 'Save',
+    saveFailed: 'Could not save. Try again.',
+    undone: 'Undone',
+    redone: 'Redone',
+  },
+};
+
+export const twoFactorSetupLabels: TemplateLabelPair<'twoFactorSetup'> = {
+  ja: {
+    title: '2 段階認証を設定する',
+    description: '認証アプリを登録すると、ログインのときに、アプリが作る確認コードも求めるようになります。',
+    scan: '認証アプリで、QR コードを読み取ります。',
+    qr: '認証アプリに登録する QR コード',
+    open: 'この端末の認証アプリで開く',
+    manual: '読み取れないときは、この鍵を認証アプリに入力します。',
+    copySecret: '鍵をコピー',
+    enter: (length) => `認証アプリに表示された ${String(length)} 桁の確認コードを入力します。`,
+    submit: '有効にする',
+    cancel: 'キャンセル',
+    doneTitle: '2 段階認証を有効にしました',
+    doneDescription: '次のログインから、認証アプリの確認コードが必要になります。',
+    backupTitle: 'バックアップコードを控えてください',
+    backupDescription:
+      '2 段階認証を有効にしました。認証アプリを使えないときは、バックアップコードでログインできます（1 つにつき 1 回だけ）。この画面を離れると、もう表示できません。',
+    backupCodes: 'バックアップコード',
+    copyCodes: 'すべてコピー',
+    download: 'ファイルに保存',
+    done: '完了',
+  },
+  en: {
+    title: 'Set up two-step verification',
+    description: 'Once you add an authenticator app, signing in also asks for a verification code from the app.',
+    scan: 'Scan the QR code with your authenticator app.',
+    qr: 'QR code to add to your authenticator app',
+    open: 'Open in an authenticator app on this device',
+    manual: 'If you cannot scan it, enter this key in the app.',
+    copySecret: 'Copy key',
+    enter: (length) => `Enter the ${String(length)}-digit code shown in the app.`,
+    submit: 'Turn on',
+    cancel: 'Cancel',
+    doneTitle: 'Two-step verification is on',
+    doneDescription: 'From your next sign-in, you will need a code from your authenticator app.',
+    backupTitle: 'Save your backup codes',
+    backupDescription:
+      'Two-step verification is on. If you cannot use your authenticator app, you can sign in with a backup code (each one works once). They will not be shown again after you leave this page.',
+    backupCodes: 'Backup codes',
+    copyCodes: 'Copy all',
+    download: 'Save as a file',
+    done: 'Done',
+  },
+};
+
+export const invoiceLabels: TemplateLabelPair<'invoice'> = {
+  ja: {
+    title: '請求書',
+    number: '請求書番号',
+    issuedAt: '発行日',
+    dueAt: 'お支払い期限',
+    status: '状態',
+    recipient: '請求先',
+    issuer: '請求元',
+    registrationNumber: (number) => `登録番号 ${number}`,
+    items: 'ご請求の内容',
+    description: '内容',
+    taxRate: '税率',
+    amount: { exclusive: '金額（税抜）', inclusive: '金額（税込）' },
+    rate: (percent, reduced) => (reduced ? `${percent}（軽減税率）` : percent),
+    taxes: '税率ごとの合計',
+    taxable: { exclusive: '対象額（税抜）', inclusive: '対象額（税込）' },
+    tax: '消費税額',
+    total: 'ご請求金額（税込）',
+    notes: '備考',
+  },
+  en: {
+    title: 'Invoice',
+    number: 'Invoice number',
+    issuedAt: 'Issue date',
+    dueAt: 'Payment due',
+    status: 'Status',
+    recipient: 'Billed to',
+    issuer: 'From',
+    registrationNumber: (number) => `Registration number ${number}`,
+    items: 'Items',
+    description: 'Description',
+    taxRate: 'Tax rate',
+    amount: { exclusive: 'Amount (excl. tax)', inclusive: 'Amount (incl. tax)' },
+    rate: (percent, reduced) => (reduced ? `${percent} (reduced rate)` : percent),
+    taxes: 'Totals by tax rate',
+    taxable: { exclusive: 'Taxable amount (excl. tax)', inclusive: 'Taxable amount (incl. tax)' },
+    tax: 'Tax',
+    total: 'Total due (incl. tax)',
+    notes: 'Notes',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -2546,6 +4251,38 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     notificationSettings: notificationSettingsLabels[lang],
     serviceStatus: serviceStatusLabels[lang],
     searchResults: searchResultsLabels[lang],
+    resourceList: resourceListLabels[lang],
+    resourceDetail: resourceDetailLabels[lang],
+    resourceForm: resourceFormLabels[lang],
+    dashboard: dashboardLabels[lang],
+    fileManager: fileManagerLabels[lang],
+    dataImport: dataImportLabels[lang],
+    productList: productListLabels[lang],
+    productDetail: productDetailLabels[lang],
+    cart: cartLabels[lang],
+    checkout: checkoutLabels[lang],
+    orderDetail: orderDetailLabels[lang],
+    booking: bookingLabels[lang],
+    bookingDetail: bookingDetailLabels[lang],
+    articleList: articleListLabels[lang],
+    article: articleLabels[lang],
+    docs: docsLabels[lang],
+    posts: postsLabels[lang],
+    feed: feedLabels[lang],
+    postDetail: postDetailLabels[lang],
+    profile: profileLabels[lang],
+    landing: landingLabels[lang],
+    waitlist: waitlistLabels[lang],
+    helpCenter: helpCenterLabels[lang],
+    tickets: ticketsLabels[lang],
+    ticketDetail: ticketDetailLabels[lang],
+    photoEditor: photoEditorLabels[lang],
+    generationStudio: generationStudioLabels[lang],
+    inpaint: inpaintLabels[lang],
+    videoEditor: videoEditorLabels[lang],
+    audioEditor: audioEditorLabels[lang],
+    twoFactorSetup: twoFactorSetupLabels[lang],
+    invoice: invoiceLabels[lang],
   };
 }
 

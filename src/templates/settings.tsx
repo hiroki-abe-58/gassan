@@ -8,6 +8,7 @@ import { ModalButton, ModalFooter } from '../footer';
 import { ModalGate, ModalGateStatus } from '../gate';
 import { ModalDescription, ModalHeader, ModalTitle } from '../header';
 import { ModalInput, ModalPasswordInput } from '../inputs';
+import { useFocusAfterGone } from '../internal/focus-after';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { useLabels } from '../labels';
 import { PageHeader } from '../page-header';
@@ -21,6 +22,7 @@ import {
   formatDateTime,
   looksLikeEmail,
   runAction,
+  useIsCurrent,
   useTemplateForm,
   type FormErrors,
   type SubmitResult,
@@ -96,7 +98,7 @@ export interface SettingsPassword {
 
 export interface SettingsTwoFactor {
   enabled: boolean;
-  /** 有効にする手順（認証アプリの QR コードなど）へ進む。 */
+  /** 有効にする手順（認証アプリの登録。`TwoFactorSetupPage`）へ進む。 */
   onEnable: () => void | Promise<void>;
   /** 無効にする（確かめてから呼ぶ）。 */
   onDisable: () => SubmitResult | Promise<SubmitResult>;
@@ -143,9 +145,11 @@ function ProfileSection({ name, email, onSubmit }: SettingsProfile): ReactNode {
       return errors;
     },
     onSubmit,
-    onSuccess: () => setSaved(true),
+    // 返事を待つ間に打ち直していたら、保存したのは前の値なので「保存しました」と言わない
+    onSuccess: (sent) => setSaved(isCurrent(sent)),
     submitFailed: common.submitFailed,
   });
+  const isCurrent = useIsCurrent(form.values);
   // 打ち直したら「保存しました」を消す（保存していない値に「保存しました」を残さない）
   const edit = (key: 'name' | 'email', value: string): void => {
     setSaved(false);
@@ -311,14 +315,26 @@ function SessionsSection({ items, onRevoke, onRevokeOthers }: SettingsSessions):
   const { common, settings } = labels;
   const t = settings.sessions;
   const [status, setStatus] = useState<ReactNode>(null);
-  const revoke = async (action: () => SubmitResult | Promise<SubmitResult>): Promise<void> => {
+  const listRef = useRef<HTMLUListElement>(null);
+  /** ログアウトさせるボタンを押した位置（ボタンの並びの中で）。行が消えた後に、フォーカスを移す先を決める。 */
+  const pressed = useRef(0);
+  // 押したボタンが行ごと消えると、フォーカスが文書の頭に落ちる。同じ位置の端末のボタンか、無ければ一覧へ移す
+  const holdRevoke = useFocusAfterGone(() => {
+    const node = listRef.current;
+    const buttons = node?.querySelectorAll('button');
+    return buttons?.[Math.min(pressed.current, buttons.length - 1)] ?? node;
+  });
+  const revoke = async (action: () => SubmitResult | Promise<SubmitResult>, index: number): Promise<void> => {
     setStatus(null);
-    const failure = await runAction(action, common.submitFailed);
-    setStatus(failure ?? t.revoked);
+    pressed.current = index;
+    holdRevoke();
+    setStatus((await runAction(action, common.submitFailed)) ?? t.revoked);
   };
+
+  const others = items.filter((session) => !session.current);
   return (
     <SettingsSection title={t.title} description={t.description}>
-      <ul className="g-sessions">
+      <ul ref={listRef} className="g-sessions" tabIndex={-1}>
         {items.map((session) => {
           const { text, iso } = formatDateTime(session.lastActive, labels.locale, timeZone);
           return (
@@ -334,7 +350,7 @@ function SessionsSection({ items, onRevoke, onRevokeOthers }: SettingsSessions):
                 </p>
               </div>
               {session.current ? null : (
-                <Button size="sm" aria-label={t.revokeFor(session.device)} onAction={() => revoke(() => onRevoke(session.id))}>
+                <Button size="sm" aria-label={t.revokeFor(session.device)} onAction={() => revoke(() => onRevoke(session.id), others.indexOf(session))}>
                   {t.revoke}
                 </Button>
               )}
@@ -343,7 +359,7 @@ function SessionsSection({ items, onRevoke, onRevokeOthers }: SettingsSessions):
         })}
       </ul>
       <SectionActions status={status}>
-        {onRevokeOthers && items.some((session) => !session.current) ? <Button onAction={() => revoke(onRevokeOthers)}>{t.revokeOthers}</Button> : null}
+        {onRevokeOthers && others.length > 0 ? <Button onAction={() => revoke(onRevokeOthers, 0)}>{t.revokeOthers}</Button> : null}
       </SectionActions>
     </SettingsSection>
   );

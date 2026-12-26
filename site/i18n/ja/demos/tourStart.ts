@@ -1,0 +1,22 @@
+export default {
+  start: '使い方を見る',
+  create: '新規作成',
+  search: '検索',
+  searchPlaceholder: 'プロジェクトを探す',
+  settings: '設定',
+  welcomeTitle: 'ようこそ',
+  welcome: '3 つの手順で、この画面の使い方を紹介します。Esc で、いつでも閉じられます。',
+  createTitle: 'プロジェクトを作る',
+  createBody: 'ここから、新しいプロジェクトを作れます。',
+  searchTitle: 'プロジェクトを探す',
+  searchBody: '名前の一部を入れると、一覧を絞り込めます。',
+  settingsTitle: '設定を変える',
+  settingsBody: '通知とメンバーは、ここから変えられます。',
+  finished: '最後まで見ました。',
+  closed: '途中で閉じました。',
+  comments: {
+    targets: '指す要素は、ref か CSS のセレクタで渡す',
+    close: '閉じた理由が届く。最後の手順の「完了」は submit、Esc は esc、閉じるボタンは close-button',
+    centre: 'target を省いた手順は、画面の中央に出る',
+  },
+};

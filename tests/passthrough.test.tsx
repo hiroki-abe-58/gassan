@@ -184,7 +184,13 @@ const CASES: Array<{ name: string; render: () => void }> = [
     render: () =>
       inRoot(<Modal.Combobox aria-label="c" options={[{ value: 'a', label: 'A' }]} data-testid={TID} />),
   },
+  {
+    name: 'Modal.MultiSelect',
+    render: () =>
+      inRoot(<Modal.MultiSelect aria-label="m" options={[{ value: 'a', label: 'A' }]} data-testid={TID} />),
+  },
   { name: 'Modal.DatePicker', render: () => inRoot(<Modal.DatePicker aria-label="d" data-testid={TID} />) },
+  { name: 'Modal.DateTimePicker', render: () => inRoot(<Modal.DateTimePicker aria-label="d" data-testid={TID} />) },
   { name: 'Modal.DateRangePicker', render: () => inRoot(<Modal.DateRangePicker aria-label="r" data-testid={TID} />) },
   { name: 'Modal.Calendar', render: () => inRoot(<Modal.Calendar aria-label="c" data-testid={TID} />) },
   { name: 'Modal.RangeCalendar', render: () => inRoot(<Modal.RangeCalendar aria-label="c" data-testid={TID} />) },
@@ -268,7 +274,9 @@ describe('data-* の受け渡し（D-11）', () => {
   it('Modal.RangeSlider は data-* をホスト要素へ渡す', () => sweep('Modal.RangeSlider'));
   it('Modal.Select は data-* をホスト要素へ渡す', () => sweep('Modal.Select'));
   it('Modal.Combobox は data-* をホスト要素へ渡す', () => sweep('Modal.Combobox'));
+  it('Modal.MultiSelect は data-* をホスト要素へ渡す', () => sweep('Modal.MultiSelect'));
   it('Modal.DatePicker は data-* をホスト要素へ渡す', () => sweep('Modal.DatePicker'));
+  it('Modal.DateTimePicker は data-* をホスト要素へ渡す', () => sweep('Modal.DateTimePicker'));
   it('Modal.DateRangePicker は data-* をホスト要素へ渡す', () => sweep('Modal.DateRangePicker'));
   it('Modal.Calendar は data-* をホスト要素へ渡す', () => sweep('Modal.Calendar'));
   it('Modal.RangeCalendar は data-* をホスト要素へ渡す', () => sweep('Modal.RangeCalendar'));

@@ -5,6 +5,8 @@ import { Badge, Button, DataTable, PageHeader, type DataTableColumn } from '@gen
 import type { PageProps } from '../../routes';
 import CodeSnippet from '../../demos/CodeSnippet';
 import codeSnippetSource from '../../demos/CodeSnippet.tsx?raw';
+import DiffBasic from '../../demos/DiffBasic';
+import diffBasicSource from '../../demos/DiffBasic.tsx?raw';
 import MemberTable from '../../demos/MemberTable';
 import memberTableSource from '../../demos/MemberTable.tsx?raw';
 import { useT } from '../../i18n';
@@ -12,11 +14,12 @@ import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
 import { ComponentPage } from '../../ui/ComponentPage';
 import { Example } from '../../ui/Example';
-import { Section } from '../../ui/Page';
+import { Paras, md } from '../../ui/Markdown';
+import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 import { Specimens } from '../../ui/Specimens';
 
-const IDS = ['U-25', 'U-26', 'U-30', 'C-13'];
+const IDS = ['U-25', 'U-26', 'U-30', 'U-79', 'C-13'];
 
 interface Invoice {
   id: string;
@@ -133,6 +136,16 @@ export function UiDataPage({ rest }: PageProps): ReactNode {
             </Example>
           </Section>
 
+          <Section id="diff" title={t.diff.title} intro={md(t.diff.intro)}>
+            <Example title={t.diff.exampleTitle} description={t.diff.exampleDescription} code={diffBasicSource} demo="diffBasic">
+              <DiffBasic />
+            </Example>
+            <Prose>
+              <Paras items={t.diff.notes} />
+            </Prose>
+            <CodeBlock lang="tsx" code={t.diff.code} />
+          </Section>
+
           <Section id="usage" title={t.codeCaption}>
             <CodeBlock lang="tsx" code={t.code} />
           </Section>
@@ -145,6 +158,9 @@ export function UiDataPage({ rest }: PageProps): ReactNode {
           <ApiTable name="DataTableColumn" />
           <ApiTable name="DataTableSort" />
           <ApiTable name="CodeBlockProps" title="CodeBlock" />
+          <ApiTable name="DiffViewProps" title="DiffView" />
+          <ApiTable name="DiffLine" />
+          <ApiTable name="DiffSpan" />
         </>
       )}
       a11y={() => <SpecTable ids={[...IDS, 'B-13', 'D-13']} caption={t.a11yCaption} />}

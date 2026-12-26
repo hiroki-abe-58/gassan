@@ -10,7 +10,7 @@ import {
 } from 'react';
 
 import { FloatingLabelContext, type ControlAria } from './fields';
-import { clampToStep, mergeRefs, useControllable } from './internal/controllable';
+import { clampToStep, mergeRefs, useControllable, useFormReset } from './internal/controllable';
 import { focusInputOnFrame } from './internal/dom';
 import { Icon } from './internal/icons';
 import { setNativeValue, withNormalize } from './internal/normalize';
@@ -90,6 +90,8 @@ export const ModalPasswordInput = /* @__PURE__ */ forwardRef<HTMLInputElement, M
         ref={ref}
         type={visible ? 'text' : 'password'}
         spellCheck={false}
+        // 表示中はただのテキスト欄になる。iOS が頭文字を大文字にしたり、言葉を直したりしないように
+        {...(visible ? { autoCapitalize: 'none', autoCorrect: 'off' } : null)}
         end={
           <button
             type="button"
@@ -139,7 +141,7 @@ export const ModalSearchInput = /* @__PURE__ */ forwardRef<HTMLInputElement, Mod
           type="button"
           className="g-input-action g-search-clear"
           aria-label={labels.clear}
-          disabled={inputProps.disabled}
+          disabled={inputProps.disabled || inputProps.readOnly}
           onClick={() => {
             const input = inputRef.current;
             if (!input) return;
@@ -173,11 +175,15 @@ export const ModalTextarea = /* @__PURE__ */ forwardRef<HTMLTextAreaElement, Mod
   ref,
 ) {
   const counterId = `${useId()}-count`;
-  const [typed, setTyped] = useState(String(rest.defaultValue ?? '').length);
+  const initial = String(rest.defaultValue ?? '').length;
+  const [typed, setTyped] = useState(initial);
+  // form の reset で欄が初めの文に戻ったら、数も戻す
+  const rootRef = useRef<HTMLDivElement>(null);
+  useFormReset(rootRef, () => setTyped(initial));
   const count = rest.value !== undefined ? String(rest.value).length : typed;
   const counted = maxLength !== undefined;
   return (
-    <div className={className ? `g-textarea ${className}` : 'g-textarea'}>
+    <div ref={rootRef} className={className ? `g-textarea ${className}` : 'g-textarea'}>
       <textarea
         {...stripReservedData(rest, 'Modal.Textarea')}
         ref={ref}
@@ -246,19 +252,21 @@ export function ModalNumberField({
   ...rest
 }: ModalNumberFieldProps): ReactNode {
   const labels = useLabels();
-  const [current, setCurrent] = useControllable<number | null>(value, defaultValue, onValueChange);
-  const stepBy = (direction: 1 | -1): void => {
-    const base = current ?? (Number.isFinite(min) ? min : 0);
-    setCurrent(clampToStep(current === null ? base : base + direction * step, min, max, step));
-  };
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useControllable<number | null>(value, defaultValue, onValueChange, rootRef);
+  // ボタンで動く先。格子に乗らない値からは、隣の格子へ（+ は切り捨て、− は切り上げ）
+  const stepped = (direction: 1 | -1): number =>
+    current === null
+      ? clampToStep(Number.isFinite(min) ? min : 0, min, max, step)
+      : clampToStep(current + direction * step, min, max, step, direction > 0 ? Math.floor : Math.ceil);
   const stepper = (direction: 1 | -1): ReactNode => (
     <button
       type="button"
       className="g-input-action"
       tabIndex={-1}
       aria-label={direction > 0 ? labels.increment : labels.decrement}
-      disabled={disabled || (current !== null && (direction > 0 ? current >= max : current <= min))}
-      onClick={() => stepBy(direction)}
+      disabled={disabled || (current !== null && (direction > 0 ? stepped(1) <= current : stepped(-1) >= current))}
+      onClick={() => setCurrent(stepped(direction))}
     >
       <Icon name={direction > 0 ? 'plus' : 'minus'} />
     </button>
@@ -266,6 +274,7 @@ export function ModalNumberField({
   return (
     <div
       {...domPassthrough(rest, 'Modal.NumberField')}
+      ref={rootRef}
       className={className ? `g-input g-number ${className}` : 'g-input g-number'}
       data-disabled={disabled ? '' : undefined}
     >
@@ -348,7 +357,8 @@ export function ModalCodeInput({
   'aria-required': ariaRequired,
   ...rest
 }: ModalCodeInputProps): ReactNode {
-  const [code, setCode] = useControllable(value, defaultValue, onValueChange);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [code, setCode] = useControllable(value, defaultValue, onValueChange, rootRef);
   const cells = Array.from({ length }, (_, index) => index);
   const caret = Math.min(code.length, length - 1);
   const accept = (text: string): void => {
@@ -360,6 +370,7 @@ export function ModalCodeInput({
   return (
     <div
       {...domPassthrough(rest, 'Modal.CodeInput')}
+      ref={rootRef}
       className={className ? `g-code ${className}` : 'g-code'}
       data-disabled={disabled ? '' : undefined}
     >

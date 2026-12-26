@@ -1,0 +1,53 @@
+export default {
+  lead: 'VideoPlayer と AudioPlayer は、動画と音声を再生する部品。ブラウザの controls を使わず、再生・再生位置・音量・速度・字幕・全画面を gassan のボタンとつまみで描く。見た目・名前・キー操作が、どのブラウザと言語でも同じになる。',
+  video: {
+    title: '動画',
+    intro: '`src` に形式の違う候補を並べ、`tracks` に字幕を渡す。操作の帯は絵の下にいつも出ていて、絵に重ならない。',
+    exampleTitle: '字幕のある動画',
+    exampleDescription: '字幕のボタンから「日本語」「English」を選べる。全画面にすると、帯ごと全画面になる。',
+  },
+  audio: {
+    title: '音声',
+    intro: '音声は 1 行の帯になる。ポッドキャストの回や、録音の再生に向く。`playbackRates` で、選べる速度を決められる。',
+    exampleTitle: 'カードの中の音声',
+    exampleDescription: '選べる速度を 4 つに絞っている。',
+  },
+  chapters: {
+    title: '外から操作する',
+    intro: '再生の状態は部品が持たず、`video`・`audio` 要素から読む。だから `mediaRef` で要素を直に動かしても、帯のつまみと時間が付いてくる。章の一覧・続きからの再生・文字起こしとの連動は、`mediaRef` と `onTimeUpdate` で作れる。',
+    exampleTitle: '章から選ぶ',
+    exampleDescription: '章のボタンを押すと、その位置へ移る。再生が進むと、いまの章のボタンが変わる。',
+  },
+  keys: {
+    title: 'キー操作',
+    intro: 'キーは、プレーヤーの中にフォーカスがある間だけ効く。ページのほかの所で文字を打っても、再生は動かない。',
+    tableCaption: 'プレーヤーのキー操作',
+    head: { key: 'キー', action: '動き' },
+    rows: [
+      { key: 'k / Space', action: '再生と一時停止。ボタンの上の Space は、そのボタンを押す' },
+      { key: '← / →', action: '5 秒戻る・進む' },
+      { key: '↑ / ↓', action: '音量を上げる・下げる。再生位置のつまみの上では、位置を動かす' },
+      { key: 'm', action: 'ミュートと、その解除' },
+      { key: 'f', action: '全画面と、その解除（動画だけ）' },
+      { key: 'Home / End', action: '再生位置のつまみの上で、頭・終わりへ' },
+      { key: 'Tab', action: '帯の操作を、見た目と同じ順にたどる' },
+    ],
+  },
+  behavior: {
+    title: '作りの考え方',
+    body: [
+      '操作の帯は、絵の下にいつも出す。絵に重ねて、しばらくすると消える帯は、ポインタを乗せないと見つからず、字幕に被り、消えるまでの時間が足りない人がいる。',
+      '自動再生とループは持たない。再生は、いつも使う人の操作から始まる。',
+      '再生位置のつまみは、位置と長さを言葉で読み上げる（「4 分 56 秒のうち 1 分 23 秒」）。見えている時間の表示は、読み上げから隠してある。',
+      '「音が出ていない」は 1 つの状態として見せる。ミュートのときも、音量が 0 のときも、ミュートのボタンが押された状態になり、音量のつまみは 0 を指す。',
+      '字幕は、出す 1 本だけを読み込む。1 つなら出す・出さないのボタンに、2 つ以上なら「オフ」と各言語から選ぶメニューになる。',
+      '全画面は、プレーヤーの全体を全画面にするので、帯とメニューがそのまま使える。iPhone のように要素の全画面が無い環境では、OS の動画の全画面に任せる。',
+      '続きを待っている間は「処理中」の印を、読めなかったときは文を出す。どちらも読み上げられる。',
+      '右から左に書く言語でも、帯は裏返さない。再生の操作と再生位置は、文の向きではなく時間の向きに従う。',
+      '狭い器と、指で触る端末では、音量のつまみを出さない。ミュートのボタンは残り、音量は端末のボタンで変えられる。',
+    ],
+  },
+  codeCaption: '使い方',
+  code: "import { AudioPlayer, VideoPlayer } from '@genelab/gassan';\n\n<VideoPlayer\n  label=\"製品の紹介\"\n  poster=\"/media/intro.jpg\"\n  src={[\n    { src: '/media/intro.webm', type: 'video/webm' },\n    { src: '/media/intro.mp4', type: 'video/mp4' },\n  ]}\n  tracks={[\n    { src: '/media/intro.ja.vtt', srcLang: 'ja', label: '日本語', default: true },\n    { src: '/media/intro.en.vtt', srcLang: 'en', label: 'English' },\n  ]}\n/>\n\n<AudioPlayer label=\"第 12 回の放送\" src=\"/media/episode-12.mp3\" />",
+  a11yCaption: 'プレーヤーの振る舞い',
+};

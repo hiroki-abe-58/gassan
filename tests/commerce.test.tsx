@@ -4,12 +4,12 @@
  * 形（右の列の金額・画面の下の帯）は templates.css なので、ヘッドレス Chrome で確かめる。ここでは見出しの並び
  * （特商法の表示事項）・金額の計算・同意の扱い・ボタンの重さ・手順の移り方とフォーカス・渡す値を見る。
  */
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CancelSubscriptionPage, CookieConsent, ExternalTransmissionList, OrderReviewPage, SiteProvider, type OrderReviewPageProps } from '../src';
+import { CancelSubscriptionPage, CookieConsent, ExternalTransmissionList, OrderReviewPage, SiteProvider, type CookieConsentValue, type OrderReviewPageProps } from '../src';
 
 const LINKS = { home: '/', privacy: '/privacy' };
 
@@ -85,6 +85,30 @@ describe('注文の最終確認 / P-32', () => {
     // 期間や返品の条件は変えられないので「変更」を出さない
     expect(screen.queryByRole('button', { name: '返品・キャンセルを変更' })).toBeNull();
   });
+
+  it('P-32 同じ名前の商品（色違い）が 2 行あっても、行を取り違えない（消えた行を表に残さず、同じ key の警告も出さない）', () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const navy = { name: 'リネンのシャツ', options: 'ネイビー・M', quantity: 1, price: 8800 };
+    const white = { name: 'リネンのシャツ', options: 'ホワイト・L', quantity: 2, price: 8800 };
+    const mug = { name: '磁器のマグ', quantity: 1, price: 1980 };
+    const rows = (): string[] => [...document.querySelectorAll('.g-order-items tbody th')].map((cell) => cell.textContent ?? '');
+    const { rerender } = renderInSite(<OrderReviewPage {...ORDER} items={[navy, mug, white]} />);
+    expect(rows()).toHaveLength(3);
+    // 色違いの 1 つが消えて、並びが変わる（カートへ戻って消した）。小計は items から書くので、表と食い違わせない
+    rerender(
+      <Site>
+        <OrderReviewPage {...ORDER} items={[mug, white]} />
+      </Site>,
+    );
+    expect(rows()).toEqual(['磁器のマグ単価 ￥1,980', 'リネンのシャツホワイト・L単価 ￥8,800']);
+    rerender(
+      <Site>
+        <OrderReviewPage {...ORDER} items={[white, navy, mug]} />
+      </Site>,
+    );
+    expect(rows()).toEqual(['リネンのシャツホワイト・L単価 ￥8,800', 'リネンのシャツネイビー・M単価 ￥8,800', '磁器のマグ単価 ￥1,980']);
+    expect(logged).not.toHaveBeenCalled();
+  });
 });
 
 describe('Cookie と外部送信の同意 / P-33 P-34', () => {
@@ -118,6 +142,50 @@ describe('Cookie と外部送信の同意 / P-33 P-34', () => {
       </Site>,
     );
     expect(screen.queryByRole('region', { name: 'Cookie と外部への送信' })).toBeNull();
+  });
+
+  it('P-33 settingsOpen で開き直した窓のスイッチは、いまの許可を示す（そのまま保存しても許可は変わらず、保存せずに閉じた動きは残さない）', async () => {
+    const user = userEvent.setup();
+    /** ページの下の「Cookie の設定」から、settingsOpen で窓を開き直す利用側。 */
+    function Consent({ initial }: { initial: CookieConsentValue | null }): ReactNode {
+      const [value, setValue] = useState<CookieConsentValue | null>(initial);
+      const [open, setOpen] = useState(false);
+      return (
+        <Site>
+          <button type="button" onClick={() => setOpen(true)}>
+            Cookie の設定
+          </button>
+          <output data-testid="consent-value">{JSON.stringify(value)}</output>
+          <CookieConsent value={value} onChange={setValue} settingsOpen={open} onSettingsOpenChange={setOpen} />
+        </Site>
+      );
+    }
+    const states = (dialog: HTMLElement): (string | null)[] => within(dialog).getAllByRole('switch').map((toggle) => toggle.getAttribute('aria-checked'));
+    const allowed = '{"functional":true,"analytics":true,"marketing":true}';
+
+    const { unmount } = render(<Consent initial={null} />);
+    await user.click(screen.getByRole('button', { name: 'すべて許可する' }));
+    expect(screen.getByTestId('consent-value')).toHaveTextContent(allowed);
+    await user.click(screen.getByRole('button', { name: 'Cookie の設定' }));
+    let dialog = screen.getByRole('dialog', { name: 'Cookie と外部送信の設定' });
+    expect(states(dialog)).toEqual(['true', 'true', 'true']);
+    // 何も変えずに保存しても、許可は変わらない
+    await user.click(within(dialog).getByRole('button', { name: '選んだ設定を保存' }));
+    expect(screen.getByTestId('consent-value')).toHaveTextContent(allowed);
+    unmount();
+
+    // スイッチを動かしてから保存せずに閉じたら、開き直したときは保存してある許可へ戻っている
+    render(<Consent initial={{ functional: false, analytics: false, marketing: false }} />);
+    await user.click(screen.getByRole('button', { name: 'Cookie の設定' }));
+    dialog = screen.getByRole('dialog', { name: 'Cookie と外部送信の設定' });
+    await user.click(within(dialog).getByRole('switch', { name: '広告' }));
+    expect(states(dialog)).toEqual(['false', 'false', 'true']);
+    // Esc（jsdom はキーから cancel を起こさないので、dialog の cancel を直に送る）
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Cookie と外部送信の設定' })).toBeNull());
+    await user.click(screen.getByRole('button', { name: 'Cookie の設定' }));
+    dialog = screen.getByRole('dialog', { name: 'Cookie と外部送信の設定' });
+    expect(states(dialog)).toEqual(['false', 'false', 'false']);
   });
 
   it('P-34 送信先の一覧は、送信先ごとに送る情報・目的・種類を並べ、リンクの名前に送信先を含める', () => {
@@ -216,6 +284,47 @@ describe('解約の手続き / P-35', () => {
     expect(screen.getByRole('button', { name: '解約しない' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: '解約する' }));
     expect(onCancel).toHaveBeenCalledWith({ reason: 'price', comment: '年額なら続けたい' });
+  });
+
+  it('P-35 提案か解約を送っている間は、ほかの提案・解約に進む・戻る・解約するを押せなくし（aria-disabled）、二重に送らない', async () => {
+    const user = userEvent.setup();
+    const settle: (() => void)[] = [];
+    const wait = (): Promise<void> => new Promise<void>((done) => settle.push(done));
+    const onAcceptOffer = vi.fn(wait);
+    const onCancel = vi.fn(wait);
+    const offers = [...OFFERS, { id: 'downgrade', title: '安いプランに替える', action: 'プランを替える' }];
+    const { unmount } = renderInSite(
+      <CancelSubscriptionPage plan={{ name: 'Pro', periodEnd: '2026-11-30' }} reasons={REASONS} offers={offers} onAcceptOffer={onAcceptOffer} onCancel={onCancel} />,
+    );
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    await user.click(screen.getByRole('button', { name: '1 か月止める' }));
+    expect(screen.getByRole('button', { name: '1 か月止める' })).toHaveAttribute('aria-busy', 'true');
+    // 結果を待つ間は、別の提案も、解約へ進む道も、戻る道も止める（フォーカスは受け取れる）
+    for (const name of ['プランを替える', '解約に進む', '戻る']) {
+      const button = screen.getByRole('button', { name });
+      expect(button).toHaveAttribute('aria-disabled', 'true');
+      expect(button).not.toBeDisabled();
+      await user.click(button);
+    }
+    expect(onAcceptOffer.mock.calls).toEqual([['pause']]);
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(screen.getByRole('heading', { level: 2, name: '解約の前に、こんな方法もあります' })).toBeInTheDocument();
+    settle[0]?.();
+    expect(await screen.findByRole('heading', { level: 2, name: 'ご提案を受け付けました' })).toBeInTheDocument();
+    unmount();
+
+    // 解約を送っている間は、戻れない。もう一度押しても、送り直さない
+    renderInSite(<CancelSubscriptionPage plan={{ name: 'Pro', periodEnd: '2026-11-30' }} reasons={REASONS} onCancel={onCancel} />);
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    await user.click(screen.getByRole('button', { name: '解約する' }));
+    const back = screen.getByRole('button', { name: '戻る' });
+    expect(back).toHaveAttribute('aria-disabled', 'true');
+    await user.click(back);
+    await user.click(screen.getByRole('button', { name: '解約する' }));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { level: 2, name: '解約しますか' })).toBeInTheDocument();
+    settle[1]?.();
+    expect(await screen.findByRole('heading', { level: 2, name: '解約しました' })).toBeInTheDocument();
   });
 });
 

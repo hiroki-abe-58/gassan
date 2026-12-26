@@ -4,7 +4,7 @@ import type { ControlAria } from './fields';
 import type { HolidayResolver } from './holidays';
 import { CalendarView } from './internal/calendar-view';
 import { useControllable } from './internal/controllable';
-import { dateFormatter, parseISO } from './internal/dates';
+import { dateFormatter, parseISO, validISO } from './internal/dates';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { Popup } from './internal/popup';
@@ -79,16 +79,15 @@ export function ModalDatePicker({
   ...rest
 }: ModalDatePickerProps): ReactNode {
   const labels = useLabels();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
-  const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), anchorRef);
+  const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const base = useId();
   const titleId = `${base}-title`;
   const valueId = `${base}-value`;
   const { locale } = labels;
+  const shown = validISO(selected);
 
   const close = (refocus: boolean): void => {
     setOpen(false);
@@ -117,9 +116,9 @@ export function ModalDatePicker({
         onClick={() => (open ? close(false) : setOpen(true))}
       >
         {/* ラベルで名前を付けるとボタンの中の文字は名前にならないので、値は説明として読ませる */}
-        <span id={valueId} className="g-select-value" data-placeholder={selected ? undefined : ''}>
-          {selected
-            ? dateFormatter(locale, { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short' }).format(parseISO(selected))
+        <span id={valueId} className="g-select-value" data-placeholder={shown ? undefined : ''}>
+          {shown
+            ? dateFormatter(locale, { year: 'numeric', month: 'short', day: 'numeric', weekday: 'short' }).format(parseISO(shown))
             : (placeholder ?? labels.choose)}
         </span>
         <Icon name="calendar" className="g-select-icon" />
@@ -132,7 +131,8 @@ export function ModalDatePicker({
         role="dialog"
         aria-labelledby={titleId}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          // ほかの窓（吹き出し）が受けた Esc では閉じない
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
           // モーダルの cancel まで届かせない。閉じるのはカレンダーだけ。
           event.preventDefault();
           close(true);

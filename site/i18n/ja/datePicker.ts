@@ -10,6 +10,7 @@ export default {
       timePicker: '時刻',
       time12: '12 時間制',
       businessHours: '10:00〜18:00、15 分刻み',
+      dateTimePicker: '日時',
       colorPicker: '色',
       date: '日付（ネイティブ）',
       time: '時刻（ネイティブ）',
@@ -21,6 +22,13 @@ export default {
     intro: '予約の空きや営業日のように、日付を見せながら選ばせたいときは Calendar を置く。size="lg" は器いっぱいに広がり、日の下に祝日の名前を書く。',
     exampleTitle: '来店の予約',
     exampleDescription: '水曜は定休日で選べない。点の付いた日は残りわずか。',
+  },
+  slots: {
+    title: '時刻の枠',
+    intro:
+      '予約の空き・配達の時間帯・面談の候補のように、決まった時刻の中から 1 つ選ばせるときは TimeSlots を置く。中身はラジオの束なので、矢印キーで移り、フォームでも送れる。時刻の書き方は言語の慣習に合わせる（hourCycle で決めることもできる）。',
+    exampleTitle: '来店の時刻',
+    exampleDescription: '埋まっている枠は残して、選べなくする。「残り 1」は、時刻の説明として読まれる。',
   },
   range: {
     title: '期間',
@@ -66,6 +74,17 @@ export default {
       { key: 'Enter / Space', action: '決めて閉じ、ボタンへ戻る' },
       { key: 'Esc', action: '決めずに閉じ、ボタンへ戻る（モーダルは閉じない）' },
     ],
+  },
+  dateTime: {
+    title: '日時',
+    intro: 'DateTimePicker は、日付の欄と時刻の欄を並べて 1 つの値にする。予定の開始や締め切りのように、日と時刻を一緒に決めるときに使う。',
+    body: [
+      '値はネイティブの `type="datetime-local"` と同じ `YYYY-MM-DDTHH:mm` で、時間帯は持たない。どの土地の時計かは、利用側が決めて保存する。',
+      '日付と時刻がそろったときに `onValueChange` を呼ぶ。片方だけでは値にしない。`defaultTime` を渡すと、日付を選んだだけでその時刻が入る。',
+      '`min` / `max` は日時で渡す。日付の欄にはその日を、時刻の欄には端の日を選んでいる間だけその時刻を当てる。日付を変えて時刻が外に出たら、端の日時へ寄せる。',
+    ],
+    exampleTitle: '予定の開始と終了',
+    exampleDescription: '終了は開始より前を選べない。終了の日付を選ぶと、開始と同じ時刻が入る。',
   },
   color: {
     title: '色',
@@ -123,6 +142,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: '日付・時刻・色が満たす仕様',

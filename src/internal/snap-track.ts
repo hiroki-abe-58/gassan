@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 
-import { motionStill } from './dom';
+import { hasResizeObserver, motionStill } from './dom';
 
-/** 位置を変えたのは誰か。指で送った位置（scroll）へは scrollTo を返さない。 */
+/** 位置を変えたのは誰か。指で送った位置（scroll）へは scrollTo を返さない。init は、動かさずに置く位置。 */
 export type IndexSource = 'init' | 'command' | 'scroll';
 
 export function clampIndex(value: number, last: number): number {
@@ -40,27 +40,57 @@ export function useSnapTrack(
 } {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<number | null>(null);
+  /**
+   * 指示で滑らかに送っている間の行き先と、そこまでの残りの距離。
+   * 着くまでの途中の位置を「いまの位置」として読むと、位置が出発点へ戻ってから進み、数と onIndexChange が行き戻りする。
+   */
+  const headingRef = useRef<{ index: number; distance: number } | null>(null);
   const [state, setState] = useState<{ index: number; source: IndexSource }>(() => ({
     index: clampIndex(initial, last),
     source: 'init',
   }));
   const index = clampIndex(state.index, last);
 
-  useEffect(() => {
-    if (state.source === 'scroll') return;
+  /** 項目の始めの端へ、器を送る。 */
+  const place = useCallback((target: number, smooth: boolean): void => {
     const track = trackRef.current;
     const first = track?.children.item(0) as HTMLElement | null | undefined;
-    const item = track?.children.item(index) as HTMLElement | null | undefined;
+    const item = track?.children.item(target) as HTMLElement | null | undefined;
     if (!track || !first || !item) return;
     const rtl = isRtl(track);
     const offset = startOffset(item, first, rtl);
     const left = rtl ? -offset : offset;
-    if (typeof track.scrollTo === 'function') {
-      track.scrollTo({ left, behavior: state.source === 'init' || motionStill(track) ? 'auto' : 'smooth' });
-    } else {
+    if (typeof track.scrollTo !== 'function') {
+      headingRef.current = null;
       track.scrollLeft = left;
+      return;
     }
-  }, [index, state.source]);
+    const animate = smooth && !motionStill(track);
+    headingRef.current = animate ? { index: target, distance: Number.POSITIVE_INFINITY } : null;
+    track.scrollTo({ left, behavior: animate ? 'smooth' : 'auto' });
+  }, []);
+
+  useEffect(() => {
+    if (state.source === 'scroll') return;
+    place(index, state.source === 'command');
+  }, [index, state.source, place]);
+
+  // 閉じた dialog の中など、測れない（幅 0）間に送った位置は効いていない（数だけが進み、見えるのは 1 枚目のままになる）。
+  // 測れるようになったときに、いまの位置へ置き直す。
+  const latest = useRef(index);
+  latest.current = index;
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || !hasResizeObserver()) return undefined;
+    let measurable = track.clientWidth > 0;
+    const observer = new ResizeObserver(() => {
+      const now = track.clientWidth > 0;
+      if (now && !measurable) place(latest.current, false);
+      measurable = now;
+    });
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [place]);
 
   const onScroll = useCallback(() => {
     if (frameRef.current !== null) return;
@@ -88,6 +118,16 @@ export function useSnapTrack(
           nearest = i;
         }
       });
+      const heading = headingRef.current;
+      if (heading) {
+        const target = items[heading.index];
+        const distance = target ? Math.abs(startOffset(target, first, rtl) - position) : 0;
+        // 行き先から遠ざかったら、指が割り込んでいる（滑らかな送りは、行き先へ近づくだけ）。そこからは、また位置を読む
+        const interrupted = distance > heading.distance + 1;
+        heading.distance = Math.min(heading.distance, distance);
+        if (nearest !== heading.index && !interrupted) return;
+        headingRef.current = null;
+      }
       const next = clampIndex(nearest, last);
       setState((previous) => (previous.index === next ? previous : { index: next, source: 'scroll' }));
     });
@@ -102,7 +142,15 @@ export function useSnapTrack(
     [],
   );
 
-  const go = useCallback((next: number) => setState({ index: clampIndex(next, last), source: 'command' }), [last]);
+  const go = useCallback(
+    (next: number) => {
+      const target = clampIndex(next, last);
+      latest.current = target;
+      // 測れない間（閉じた dialog の中など）の指示は、動かさずに置く。見えていないものを滑らせても伝わらず、開いた瞬間に途中から滑って見える
+      setState({ index: target, source: trackRef.current?.clientWidth ? 'command' : 'init' });
+    },
+    [last],
+  );
 
   return { trackRef, index, source: state.source, go, onScroll };
 }

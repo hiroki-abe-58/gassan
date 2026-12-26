@@ -12,6 +12,7 @@ export default {
       timePicker: '시간',
       time12: '12시간제',
       businessHours: '10:00~18:00, 15분 간격',
+      dateTimePicker: '날짜와 시간',
       colorPicker: '색',
       date: '날짜(네이티브)',
       time: '시간(네이티브)',
@@ -23,6 +24,13 @@ export default {
     intro: '예약 가능한 자리나 영업일처럼, 날짜를 보여 주면서 고르게 하고 싶을 때는 Calendar를 둔다. size="lg"는 컨테이너를 꽉 채우도록 넓어지고, 날짜 아래에 공휴일 이름을 쓴다.',
     exampleTitle: '방문 예약',
     exampleDescription: '수요일은 정기 휴무일이라 고를 수 없다. 점이 찍힌 날은 남은 자리가 얼마 없다.',
+  },
+  slots: {
+    title: '시간 슬롯',
+    intro:
+      '예약 가능한 시간·배송 시간대·상담 후보 시간처럼, 정해진 시간 가운데 하나를 고르게 할 때는 TimeSlots를 둔다. 내용은 라디오 그룹이므로 화살표 키로 옮겨 가고, 폼으로도 제출할 수 있다. 시간 표기는 언어의 관습에 맞춘다(hourCycle로 정할 수도 있다).',
+    exampleTitle: '방문 시간',
+    exampleDescription: '이미 찬 슬롯은 남겨 두고, 고를 수 없게 한다. “1자리 남음”은 시간의 설명으로 읽힌다.',
   },
   range: {
     title: '기간',
@@ -68,6 +76,17 @@ export default {
       { key: 'Enter / Space', action: '확정하고 닫은 뒤 버튼으로 돌아간다' },
       { key: 'Esc', action: '확정하지 않고 닫은 뒤 버튼으로 돌아간다(모달은 닫지 않는다)' },
     ],
+  },
+  dateTime: {
+    title: '날짜와 시간',
+    intro: 'DateTimePicker는 날짜 입력란과 시간 입력란을 나란히 놓아 하나의 값으로 만든다. 일정의 시작이나 마감처럼, 날짜와 시간을 함께 정할 때 쓴다.',
+    body: [
+      '값은 네이티브 `type="datetime-local"`과 같은 `YYYY-MM-DDTHH:mm`이며, 시간대는 갖지 않는다. 어느 지역의 시간인지는 사용하는 쪽에서 정해 저장한다.',
+      '날짜와 시간이 모두 갖춰졌을 때 `onValueChange`를 호출한다. 한쪽만으로는 값으로 삼지 않는다. `defaultTime`을 넘기면 날짜를 고르기만 해도 그 시간이 들어간다.',
+      '`min` / `max`는 날짜와 시간으로 넘긴다. 날짜 입력란에는 그 날짜를, 시간 입력란에는 범위 끝의 날짜를 고른 동안에만 그 시간을 적용한다. 날짜를 바꿔 시간이 범위 밖으로 나가면, 범위 끝의 날짜와 시간으로 맞춘다.',
+    ],
+    exampleTitle: '일정의 시작과 종료',
+    exampleDescription: '종료는 시작 이전을 고를 수 없다. 종료 날짜를 고르면 시작과 같은 시간이 들어간다.',
   },
   color: {
     title: '색',
@@ -125,6 +144,7 @@ export default {
     calendar: 'Modal.Calendar',
     rangeCalendar: 'Modal.RangeCalendar',
     timePicker: 'Modal.TimePicker',
+    dateTimePicker: 'Modal.DateTimePicker',
     colorPicker: 'Modal.ColorPicker',
   },
   a11yCaption: '날짜·시간·색이 충족하는 명세',

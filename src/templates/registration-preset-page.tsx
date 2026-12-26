@@ -10,7 +10,7 @@ import { ModalField, ModalFieldset } from '../fields';
 import { ModalInput, ModalTextarea } from '../inputs';
 import { useControllable } from '../internal/controllable';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
-import { ageOn, isCorporateNumber, isMyNumber, isPhoneNumber, normalizePhone, PREFECTURES, YUCHO_BANK_CODE } from '../japanese';
+import { ageOn, isCorporateNumber, isMyNumber, isPhoneNumber, isPostalCode, normalizePhone, PREFECTURES, YUCHO_BANK_CODE } from '../japanese';
 import { NameFields, type PersonName } from '../name-fields';
 import { ModalNativeSelect } from '../native-select';
 import { usePhrase } from '../phrase';
@@ -231,7 +231,7 @@ function check(key: RegistrationFieldKey, v: RegistrationValues, required: boole
       break;
     case 'address':
       if (!required) break;
-      if (!v.address.postalCode) e['address.postalCode'] = r.required(r.address);
+      if (!isPostalCode(v.address.postalCode)) e['address.postalCode'] = r.required(r.address);
       if (!v.address.prefecture) e['address.prefecture'] = r.required(r.address);
       if (!v.address.city.trim()) e['address.city'] = r.required(r.address);
       if (!v.address.line1.trim()) e['address.line1'] = r.required(r.address);
@@ -867,7 +867,8 @@ export function RegistrationPresetPage({
                     setVerifyError(null);
                     const failure = await runAction(() => onVerifyIdentity(method, latest.current), t.common.submitFailed);
                     if (failure) setVerifyError(failure);
-                    else update({ identityVerified: true });
+                    // 返事を待つ間に方法を変えたら、確かめたのは前の方法。いまの方法を確認済みにしない
+                    else if (latest.current.identity === method) update({ identityVerified: true });
                   }}
                 >
                   {r.identity.start}

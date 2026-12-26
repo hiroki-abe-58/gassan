@@ -8,10 +8,10 @@ import { useControllable } from './internal/controllable';
 import {
   addDays,
   addMonths,
-  dateFormatter,
-  parseISO,
+  formatDateRange,
   startOfMonth,
   todayISO,
+  validISO,
   DATE_RANGE_PRESETS,
   type DateRange,
 } from './internal/dates';
@@ -66,12 +66,12 @@ export function ModalCalendar({
   ...rest
 }: ModalCalendarProps): ReactNode {
   const labels = useLabels();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   return (
     <div
       {...domPassthrough(rest, 'Modal.Calendar')}
+      ref={rootRef}
       className={className ? `g-calendar-inline ${className}` : 'g-calendar-inline'}
       role="group"
       aria-label={ariaLabel}
@@ -143,12 +143,12 @@ export function ModalRangeCalendar({
   ...rest
 }: ModalRangeCalendarProps): ReactNode {
   const labels = useLabels();
-  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   return (
     <div
       {...domPassthrough(rest, 'Modal.RangeCalendar')}
+      ref={rootRef}
       className={className ? `g-calendar-inline ${className}` : 'g-calendar-inline'}
       role="group"
       aria-label={ariaLabel}
@@ -203,16 +203,6 @@ export function commonDateRanges(labels: Pick<GassanLabels, 'rangePreset'>, toda
   return DATE_RANGE_PRESETS.map((key) => ({ label: labels.rangePreset(key), value: values[key] }));
 }
 
-/** 期間を「10月22日〜29日」のように書く。formatRange の無い環境では「〜」でつなぐ。 */
-function formatRange(locale: string, range: DateRange): string {
-  const format = dateFormatter(locale, { year: 'numeric', month: 'short', day: 'numeric' });
-  const start = parseISO(range.start);
-  const end = parseISO(range.end);
-  return typeof format.formatRange === 'function'
-    ? format.formatRange(start, end)
-    : `${format.format(start)} – ${format.format(end)}`;
-}
-
 export interface ModalDateRangePickerProps extends ControlAria, DataAttributes, CalendarOptions {
   /** 期間。null は未選択。渡すと制御になる。 */
   value?: DateRange | null;
@@ -264,16 +254,16 @@ export function ModalDateRangePicker({
 }: ModalDateRangePickerProps): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
-  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), anchorRef);
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState<1 | 2>(1);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const base = useId();
   const titleId = `${base}-title`;
   const valueId = `${base}-value`;
+  // 両端が日付として読めるときだけ、期間として見せる
+  const shown = range && validISO(range.start) && validISO(range.end) ? range : null;
 
   const close = (refocus: boolean): void => {
     setOpen(false);
@@ -311,8 +301,8 @@ export function ModalDateRangePicker({
         onClick={() => (open ? close(false) : show())}
       >
         {/* ラベルで名前を付けるとボタンの中の文字は名前にならないので、値は説明として読ませる */}
-        <span id={valueId} className="g-select-value" data-placeholder={range ? undefined : ''}>
-          {range ? formatRange(labels.locale, range) : (placeholder ?? labels.chooseRange)}
+        <span id={valueId} className="g-select-value" data-placeholder={shown ? undefined : ''}>
+          {shown ? formatDateRange(labels.locale, shown) : (placeholder ?? labels.chooseRange)}
         </span>
         <Icon name="calendar" className="g-select-icon" />
       </button>
@@ -324,7 +314,8 @@ export function ModalDateRangePicker({
         role="dialog"
         aria-labelledby={titleId}
         onKeyDown={(event) => {
-          if (event.key !== 'Escape') return;
+          // ほかの窓（吹き出し）が受けた Esc では閉じない
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
           event.preventDefault();
           close(true);
         }}

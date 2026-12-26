@@ -41,6 +41,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-axis',
   'data-block',
   'data-blocked',
+  'data-channel',
   'data-clamped',
   'data-cols',
   'data-column',
@@ -50,12 +51,14 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-disabled',
   'data-dragging',
   'data-edge',
+  'data-empty',
   'data-end',
   'data-exiting',
   'data-filled',
   'data-full',
   'data-gated',
   'data-grouped',
+  'data-hidden',
   'data-holiday',
   'data-indeterminate',
   'data-indicator',
@@ -84,6 +87,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-weekday',
   'data-wrap',
   'data-zero',
+  'data-zoomed',
   // 分析のグラフと図（Q-13〜Q-20）
   'data-axes',
   'data-milestone',
@@ -114,6 +118,7 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-scrim',
   'data-scrolling',
   'data-side',
+  'data-single',
   'data-size',
   'data-slot',
   'data-status',
@@ -124,6 +129,35 @@ export const RESERVED_DATA: ReadonlySet<string> = new Set([
   'data-variant',
   'data-visibility',
   'data-g-page-scrollbar',
+  'data-ghost',
+  'data-over',
+  'data-reorder-item',
+  'data-reorder-list',
+  'data-reorder-zone',
+  // 予定表（U-42・U-43）
+  'data-banner',
+  'data-continues',
+  'data-hour',
+  'data-rest',
+  'data-sched-column',
+  'data-sched-day',
+  'data-sched-event',
+  'data-today',
+  // 記録の詳細（P-42）
+  'data-aside',
+  // 写真の編集（P-68）
+  'data-tool',
+  // サムネイルの一覧（U-68）
+  'data-fit',
+  // タイムライン（U-70）
+  'data-clip',
+  // タイムラインの、動かせるクリップ（U-76。掴める形のカーソルを出す）
+  'data-movable',
+  // タイムラインのマーカー（U-74）
+  'data-marker',
+  // ミキサー（U-71）とレベルメーター（U-72）
+  'data-silent',
+  'data-over',
 ]);
 
 /**

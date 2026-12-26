@@ -9,8 +9,12 @@ import ColorBrand from '../../demos/ColorBrand';
 import colorBrandSource from '../../demos/ColorBrand.tsx?raw';
 import DateForm from '../../demos/DateForm';
 import dateFormSource from '../../demos/DateForm.tsx?raw';
+import DateTimeEvent from '../../demos/DateTimeEvent';
+import dateTimeEventSource from '../../demos/DateTimeEvent.tsx?raw';
 import RangeReport from '../../demos/RangeReport';
 import rangeReportSource from '../../demos/RangeReport.tsx?raw';
+import TimeSlotsBasic from '../../demos/TimeSlotsBasic';
+import timeSlotsBasicSource from '../../demos/TimeSlotsBasic.tsx?raw';
 import { useT } from '../../i18n';
 import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
@@ -62,7 +66,7 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
       rest={rest}
       title={nav.pages.datePicker}
       lead={t.lead}
-      ids={['I-13', 'I-16', 'I-17', 'I-18', 'I-19', 'I-20', 'I-23', 'I-15']}
+      ids={['I-13', 'I-16', 'I-17', 'I-18', 'I-19', 'I-20', 'I-39', 'I-23', 'I-15']}
       overview={() => (
         <>
           <Section id="gallery" title={t.gallery.title} intro={t.gallery.intro}>
@@ -87,6 +91,10 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
                   label: items.businessHours,
                   render: (id) => <Modal.TimePicker aria-labelledby={id} step={15} min="10:00" max="18:00" />,
                 },
+                {
+                  label: items.dateTimePicker,
+                  render: (id) => <Modal.DateTimePicker aria-labelledby={id} defaultValue={`${localISO()}T19:00`} />,
+                },
                 { label: items.colorPicker, render: (id) => <Modal.ColorPicker aria-labelledby={id} defaultValue="#3346d3" /> },
                 { label: items.date, render: (id) => <Modal.Input aria-labelledby={id} type="date" defaultValue={localISO()} /> },
                 { label: items.time, render: (id) => <Modal.Input aria-labelledby={id} type="time" defaultValue="19:00" /> },
@@ -103,6 +111,12 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
               demo="bookingCalendar"
             >
               <BookingCalendar />
+            </Example>
+          </Section>
+
+          <Section id="slots" title={t.slots.title} intro={t.slots.intro}>
+            <Example title={t.slots.exampleTitle} description={t.slots.exampleDescription} code={timeSlotsBasicSource} demo="timeSlotsBasic">
+              <TimeSlotsBasic />
             </Example>
           </Section>
 
@@ -133,6 +147,15 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
               head={[t.keys.head.key, t.keys.head.action]}
               rows={t.time.keys.map((row) => [<kbd key="key">{row.key}</kbd>, row.action])}
             />
+          </Section>
+
+          <Section id="date-time" title={t.dateTime.title} intro={t.dateTime.intro}>
+            <Example title={t.dateTime.exampleTitle} description={t.dateTime.exampleDescription} code={dateTimeEventSource} demo="dateTimeEvent">
+              <DateTimeEvent />
+            </Example>
+            <Prose>
+              <Paras items={t.dateTime.body} />
+            </Prose>
           </Section>
 
           <Section id="color" title={t.color.title} intro={t.color.intro}>
@@ -181,7 +204,10 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
           <ApiTable name="ModalCalendarProps" title={t.apiCaption.calendar} />
           <ApiTable name="ModalRangeCalendarProps" title={t.apiCaption.rangeCalendar} />
           <ApiTable name="ModalTimePickerProps" title={t.apiCaption.timePicker} />
+          <ApiTable name="ModalDateTimePickerProps" title={t.apiCaption.dateTimePicker} />
           <ApiTable name="ModalColorPickerProps" title={t.apiCaption.colorPicker} />
+          <ApiTable name="TimeSlotsProps" title="TimeSlots" />
+          <ApiTable name="TimeSlot" />
           <ApiTable name="CalendarOptions" />
           <ApiTable name="DateRange" />
           <ApiTable name="DateRangePreset" />
@@ -189,7 +215,7 @@ export function DatePickerPage({ rest }: PageProps): ReactNode {
         </>
       )}
       a11y={() => (
-        <SpecTable ids={['I-01', 'I-02', 'I-13', 'I-15', 'I-16', 'I-17', 'I-18', 'I-19', 'I-20', 'I-23', 'V-04']} caption={t.a11yCaption} />
+        <SpecTable ids={['I-01', 'I-02', 'I-13', 'I-15', 'I-16', 'I-17', 'I-18', 'I-19', 'I-20', 'I-23', 'I-39', 'I-45', 'V-04']} caption={t.a11yCaption} />
       )}
     />
   );

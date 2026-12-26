@@ -15,15 +15,18 @@ import {
   addMonths,
   clampISO,
   dateFormatter,
+  listSeparator,
   monthGrid,
   orderRange,
   parseISO,
   startOfMonth,
   todayISO,
+  validISO,
   weekdayOf,
   type DateRange,
 } from './dates';
 import { Icon } from './icons';
+import { useHydrated } from './use-hydrated';
 
 type View = 'days' | 'months' | 'years';
 
@@ -64,13 +67,6 @@ export interface CalendarViewProps {
   titleId?: string;
 }
 
-/** その言語での読み上げ名の区切り。 */
-function separator(locale: string): string {
-  if (locale.startsWith('ja')) return '、';
-  if (locale.startsWith('zh')) return '，';
-  return ', ';
-}
-
 /**
  * 月の表（と、月の一覧・年の一覧）。I-13 / I-16〜I-19。
  *
@@ -102,10 +98,16 @@ export function CalendarView({
 }: CalendarViewProps): ReactNode {
   const labels = useLabels();
   const { locale } = labels;
-  const today = todayISO();
+  // サーバーと hydration の間は、端末の時間帯で変わる「今日」を使わない（UTC の日付で揃え、印は出さない）。その後で端末の今日へ合わせる
+  const hydrated = useHydrated();
+  const today = hydrated ? todayISO() : new Date().toISOString().slice(0, 10);
+  const mark = hydrated ? today : '';
   const base = useId();
   const rootRef = useRef<HTMLDivElement>(null);
-  const [focused, setFocused] = useState(() => clampISO(selected ?? range?.start ?? today, min, max));
+  const value = validISO(selected) ?? validISO(range?.start);
+  /** 指している日。値が無く、利用者も動かしていない間は null（今日を指す）。 */
+  const [picked, setPicked] = useState(value);
+  const focused = clampISO(picked ?? today, min, max);
   const [first, setFirst] = useState(() => startOfMonth(focused));
   const [view, setView] = useState<View>('days');
   const [anchor, setAnchor] = useState<string | null>(null);
@@ -114,6 +116,16 @@ export function CalendarView({
   /** キー操作・一覧の切り替えのあと、描き終えたらフォーカスを移す。月送りのボタンでは移さない。 */
   const moveFocus = useRef(autoFocus);
   const shownMonth = useRef(first);
+
+  // 値が外から変わったら、指す日（と表示の月）も追う。同じ値の描き直しや、ここで選んだ結果では動かさない（フォーカスも移さない）
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (value && focused !== value && focused !== range?.end) {
+      moveFocus.current = false;
+      setPicked(value);
+    }
+  }
 
   // 指している日が表示の外へ出たら、表示を追いかける（2 か月のときは 1 か月ずつ送る）。
   const last = addMonths(first, months - 1);
@@ -132,6 +144,8 @@ export function CalendarView({
   useEffect(() => {
     if (!moveFocus.current) return;
     moveFocus.current = false;
+    // 決めて閉じる途中のポップアップの中へは移さない（起点のボタンへ戻したフォーカスを奪い返してしまう）
+    if (rootRef.current?.closest('[data-exiting]')) return;
     rootRef.current?.querySelector<HTMLElement>('[data-roving="0"]')?.focus();
   }, [focused, view]);
 
@@ -139,7 +153,7 @@ export function CalendarView({
   const unavailable = (iso: string): boolean => outOfRange(iso) || Boolean(isDateDisabled?.(iso));
   const go = (iso: string, focus = true): void => {
     moveFocus.current = focus;
-    setFocused(clampISO(iso, min, max));
+    setPicked(clampISO(iso, min, max));
   };
 
   const pick = (iso: string): void => {
@@ -216,7 +230,7 @@ export function CalendarView({
   const monthTitle = dateFormatter(locale, { year: 'numeric', month: 'long' });
   const yearTitle = dateFormatter(locale, { year: 'numeric' });
   const full = dateFormatter(locale, { dateStyle: 'full' });
-  const sep = separator(locale);
+  const sep = listSeparator(locale);
   const preview = mode === 'range' && anchor !== null ? orderRange(anchor, hovered ?? focused) : null;
   const shown = preview ?? range;
   const info = hovered ?? focused;
@@ -317,7 +331,7 @@ export function CalendarView({
                         tabIndex={iso === focused ? 0 : -1}
                         data-roving={iso === focused ? '0' : undefined}
                         aria-label={name}
-                        aria-current={iso === today ? 'date' : undefined}
+                        aria-current={iso === mark ? 'date' : undefined}
                         aria-disabled={unavailable(iso) ? true : undefined}
                         data-blocked={isDateDisabled?.(iso) ? '' : undefined}
                         data-outside={outside ? '' : undefined}
@@ -374,7 +388,7 @@ export function CalendarView({
                 tabIndex={current ? 0 : -1}
                 data-roving={current ? '0' : undefined}
                 aria-label={longNames.format(parseISO(iso))}
-                aria-current={today.slice(0, 7) === iso.slice(0, 7) ? 'date' : undefined}
+                aria-current={mark.slice(0, 7) === iso.slice(0, 7) ? 'date' : undefined}
                 aria-disabled={disabled ? true : undefined}
                 onClick={() => {
                   if (disabled) return;
@@ -417,7 +431,7 @@ export function CalendarView({
                 className="g-cal-pick"
                 tabIndex={current ? 0 : -1}
                 data-roving={current ? '0' : undefined}
-                aria-current={today.slice(0, 4) === String(y) ? 'date' : undefined}
+                aria-current={mark.slice(0, 4) === String(y) ? 'date' : undefined}
                 aria-disabled={disabled ? true : undefined}
                 onClick={() => {
                   if (disabled) return;

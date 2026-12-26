@@ -3,7 +3,7 @@
  *
  * 見た目はヘッドレス Chrome で確かめる。ここでは役割と名前・キー操作・呼び出し・読み上げに添える言葉を見る。
  */
-import { render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -127,6 +127,61 @@ describe('ツリー / U-31', () => {
 
     await user.keyboard('{Enter}');
     expect(node('src')).toHaveAttribute('aria-expanded', 'true');
+  });
+
+  it('U-31 選んである項目をもう一度押した後、隣の欄で打っている間にフォーカスを奪わない', async () => {
+    const user = userEvent.setup();
+    function Explorer(): ReactNode {
+      const [query, setQuery] = useState('');
+      return (
+        <>
+          <TreeView label="ファイル" items={TREE} />
+          <input aria-label="検索" value={query} onChange={(event) => setQuery(event.target.value)} />
+        </>
+      );
+    }
+    render(<Explorer />);
+    const row = within(node('README.md')).getByText('README.md');
+    await user.click(row);
+    expect(node('README.md')).toHaveFocus();
+    // 何も変わらないので、描き直しは起きない
+    await user.click(row);
+    const search = screen.getByRole('textbox', { name: '検索' });
+    await user.click(search);
+    await user.keyboard('ab');
+    expect(search).toHaveFocus();
+    expect(search).toHaveValue('ab');
+  });
+
+  it('U-31 フォーカスのある項目が消えた・外から畳まれて隠れたら、フォーカスを Tab の止まり先（見えている親か、最初の項目）へ移す', () => {
+    // 外から枝を畳む（expanded を制御）。中にいたフォーカスは、見えている親へ
+    const first = render(<TreeView label="ファイル" items={TREE} expanded={['src']} />);
+    act(() => node('app.tsx').focus());
+    first.rerender(<TreeView label="ファイル" items={TREE} expanded={[]} />);
+    expect(node('src')).toHaveFocus();
+    first.unmount();
+
+    // 項目そのものが消える（ほかの人が消した）。文書の頭へ落とさず、木の中に残す
+    const second = render(<TreeView label="ファイル" items={TREE} defaultExpanded={['src']} />);
+    act(() => node('README.md').focus());
+    second.rerender(<TreeView label="ファイル" items={TREE.slice(0, 1)} defaultExpanded={['src']} />);
+    expect(node('src')).toHaveFocus();
+    expect(node('src')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('U-31 修飾キー（Alt・Ctrl・Meta）つきの矢印と Home / End は奪わない（ブラウザの「戻る」などに任せる）', () => {
+    render(<TreeView label="ファイル" items={TREE} defaultExpanded={['src']} />);
+    node('src').focus();
+    expect(fireEvent.keyDown(node('src'), { key: 'ArrowLeft', altKey: true })).toBe(true);
+    expect(node('src')).toHaveAttribute('aria-expanded', 'true');
+    expect(fireEvent.keyDown(node('src'), { key: 'ArrowDown', metaKey: true })).toBe(true);
+    expect(fireEvent.keyDown(node('src'), { key: 'End', ctrlKey: true })).toBe(true);
+    expect(fireEvent.keyDown(node('src'), { key: 'Enter', ctrlKey: true })).toBe(true);
+    expect(node('src')).toHaveFocus();
+    expect(node('src')).toHaveAttribute('aria-selected', 'false');
+    // Shift は奪ってよい（大文字の頭文字）
+    expect(fireEvent.keyDown(node('src'), { key: 'R', shiftKey: true })).toBe(false);
+    expect(node('README.md')).toHaveFocus();
   });
 
   it('U-31 data-* を tree へ渡し、項目の id が重複すると開発時に警告する（D-13）', () => {

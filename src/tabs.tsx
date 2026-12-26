@@ -56,7 +56,9 @@ export function Tabs({
   const [selected, setSelected] = useControllable<string>(value, defaultValue ?? enabled[0]?.value ?? '', onValueChange);
   /** Tab で止まるタブ（manual では選んでいるタブと別に動く）。 */
   const [focused, setFocused] = useState<string | null>(null);
-  const stop = focused !== null && enabled.some((item) => item.value === focused) ? focused : selected;
+  const isEnabled = (candidate: string): boolean => enabled.some((item) => item.value === candidate);
+  // 選んでいる値がタブに無い（古い URL の値）・使えないタブを指すときは、最初の使えるタブで止める（どこにも止まらない tablist にしない）
+  const stop = focused !== null && isEnabled(focused) ? focused : isEnabled(selected) ? selected : enabled[0]?.value;
 
   useIndicator(listRef, (list) => list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]'), selected);
 

@@ -110,6 +110,12 @@ export default {
     osaka: '大阪',
     enableHint: '这是示例，不设置身份验证器应用，直接开启。',
     paymentHint: '这是示例，不会跳转到支付服务的页面。',
+    invoice: {
+      tea: '会议用茶',
+      notes: '收款账户：示例银行 总行 活期 1234567（转账手续费由付款方承担）',
+      print: '打印',
+      printHint: '这是示例，不会打印。',
+    },
     deleteHint: '这是示例，账号不会被删除。',
     onboarding: {
       workspaceTitle: '创建工作区',

@@ -10,6 +10,7 @@ import { ModalInput, ModalSearchInput, ModalTextarea } from '../inputs';
 import { dayKeyFormat, daysBetween } from '../internal/day-key';
 import { Icon, PathIcon } from '../internal/icons';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
+import { useLiveStatus } from '../internal/live-status';
 import { ScrollPane } from '../internal/scrollbars';
 import { SelectBox } from '../internal/select-box';
 import { useLabels } from '../labels';
@@ -73,6 +74,9 @@ export interface MailComposeValues {
 }
 
 type Action = (ids: string[]) => SubmitResult | Promise<SubmitResult>;
+
+/** 操作した面（一覧か、読む面か）。 */
+type Pane = 'list' | 'reader';
 
 export interface MailboxPageProps extends DataAttributes {
   folders: readonly MailFolder[];
@@ -167,8 +171,11 @@ export function MailboxPage({
   const selectAllRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
-  const [status, setStatus] = useState('');
-  const [error, setError] = useState<ReactNode>(null);
+  const [status, tell] = useLiveStatus();
+  /** 失敗の理由と、操作した面。理由は、操作した面に出す（狭い器では、もう片方の面は隠れている）。 */
+  const [error, setError] = useState<{ from: Pane; text: ReactNode } | null>(null);
+  /** まとめての操作が済むまでの間。二重に呼ばない。 */
+  const [running, setRunning] = useState(false);
   const [composing, setComposing] = useState(false);
   const [draft, setDraft] = useState<{ key: number; value: Draft }>({ key: 0, value: NEW_DRAFT });
 
@@ -189,8 +196,10 @@ export function MailboxPage({
   const time = new Intl.DateTimeFormat(labels.locale, { hour: 'numeric', minute: '2-digit', timeZone });
   const monthDay = new Intl.DateTimeFormat(labels.locale, { month: 'short', day: 'numeric', timeZone });
   const fullDate = new Intl.DateTimeFormat(labels.locale, { dateStyle: 'short', timeZone });
-  const when = (value: Date | string): { text: string; iso: string } => {
+  const when = (value: Date | string): { text: string; iso?: string } => {
     const date = value instanceof Date ? value : new Date(value);
+    // 読めない日時は、空にして描く（1 件のために一覧ごと落とさない）
+    if (Number.isNaN(date.getTime())) return { text: '' };
     const key = dayKey(date);
     const ago = daysBetween(today, key);
     const text = ago === 0 ? time.format(date) : ago === 1 ? gassan.yesterday : key.slice(0, 4) === today.slice(0, 4) ? monthDay.format(date) : fullDate.format(date);
@@ -200,29 +209,42 @@ export function MailboxPage({
   const changeFolder = (id: string): void => {
     setSelected([]);
     setQuery('');
-    setStatus('');
+    tell('');
     setError(null);
     if (id !== currentFolder) onFolderChange(id);
   };
 
   const open = (id: string): void => {
-    if (id !== current) onOpen(id);
+    if (id !== current) {
+      onOpen(id);
+      // 前のメールの操作の失敗を、別のメールの上に残さない
+      setError((previous) => (previous?.from === 'reader' ? null : previous));
+    }
     showDetail();
   };
 
-  /** まとめての操作。終えたら選択を解き、結果を読み上げる。消えるボタンからは「すべて選ぶ」か見出しへフォーカスを移す。 */
-  const run = async (action: () => SubmitResult | Promise<SubmitResult>, done: string, ids: readonly string[], from: 'list' | 'reader'): Promise<void> => {
+  /**
+   * まとめての操作。終えたら選択を解き、結果を読み上げる。消えるボタンからは「すべて選ぶ」か見出しへフォーカスを移す。
+   * 済むまでの間は、次の操作を受け付けない（同じメールを 2 度アーカイブ・削除しない）。
+   */
+  const run = async (action: () => SubmitResult | Promise<SubmitResult>, done: string, ids: readonly string[], from: Pane): Promise<void> => {
+    if (running) return;
+    setRunning(true);
     const failure = await runAction(action, common.submitFailed);
+    setRunning(false);
     if (failure) {
-      setError(failure);
+      setError({ from, text: failure });
       return;
     }
     setError(null);
     setSelected([]);
-    setStatus(done);
+    tell(done);
     if (from === 'list') selectAllRef.current?.focus();
     else if (current !== undefined && ids.includes(current)) headingRef.current?.focus();
   };
+
+  /** 操作が済むまでの間、操作のボタンに付ける（フォーカスは止まり、押しても何もしない）。 */
+  const gated = running ? true : undefined;
 
   const compose = (value: Draft): void => {
     setDraft((previous) => ({ key: previous.key + 1, value }));
@@ -300,7 +322,7 @@ export function MailboxPage({
               <>
                 <span className="g-mail-selected">{phrase(m.selected(chosen.length))}</span>
                 {onArchive ? (
-                  <IconButton label={m.archive} size="sm" onClick={() => void run(() => onArchive(chosen), m.archived(chosen.length), chosen, 'list')}>
+                  <IconButton label={m.archive} size="sm" aria-disabled={gated} onClick={() => void run(() => onArchive(chosen), m.archived(chosen.length), chosen, 'list')}>
                     <MailIcon name="archive" />
                   </IconButton>
                 ) : null}
@@ -308,13 +330,14 @@ export function MailboxPage({
                   <IconButton
                     label={allRead ? m.markUnread : m.markRead}
                     size="sm"
+                    aria-disabled={gated}
                     onClick={() => void run(() => onMarkRead(chosen, !allRead), allRead ? m.markedUnread(chosen.length) : m.markedRead(chosen.length), chosen, 'list')}
                   >
                     <MailIcon name={allRead ? 'mail' : 'mailOpen'} />
                   </IconButton>
                 ) : null}
                 {onDelete ? (
-                  <IconButton label={m.delete} size="sm" onClick={() => void run(() => onDelete(chosen), m.deleted(chosen.length), chosen, 'list')}>
+                  <IconButton label={m.delete} size="sm" aria-disabled={gated} onClick={() => void run(() => onDelete(chosen), m.deleted(chosen.length), chosen, 'list')}>
                     <MailIcon name="trash" />
                   </IconButton>
                 ) : null}
@@ -323,11 +346,7 @@ export function MailboxPage({
               <span className="g-mail-folder-name">{folder ? phrase(folder.label) : null}</span>
             )}
           </div>
-          {/* 結果の読み上げ。いつも置いておき、文だけを入れ替える */}
-          <p className="g-sr-only" role="status">
-            {status}
-          </p>
-          <FormError>{error}</FormError>
+          <FormError>{error?.from === 'list' ? error.text : null}</FormError>
           <ul className="g-mail-rows" aria-label={folder?.label}>
             {shown.map((item) => {
               const rowId = `${base}-row-${String(messages.indexOf(item))}`;
@@ -424,12 +443,12 @@ export function MailboxPage({
                   </IconButton>
                 ) : null}
                 {onArchive ? (
-                  <IconButton label={m.archive} size="sm" onClick={() => void run(() => onArchive([message.id]), m.archived(1), [message.id], 'reader')}>
+                  <IconButton label={m.archive} size="sm" aria-disabled={gated} onClick={() => void run(() => onArchive([message.id]), m.archived(1), [message.id], 'reader')}>
                     <MailIcon name="archive" />
                   </IconButton>
                 ) : null}
                 {onDelete ? (
-                  <IconButton label={m.delete} size="sm" onClick={() => void run(() => onDelete([message.id]), m.deleted(1), [message.id], 'reader')}>
+                  <IconButton label={m.delete} size="sm" aria-disabled={gated} onClick={() => void run(() => onDelete([message.id]), m.deleted(1), [message.id], 'reader')}>
                     <MailIcon name="trash" />
                   </IconButton>
                 ) : null}
@@ -443,6 +462,8 @@ export function MailboxPage({
           </header>
           {message ? (
             <ScrollPane className="g-mail-body" viewportClassName="g-mail-body-scroll">
+              {/* 読む面からの操作の失敗は、ここに出す（狭い器では、一覧の面は隠れている） */}
+              <FormError>{error?.from === 'reader' ? error.text : null}</FormError>
               <div className="g-mail-meta">
                 <span className="g-mail-meta-avatar" aria-hidden="true">
                   <Avatar name={nameOf(message.from)} />
@@ -487,6 +508,8 @@ export function MailboxPage({
           ) : null}
         </section>
       </div>
+      {/* 結果の読み上げ。どちらの面からの操作でも読めるよう、面の外に置く（狭い器では、片方の面は display: none） */}
+      {status}
 
       {onSend ? (
         <ComposeModal
@@ -497,7 +520,7 @@ export function MailboxPage({
           onSend={onSend}
           onSent={() => {
             setComposing(false);
-            setStatus(m.sent);
+            tell(m.sent);
           }}
         />
       ) : null}
@@ -534,7 +557,8 @@ function ComposeModal({
   const [to, setTo] = useState(draft.to);
   const [subject, setSubject] = useState(draft.subject);
   const [body, setBody] = useState('');
-  const [missing, setMissing] = useState(false);
+  /** 宛先の欄の誤り（宛先が無い・形の合わない宛先が欄に残っている）。 */
+  const [toError, setToError] = useState<string | null>(null);
   const [error, setError] = useState<ReactNode>(null);
   const toRef = useRef<HTMLDivElement>(null);
   const titles = { new: m.newMessage, reply: m.reply, forward: m.forward };
@@ -546,7 +570,7 @@ function ComposeModal({
       <ModalBody>
         <FormError>{error}</FormError>
         <div ref={toRef}>
-          <ModalField label={m.to} help={m.toHelp} required error={missing ? m.toRequired : undefined}>
+          <ModalField label={m.to} help={m.toHelp} required error={toError ?? undefined}>
             {(control) => (
               <ModalTagInput
                 {...control}
@@ -554,7 +578,7 @@ function ComposeModal({
                 validate={looksLikeEmail}
                 onValueChange={(next) => {
                   setTo(next);
-                  if (next.length > 0) setMissing(false);
+                  if (next.length > 0) setToError(null);
                 }}
               />
             )}
@@ -570,9 +594,12 @@ function ComposeModal({
         <ModalButton
           variant="primary"
           onAction={async () => {
-            if (to.length === 0) {
-              setMissing(true);
-              toRef.current?.querySelector('input')?.focus();
+            // 欄に残っている文字は、形が合わずにタグにならなかった宛先。黙って落として送らず、欄へ戻す
+            const input = toRef.current?.querySelector('input');
+            const invalid = input?.value.trim() ? common.invalidEmail : to.length === 0 ? m.toRequired : null;
+            setToError(invalid);
+            if (invalid) {
+              input?.focus();
               return;
             }
             const failure = await runAction(() => onSend({ mode: draft.mode, source: draft.source, to, subject, body }), common.submitFailed);

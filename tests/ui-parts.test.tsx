@@ -183,6 +183,56 @@ describe('ボタン / U-01〜U-03', () => {
     expect(onError).toHaveBeenCalled();
     expect(screen.getAllByRole('status')[1]).toHaveTextContent('コピーできませんでした');
   });
+
+  it('U-03 CopyButton は、印が出ている間にもう一度写しても「コピーしました」をもう一度伝える（読み上げの節を作り直す）', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const writeText = vi.fn(() => Promise.resolve());
+    mockClipboard(writeText);
+    render(<CopyButton value="abc" label="リンクをコピー" />);
+    const button = screen.getByRole('button', { name: 'リンクをコピー' });
+    await act(async () => {
+      fireEvent.click(button);
+      await Promise.resolve();
+    });
+    const status = screen.getByRole('status');
+    expect(status).toHaveTextContent('コピーしました');
+    const first = status.firstChild;
+    act(() => vi.advanceTimersByTime(500));
+    await act(async () => {
+      fireEvent.click(button);
+      await Promise.resolve();
+    });
+    expect(writeText).toHaveBeenCalledTimes(2);
+    expect(status).toHaveTextContent('コピーしました');
+    // 文字が同じままだと、読み上げは何も言わない
+    expect(status.firstChild).not.toBe(first);
+  });
+
+  it('U-03 CopyButton を続けて 2 度押しても（1 度目の書き込みを待つ間に 2 度目）、印は最後の書き込みから 2 秒で戻る', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const resolvers: (() => void)[] = [];
+    mockClipboard(() => new Promise<void>((resolve) => resolvers.push(resolve)));
+    const { container } = render(<CopyButton value="abc" label="リンクをコピー" />);
+    const button = screen.getByRole('button', { name: 'リンクをコピー' });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    await act(async () => {
+      resolvers[0]?.();
+      await Promise.resolve();
+    });
+    act(() => vi.advanceTimersByTime(1500));
+    await act(async () => {
+      resolvers[1]?.();
+      await Promise.resolve();
+    });
+    act(() => vi.advanceTimersByTime(1000));
+    // 2 度目の書き込みから 1 秒。古いタイマーで消えない
+    expect(container.querySelector('.g-copy')).toHaveAttribute('data-state', 'copied');
+    expect(screen.getByRole('status')).toHaveTextContent('コピーしました');
+    act(() => vi.advanceTimersByTime(1000));
+    expect(container.querySelector('.g-copy')).not.toHaveAttribute('data-state');
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
 });
 
 describe('印と人 / U-04・U-05・U-09', () => {

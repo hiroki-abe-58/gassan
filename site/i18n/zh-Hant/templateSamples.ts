@@ -110,6 +110,12 @@ export default {
     osaka: '大阪',
     enableHint: '這是範例，不設定驗證器應用程式，直接開啟。',
     paymentHint: '這是範例，不會前往付款服務的頁面。',
+    invoice: {
+      tea: '會議用茶',
+      notes: '匯款帳戶：範例銀行 總行 活期 1234567（匯款手續費由付款方負擔）',
+      print: '列印',
+      printHint: '這是範例，不會列印。',
+    },
     deleteHint: '這是範例，帳號不會被刪除。',
     onboarding: {
       workspaceTitle: '建立工作區',
