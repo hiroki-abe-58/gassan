@@ -682,7 +682,7 @@
   /* --- T11〜T13 アプリの中のページ（P-13〜P-15） -------------------------------------
    * 設定・メンバー・請求は AppShell の main に置く中身。自分を器にして、置いた所の幅で形を決める。
    * 見出しの帯の下は、知らせの帯・数・表・節を同じ間隔で積む。 */
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item, .g-cart, .g-checkout, .g-order-detail, .g-booking, .g-booking-detail) {
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-shop-item, .g-cart, .g-checkout, .g-order-detail, .g-invoice, .g-booking, .g-booking-detail) {
     container-type: inline-size;
     display: grid;
     /* 列は器の幅まで。中身の最小幅（折れない 1 文節の題・1 行の金額）で列が広がると、ページごと横にはみ出す */
@@ -690,7 +690,7 @@
     gap: 16px;
     min-inline-size: 0;
   }
-  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-cart, .g-checkout, .g-order-detail, .g-booking, .g-booking-detail) > .g-page-header { margin-block-end: 8px; }
+  :is(.g-settings, .g-members, .g-billing, .g-order-review, .g-cancel-flow, .g-api-keys, .g-audit-log, .g-notification-settings, .g-results, .g-resource-list, .g-resource-detail, .g-resource-form, .g-dashboard, .g-file-manager, .g-import, .g-cart, .g-checkout, .g-order-detail, .g-invoice, .g-booking, .g-booking-detail) > .g-page-header { margin-block-end: 8px; }
   .g-app-subtitle { margin: 0; font-size: 1.125rem; font-weight: 700; line-height: 1.4; }
 
   /* T11 settings（P-13）。節ごとに見出しと説明を左、中身を右に置く（器が狭いときは縦に積む）。節の間は 1px の線、
@@ -1746,6 +1746,17 @@
   .g-audio-editor-bin { gap: 12px; }
   @container (min-width: 52rem) {
     .g-audio-editor-body { grid-template-columns: minmax(0, 1fr) 22rem; }
+  }
+
+  /* --- T40 請求書（P-74） --------------------------------------------------------------------
+   * 節と表と金額は、注文のページ（T20）の形を使う。請求先と請求元は、器が広ければ横に並べる（DOM の順は同じ）。 */
+  .g-invoice-parties { display: grid; gap: 16px; }
+  .g-invoice-party { display: grid; align-content: start; gap: 4px; min-inline-size: 0; }
+  .g-invoice-name { margin: 0; font-weight: 700; line-height: 1.5; }
+  .g-invoice-registration { margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .g-invoice-notes { line-height: 1.7; }
+  @container (min-width: 560px) {
+    .g-invoice-parties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
 
   /* --- T39 2 段階認証の登録（P-73） ------------------------------------------------------------

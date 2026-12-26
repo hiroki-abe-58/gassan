@@ -449,6 +449,10 @@ const EXTRA_INTERFACES = new Set([
   'BillingUsage',
   'BillingPaymentMethod',
   'BillingInvoice',
+  'InvoiceIssuer',
+  'InvoiceParty',
+  'InvoiceItem',
+  'InvoiceTax',
   'OnboardingStep',
   // グラフ（Q-01〜Q-12）と分析の図（Q-13〜Q-20）。
   'ChartSeries',

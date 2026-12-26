@@ -209,6 +209,7 @@ import {
   TransferList,
   Cascader,
   TwoFactorSetupPage,
+  InvoicePage,
   Waveform,
   MediaTimeline,
   Mixer,
@@ -3093,6 +3094,44 @@ if (
   ok('TwoFactorSetupPage renders the two steps, the QR code, the grouped key and the code field on the server, and keeps the backup codes back until the code is verified');
 } else {
   fail('TwoFactorSetupPage renders the two steps, the QR code, the grouped key and the code field on the server, and keeps the backup codes back until the code is verified');
+}
+
+// 請求書（P-74）。サーバーでも、番号と日付・請求先と請求元（登録番号）・明細・税率ごとの合計を描く。金額は渡した値のまま
+const invoiceHtml = render(
+  h(
+    SiteProvider,
+    { name: 'Atlas', links: { home: '/' }, timeZone: 'Asia/Tokyo' },
+    h(InvoicePage, {
+      number: 'INV-2026-012',
+      issuedAt: '2026-12-01',
+      issuer: { name: '株式会社アトラス', registrationNumber: 'T1234567890123' },
+      recipient: { name: '株式会社サンプル 御中' },
+      items: [
+        { name: 'プロプラン', quantity: 1, unitPrice: 9000, taxRate: 10 },
+        { name: 'お茶', quantity: 24, unitPrice: 100, taxRate: 8, reduced: true },
+      ],
+      taxes: [
+        { rate: 10, taxable: 9000, tax: 899 },
+        { rate: 8, reduced: true, taxable: 2400, tax: 192 },
+      ],
+      total: 12491,
+    }),
+  ),
+);
+if (
+  invoiceHtml.startsWith('<div class="g-invoice">') &&
+  invoiceHtml.includes('<time dateTime="2026-12-01">') &&
+  invoiceHtml.includes('<p class="g-invoice-registration">') &&
+  invoiceHtml.includes('T1234567890123') &&
+  invoiceHtml.includes('<th scope="row">') &&
+  invoiceHtml.includes('<td><span class="g-phrase">8%（軽減<wbr aria-hidden="true"/>税率）</span></td>') &&
+  invoiceHtml.includes('<td class="g-order-number">￥899</td>') &&
+  invoiceHtml.includes('<dd>￥12,491</dd>') &&
+  !invoiceHtml.includes('<button')
+) {
+  ok('InvoicePage renders the number and date, both parties with the registration number, the items and the totals by tax rate with the amounts as given on the server');
+} else {
+  fail('InvoicePage renders the number and date, both parties with the registration number, the items and the totals by tax rate with the amounts as given on the server');
 }
 
 // 差分の表示（U-79）。サーバーでも、数・表・印・行の中の違い・省いた行を描く。違いが無ければ、表を出さない

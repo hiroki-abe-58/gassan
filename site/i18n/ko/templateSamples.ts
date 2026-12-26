@@ -110,6 +110,12 @@ export default {
     osaka: '오사카',
     enableHint: '견본이므로 인증 앱 설정으로 넘어가지 않고 바로 켭니다.',
     paymentHint: '견본이므로 결제 서비스 화면으로 이동하지 않습니다.',
+    invoice: {
+      tea: '회의용 차',
+      notes: '입금 계좌: 견본은행 본점 보통 1234567(이체 수수료는 부담해 주세요)',
+      print: '인쇄',
+      printHint: '견본이므로 인쇄하지 않습니다.',
+    },
     deleteHint: '견본이므로 계정은 삭제되지 않습니다.',
     onboarding: {
       workspaceTitle: '워크스페이스 만들기',

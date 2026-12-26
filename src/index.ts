@@ -243,6 +243,7 @@ export { ProductListPage, ProductDetailPage } from './templates/shop';
 export { CartPage } from './templates/cart';
 export { CheckoutPage } from './templates/checkout';
 export { OrderDetailPage } from './templates/order-detail';
+export { InvoicePage } from './templates/invoice';
 export { BookingPage, BookingDetailPage } from './templates/booking';
 export { ArticleListPage, ArticlePage } from './templates/articles';
 export { DocsPage } from './templates/docs';
@@ -718,6 +719,7 @@ export type {
 export type { CartPageProps, CartLine, CartCoupon } from './templates/cart';
 export type { CheckoutPageProps, CheckoutMethod, CheckoutSavedAddress, CheckoutValues } from './templates/checkout';
 export type { OrderDetailPageProps, OrderProgress, OrderShipment } from './templates/order-detail';
+export type { InvoicePageProps, InvoiceParty, InvoiceIssuer, InvoiceItem, InvoiceTax } from './templates/invoice';
 export type {
   BookingPageProps,
   BookingService,

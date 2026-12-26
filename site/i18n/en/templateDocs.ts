@@ -131,6 +131,10 @@ export default {
       title: 'Plan and billing',
       intro: 'The current plan and next renewal date, the payment method (only the card’s last 4 digits), usage, and a table of invoices. Usage turns the warning color at 80% and the error color at the limit, and is shown in numbers too. If a payment has failed, a banner at the top of the page says so. Canceling in the example switches the display to the last day the plan can be used.',
     },
+    invoice: {
+      title: 'Invoice',
+      intro: 'A page for reading one invoice: its number, issue date and due date, who it is billed to and who it is from (with a registration number), the items (description, quantity, tax rate, amount), the taxable amount and tax for each rate, and the total due. The values you pass can cover what a Japanese qualified invoice must state. The page does not calculate tax; it writes the amounts the issuer calculated (how to round is the issuer’s decision). A reduced rate is written in words next to the rate on that line, not as a symbol with a legend.',
+    },
     onboarding: {
       title: 'Getting started',
       intro: 'The steps right after signing up. Progress sits above the card, and when the step changes, focus moves to its heading. The reason you can’t go on is shown above the content and announced. Steps that can be skipped show “Skip for now”. In the example, you can’t go on to the next step until you enter a workspace name.',

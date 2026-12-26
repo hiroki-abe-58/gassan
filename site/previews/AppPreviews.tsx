@@ -11,6 +11,7 @@ import {
   DescriptionList,
   IconButton,
   InviteAcceptPage,
+  InvoicePage,
   MailboxPage,
   MembersPage,
   ModalField,
@@ -175,6 +176,33 @@ function BillingContent(): ReactNode {
         await wait(800);
         setStatus('canceled');
       }}
+    />
+  );
+}
+
+/** 請求書（P-74）。10% と、軽減税率の 8% の行を 1 つずつ入れてある。税額は、見本の値を渡している。 */
+function InvoiceContent(): ReactNode {
+  const { templateSamples: s } = useT();
+  const { app, appPages, pricing } = s;
+  return (
+    <InvoicePage
+      number="INV-2026-010"
+      issuedAt="2026-10-01"
+      dueAt="2026-10-31"
+      breadcrumbs={[{ label: app.billing, href: preview('app-billing') }, { label: 'INV-2026-010' }]}
+      issuer={{ name: 'Atlas Inc.', registrationNumber: 'T1234567890123', lines: [appPages.tokyo, 'billing@atlas.example'] }}
+      recipient={{ name: appPages.workspace, lines: [appPages.osaka, 'billing@example.com'] }}
+      items={[
+        { name: pricing.pro.name, date: '2026-10-01', quantity: 1, unitPrice: 9000, taxRate: 10 },
+        { name: appPages.invoice.tea, date: '2026-09-18', quantity: 24, unitPrice: 100, taxRate: 8, reduced: true },
+      ]}
+      taxes={[
+        { rate: 10, taxable: 9000, tax: 900 },
+        { rate: 8, reduced: true, taxable: 2400, tax: 192 },
+      ]}
+      total={12492}
+      notes={appPages.invoice.notes}
+      actions={<Button onClick={() => toast(appPages.invoice.printHint)}>{appPages.invoice.print}</Button>}
     />
   );
 }
@@ -546,6 +574,7 @@ const APP_PAGES = {
   'app-mail': MailContent,
   'app-assistant': AssistantContent,
   'app-billing': BillingContent,
+  'app-invoice': InvoiceContent,
   'app-settings': SettingsContent,
   'app-api-keys': ApiKeysContent,
   'app-audit-log': AuditLogContent,
@@ -574,6 +603,7 @@ export type AppPreviewName = keyof typeof APP_PAGES;
 
 /** 案内に項目の無い見本が、案内のどこにいることにするか（顧客の詳細と編集・取り込みは「顧客」、投稿とプロフィールは「コミュニティ」、問い合わせの詳細は「問い合わせ」）。 */
 const NAV_HOME: Partial<Record<AppPreviewName, AppPreviewName>> = {
+  'app-invoice': 'app-billing',
   'app-customers-empty': 'app-customers',
   'app-customer': 'app-customers',
   'app-customer-edit': 'app-customers',

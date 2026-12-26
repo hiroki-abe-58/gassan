@@ -1408,6 +1408,33 @@ export interface TemplateLabels {
     download: string;
     done: string;
   };
+  /** 請求書（InvoicePage）。数量と単価の書き方は orderReview の文言を使う。P-74。 */
+  invoice: {
+    title: string;
+    /** 請求書の番号・発行日・支払いの期限・状態の項目の名前。 */
+    number: string;
+    issuedAt: string;
+    dueAt: string;
+    status: string;
+    /** 請求先と請求元の節の見出し。 */
+    recipient: string;
+    issuer: string;
+    /** 請求元の登録番号（日本の適格請求書発行事業者の「T1234567890123」など）。 */
+    registrationNumber: (number: string) => string;
+    /** 明細の節の見出しと、表の列の名前。金額と対象額は、税抜で書くか税込で書くかで名前を替える。 */
+    items: string;
+    description: string;
+    taxRate: string;
+    amount: { exclusive: string; inclusive: string };
+    /** 税率の書き方。軽減税率の対象なら、そう書き添える（「8%（軽減税率）」）。 */
+    rate: (percent: string, reduced: boolean) => string;
+    /** 税率ごとの合計の節の見出しと、表の列の名前。 */
+    taxes: string;
+    taxable: { exclusive: string; inclusive: string };
+    tax: string;
+    total: string;
+    notes: string;
+  };
 }
 
 /** 文言のまとまりの名前（locale のほかのキー）。 */
@@ -4133,6 +4160,49 @@ export const twoFactorSetupLabels: TemplateLabelPair<'twoFactorSetup'> = {
   },
 };
 
+export const invoiceLabels: TemplateLabelPair<'invoice'> = {
+  ja: {
+    title: '請求書',
+    number: '請求書番号',
+    issuedAt: '発行日',
+    dueAt: 'お支払い期限',
+    status: '状態',
+    recipient: '請求先',
+    issuer: '請求元',
+    registrationNumber: (number) => `登録番号 ${number}`,
+    items: 'ご請求の内容',
+    description: '内容',
+    taxRate: '税率',
+    amount: { exclusive: '金額（税抜）', inclusive: '金額（税込）' },
+    rate: (percent, reduced) => (reduced ? `${percent}（軽減税率）` : percent),
+    taxes: '税率ごとの合計',
+    taxable: { exclusive: '対象額（税抜）', inclusive: '対象額（税込）' },
+    tax: '消費税額',
+    total: 'ご請求金額（税込）',
+    notes: '備考',
+  },
+  en: {
+    title: 'Invoice',
+    number: 'Invoice number',
+    issuedAt: 'Issue date',
+    dueAt: 'Payment due',
+    status: 'Status',
+    recipient: 'Billed to',
+    issuer: 'From',
+    registrationNumber: (number) => `Registration number ${number}`,
+    items: 'Items',
+    description: 'Description',
+    taxRate: 'Tax rate',
+    amount: { exclusive: 'Amount (excl. tax)', inclusive: 'Amount (incl. tax)' },
+    rate: (percent, reduced) => (reduced ? `${percent} (reduced rate)` : percent),
+    taxes: 'Totals by tax rate',
+    taxable: { exclusive: 'Taxable amount (excl. tax)', inclusive: 'Taxable amount (incl. tax)' },
+    tax: 'Tax',
+    total: 'Total due (incl. tax)',
+    notes: 'Notes',
+  },
+};
+
 /** 全部のまとまりを 1 つの言語でまとめる（useSite と、文言を丸ごと差し替える利用者のため）。 */
 function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
   return {
@@ -4212,6 +4282,7 @@ function templateLabelsIn(lang: 'ja' | 'en'): TemplateLabels {
     videoEditor: videoEditorLabels[lang],
     audioEditor: audioEditorLabels[lang],
     twoFactorSetup: twoFactorSetupLabels[lang],
+    invoice: invoiceLabels[lang],
   };
 }
 

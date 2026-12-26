@@ -154,6 +154,7 @@ export const PREVIEWS = [
   'app-mail',
   'app-assistant',
   'app-billing',
+  'app-invoice',
   'app-settings',
   'app-api-keys',
   'app-audit-log',
@@ -481,6 +482,7 @@ export function TemplatePreview({ name }: { name: string }): ReactNode {
       case 'app-mail':
       case 'app-assistant':
       case 'app-billing':
+      case 'app-invoice':
       case 'app-settings':
       case 'app-api-keys':
       case 'app-audit-log':

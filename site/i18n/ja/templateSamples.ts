@@ -112,6 +112,12 @@ export default {
     osaka: '大阪',
     enableHint: '見本なので、認証アプリの設定には進まずに有効にします。',
     paymentHint: '見本なので、決済サービスの画面には移りません。',
+    invoice: {
+      tea: '会議用のお茶',
+      notes: '振込先: 見本銀行 本店 普通 1234567（振込手数料はご負担ください）',
+      print: '印刷',
+      printHint: '見本なので、印刷はしません。',
+    },
     deleteHint: '見本なので、アカウントは消えません。',
     onboarding: {
       workspaceTitle: 'ワークスペースを作る',

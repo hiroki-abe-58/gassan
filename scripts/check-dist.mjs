@@ -370,6 +370,9 @@ import { gzipSync } from 'node:zlib';
  * 同日、階層のセレクト（I-47 Cascader、文言は足していない）を足した。CJS が予算を 182 B 超えたので、JS を 363 → 371 KiB に上げた
  * （前の引き上げと同じ 8 KiB。数字は VERIFICATION.md の同じ日の行）。styles.css は 239 B の増加で収まった（残りは約 0.7 KB。次に CSS を足すときは上げる）。
  * 新しい束は Cascader 21,261 B（一覧の窓 Popup・文字送り・選択肢の束を含む）。Modal だけ 49,453 B・Button だけ 15,209 B のまま（文言を足していないので）。
+ * 同日、見直しの 2 巡目の修正（23 項目。部品も文言も足していない）で ESM が約 2.7 KB 増えた。Modal だけ 49,453 → 49,578 B。
+ * 同日、請求書のページ（P-74 InvoicePage、文言はテンプレート 1 組 18 語）を足した。予算は変えていない（残りは CJS で約 4.0 KB・
+ * templates.css で約 1.0 KB・styles.css で約 0.7 KB）。節・表・金額の形は注文のページのものを使う。新しい束は InvoicePage 19,199 B。
  */
 const BUDGETS = {
   'dist/index.js': 371 * 1024,
@@ -809,6 +812,8 @@ const REQUIRED_EXPORTS = [
   'Cascader',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
+  // 請求書。P-74。
+  'InvoicePage',
 ];
 
 let failed = false;
