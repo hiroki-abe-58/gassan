@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 import { ModalDatePicker, type CalendarOptions } from './date-picker';
 import type { ControlAria } from './fields';
-import { useControllable } from './internal/controllable';
+import { useControllable, useFormReset } from './internal/controllable';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { useLabels } from './labels';
 import { ModalTimePicker } from './time-picker';
@@ -76,11 +76,12 @@ export function ModalDateTimePicker({
   ...rest
 }: ModalDateTimePickerProps): ReactNode {
   const labels = useLabels();
-  const [current, setCurrent] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   /** 片方だけを選んだ状態。そろうまでは値にしない。 */
   const [pending, setPending] = useState<Parts>(EMPTY);
+  // form の reset では、片方だけ選んだ分も捨てる
+  useFormReset(rootRef, () => setPending(EMPTY));
   const chosen = split(current);
   const date = chosen.date ?? pending.date;
   const time = chosen.time ?? pending.time;
@@ -101,6 +102,7 @@ export function ModalDateTimePicker({
   return (
     <div
       {...domPassthrough(rest, 'Modal.DateTimePicker')}
+      ref={rootRef}
       className={className ? `g-datetime ${className}` : 'g-datetime'}
       role={ariaLabel || ariaLabelledBy ? 'group' : undefined}
       aria-label={ariaLabel}

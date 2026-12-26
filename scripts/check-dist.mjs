@@ -377,6 +377,8 @@ import { gzipSync } from 'node:zlib';
  * （残りは CJS で約 0.6 KB。次に JS を足すときは上げる）。Modal だけ 49,578 B・Button だけ 15,207 B。
  * 同日、見直しの 4 巡目の修正（52 件。部品も文言も足していない）で ESM が約 2.3 KB 増え、CJS が予算を 1,693 B 超えた。
  * JS を 371 → 379 KiB に上げた（前の引き上げと同じ 8 KiB）。Modal だけ 49,578 → 50,268 B（値を持つ部品が form の reset を聞く仕組みのぶん）。
+ * 同日、form の reset を残りの部品に広げ、消えた項目のフォーカスを直した。ESM は 108 B 増（378,463 B）。予算は変えていない
+ * （残りは CJS で約 6.4 KB）。Modal だけ 50,353 B・Button だけ 15,207 B。
  */
 const BUDGETS = {
   'dist/index.js': 379 * 1024,

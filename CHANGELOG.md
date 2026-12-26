@@ -9,6 +9,27 @@ v1.0 までの公開計画は [`ROADMAP.md`](./ROADMAP.md) にある。
 
 ## [Unreleased]
 
+### 修正（form の reset と、消えた項目のフォーカス）
+
+4 巡目で「直していないもの」に残した 2 つを直した。公開 API と文言は足していない。
+
+- **form の reset:** 値を部品が持つ（`value` を渡していない）とき、form の reset で `defaultValue` に戻る部品を、値を form で送る残りの部品に広げた。`Select`・`Combobox`・`MultiSelect`・`TagInput`・`DatePicker`・`DateRangePicker`・その場に置く `Modal.Calendar` / `Modal.RangeCalendar`・`TimePicker`・`DateTimePicker`・`RadioCards`・単体の `Checkbox`・`Slider`・`RangeSlider`・`ColorPicker`・`Cascader`・`TransferList`・`FileDrop`。以前は、reset してもネイティブの欄だけが戻り、これらは選んだ値のまま送られた。
+  - 送る値（hidden input）も、見えている値も戻す。`Combobox` は欄の文字も初めの値の名前に戻し、`MultiSelect`・`TagInput` は打ちかけの文字を、`DateTimePicker` は片方だけ選んだ分を捨てる。
+  - ネイティブの reset と同じく、`onValueChange` は呼ばない。止められた reset（`preventDefault`）には付いていかない。`value` を渡している（制御の）ときは、値には触らない。
+  - `Switch` は `name` も input も持たない（制御だけの部品）ので、対象ではない。
+- **`Menu`・`ContextMenu`:** 開いている間に、フォーカスのある項目が `items` から消えると（権限が変わった・取り直した）、フォーカスが文書の頭に落ち、Esc が届かなくなっていた（外を押すまで、開いたまま出られない）。フォーカスをメニューへ移す。Chrome 159 で、フォーカスのある要素を外すと blur が `relatedTarget` なしで出ることを測り、メニューが閉じないこと（＝実機でも同じ詰まり方をすること）を確かめてある。
+- **`TreeView`:** フォーカスのある項目が消えた・外から畳まれて隠れた（`expanded` を制御）とき、フォーカスが文書の頭に落ちていた。Tab の止まり先（見えている親か、最初の項目）へ移す。
+
+**直していないもの**
+
+- `FileDrop`: `defaultValue` が空でないとき、何も変えずに reset すると、ブラウザは input の中身を空にするが、一覧は初めの値のまま残る（部品の値が変わらず、そろえ直しが走らない）。
+- `ColorPicker` の打ちかけの 16 進数と、`TransferList` の付けた印は、値ではないので reset では触らない。
+- `TreeView`: 項目にフォーカスした後、余白を押してフォーカスを外し、描き直しが無いまま、その項目が消えると、フォーカスを木へ動かす（消えて body に落ちたのと見分けられない。`GenerationQueue` と同じ限界）。
+- ダイアログなど、form の外へ描かれる部品（form の子孫でない要素）は、reset に付いていかない（ネイティブの欄と同じ）。
+- jsdom では `input[type=file]` の中身までは確かめられない（`FileDrop` のテストは、見えている一覧だけを見ている）。実機での reset は確かめていない。
+
+**テスト:** 18 件を足した（reset 16 件、フォーカス 2 件）。どれも、直す前に落ちるのを見てから直した。
+
 ### 修正（見直しで見つけた端の動き・4 巡目）
 
 残っていた 3 つの領域（ログイン・登録・セッションのテンプレートと日本の入力、フォーム部品の土台、オーバーレイとナビゲーション）を、書いた本人と別の目で読み直して見つけた不具合を直した。どれも、試し書きで再現を確かめ、先に落ちるテストを書いてから直している。公開 API と文言は足していない。仕様書は v1.87（項目の数は 393 のまま）。
@@ -90,10 +111,10 @@ v1.0 までの公開計画は [`ROADMAP.md`](./ROADMAP.md) にある。
 
 **直していないもの**
 
-- form の reset: hidden input で値を送る部品（`Select`・`Combobox`・`TagInput`・日付の部品）と `RadioCards` は、reset で戻らない。
+- form の reset: hidden input で値を送る部品（`Select`・`Combobox`・`TagInput`・日付の部品）と `RadioCards` は、reset で戻らない。→ 上の「form の reset と、消えた項目のフォーカス」で直した。
 - `DatePicker`・`TimePicker`・`ColorPicker`・`DateRangePicker` の Esc: 中で開いた別の窓（入れ子）が受けた Esc でも閉じる（`Popover` は直した）。
 - `Select`: 選択肢が減って指す先が無くなった直後、↑・Home・End では動けるが、↓ では動かない。
-- `TreeView`・`Menu`: フォーカスのある項目を利用側が消すと、フォーカスが文書の頭に落ちる（仕様に決めていない）。
+- `TreeView`・`Menu`: フォーカスのある項目を利用側が消すと、フォーカスが文書の頭に落ちる（仕様に決めていない）。→ 上の「form の reset と、消えた項目のフォーカス」で直した。
 - `SortableList`・`KanbanBoard`: 遅れて並びが替わったときの、つまみのフォーカス（実機では失うはず。未確認）。受け入れられなかった操作の後で、同じ部品の中の別の所へフォーカスを移してから描き直しが来ると、まだ奪う（`Scheduler` も同じ）。
 - `TagInput`・`MultiSelect`: 受け取られなかった変更の後で、外から値が変わると、その変化を読み上げる（中身は正しいが、操作の結果ではない）。
 - 実機で確かめられなかったもの: 確認コードの欄で日本語 IME のまま数字を打つとき・`NumberField` に全角数字を打つとき・`FileDrop` にフォルダを落としたとき・メールの打ち間違いの候補が出た瞬間に送信ボタンを押すとき・`NameFields` の「打ちかけを全部消した」ときの合図の並び・`ToastHost` の時計が戻ったとき。

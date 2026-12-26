@@ -70,9 +70,9 @@ export function ModalFileDrop({
 }: ModalFileDropProps): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
-  const [files, setFiles] = useControllable<readonly File[]>(value, defaultValue, (next) => onValueChange?.([...next]));
-  const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useControllable<readonly File[]>(value, defaultValue, (next) => onValueChange?.([...next]), inputRef);
+  const [dragging, setDragging] = useState(false);
 
   // 一覧と input の中身をそろえる。取り除いたファイルが form 送信に残らないように。
   const sync = (): void => {

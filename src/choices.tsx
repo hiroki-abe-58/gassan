@@ -76,8 +76,8 @@ export function ModalCheckbox({
   ...rest
 }: ModalCheckboxProps): ReactNode {
   const phrase = usePhrase();
-  const [on, setOn] = useControllable(checked, defaultChecked, onCheckedChange);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [on, setOn] = useControllable(checked, defaultChecked, onCheckedChange, inputRef);
   const descriptionId = `${useId()}-desc`;
 
   useEffect(() => {
@@ -273,14 +273,14 @@ export function RadioCards({
 }: RadioCardsProps): ReactNode {
   const phrase = usePhrase();
   const base = useId();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   useWarnDuplicateValues('RadioCards', options);
 
   return (
     <div
       {...domPassthrough(rest, 'RadioCards')}
+      ref={rootRef}
       {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })}
       className={className ? `g-tiles ${className}` : 'g-tiles'}
       data-variant={variant}

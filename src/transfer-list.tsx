@@ -65,7 +65,8 @@ export function TransferList({ label, items, value, defaultValue = [], onValueCh
   const phrase = usePhrase();
   const id = useId();
   const typeahead = useTypeahead();
-  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]), rootRef);
   // 印は、付けた側ごとに持つ。描くときに「いまその側にあって動かせる項目」で絞る
   // （後から動かせなくなった項目や、利用側が向かいへ移した項目に、外せない印を残さない）
   const [marked, setMarked] = useState<Record<Side, readonly string[]>>({ source: [], target: [] });
@@ -231,7 +232,7 @@ export function TransferList({ label, items, value, defaultValue = [], onValueCh
   };
 
   return (
-    <div {...domPassthrough(rest, 'TransferList')} className={cx('g-transfer', className)} role="group" aria-label={label}>
+    <div {...domPassthrough(rest, 'TransferList')} ref={rootRef} className={cx('g-transfer', className)} role="group" aria-label={label}>
       {/* 器の幅で並びを変える（@container は、器そのものには当たらないので、並びは 1 つ内側に持つ） */}
       <div className="g-transfer-body">
         {pane('source')}

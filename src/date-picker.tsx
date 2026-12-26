@@ -79,11 +79,9 @@ export function ModalDatePicker({
   ...rest
 }: ModalDatePickerProps): ReactNode {
   const labels = useLabels();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
-  const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), anchorRef);
+  const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const base = useId();
   const titleId = `${base}-title`;

@@ -82,13 +82,11 @@ export function ModalTimePicker({
 }: ModalTimePickerProps): ReactNode {
   const labels = useLabels();
   const { locale } = labels;
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), anchorRef);
   const [open, setOpen] = useState(false);
   /** 開いている間に動かしている時刻（0 時からの分）。決めるまで value は変えない。 */
   const [pending, setPending] = useState(0);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const columnsRef = useRef<HTMLDivElement>(null);
   /** 開いてから列を合わせたか。開いた直後の 1 回だけは、滑らせずに合わせてフォーカスを入れる。 */

@@ -312,6 +312,35 @@ describe('メニュー / U-21', () => {
     expect(onSelect).toHaveBeenCalledWith('rename');
   });
 
+  it('U-21 開いている間に、フォーカスのある項目が items から消えたら、フォーカスをメニューへ移す（Esc で閉じられる）', async () => {
+    const user = userEvent.setup();
+    function Page(): ReactNode {
+      const [list, setList] = useState(ITEMS);
+      return (
+        <>
+          <Menu trigger={<button type="button">操作</button>} items={list} />
+          <button type="button" onClick={() => setList((current) => current.slice(1))}>
+            減らす
+          </button>
+        </>
+      );
+    }
+    render(<Page />);
+    const trigger = screen.getByRole('button', { name: '操作' });
+    trigger.focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: '名前を変更' })).toHaveFocus();
+    // 利用側の都合で（権限が変わった・取り直した）、いまいる項目が消える
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: '減らす' }));
+    });
+    expect(screen.getByRole('menu')).toHaveFocus();
+    // キーボードの人が、開いたままのメニューから出られる
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(trigger).toHaveFocus();
+  });
+
   it('U-21 最初から開いているメニューの起点で ↓ を押すと、最初の項目へ入る（控えを残して、後で別の欄からフォーカスを奪わない）', async () => {
     const user = userEvent.setup();
     function Page(): ReactNode {

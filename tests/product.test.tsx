@@ -289,6 +289,24 @@ describe('カードの形の選択肢 / I-44', () => {
     ]);
   });
 
+  it('I-44 非制御の RadioCards は form の reset で初めの値に戻り、描き直しても reset の前の選択へ戻らない', async () => {
+    const user = userEvent.setup();
+    const form = (disabled: boolean): ReactNode => (
+      <form data-testid="form">
+        <RadioCards options={SHIPPING} aria-label="配送の方法" name="shipping" defaultValue="standard" disabled={disabled} />
+        <button type="reset">戻す</button>
+      </form>
+    );
+    const { rerender } = render(form(false));
+    await user.click(screen.getByRole('radio', { name: 'お急ぎ便' }));
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.getByRole('radio', { name: '標準配送' })).toBeChecked();
+    rerender(form(true));
+    rerender(form(false));
+    expect(screen.getByRole('radio', { name: '標準配送' })).toBeChecked();
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('shipping')).toBe('standard');
+  });
+
   it('I-44 押すと選び、onValueChange に値を渡す。value を渡すと利用側が持つ', () => {
     const onValueChange = vi.fn();
     const { rerender } = render(<RadioCards options={SHIPPING} defaultValue="standard" onValueChange={onValueChange} />);

@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEv
 
 import { useControllable } from './internal/controllable';
 import { warnDuplicateKeys } from './internal/dom';
+import { useFocusAfterGone } from './internal/focus-after';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { useTypeahead } from './internal/typeahead';
@@ -104,6 +105,8 @@ export function TreeView({
   let tabStop = focusId ?? (selected !== null && isVisible(selected) ? selected : (visible[0]?.node.id ?? null));
   while (tabStop !== null && !isVisible(tabStop)) tabStop = parentOf.get(tabStop) ?? null;
   if (tabStop === null) tabStop = visible[0]?.node.id ?? null;
+  // フォーカスのある項目が消えた・外から畳まれて隠れたら、文書の頭へ落とさず、Tab の止まり先へ移す
+  const hold = useFocusAfterGone(() => (tabStop === null ? null : itemRefs.current.get(tabStop)));
 
   // 移る先は見えている項目だけなので、その場で移す（描いた後まで控えると、描き直しの無いときに残り、後でフォーカスを奪う）
   const focus = (id: string): void => {
@@ -184,7 +187,9 @@ export function TreeView({
           tabIndex={node.id === tabStop ? 0 : -1}
           onFocus={(event) => {
             // 中の子の項目へのフォーカスが、外側の枝まで届いて上書きしないように
-            if (event.target === event.currentTarget) setFocusId(node.id);
+            if (event.target !== event.currentTarget) return;
+            setFocusId(node.id);
+            hold();
           }}
         >
           <span

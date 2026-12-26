@@ -94,6 +94,23 @@ describe('色の選択 / I-23', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('#00ff00');
   });
 
+  it('I-23 非制御の色は form の reset で初めの値に戻る（送られる値・ボタンの値の両方）', async () => {
+    const user = userEvent.setup();
+    render(
+      <form aria-label="設定">
+        <Modal.ColorPicker aria-label="色" name="accent" defaultValue="#3346d3" swatches={[{ value: '#E5484D', label: '赤' }]} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    await user.click(trigger());
+    await user.click(screen.getByRole('radio', { name: '赤' }));
+    expect(screen.getByRole('form', { name: '設定' })).toHaveFormValues({ accent: '#e5484d' });
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.getByRole('form', { name: '設定' })).toHaveFormValues({ accent: '#3346d3' });
+    expect(trigger()).toHaveAccessibleDescription('#3346d3');
+  });
+
   it('I-23 よく使う色はラジオの並びで、今の色と同じ見本が選ばれている。押すとその値のまま変わり、name を渡すと hidden input に入る', async () => {
     const user = userEvent.setup();
     function Controlled(): ReactNode {

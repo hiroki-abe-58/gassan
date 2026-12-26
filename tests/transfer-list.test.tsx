@@ -203,6 +203,21 @@ describe('振り分けの一覧 / U-85', () => {
     expect(status(container)).toBe('1 件を外しました');
   });
 
+  it('U-85 非制御の値は form の reset で初めの値に戻る（送られる値・2 つの一覧の両方）', async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <TransferList label="権限" items={ITEMS} name="roles" defaultValue={['read']} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    await user.click(screen.getByRole('button', { name: 'すべて追加' }));
+    expect(names(target())).toEqual(['閲覧', '編集', '公開', '管理']);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('roles')).toEqual(['read']);
+    expect(names(target())).toEqual(['閲覧']);
+  });
+
   it('U-85 「すべて追加」「すべて外す」は、動かせる項目をすべて移す', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn();

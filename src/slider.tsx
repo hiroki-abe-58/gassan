@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 
 import type { ControlAria } from './fields';
 import { percentOf, useControllable } from './internal/controllable';
@@ -75,7 +75,8 @@ export function ModalSlider({
   'aria-required': ariaRequired,
   ...rest
 }: ModalSliderProps): ReactNode {
-  const [stored, setCurrent] = useControllable(value, defaultValue ?? min, onValueChange);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [stored, setCurrent] = useControllable(value, defaultValue ?? min, onValueChange, rootRef);
   const current = within(stored, min, max);
   const text = formatValue ? formatValue(current) : String(current);
   const from = percentOf(origin, min, max);
@@ -83,6 +84,7 @@ export function ModalSlider({
   return (
     <div
       {...domPassthrough(rest, 'Modal.Slider')}
+      ref={rootRef}
       className={className ? `g-slider ${className}` : 'g-slider'}
       data-disabled={disabled ? '' : undefined}
       data-orientation={orientation === 'vertical' ? 'vertical' : undefined}
@@ -161,10 +163,12 @@ export function ModalRangeSlider({
   ...rest
 }: ModalRangeSliderProps): ReactNode {
   const labels = useLabels();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [range, setRange] = useControllable<readonly [number, number]>(
     value,
     defaultValue ?? [min, max],
     (next) => onValueChange?.([next[0], next[1]]),
+    rootRef,
   );
   // 範囲の外の値と、逆さの値（下限 > 上限）は、中に収めてから描く（知らせる値も、収めた値から作る）
   const low = within(range[0], min, max);
@@ -173,6 +177,7 @@ export function ModalRangeSlider({
   return (
     <div
       {...domPassthrough(rest, 'Modal.RangeSlider')}
+      ref={rootRef}
       className={className ? `g-slider g-range-slider ${className}` : 'g-slider g-range-slider'}
       role={ariaLabel || ariaLabelledBy ? 'group' : undefined}
       aria-label={ariaLabel}

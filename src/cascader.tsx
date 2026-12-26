@@ -71,11 +71,11 @@ export function Cascader({
 }: CascaderProps): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
-  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]), anchorRef);
   const [open, setOpen] = useState(false);
   const [wanted, setActive] = useState<readonly string[]>(NONE);
   const [labelId, setLabelId] = useState<string>();
-  const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const treeRef = useRef<HTMLDivElement>(null);
   const typeahead = useTypeahead();

@@ -66,12 +66,12 @@ export function ModalCalendar({
   ...rest
 }: ModalCalendarProps): ReactNode {
   const labels = useLabels();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   return (
     <div
       {...domPassthrough(rest, 'Modal.Calendar')}
+      ref={rootRef}
       className={className ? `g-calendar-inline ${className}` : 'g-calendar-inline'}
       role="group"
       aria-label={ariaLabel}
@@ -143,12 +143,12 @@ export function ModalRangeCalendar({
   ...rest
 }: ModalRangeCalendarProps): ReactNode {
   const labels = useLabels();
-  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   return (
     <div
       {...domPassthrough(rest, 'Modal.RangeCalendar')}
+      ref={rootRef}
       className={className ? `g-calendar-inline ${className}` : 'g-calendar-inline'}
       role="group"
       aria-label={ariaLabel}
@@ -254,12 +254,10 @@ export function ModalDateRangePicker({
 }: ModalDateRangePickerProps): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
-  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [range, setRange] = useControllable<DateRange | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), anchorRef);
   const [open, setOpen] = useState(false);
   const [count, setCount] = useState<1 | 2>(1);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const base = useId();
   const titleId = `${base}-title`;

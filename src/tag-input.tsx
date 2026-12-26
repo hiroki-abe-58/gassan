@@ -2,7 +2,7 @@ import { useId, useRef, useState, type ReactNode } from 'react';
 
 import type { ControlAria } from './fields';
 import { useChangeStatus } from './internal/change-status';
-import { useControllable } from './internal/controllable';
+import { useControllable, useFormReset } from './internal/controllable';
 import { focusInputOnFrame, isComposing } from './internal/dom';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
@@ -70,8 +70,10 @@ export function ModalTagInput({
   const labels = useLabels();
   const listId = `${useId()}-suggestions`;
   const inputRef = useRef<HTMLInputElement>(null);
-  const [tags, setTags] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
+  const [tags, setTags] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]), inputRef);
   const [text, setText] = useState('');
+  // form の reset では、打ちかけの文字も捨てる
+  useFormReset(inputRef, () => setText(''));
   const [status, changing] = useChangeStatus(tags, labels.tagAdded, labels.tagRemoved);
   /** IME で変換中か。input イベントの isComposing を持たない環境もあるので、composition のイベントでも持つ。 */
   const composing = useRef(false);

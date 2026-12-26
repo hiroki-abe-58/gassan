@@ -10,7 +10,7 @@ import {
 
 import type { ControlAria } from './fields';
 import { useChangeStatus } from './internal/change-status';
-import { useControllable } from './internal/controllable';
+import { useControllable, useFormReset } from './internal/controllable';
 import { focusInputOnFrame, isComposing, warnDuplicateKeys } from './internal/dom';
 import { Icon } from './internal/icons';
 import { labelIdOf } from './internal/label-of';
@@ -152,13 +152,11 @@ export function ModalSelect({
   ...rest
 }: ModalSelectProps): ReactNode {
   const labels = useLabels();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), anchorRef);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [labelId, setLabelId] = useState<string>();
-  const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const typeahead = useTypeahead();
   const listId = `${useId()}-listbox`;
@@ -330,12 +328,14 @@ export function ModalCombobox({
   'aria-required': ariaRequired,
   ...rest
 }: ModalComboboxProps): ReactNode {
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, onValueChange);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, onValueChange, anchorRef);
   /** 打ちかけの文字列。null なら「選んでいる候補の名前」を出している。 */
   const [query, setQuery] = useState<string | null>(null);
+  // form の reset では、打ちかけの文字も捨てる（欄は、戻った値の名前を出す）
+  useFormReset(anchorRef, () => setQuery(null));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = `${useId()}-listbox`;
   useWarnDuplicates('Modal.Combobox', options);
@@ -501,11 +501,17 @@ export function ModalMultiSelect({
   ...rest
 }: ModalMultiSelectProps): ReactNode {
   const labels = useLabels();
-  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, onValueChange ? (next) => onValueChange([...next]) : undefined);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<readonly string[]>(
+    value,
+    defaultValue,
+    onValueChange ? (next) => onValueChange([...next]) : undefined,
+    anchorRef,
+  );
   const [query, setQuery] = useState('');
+  useFormReset(anchorRef, () => setQuery(''));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = `${useId()}-listbox`;
   useWarnDuplicates('Modal.MultiSelect', options);

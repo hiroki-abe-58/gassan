@@ -17,6 +17,7 @@ import {
 } from 'react';
 
 import { mergeRefs, useControllable } from './internal/controllable';
+import { useFocusAfterGone } from './internal/focus-after';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { Popup } from './internal/popup';
@@ -431,6 +432,8 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
     if (at === 'menu') document.getElementById(id)?.focus();
     else focusItem(at === 'first' ? 0 : flat.length - 1);
   });
+  // フォーカスのある項目が items から消えると、フォーカスは文書の頭に落ち、Esc も届かない（開いたまま出られない）。メニューへ移す
+  const hold = useFocusAfterGone(() => document.getElementById(id));
 
   const select = (item: MenuItem): void => {
     item.onSelect?.();
@@ -546,6 +549,7 @@ function MenuPopup({ open, id, items, anchorRef, point, side, align, landing, tr
       id={id}
       tabIndex={-1}
       onKeyDown={handleKey}
+      onFocus={hold}
       onBlur={(event) => {
         if (focusLeft(event, trigger?.current ?? null)) onClose(false);
       }}

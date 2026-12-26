@@ -94,10 +94,12 @@ export function ModalColorPicker({
   const labels = useLabels();
   const base = useId();
   const valueId = `${base}-value`;
+  const anchorRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useControllable<string>(
     value === undefined ? undefined : (normalizeHex(value) ?? '#000000'),
     normalizeHex(defaultValue) ?? '#000000',
     onValueChange,
+    anchorRef,
   );
   // 灰色・白・黒では色相が決まらないので、動かしている色相・彩度・明るさは自分で持つ（値から毎回求め直さない）。
   // 外から値が変わったときだけ、値から求め直す。
@@ -110,7 +112,6 @@ export function ModalColorPicker({
   /** 打っている途中の 16 進数（null は打っていない）。 */
   const [draft, setDraft] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
-  const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
 

@@ -508,6 +508,27 @@ describe('選択肢の束 / I-09', () => {
     expect(screen.getByRole('radio', { name: '一覧' })).toBeChecked();
   });
 
+  it('I-09 非制御の単体のチェックボックスは form の reset で初めの状態に戻り、描き直しても reset の前の状態へ戻らない', async () => {
+    const user = userEvent.setup();
+    const form = (disabled: boolean): ReactNode => (
+      <form data-testid="form">
+        <Modal.Checkbox name="agree" value="yes" disabled={disabled}>
+          同意する
+        </Modal.Checkbox>
+        <button type="reset">戻す</button>
+      </form>
+    );
+    const { rerender } = render(form(false));
+    await user.click(screen.getByRole('checkbox', { name: '同意する' }));
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.getByRole('checkbox', { name: '同意する' })).not.toBeChecked();
+    // ほかの理由（ここでは disabled）で描き直しても、消したチェックが戻らない
+    rerender(form(true));
+    rerender(form(false));
+    expect(screen.getByRole('checkbox', { name: '同意する' })).not.toBeChecked();
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('agree')).toBeNull();
+  });
+
   it('I-09 indeterminate のチェックボックスを押しても、利用側が indeterminate を外さなければ mixed のまま（印と状態を食い違わせない）', async () => {
     const user = userEvent.setup();
     render(
@@ -569,6 +590,26 @@ describe('スライダー / I-10', () => {
     expect(document.querySelector<HTMLElement>('.g-slider-track')?.style.getPropertyValue('--g-fill-end')).toBe('25%');
     fireEvent.change(slider, { target: { value: '10' } });
     expect(document.querySelector<HTMLElement>('.g-slider-track')?.style.getPropertyValue('--g-fill-end')).toBe('50%');
+  });
+
+  it('I-10 非制御のスライダーと 2 つ摘みは form の reset で初めの値に戻る（摘みの値と塗りの両方）', async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <Modal.Slider aria-label="席数" name="seats" min={0} max={20} defaultValue={5} />
+        <Modal.RangeSlider aria-label="価格" defaultValue={[20, 60]} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    const fills = (): string[] => [...document.querySelectorAll<HTMLElement>('.g-slider-track')].map((track) => track.style.cssText);
+    const before = fills();
+    fireEvent.change(screen.getByRole('slider', { name: '席数' }), { target: { value: '10' } });
+    fireEvent.change(screen.getByRole('slider', { name: '下限' }), { target: { value: '40' } });
+    expect(fills()).not.toEqual(before);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.getByRole('slider', { name: '席数' })).toHaveValue('5');
+    expect(screen.getByRole('slider', { name: '下限' })).toHaveValue('20');
+    expect(fills()).toEqual(before);
   });
 
   it('2 つ摘みの名前は下限・上限で、下限は上限を越えない', () => {
@@ -634,6 +675,26 @@ describe('セレクト / I-11', () => {
     expect(select).not.toHaveAttribute('aria-activedescendant');
     await user.keyboard('{ArrowUp}');
     expect(pointed(select)).toHaveTextContent('b');
+  });
+
+  it('I-11 非制御のセレクトは form の reset で初めの値に戻る（送られる値・見えている値の両方）', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <form data-testid="form">
+        <Modal.Select aria-label="果物" name="fruit" options={FRUITS} defaultValue="apple" onValueChange={onValueChange} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    const select = screen.getByRole('combobox', { name: '果物' });
+    await user.click(select);
+    await user.click(screen.getByRole('option', { name: 'ぶどう' }));
+    expect(select).toHaveTextContent('ぶどう');
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('fruit')).toBe('apple');
+    expect(select).toHaveTextContent('りんご');
+    // ネイティブの reset と同じく、変更としては知らせない
+    expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 
   it('I-11 aria-label だけで名前を付けたとき（id なし）は、一覧にも同じ名前を付ける', async () => {
@@ -770,6 +831,25 @@ describe('コンボボックス / I-12', () => {
     { value: 'kyoto', label: 'キョウト' },
     { value: 'osaka', label: 'オオサカ' },
   ];
+
+  it('I-12 非制御のコンボボックスは form の reset で初めの値に戻り、欄の文字も初めの値の名前に戻る', async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <Modal.Combobox aria-label="都道府県" name="pref" options={PREFS} defaultValue="tokyo" />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    const input = screen.getByRole('combobox', { name: '都道府県' });
+    await user.clear(input);
+    await user.type(input, 'きょう{ArrowDown}{Enter}');
+    expect(input).toHaveValue('キョウト');
+    // 選んだ後に、打ちかけの文字も残しておく
+    await user.type(input, 'あ{Escape}');
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('pref')).toBe('tokyo');
+    expect(input).toHaveValue('トウキョウ');
+  });
 
   it('I-12 候補が無い文字を打って閉じた後に ↑ で開いても、無い候補を指さない', async () => {
     const user = userEvent.setup();
@@ -950,6 +1030,24 @@ describe('カレンダー / I-13', () => {
     expect(grid[0]).toBe('2026-09-28');
   });
 
+  it('I-13 非制御の日付は form の reset で初めの値に戻る（送られる値・見えている値の両方）', async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <Modal.DatePicker aria-label="日付" name="date" defaultValue="2026-03-10" />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    const date = screen.getByRole('button', { name: '日付' });
+    const before = date.textContent;
+    await user.click(date);
+    await user.click(dayButton('2026年3月19日木曜日'));
+    expect(date.textContent).not.toBe(before);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).get('date')).toBe('2026-03-10');
+    expect(date.textContent).toBe(before);
+  });
+
   it('I-13 指していない日をポインタで押して決めても、フォーカスは起点のボタンへ戻る', async () => {
     const user = userEvent.setup();
     render(
@@ -1078,6 +1176,21 @@ describe('ファイル / I-14', () => {
     expect(onReject).toHaveBeenCalledWith([pdf]);
   });
 
+  it('I-14 非制御のファイルの一覧は form の reset で初めの値（空）に戻る（input の中身が空になるのに、一覧だけ残さない）', async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <Modal.FileDrop aria-label="写真" multiple />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    fireEvent.drop(document.querySelector('.g-dropzone') as Element, { dataTransfer: { files: [png, pdf] } });
+    expect(screen.getByText('photo.png')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.queryByText('photo.png')).toBeNull();
+    expect(screen.queryByText('memo.pdf')).toBeNull();
+  });
+
   it('選んだファイルは名前と大きさの一覧に出し、名前付きのボタンで取り除ける', async () => {
     const user = userEvent.setup();
     render(<Modal.FileDrop aria-label="写真" />);
@@ -1200,6 +1313,24 @@ describe('タグ / I-21', () => {
     await user.type(input, 'b{Enter}c{Enter}');
     expect(tags()).toEqual(['a', 'b']);
     expect(input).toHaveValue('c');
+  });
+
+  it('I-21 非制御のタグは form の reset で初めの値に戻り、打ちかけの文字も消える', async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <Modal.TagInput aria-label="タグ" name="tag" defaultValue={['赤']} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    const input = screen.getByRole('textbox', { name: 'タグ' });
+    await user.type(input, '青{Enter}みど');
+    expect(tags()).toEqual(['赤', '青']);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('tag')).toEqual(['赤']);
+    expect(tags()).toEqual(['赤']);
+    expect(input).toHaveValue('');
+    expect(screen.getByRole('status').textContent).not.toContain('取り除きました');
   });
 
   it('I-21 弾いたタグの後ろに続けて打っても、次のタグとつながらない（打った区切りを欄に残す）', async () => {

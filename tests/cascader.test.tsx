@@ -206,6 +206,24 @@ describe('階層のセレクト / I-47', () => {
     expect(fireEvent.keyDown(trigger(), { key: 'ArrowRight' })).toBe(false);
   });
 
+  it('I-47 非制御の値は form の reset で初めの値に戻る（送られる値・ボタンの道筋の両方）', () => {
+    render(
+      <form>
+        <Cascader aria-label="カテゴリ" options={CATEGORIES} name="category" defaultValue={['appliance', 'kitchen', 'rice']} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    const sent = (): string[] => [...document.querySelectorAll<HTMLInputElement>('input[type="hidden"][name="category"]')].map((input) => input.value);
+    trigger().focus();
+    key('ArrowDown');
+    key('ArrowDown');
+    key('Enter');
+    expect(sent()).toEqual(['appliance', 'kitchen', 'kettle']);
+    fireEvent.click(screen.getByRole('button', { name: '戻す' }));
+    expect(sent()).toEqual(['appliance', 'kitchen', 'rice']);
+    expect(trigger()).toHaveTextContent('家電 / キッチン / 炊飯器');
+  });
+
   it('I-47 Enter は、下の階層があれば入り、末端なら決めて閉じる。根から順の value を知らせ、ボタンに道筋を出す', () => {
     const onChange = vi.fn();
     render(<Desk onChange={onChange} name="category" />);

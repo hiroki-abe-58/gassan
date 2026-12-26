@@ -127,6 +127,23 @@ describe('いくつも選べるセレクト / I-38', () => {
     expect(status).toHaveTextContent('佐藤 を取り除きました');
   });
 
+  it('I-38 非制御の選択は form の reset で初めの値に戻り、打ちかけの文字も消える', async () => {
+    const user = userEvent.setup();
+    render(
+      <form data-testid="form">
+        <Modal.MultiSelect aria-label="担当" name="team" options={TEAM} defaultValue={['sato']} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    await user.click(screen.getByRole('button', { name: '佐藤 を取り除く' }));
+    await user.type(input(), 'た');
+    expect(chips()).toEqual([]);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(new FormData(screen.getByTestId<HTMLFormElement>('form')).getAll('team')).toEqual(['sato']);
+    expect(chips()).toEqual(['佐藤']);
+    expect(input()).toHaveValue('');
+  });
+
   it('I-38 Backspace の押しっぱなし（キーの繰り返し）では、選んだものを外さない', () => {
     const onValueChange = vi.fn();
     render(<Modal.MultiSelect aria-label="担当" options={TEAM} defaultValue={['sato', 'suzuki']} onValueChange={onValueChange} />);
@@ -224,6 +241,32 @@ describe('日時の欄 / I-39', () => {
 
   const dateTrigger = (): HTMLElement => screen.getByRole('button', { name: '開始' });
   const timeTrigger = (): HTMLElement => screen.getByRole('button', { name: '時刻' });
+
+  it('I-39 非制御の日時は form の reset で初めの値（ここでは空）に戻り、片方だけ選んだ分も消える', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <Modal.DateTimePicker aria-label="開始" name="startsAt" />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    const hidden = container.querySelector('input[type="hidden"][name="startsAt"]');
+    const before = [dateTrigger().textContent, timeTrigger().textContent];
+    await user.click(dateTrigger());
+    await user.keyboard('{ArrowRight}{Enter}');
+    await user.click(timeTrigger());
+    await user.keyboard('14{ArrowRight}30{Enter}');
+    expect(hidden).toHaveValue('2026-10-19T14:30');
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(hidden).toHaveValue('');
+    expect([dateTrigger().textContent, timeTrigger().textContent]).toEqual(before);
+    // 片方だけ選んだ状態（値にはなっていない）も、reset で消える
+    await user.click(dateTrigger());
+    await user.keyboard('{Enter}');
+    expect(dateTrigger().textContent).not.toBe(before[0]);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(dateTrigger().textContent).toBe(before[0]);
+  });
 
   it('日付と時刻がそろったときに、YYYY-MM-DDTHH:mm を渡す', async () => {
     const user = userEvent.setup();
