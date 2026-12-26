@@ -10,6 +10,7 @@ import { snapTo } from '../internal/timeline';
 import { addMarker, addMedia, bindMedia, placeClip, removeClip, renameClip, splitClip, type VideoEditorClip, type VideoEditorMedia, type VideoEditorTrack } from '../internal/video-project';
 import { useLabels } from '../labels';
 import type { MediaClipChange, MediaClipRemove, MediaClipSplit, MediaMarker, MediaTimelineProps } from '../media-timeline';
+import { usePhrase } from '../phrase';
 import { FormError } from './form';
 
 /** 時間の刻み（秒）。タイムライン・字幕・マーカーで揃える。 */
@@ -240,6 +241,7 @@ interface SelectionInspectorProps {
 /** 「選んでいる物」の枠。選んだクリップの名前、選んだマーカーの名前と時間を直す。何も選んでいなければ、案内を出す。 */
 export function SelectionInspector({ inspectorRef, words, duration, clip, marker, onClipRename, onMarkerPatch, onMarkerRemove, children }: SelectionInspectorProps): ReactNode {
   const headingId = useId();
+  const phrase = usePhrase();
   // マーカーの時間の欄に、打っている途中の値（空・長さの外）。欄には残して、マーカーへは中に収めた値を映す。欄を離れたら捨てる
   const [draft, setDraft] = useState<{ value: number | null } | null>(null);
   return (
@@ -277,7 +279,7 @@ export function SelectionInspector({ inspectorRef, words, duration, clip, marker
             </Button>
           </>
         ) : (
-          <p className="g-edit-hint">{words.inspectorEmpty}</p>
+          <p className="g-edit-hint">{phrase(words.inspectorEmpty)}</p>
         ))}
     </div>
   );

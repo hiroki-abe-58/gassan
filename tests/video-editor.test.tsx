@@ -207,6 +207,11 @@ describe('動画の編集 / P-71', () => {
     expect(inspector()).toHaveAttribute('tabindex', '-1');
   });
 
+  it('P-71 何も選んでいない間の案内は、句で折る（狭い幅で、句の途中で折り返さない）', () => {
+    mount({});
+    expect(inspector().querySelector('.g-edit-hint .g-phrase')).not.toBeNull();
+  });
+
   it('P-71 media を渡さなければ、タブを出さず、字幕の編集だけを出す。初めの値を省くと、空から始める', () => {
     mount({ media: undefined, defaultValue: undefined });
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument();

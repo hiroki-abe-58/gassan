@@ -128,7 +128,8 @@ export function InvoicePage({
   const rateText = (rate: number, reduced: boolean | undefined): string => l.rate(percent.format(rate / 100), reduced === true);
   const day = (value: Date | string): ReactNode => {
     const { text, iso } = formatDate(value, labels.locale, timeZone);
-    return <time dateTime={iso}>{text}</time>;
+    // 空白で区切る書き方の日付（韓国語など）は、空白でだけ折る。区切りの無い日付（2026年10月1日）は、狭い表で折れる余地を残す
+    return <time dateTime={iso}>{text.includes(' ') ? phrase(text) : text}</time>;
   };
 
   const facts: DescriptionItem[] = [
@@ -220,7 +221,7 @@ export function InvoicePage({
       {/* false や空の文字列（条件 && 要素）で、見出しだけの節を出さない */}
       {notes ? (
         <OrderSection id={`${base}-notes`} heading={l.notes}>
-          <div className="g-invoice-notes">{notes}</div>
+          <div className="g-invoice-notes">{phrase(notes)}</div>
         </OrderSection>
       ) : null}
     </div>

@@ -91,6 +91,23 @@ describe('請求書 / P-74', () => {
     expect(within(table).getAllByRole('columnheader').every((header) => header.getAttribute('scope') === 'col')).toBe(true);
   });
 
+  it('P-74 文字列で渡した備考は、句で折る。空白で区切る書き方の日付（韓国語）は、空白でだけ折る', () => {
+    const { unmount } = renderInSite(<InvoicePage {...INVOICE} notes="振込先: みずほ銀行 東京営業部 普通 1234567（振込手数料はご負担ください）" />);
+    expect(document.querySelector('.g-invoice-notes .g-phrase')).not.toBeNull();
+    // 区切りの無い日付（2026年11月30日）は、そのまま（狭い表で折れる余地を残す）
+    expect(document.querySelector('.g-order-item-note time')?.children).toHaveLength(0);
+    unmount();
+    render(
+      <SiteProvider name="Atlas" links={{ home: '/' }} timeZone="Asia/Tokyo" labels={{ ...englishTemplateLabels, locale: 'ko-KR' }}>
+        <InvoicePage {...INVOICE} />
+      </SiteProvider>,
+    );
+    const date = document.querySelector('.g-order-item-note time');
+    expect(date).toHaveTextContent('2026년 11월 30일');
+    // 数字と、その後ろの単位（년・월・일）の境目を結ぶ（「11｜월」と折らない）
+    expect([...(date?.querySelectorAll('.g-nobr') ?? [])].map((unit) => unit.textContent?.trim())).toEqual(['6년', '1월', '0일']);
+  });
+
   it('P-74 軽減税率の対象は、記号ではなく、その行の税率の横に言葉で書く（税率ごとの合計でも同じ）', () => {
     renderInSite(<InvoicePage {...INVOICE} />);
     expect(screen.getAllByText('8%（軽減税率）')).toHaveLength(2);
