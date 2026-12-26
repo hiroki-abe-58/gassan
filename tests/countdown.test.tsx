@@ -293,6 +293,57 @@ describe('Countdown', () => {
     errors.mockRestore();
   });
 
+  it('U-82 hydration の直後に、ブラウザの時刻の数字へ描き直す（変わらない升にも、サーバーの数字を残さない）', async () => {
+    // サーバーでは残り 1 時間 5 秒。10 秒後に hydration（残り 59 分 55 秒）。時の升は、この先 1 時間変わらない
+    const app = <Countdown to={NOW + 3_605_000} label="セールの終了まで" />;
+    const html = renderToString(app);
+    expect(html).toContain('>01<');
+    vi.setSystemTime(NOW + 10_000);
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.append(container);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const onRecoverableError = vi.fn();
+    const hydrated = await act(async () => hydrateRoot(container, app, { onRecoverableError }));
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(errors).not.toHaveBeenCalled();
+    expect(numbers()).toEqual(['00', '00', '59', '55']);
+    expect(tight(spoken())).toBe('59分55秒');
+    advance(1000);
+    expect(numbers()).toEqual(['00', '00', '59', '54']);
+    act(() => hydrated.unmount());
+    container.remove();
+    errors.mockRestore();
+  });
+
+  it('U-82 サーバーが描いてから hydration までに終わっていたら、done が無くても、0 の升と 0 秒の読み上げにする', async () => {
+    const app = <Countdown to={NOW + 5000} label="セールの終了まで" variant="clock" />;
+    const html = renderToString(app);
+    expect(html).toContain('0:00:05');
+    vi.setSystemTime(NOW + 60_000);
+    const container = document.createElement('div');
+    container.innerHTML = html;
+    document.body.append(container);
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const hydrated = await act(async () => hydrateRoot(container, app));
+    expect(errors).not.toHaveBeenCalled();
+    expect(root().getAttribute('data-state')).toBe('done');
+    expect(root().querySelector('.g-countdown-clock')?.textContent).toBe('0:00:00');
+    expect(tight(spoken())).toBe('0秒');
+    act(() => hydrated.unmount());
+    container.remove();
+    errors.mockRestore();
+  });
+
+  it('U-82 日時として読めない to（Invalid Date・NaN・Infinity）でも落ちず、終わったものとして 0 を出す', () => {
+    for (const to of [new Date('nope'), Number.NaN, Number.POSITIVE_INFINITY]) {
+      const { unmount } = render(<Countdown to={to} label="セールの終了まで" />);
+      expect(numbers()).toEqual(['00', '00', '00', '00']);
+      expect(root().getAttribute('data-state')).toBe('done');
+      unmount();
+    }
+  });
+
   it('U-82 Countdown に data-* と className を渡せる', () => {
     render(<Countdown to={NOW + 1000} label="セールの終了まで" className="mine" data-testid="sale" />);
     expect(screen.getByTestId('sale')).toBe(root());

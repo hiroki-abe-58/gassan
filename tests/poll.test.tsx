@@ -182,6 +182,30 @@ describe('投票 / U-84', () => {
     expect(bars(container)[1]).toBe('0.75');
   });
 
+  it('U-84 選んだ選択肢が無くなったら、選んでいないものとして扱う（消えた id を送らない）', async () => {
+    const user = userEvent.setup();
+    const onVote = vi.fn();
+    const { rerender } = render(<Poll question={QUESTION} options={OPTIONS} onVote={onVote} />);
+    await user.click(screen.getByRole('radio', { name: 'アクセシビリティ' }));
+    rerender(<Poll question={QUESTION} options={OPTIONS.slice(1)} onVote={onVote} />);
+    await user.click(screen.getByRole('button', { name: '投票する' }));
+    expect(onVote).not.toHaveBeenCalled();
+    expect(screen.getByRole('group', { name: new RegExp(QUESTION) })).toHaveAccessibleDescription('選択肢を選んでください');
+    await user.click(screen.getByRole('radio', { name: 'テスト' }));
+    await user.click(screen.getByRole('button', { name: '投票する' }));
+    await waitFor(() => expect(onVote).toHaveBeenCalledWith(['test']));
+  });
+
+  it('U-84 票の数が負の数や数でない値でも、0 票と出す（合計と食い違わせない）', () => {
+    const odd: PollOption[] = [
+      { id: 'a', label: '朝', votes: Number.NaN },
+      { id: 'b', label: '夜', votes: -3 },
+      { id: 'c', label: '昼', votes: 4 },
+    ];
+    render(<Poll question={QUESTION} options={odd} voted={['c']} />);
+    expect(results()).toEqual(['朝0 票0%', '夜0 票0%', '昼 あなたの投票4 票100%']);
+  });
+
   it('U-84 footer を、票の数の横に出す（投票の前も、結果も）', () => {
     const { rerender, container } = render(<Poll question={QUESTION} options={OPTIONS} footer="あと 2 日" />);
     expect(container.querySelector('.g-poll-foot')).toHaveTextContent('100 票あと 2 日');

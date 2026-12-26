@@ -36,7 +36,8 @@ export function parseCaptions(text: string): CaptionCue[] {
     // 終了の後ろには、WebVTT の設定（position:10% など）が続くことがある
     const end = parseClock(to.trim().split(/\s/)[0] ?? '');
     if (start === null || end === null) continue;
-    cues.push({ id: `c${String(cues.length + 1)}`, start, end, text: lines.slice(at + 1).join('\n').trim() });
+    // formatCaptions が「--&gt;」に直した「-->」を、元に戻す（書いて読み戻すと、同じ文になる）
+    cues.push({ id: `c${String(cues.length + 1)}`, start, end, text: lines.slice(at + 1).join('\n').trim().replaceAll('--&gt;', '-->') });
   }
   return cues;
 }

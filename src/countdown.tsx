@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 
 import { countdownCell, countdownClock, countdownCrossed, countdownParts, countdownRough, countdownSeconds, countdownText, type CountdownUnit } from './internal/countdown';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
@@ -39,7 +39,9 @@ export function Countdown({ to, label, variant = 'units', largest = 'day', done,
   const labels = useLabels();
   const hydrated = useHydrated();
   const complete = useEvent(() => onComplete?.());
-  const end = typeof to === 'number' ? to : to.getTime();
+  const given = typeof to === 'number' ? to : to.getTime();
+  // 日時として読めない値（Invalid Date・NaN・Infinity）は、終わったものとして扱う（NaN は自分自身とも等しくないので、下の比べ直しが止まらなくなる）
+  const end = Number.isFinite(given) ? given : 0;
   const [clock, setClock] = useState<Clock>(() => ({ end, now: Date.now(), told: null }));
   // 終わりの時刻が変わったら、数え直す（前の知らせも消す）
   if (clock.end !== end) setClock({ end, now: Date.now(), told: null });
@@ -86,7 +88,9 @@ export function Countdown({ to, label, variant = 'units', largest = 'day', done,
         {finished && done !== undefined ? (
           done
         ) : (
-          <>
+          // hydration は、食い違った字（suppressHydrationWarning）を直さない。変わらない升（時・日）にサーバーの数字が
+          // 残り続けるので、hydration を終えたら、数字の節を作り直す
+          <Fragment key={hydrated ? 'live' : 'first'}>
             {/* 見える数字は、0 で埋めた升か時計の形。読み上げには、埋めない言葉を別に持つ */}
             {variant === 'clock' ? (
               <span className="g-countdown-clock" aria-hidden="true" suppressHydrationWarning>
@@ -110,7 +114,7 @@ export function Countdown({ to, label, variant = 'units', largest = 'day', done,
             <span className="g-sr-only" suppressHydrationWarning>
               {countdownText(seconds, unit, labels.locale)}
             </span>
-          </>
+          </Fragment>
         )}
       </span>
       <span className="g-sr-only" role="status">

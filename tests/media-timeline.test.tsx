@@ -569,6 +569,43 @@ describe('MediaTimeline（U-70）', () => {
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 8, duration: 8, kind: 'start' }));
   });
 
+  it('U-70 端を動かしても、動かしていない端は動かない（刻みに乗らない端のクリップでも、隣や全体の長さを越えない）', () => {
+    const onChange = vi.fn();
+    const tracks: MediaTrack[] = [
+      {
+        id: 'video',
+        title: '映像',
+        clips: [
+          // 素材の長さや字幕の時刻から来た端は、刻み（0.1 秒）に乗らない
+          { id: 'a', title: 'オープニング', start: 0, duration: 12.36, trimLimit: { end: 0 } },
+          { id: 'b', title: 'インタビュー', start: 12.36, duration: 2 },
+          { id: 'c', title: 'エンディング', start: 16.44, duration: 2 },
+        ],
+      },
+    ];
+    render(<Editor tracks={tracks} onChange={onChange} />);
+    const trim = (name: string, value: string): void => {
+      const range = screen.getByRole('slider', { name });
+      fireEvent.input(range, { target: { value } });
+      fireEvent.change(range, { target: { value } });
+    };
+    // 始めを 0.2 秒へ。終わりは 12.36 秒のまま（12.4 秒に丸めると、次のクリップと素材の終わりを越える）
+    fireEvent.click(clip(/^オープニング/));
+    trim('範囲の始め', '0.2');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 0.2, duration: 12.16, kind: 'start' }));
+    // 終わりを全体の終わり（20 秒）へ。始めは 16.44 秒のままで、20.04 秒にはならない
+    fireEvent.click(clip(/^エンディング/));
+    trim('範囲の終わり', '20');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 16.44, duration: 3.56, kind: 'end' }));
+    // 始めを 15.4 秒へ。終わりは 20 秒のまま
+    trim('範囲の始め', '15.4');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 15.4, duration: 4.6, kind: 'start' }));
+    // 終わりを 18.44 秒に戻したクリップで、始めを動かしても、終わりは 18.44 秒のまま
+    fireEvent.click(clip(/^インタビュー/));
+    trim('範囲の始め', '13');
+    expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ start: 13, duration: 1.36, kind: 'start' }));
+  });
+
   it('U-70 「再生位置で分割」は、選んだクリップの中に再生位置があるときだけ働き、位置を知らせる', () => {
     const onClipSplit = vi.fn();
     const { rerender } = render(<MediaTimeline label="紹介の動画" duration={20} tracks={TRACKS} currentTime={8} onClipSplit={onClipSplit} />);
@@ -1197,6 +1234,42 @@ describe('MediaTimeline のクリップの削除とトラックの組（U-76）'
     fireEvent.keyDown(clip(/^インタビュー/), { key: 'Backspace' });
     expect(lane('映像').querySelectorAll('[data-clip]')).toHaveLength(0);
     expect(removeButton()).toHaveFocus();
+  });
+
+  it('U-76 Delete / Backspace を押しっぱなしにしても、消すのは 1 つだけ（キーの繰り返しでは消さない。フォーカスが次へ移るので、続けて消えてしまう）', () => {
+    const onRemove = vi.fn();
+    render(<Remover onRemove={onRemove} />);
+    clip(/^オープニング/).focus();
+    fireEvent.keyDown(clip(/^オープニング/), { key: 'Delete' });
+    expect(clip(/^インタビュー/)).toHaveFocus();
+    fireEvent.keyDown(clip(/^インタビュー/), { key: 'Delete', repeat: true });
+    fireEvent.keyDown(clip(/^インタビュー/), { key: 'Backspace', repeat: true });
+    expect(onRemove).toHaveBeenCalledTimes(1);
+    expect(clip(/^インタビュー/)).toBeInTheDocument();
+    // 離して押し直せば、消せる
+    fireEvent.keyDown(clip(/^インタビュー/), { key: 'Delete' });
+    expect(onRemove).toHaveBeenCalledTimes(2);
+  });
+
+  it('U-76 同じ名前のクリップを続けて消しても、読み上げの節を作り直して、変化として伝える', () => {
+    const tracks: MediaTrack[] = [
+      {
+        id: 'video',
+        title: '映像',
+        clips: [
+          { id: 'a', title: 'カット', start: 0, duration: 2 },
+          { id: 'b', title: 'カット', start: 3, duration: 2 },
+        ],
+      },
+    ];
+    render(<Remover tracks={tracks} />);
+    const live = (): Element | null => screen.getByRole('status').firstElementChild;
+    fireEvent.keyDown(screen.getAllByRole('button', { name: /^カット/ })[0] as HTMLElement, { key: 'Delete' });
+    const first = live();
+    expect(first).toHaveTextContent('「カット」を削除しました');
+    fireEvent.keyDown(clip(/^カット/), { key: 'Delete' });
+    expect(live()).toHaveTextContent('「カット」を削除しました');
+    expect(live()).not.toBe(first);
   });
 
   it('U-76 最後のクリップを消したら、前のクリップへフォーカスを送る。消されなければ、読み上げず、フォーカスも動かさない', () => {

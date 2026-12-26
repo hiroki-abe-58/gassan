@@ -31,8 +31,16 @@ const MAX_EDITS = 2000;
 /** 組にした行の、同じ語の割合がこれより小さいときは、行の中を塗らない（別の文が入っただけ）。 */
 const SIMILAR = 0.3;
 
+/**
+ * 行の中を比べるときの上限。行の組ごとに比べるので、全部の行が書き換わった大きな差分では、組の数だけ時間がかかる
+ * （上限が無いと、1,000 字の行 300 組で 5.7 秒かかった）。1 組の違いは INLINE_EDITS 語まで、1 回の差分で行の中を比べるのは
+ * 合わせて INLINE_TOKENS 語まで。超えたぶんは、行ごと変わったものとして見せる。
+ */
+const INLINE_EDITS = 200;
+const INLINE_TOKENS = 200_000;
+
 /** a を b に変える操作の並び（同じ・消す・足す）。変わった所は、消すものを先に、足すものを後にまとめる。 */
-function operations(a: readonly string[], b: readonly string[]): Op[] {
+function operations(a: readonly string[], b: readonly string[], limit = MAX_EDITS): Op[] {
   // 共通の頭と尻を先に外す（違いは、たいてい一部だけ）
   let head = 0;
   while (head < a.length && head < b.length && a[head] === b[head]) head += 1;
@@ -41,7 +49,7 @@ function operations(a: readonly string[], b: readonly string[]): Op[] {
   const n = a.length - head - tail;
   const m = b.length - head - tail;
   const same = (count: number): Op[] => Array.from({ length: count }, () => 'same');
-  return [...same(head), ...grouped(middle(a, b, head, n, m)), ...same(tail)];
+  return [...same(head), ...grouped(middle(a, b, head, n, m, limit)), ...same(tail)];
 }
 
 /** 変わった所ごとに、消すものを先に、足すものを後に並べ直す。 */
@@ -68,10 +76,10 @@ function grouped(ops: readonly Op[]): Op[] {
 }
 
 /** 頭と尻を外した残り（a の head から n 個、b の head から m 個）の操作。 */
-function middle(a: readonly string[], b: readonly string[], head: number, n: number, m: number): Op[] {
+function middle(a: readonly string[], b: readonly string[], head: number, n: number, m: number, limit: number): Op[] {
   const fallback = (): Op[] => [...Array.from({ length: n }, (): Op => 'removed'), ...Array.from({ length: m }, (): Op => 'added')];
   if (n === 0 || m === 0) return fallback();
-  const max = Math.min(n + m, MAX_EDITS);
+  const max = Math.min(n + m, limit);
   const offset = max + 1;
   // v[k + offset] は、対角線 k（x - y）でいちばん遠くまで進んだ x
   const v = new Int32Array(2 * max + 3);
@@ -156,11 +164,13 @@ function spansOf(tokens: readonly string[], ops: readonly Op[], side: 'removed' 
   return spans;
 }
 
-/** 組にした 2 行の中の違い。似ていなければ null（行ごと変わったものとして見せる）。 */
-function inline(before: string, after: string): { before: DiffSpan[]; after: DiffSpan[] } | null {
+/** 組にした 2 行の中の違い。似ていないか、比べる語の残り（budget）を使い切っていれば null（行ごと変わったものとして見せる）。 */
+function inline(before: string, after: string, budget: { left: number }): { before: DiffSpan[]; after: DiffSpan[] } | null {
   const a = before.match(WORD) ?? [];
   const b = after.match(WORD) ?? [];
-  const ops = operations(a, b);
+  if (a.length + b.length > budget.left) return null;
+  budget.left -= a.length + b.length;
+  const ops = operations(a, b, INLINE_EDITS);
   const visible = (token: string | undefined): boolean => token !== undefined && token.trim() !== '';
   let index = 0;
   let kept = 0;
@@ -198,6 +208,7 @@ export function diffLines(before: string, after: string): DiffLine[] {
     }
   }
   // 変わった所ごとに、消した行と足した行を上から組にして、行の中を比べる
+  const budget = { left: INLINE_TOKENS };
   let i = 0;
   while (i < lines.length) {
     if (lines[i]?.type !== 'removed') {
@@ -212,7 +223,7 @@ export function diffLines(before: string, after: string): DiffLine[] {
       const removed = lines[i + pair];
       const added = lines[removedEnd + pair];
       if (!removed || !added) continue;
-      const spans = inline(removed.text, added.text);
+      const spans = inline(removed.text, added.text, budget);
       if (!spans) continue;
       removed.spans = spans.before;
       added.spans = spans.after;

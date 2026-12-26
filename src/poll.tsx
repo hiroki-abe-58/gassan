@@ -5,7 +5,7 @@ import { ModalCheckboxGroup, ModalRadioGroup } from './choices';
 import { ModalFieldset } from './fields';
 import { Icon } from './internal/icons';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
-import { pollShares, pollTotal } from './internal/poll';
+import { pollCount, pollShares, pollTotal } from './internal/poll';
 import { useLabels } from './labels';
 import { usePhrase } from './phrase';
 import { FormError, runAction, type SubmitResult } from './templates/form';
@@ -91,7 +91,7 @@ export function Poll({ question, options, voted, multiple = false, onVote, close
                   <span className="g-poll-name">{phrase(option.label)}</span>
                   {own ? <span className="g-sr-only">{` ${labels.pollYours}`}</span> : null}
                 </span>
-                <span className="g-poll-count">{labels.pollVotes(option.votes)}</span>
+                <span className="g-poll-count">{labels.pollVotes(pollCount(option.votes))}</span>
                 <span className="g-poll-share">{percent.format(shares[index] ?? 0)}</span>
                 <span className="g-poll-bar" aria-hidden="true" style={{ '--g-poll-share': shares[index] ?? 0 } as CSSProperties} />
               </li>
@@ -103,15 +103,17 @@ export function Poll({ question, options, voted, multiple = false, onVote, close
     );
   }
 
+  // 選んだ後で選択肢が無くなったら、選んでいないものとして扱う（画面に無い id を送らない）
+  const picked = choice.filter((id) => options.some((option) => option.id === id));
   const submit = (event: FormEvent<HTMLFormElement>): void => {
     event.preventDefault();
     if (pending) return;
-    if (choice.length === 0) {
+    if (picked.length === 0) {
       setMissing(true);
       event.currentTarget.querySelector<HTMLInputElement>('input')?.focus();
       return;
     }
-    const ids = [...choice];
+    const ids = [...picked];
     setPending(true);
     setFailure(null);
     void runAction(() => onVote?.(ids), labels.sendFailed).then((error) => {
@@ -124,11 +126,11 @@ export function Poll({ question, options, voted, multiple = false, onVote, close
 
   return (
     <form {...data} className={cx('g-poll', className)} noValidate onSubmit={submit}>
-      <ModalFieldset label={question} required requiredBadge={false} error={missing && choice.length === 0 ? labels.pollRequired : undefined}>
+      <ModalFieldset label={question} required requiredBadge={false} error={missing && picked.length === 0 ? labels.pollRequired : undefined}>
         {multiple ? (
-          <ModalCheckboxGroup options={choices} value={choice} onValueChange={setChoice} />
+          <ModalCheckboxGroup options={choices} value={picked} onValueChange={setChoice} />
         ) : (
-          <ModalRadioGroup options={choices} value={choice[0] ?? null} onValueChange={(id) => setChoice([id])} required />
+          <ModalRadioGroup options={choices} value={picked[0] ?? null} onValueChange={(id) => setChoice([id])} required />
         )}
       </ModalFieldset>
       <FormError>{failure}</FormError>

@@ -103,7 +103,8 @@ export function SignaturePad({ label, value, defaultValue, onValueChange, aspect
 
   const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>): void => {
     const at = pointAt(event.clientX, event.clientY);
-    if (event.button !== 0 || !at || draftRef.current) return;
+    // disabled の属性だけでは止まらない（ブラウザは、押せないボタンにも pointerdown を届ける。止まるのは click と mouse の合図だけ）
+    if (disabled || event.button !== 0 || !at || draftRef.current) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setDraft({ points: [at], pointerId: event.pointerId });
   };

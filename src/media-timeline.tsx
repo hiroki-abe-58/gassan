@@ -5,6 +5,7 @@ import { percentOf, useControllable } from './internal/controllable';
 import { listSeparator } from './internal/dates';
 import { warnDuplicateKeys, warnOnce } from './internal/dom';
 import { Icon, PathIcon } from './internal/icons';
+import { useLiveStatus } from './internal/live-status';
 import { clockOf, digitsOf, spokenTime } from './internal/media';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { barsPath } from './internal/peaks';
@@ -230,7 +231,8 @@ export function MediaTimeline({
   const [selected, setSelected] = useControllable<string | null>(selectedId, defaultSelectedId, onSelect);
   const [wanted, setZoom] = useControllable(zoom, defaultZoom, onZoomChange);
   const [draft, setDraftState] = useState<Draft | null>(null);
-  const [status, setStatus] = useState('');
+  // 同じ文が続いても（同じ名前のクリップを続けて消す）、読み上げの節を作り直して伝える
+  const [status, setStatus] = useLiveStatus();
   // 離す合図は、描き直す前に届くことがある。いまの置き場所は、ここから読む
   const draftRef = useRef<Draft | null>(null);
   // 動かした後にフォーカスを戻す先（data-clip か data-marker の値）
@@ -427,12 +429,15 @@ export function MediaTimeline({
       max: limit.end === undefined ? around.max : Math.min(around.max, Math.max(clip.start + clip.duration, snapTo(Math.floor((clip.start + clip.duration + limit.end) / step + 1e-6) * step, step))),
     };
     const differs = (a: number, b: number): boolean => Math.abs(a - b) > 1e-6;
+    // 長さは、刻みに丸めない（動かしていない端が、刻みに乗らない所にあると、その端が動いて、隣や全体の長さを越える）。
+    // 引き算の誤差だけを落とす
+    const span = (from: number, to: number): number => Math.round((to - from) * 1e6) / 1e6;
     if (differs(low, shown.start)) {
       const start = Math.min(Math.max(low, bounds.min), end - step);
-      if (differs(start, shown.start)) setDraft({ id: clip.id, trackId: track.id, start, duration: snapTo(end - start, step), kind: 'start' });
+      if (differs(start, shown.start)) setDraft({ id: clip.id, trackId: track.id, start, duration: span(start, end), kind: 'start' });
     } else if (differs(high, end)) {
       const next = Math.max(Math.min(high, bounds.max), shown.start + step);
-      if (differs(next, end)) setDraft({ id: clip.id, trackId: track.id, start: shown.start, duration: snapTo(next - shown.start, step), kind: 'end' });
+      if (differs(next, end)) setDraft({ id: clip.id, trackId: track.id, start: shown.start, duration: span(shown.start, next), kind: 'end' });
     }
   };
 
@@ -548,7 +553,8 @@ export function MediaTimeline({
                 ? (event) => {
                     if (canRemove && (event.key === 'Delete' || event.key === 'Backspace') && !event.altKey && !event.ctrlKey && !event.metaKey) {
                       event.preventDefault();
-                      remove(entry);
+                      // 押しっぱなしの繰り返しでは消さない（消すとフォーカスが次のクリップへ移り、続けて消えてしまう）
+                      if (!event.repeat) remove(entry);
                     } else if (canMove) onClipKey(event, entry);
                   }
                 : undefined
@@ -794,9 +800,7 @@ export function MediaTimeline({
           {labels.timelineMarkerHint}
         </span>
       ) : null}
-      <span className="g-sr-only" role="status">
-        {status}
-      </span>
+      {status}
     </div>
   );
 }

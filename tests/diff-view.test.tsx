@@ -106,6 +106,34 @@ describe('差分の計算 / U-79', () => {
     expect(reversed.filter((line) => line.type !== 'added').map((line) => line.text)).toEqual(big.slice(0, 2500));
     expect(reversed.filter((line) => line.type !== 'removed').map((line) => line.text)).toEqual(big.slice(0, 2500).reverse());
   });
+
+  it('U-79 全部の行が書き換わった大きな差分でも、行の中の比べ方に上限があって固まらない（似ていない長い行の組が続いても）', () => {
+    // 1 行 1,000 字（漢字は 1 字が 1 語）を、行ごとに違う字で埋める。上限が無いと、1 組に数十ミリ秒かかる
+    const line = (seed: number): string => Array.from({ length: 1000 }, (_, index) => String.fromCodePoint(0x4e00 + ((seed * 7919 + index * 31) % 20000))).join('');
+    const before = Array.from({ length: 300 }, (_, index) => line(index));
+    const after = Array.from({ length: 300 }, (_, index) => line(index + 1000));
+    const started = performance.now();
+    const lines = diffLines(before.join('\n'), after.join('\n'));
+    const took = performance.now() - started;
+    expect(lines.filter((entry) => entry.type === 'removed').map((entry) => entry.text)).toEqual(before);
+    expect(lines.filter((entry) => entry.type === 'added').map((entry) => entry.text)).toEqual(after);
+    expect(lines.every((entry) => entry.spans === undefined)).toBe(true);
+    expect(took).toBeLessThan(3000);
+  });
+
+  it('U-79 行の中を比べる語の数にも上限がある。上限の中の組には行の中の違いを付け、先の組は行ごと変わったものとして返す', () => {
+    // 1 行 1,000 字で、1 字だけ違う組が 400。1 組で 2,000 語を使うので、行の中を比べるのは初めの 100 組
+    const base = Array.from({ length: 999 }, (_, index) => String.fromCodePoint(0x4e00 + index)).join('');
+    const before = Array.from({ length: 400 }, (_, index) => `${String.fromCodePoint(0x3041 + (index % 80))}${base}`);
+    const after = before.map((text) => `${text.slice(0, 500)}変${text.slice(501)}`);
+    const lines = diffLines(before.join('\n'), after.join('\n'));
+    const removed = lines.filter((entry) => entry.type === 'removed');
+    expect(removed).toHaveLength(400);
+    expect(removed.filter((entry) => entry.spans !== undefined)).toHaveLength(100);
+    expect(removed[0]?.spans?.filter((span) => span.changed).map((span) => span.text)).toEqual([before[0]?.charAt(500)]);
+    expect(removed[399]?.spans).toBeUndefined();
+    expect(removed.map((entry) => entry.text)).toEqual(before);
+  });
 });
 
 describe('差分の表示 / U-79', () => {

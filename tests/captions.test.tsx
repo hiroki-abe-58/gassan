@@ -237,6 +237,49 @@ describe('字幕の編集 / U-73', () => {
     expect(screen.queryByRole('list')).toBeNull();
   });
 
+  it('U-73 利用側が削除や追加を受け入れなかったら、読み上げず、後で並びが変わっても、フォーカスを動かさない', () => {
+    function Stubborn(): ReactNode {
+      const [cues, setCues] = useState<readonly CaptionCue[]>(CUES);
+      // 本文の変更だけを受け入れる（行の数は変えさせない）
+      return <CaptionEditor label="字幕" cues={cues} onCuesChange={(next, change) => (change.kind === 'text' ? setCues(next) : undefined)} />;
+    }
+    render(<Stubborn />);
+    fireEvent.click(within(row(1)).getByRole('button', { name: '削除' }));
+    fireEvent.click(screen.getByRole('button', { name: '字幕を足す' }));
+    expect(screen.getAllByRole('group', { name: /^字幕 \d+$/ })).toHaveLength(3);
+    expect(screen.getByRole('status')).toHaveTextContent('');
+    const third = field(3, '本文');
+    third.focus();
+    fireEvent.change(third, { target: { value: 'おしまい。' } });
+    expect(field(3, '本文')).toHaveValue('おしまい。');
+    expect(field(3, '本文')).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('');
+  });
+
+  it('U-73 同じ文の知らせが続いても、読み上げの節を作り直して、変化として伝える（先頭の行を続けて消す）', () => {
+    render(<Desk />);
+    fireEvent.click(within(row(1)).getByRole('button', { name: '削除' }));
+    const first = screen.getByRole('status').firstElementChild;
+    expect(first).toHaveTextContent('字幕 1 を削除しました');
+    fireEvent.click(within(row(1)).getByRole('button', { name: '削除' }));
+    const second = screen.getByRole('status').firstElementChild;
+    expect(second).toHaveTextContent('字幕 1 を削除しました');
+    expect(second).not.toBe(first);
+  });
+
+  it('U-73 再生位置が終わりにあっても、長さ 0 の行は作らない（終わりの手前に 2 秒の行を置く）', () => {
+    const onChange = vi.fn();
+    render(<Desk onChange={onChange} currentTime={10} duration={10} />);
+    fireEvent.click(screen.getByRole('button', { name: '字幕を足す' }));
+    expect(onChange).toHaveBeenLastCalledWith([...CUES, { id: 'c4', start: 8, end: 10, text: '' }], { id: 'c4', kind: 'add' });
+    expect(within(row(4)).queryByText(/終了は/)).toBeNull();
+  });
+
+  it('U-73 「-->」を含む文は、WebVTT に書いて読み戻すと、元の文に戻る', () => {
+    const cues: CaptionCue[] = [{ id: 'c1', start: 1, end: 2, text: 'a --> b' }];
+    expect(parseCaptions(formatCaptions(cues))).toEqual(cues);
+  });
+
   it('U-73 再生位置を渡すと、その時間に出ている行に印を付ける（終了の時間ちょうどは、もう出ていない）', () => {
     const { rerender } = render(<CaptionEditor label="字幕" cues={CUES} onCuesChange={() => undefined} currentTime={3} />);
     expect(row(2)).toHaveAttribute('aria-current', 'true');
@@ -281,7 +324,7 @@ describe('字幕の編集 / U-73', () => {
   it('U-73 字幕の編集の文言は、英語にできる', () => {
     render(
       <GassanProvider labels={englishLabels}>
-        <CaptionEditor label="Captions" cues={[{ id: 'c1', start: 2, end: 1, text: 'Hello' }]} onCuesChange={() => undefined} onSeek={() => undefined} />
+        <Desk label="Captions" initial={[{ id: 'c1', start: 2, end: 1, text: 'Hello' }]} onSeek={() => undefined} />
       </GassanProvider>,
     );
     const first = screen.getByRole('group', { name: 'Caption 1' });

@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -225,6 +225,44 @@ describe('SeatMap（U-83）', () => {
     fireEvent.click(cell('B 列 1 番'));
     expect(onValueChange).toHaveBeenLastCalledWith(['A-1', 'B-1']);
     expect(screen.getByRole('status').textContent).toBe('');
+  });
+
+  it('U-83 選んでいた席が埋まったら、上限の数に数えず、次に知らせる値からも落とす。この表に無い id は残す', () => {
+    const onValueChange = vi.fn();
+    // A-2 は埋まっている席。other-1 は、この表に無い id（ほかの階の席など）
+    render(<SeatMap label="座席" rows={ROWS} max={2} defaultValue={['A-1', 'A-2']} onValueChange={onValueChange} />);
+    expect(selectedNames()).toEqual(['A 列 1 番']);
+    fireEvent.click(cell('A 列 3 番'));
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(onValueChange).toHaveBeenLastCalledWith(['A-1', 'A-3']);
+    cleanup();
+    render(<SeatMap label="座席" rows={ROWS} max={2} defaultValue={['A-1', 'other-1']} onValueChange={onValueChange} />);
+    fireEvent.click(cell('A 列 3 番'));
+    expect(screen.getByRole('status').textContent).toBe('選べるのは 2 席までです');
+    fireEvent.click(cell('A 列 1 番'));
+    expect(onValueChange).toHaveBeenLastCalledWith(['other-1']);
+  });
+
+  it('U-83 Alt・Ctrl・⌘ を押しながらの矢印は、ブラウザに任せる（戻る・進むを塞がない）。Ctrl + Home / End は表の端へ', () => {
+    render(<SeatMap label="座席" rows={ROWS} />);
+    const from = cell('B 列 2 番');
+    from.focus();
+    expect(fireEvent.keyDown(from, { key: 'ArrowLeft', altKey: true })).toBe(true);
+    expect(fireEvent.keyDown(from, { key: 'ArrowLeft', metaKey: true })).toBe(true);
+    expect(fireEvent.keyDown(from, { key: 'ArrowRight', ctrlKey: true })).toBe(true);
+    expect(from).toHaveFocus();
+    expect(fireEvent.keyDown(from, { key: 'End', ctrlKey: true })).toBe(false);
+    expect(cell('C 列 5 番')).toHaveFocus();
+  });
+
+  it('U-83 居た席が通路に変わっても、指した席を読み出しに出す（消えた席のフォーカスを覚えたままにしない）', () => {
+    const { rerender } = render(<SeatMap label="座席" rows={ROWS} />);
+    fireEvent.focus(cell('B 列 2 番'));
+    expect(readout()).toBe('B 列 2 番');
+    const changed = ROWS.map((row, index) => (index === 1 ? { ...row, seats: row.seats.map((entry, column) => (column === 1 ? null : entry)) } : row));
+    rerender(<SeatMap label="座席" rows={changed} />);
+    fireEvent.pointerEnter(cell('A 列 1 番'));
+    expect(readout()).toBe('A 列 1 番');
   });
 
   it('U-83 max が 1 のときは、選び替える（aria-multiselectable は付けない）', () => {

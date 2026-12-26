@@ -5,6 +5,7 @@ import type { CaptionCue } from './captions';
 import { ModalInput, ModalTextarea } from './inputs';
 import { warnDuplicateKeys } from './internal/dom';
 import { Icon } from './internal/icons';
+import { useLiveStatus } from './internal/live-status';
 import { clockOf, digitsOf, parseClock } from './internal/media';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { useLabels } from './labels';
@@ -103,11 +104,12 @@ function TimeField({ id, value, digits, withHours, step, max, invalid, described
 export function CaptionEditor({ label, cues, onCuesChange, duration, currentTime, onSeek, step = 0.1, className, ...rest }: CaptionEditorProps): ReactNode {
   const labels = useLabels();
   const base = useId();
-  const [status, setStatus] = useState('');
+  const [status, tell] = useLiveStatus();
   const bodies = useRef(new Map<string, HTMLTextAreaElement>());
   const addButton = useRef<HTMLButtonElement>(null);
-  // 並びが変わった後に、フォーカスを置く先（行の id。null は「足す」のボタン）
-  const focusNext = useRef<{ id: string | null } | undefined>(undefined);
+  // 頼んだ追加・削除。並びが変わった後に、受け入れられていたら、フォーカスを focus（行の id。null は「足す」のボタン）へ
+  // 移して、message を読み上げる。受け入れられなかったら、何もしない（部品は値を持たないので、決めるのは利用側）
+  const asked = useRef<{ kind: 'add' | 'remove'; id: string; focus: string | null; message: string } | undefined>(undefined);
   warnDuplicateKeys(
     'CaptionEditor',
     'cues の id',
@@ -115,11 +117,13 @@ export function CaptionEditor({ label, cues, onCuesChange, duration, currentTime
   );
 
   useEffect(() => {
-    const target = focusNext.current;
-    if (!target) return;
-    focusNext.current = undefined;
-    (target.id === null ? addButton.current : bodies.current.get(target.id))?.focus();
-  }, [cues]);
+    const request = asked.current;
+    if (!request) return;
+    asked.current = undefined;
+    if (cues.some((cue) => cue.id === request.id) !== (request.kind === 'add')) return;
+    (request.focus === null ? addButton.current : bodies.current.get(request.focus))?.focus();
+    tell(request.message);
+  }, [cues, tell]);
 
   const digits = digitsOf(step);
   const max = duration ?? Number.POSITIVE_INFINITY;
@@ -136,18 +140,18 @@ export function CaptionEditor({ label, cues, onCuesChange, duration, currentTime
     // いまの再生位置が分かれば、そこに、時間の順に合う所へ。分からなければ、最後の行の後ろへ
     const found = currentTime === undefined ? -1 : cues.findIndex((cue) => cue.start > currentTime);
     const index = found === -1 ? cues.length : found;
-    const start = tidy(Math.min(max, Math.max(0, currentTime ?? cues[cues.length - 1]?.end ?? 0)));
+    const wanted = Math.max(0, currentTime ?? cues[cues.length - 1]?.end ?? 0);
+    // 終わりちょうど（再生し終えた後）に足すと、長さ 0 の行になる。そのときは、終わりの手前に置く
+    const start = tidy(wanted >= max ? Math.max(0, max - NEW_LENGTH) : wanted);
     let number = cues.length + 1;
     while (cues.some((cue) => cue.id === `c${String(number)}`)) number += 1;
     const cue: CaptionCue = { id: `c${String(number)}`, start, end: tidy(Math.min(max, start + NEW_LENGTH)), text: '' };
-    focusNext.current = { id: cue.id };
-    setStatus(labels.captionAdded(index + 1));
+    asked.current = { kind: 'add', id: cue.id, focus: cue.id, message: labels.captionAdded(index + 1) };
     onCuesChange([...cues.slice(0, index), cue, ...cues.slice(index)], { id: cue.id, kind: 'add' });
   };
 
   const remove = (id: string, index: number): void => {
-    focusNext.current = { id: (cues[index + 1] ?? cues[index - 1])?.id ?? null };
-    setStatus(labels.captionRemoved(index + 1));
+    asked.current = { kind: 'remove', id, focus: (cues[index + 1] ?? cues[index - 1])?.id ?? null, message: labels.captionRemoved(index + 1) };
     onCuesChange(
       cues.filter((cue) => cue.id !== id),
       { id, kind: 'remove' },
@@ -250,9 +254,7 @@ export function CaptionEditor({ label, cues, onCuesChange, duration, currentTime
           {labels.captionAdd}
         </Button>
       </div>
-      <span className="g-sr-only" role="status">
-        {status}
-      </span>
+      {status}
     </div>
   );
 }

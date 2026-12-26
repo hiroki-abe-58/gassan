@@ -239,6 +239,41 @@ describe('ツアー / U-75', () => {
     warn.mockRestore();
   });
 
+  it('U-75 的が見えていない（display: none で大きさが無い・文書から外れた）ときも、見つからないのと同じに扱う（画面の左上の隅に穴を開けない）', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const loose = { current: document.createElement('button') };
+    const steps: TourStep[] = [
+      { id: 'hidden', target: '#folded', title: '畳んだ中の的', content: '畳んだメニューの中にある。' },
+      { id: 'loose', target: loose, title: '外れた的', content: '文書から外れている。' },
+    ];
+    render(
+      <Page>
+        <button
+          type="button"
+          id="folded"
+          ref={(node) => {
+            if (node) place(node, { top: 0, left: 0, width: 0, height: 0 });
+          }}
+        >
+          畳んだ中
+        </button>
+        <Tour open onOpenChange={() => {}} steps={steps} />
+      </Page>,
+    );
+    expect(tour()).not.toHaveClass('g-tour-spot');
+    expect(hole()).toEqual([null, null, null, null]);
+    expect([panel().style.top, panel().style.left]).toEqual(['', '']);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toContain('Tour: 手順 "hidden" の target が見つからない');
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+    fireEvent.click(button('次へ'));
+    expect(tour()).not.toHaveClass('g-tour-spot');
+    expect(hole()).toEqual([null, null, null, null]);
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
+  });
+
   it('U-75 的は ref でも渡せる。的が画面の外にあれば、測る前に画面の中へ送り、中にあれば送らない', () => {
     const scrolled: string[] = [];
     Element.prototype.scrollIntoView = function scrollIntoView(this: Element): void {

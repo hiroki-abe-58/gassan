@@ -60,10 +60,12 @@ interface Spot {
   height: number;
 }
 
+/** 的を探す。見えていない的（文書から外れた・display: none で箱が無い）は、無いものとして扱う（測ると、画面の左上の隅になる）。 */
 function findTarget(target: TourStep['target']): HTMLElement | null {
-  if (target === undefined) return null;
-  if (typeof target !== 'string') return target.current;
-  return document.querySelector<HTMLElement>(target);
+  const element = target === undefined ? null : typeof target === 'string' ? document.querySelector<HTMLElement>(target) : target.current;
+  if (!element?.isConnected) return null;
+  const rect = element.getBoundingClientRect();
+  return rect.width === 0 && rect.height === 0 ? null : element;
 }
 
 function inView(rect: DOMRect): boolean {
@@ -184,7 +186,7 @@ export function Tour({ open, onOpenChange, steps, step, defaultStep = 0, onStepC
     if (!shown || !dialog?.open || !panel) return;
     const target = findTarget(active.target);
     if (active.target !== undefined && !target) {
-      warnOnce(`tour-target-missing-${active.id}`, `Tour: 手順 "${active.id}" の target が見つからない。画面の中央に出した。`);
+      warnOnce(`tour-target-missing-${active.id}`, `Tour: 手順 "${active.id}" の target が見つからないか、見えていない。画面の中央に出した。`);
     }
     if (!target) {
       centre(panel);

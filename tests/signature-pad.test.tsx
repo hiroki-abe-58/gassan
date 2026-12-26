@@ -292,6 +292,20 @@ describe('署名の欄 / U-80', () => {
     expect(paths()).toHaveLength(1);
   });
 
+  it('U-80 disabled の面は、ポインターの合図が届いても書けない（ブラウザは、押せないボタンにも pointerdown を届ける）', () => {
+    const onValueChange = vi.fn();
+    render(<SignaturePad label="署名" disabled onValueChange={onValueChange} />);
+    size();
+    drag([
+      [30, 30],
+      [90, 60],
+      [150, 30],
+    ]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(paths()).toEqual([]);
+    expect(stage()).toHaveAttribute('data-empty');
+  });
+
   it('U-80 枠の比（aspectRatio。既定 3）を変えられ、線の面も同じ比になる', () => {
     const { rerender } = render(<SignaturePad label="署名" />);
     expect(stage().style.getPropertyValue('--g-sign-ratio')).toBe('3');

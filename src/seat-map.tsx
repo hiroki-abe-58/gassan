@@ -92,13 +92,19 @@ export function SeatMap({ label, rows, value, defaultValue, onValueChange, max, 
 
   const press = (seat: SeatMapSeat): void => {
     if (seat.taken) return;
-    const next = seatToggle(selected, seat.id, max);
+    // 選んでいた席が埋まったら、選んでいるものとして扱わない。上限の数に数えず、知らせる値からも落とす
+    // （利用者は、埋まった席を自分では外せない）。この表に無い id は残す（選んだ席を、いくつかの表で分けて持てる）
+    const taken = new Set(grid.flatMap((seats) => seats.flatMap((entry) => (entry?.taken ? [entry.id] : []))));
+    const next = seatToggle(selected.filter((id) => !taken.has(id)), seat.id, max);
     setBlocked(next === null);
     if (next !== null) setSelected(next);
   };
   const onKeyDown = (event: ReactKeyboardEvent, position: SeatPosition, seat: SeatMapSeat): void => {
     if (event.key === ' ' || event.key === 'Enter') {
       press(seat);
+    } else if (event.altKey || (event.key.startsWith('Arrow') && (event.ctrlKey || event.metaKey))) {
+      // Alt・Ctrl・⌘ を押しながらの矢印は、ブラウザの操作（戻る・進む）。奪わない
+      return;
     } else if (['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
       const next = seatMove(grid, position, event.key, event.ctrlKey || event.metaKey);
       const cell = next ? cells.current.get(`${String(next.row)}-${String(next.column)}`) : undefined;
@@ -111,7 +117,8 @@ export function SeatMap({ label, rows, value, defaultValue, onValueChange, max, 
     event.preventDefault();
   };
 
-  const active = focused ?? hovered;
+  // 居た席が通路に変わると、同じ節が使い回されて blur が来ない。席でなくなった位置は、居ないものとして扱う
+  const active = (seatAt(focused) ? focused : null) ?? hovered;
   const activeRow = active ? rows[active.row] : undefined;
   const activeSeat = seatAt(active);
   const notice = blocked && max !== undefined ? labels.seatMapMax(max) : '';

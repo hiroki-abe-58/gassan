@@ -2786,7 +2786,7 @@ if (
   ) &&
   timelineFullHtml.includes('<div class="g-media-timeline-scroll g-scroll-viewport" dir="ltr"><div class="g-media-timeline-lanes"><div class="g-media-timeline-stage" style="--g-tl-width:400px;--g-tl-tick:80px;--g-tl-at:20%">') &&
   timelineFullHtml.includes('<input type="range" class="g-media-timeline-seek" min="0" max="10" step="0.1" aria-label="再生位置" aria-valuetext="10 秒のうち 2 秒" value="2"/></div>') &&
-  /<li><button type="button" class="g-media-timeline-clip" style="--g-clip-start:0%;--g-clip-size:40%" data-clip="a" aria-label="冒頭、0 秒〜4 秒" aria-pressed="true" aria-describedby="([^"]+)" data-movable=""><span class="g-media-timeline-clip-title" aria-hidden="true">冒頭<\/span><\/button><div class="g-media-timeline-trim" style="--g-tl-clip:160px"><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の始め" aria-valuetext="0 秒" value="0"\/><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の終わり" aria-valuetext="4 秒" value="4"\/><\/div><\/li>.*<span id="\1" hidden="">[^<]+<\/span><span class="g-sr-only" role="status"><\/span><\/div>$/.test(
+  /<li><button type="button" class="g-media-timeline-clip" style="--g-clip-start:0%;--g-clip-size:40%" data-clip="a" aria-label="冒頭、0 秒〜4 秒" aria-pressed="true" aria-describedby="([^"]+)" data-movable=""><span class="g-media-timeline-clip-title" aria-hidden="true">冒頭<\/span><\/button><div class="g-media-timeline-trim" style="--g-tl-clip:160px"><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の始め" aria-valuetext="0 秒" value="0"\/><input type="range" class="g-range" min="0" max="10" step="0\.1" aria-label="範囲の終わり" aria-valuetext="4 秒" value="4"\/><\/div><\/li>.*<span id="\1" hidden="">[^<]+<\/span><span class="g-sr-only" role="status"><span><\/span><\/span><\/div>$/.test(
     timelineFullHtml,
   ) &&
   timelineFullHtml.includes('data-clip="b" aria-label="BGM、2 秒〜8 秒" aria-pressed="false"><span class="g-media-timeline-clip-title" aria-hidden="true">BGM</span></button></li></ol><span class="g-media-timeline-playhead" aria-hidden="true"></span>')
@@ -2840,7 +2840,7 @@ const markerHint = /<button type="button" class="g-media-timeline-mark" style="-
 if (
   markerHint !== undefined &&
   markersFullHtml.includes(`data-marker="m2" aria-label="終わり、9.5 秒" aria-describedby="${markerHint}">終わり</button></li></ol>`) &&
-  markersFullHtml.includes(`<span id="${markerHint}" hidden="">Alt と左右の矢印キーで動かせます</span><span class="g-sr-only" role="status"></span></div>`) &&
+  markersFullHtml.includes(`<span id="${markerHint}" hidden="">Alt と左右の矢印キーで動かせます</span><span class="g-sr-only" role="status"><span></span></span></div>`) &&
   /<button type="button" class="g-btn" data-variant="tertiary" data-size="sm"><span class="g-btn-body"><svg [^>]*>.*?<\/svg><span class="g-btn-label"><span class="g-phrase">マーカーを<wbr aria-hidden="true"\/>付ける<\/span><\/span><\/span><\/button>/.test(markersFullHtml) &&
   // ボタンがあるので、窓は止まり先にしない
   markersFullHtml.includes('<div class="g-media-timeline-scroll g-scroll-viewport" dir="ltr"><div class="g-media-timeline-lanes">')
@@ -2925,7 +2925,7 @@ if (
   ) &&
   (captionsHtml.match(/aria-current/g) ?? []).length === 1 &&
   (captionsHtml.match(/ここへ<wbr aria-hidden="true"\/>移動/g) ?? []).length === 2 &&
-  captionsHtml.endsWith('字幕を<wbr aria-hidden="true"/>足す</span></span></span></button></div><span class="g-sr-only" role="status"></span></div>')
+  captionsHtml.endsWith('字幕を<wbr aria-hidden="true"/>足す</span></span></span></button></div><span class="g-sr-only" role="status"><span></span></span></div>')
 ) {
   ok('CaptionEditor renders a named group per row with labelled start, end and text fields, marks the row at the current time, and ties the error note to both time fields on the server');
 } else {

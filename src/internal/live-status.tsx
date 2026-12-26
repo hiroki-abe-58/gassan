@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useCallback, useState, type ReactNode } from 'react';
 
 /**
  * 読み上げだけの知らせ（role="status"）と、それを出す関数。
@@ -8,7 +8,8 @@ import { useState, type ReactNode } from 'react';
  */
 export function useLiveStatus(): [ReactNode, (message: string) => void] {
   const [state, setState] = useState({ message: '', turn: 0 });
-  const tell = (message: string): void => setState((previous) => ({ message, turn: previous.turn + 1 }));
+  // 効果（useEffect）の中からも呼べるよう、同じ関数を返し続ける
+  const tell = useCallback((message: string): void => setState((previous) => ({ message, turn: previous.turn + 1 })), []);
   const node = (
     <span className="g-sr-only" role="status">
       <span key={state.turn}>{state.message}</span>
