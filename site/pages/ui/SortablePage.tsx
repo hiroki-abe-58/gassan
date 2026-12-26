@@ -7,6 +7,8 @@ import SortableColumns from '../../demos/SortableColumns';
 import sortableColumnsSource from '../../demos/SortableColumns.tsx?raw';
 import SortableSteps from '../../demos/SortableSteps';
 import sortableStepsSource from '../../demos/SortableSteps.tsx?raw';
+import TransferListBasic from '../../demos/TransferListBasic';
+import transferListBasicSource from '../../demos/TransferListBasic.tsx?raw';
 import { useT } from '../../i18n';
 import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
@@ -17,7 +19,7 @@ import { Paras } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-40', 'U-41'];
+const IDS = ['U-40', 'U-41', 'U-85'];
 
 export function UiSortablePage({ rest }: PageProps): ReactNode {
   const { nav, uiSortable: t } = useT();
@@ -54,6 +56,16 @@ export function UiSortablePage({ rest }: PageProps): ReactNode {
             </Prose>
           </Section>
 
+          <Section id="transfer" title={t.transfer.title} intro={t.transfer.intro}>
+            <Example title={t.transfer.exampleTitle} description={t.transfer.exampleDescription} code={transferListBasicSource} demo="transferListBasic">
+              <TransferListBasic />
+            </Example>
+            <DataTable caption={t.transfer.keysCaption} head={[t.transfer.head.key, t.transfer.head.action]} rows={t.transfer.rows.map((row) => [row.key, row.action])} />
+            <Prose>
+              <Paras items={t.transfer.notes} />
+            </Prose>
+          </Section>
+
           <Section id="choose" title={t.choose.title}>
             <DataTable caption={t.choose.tableCaption} head={[t.choose.head.part, t.choose.head.when]} rows={t.choose.rows.map((row) => [row.part, row.when])} />
           </Section>
@@ -70,6 +82,8 @@ export function UiSortablePage({ rest }: PageProps): ReactNode {
           <ApiTable name="KanbanBoardProps" title="KanbanBoard" />
           <ApiTable name="KanbanColumn" />
           <ApiTable name="KanbanMove" />
+          <ApiTable name="TransferListProps" title="TransferList" />
+          <ApiTable name="TransferItem" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

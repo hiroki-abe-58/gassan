@@ -206,6 +206,7 @@ import {
   Countdown,
   SeatMap,
   Poll,
+  TransferList,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3216,6 +3217,36 @@ if (
   ok('Poll renders only the choices before voting and the results as text (names, counts, percentages, your vote) after voting on the server');
 } else {
   fail('Poll renders only the choices before voting and the results as text (names, counts, percentages, your vote) after voting on the server');
+}
+
+// 振り分けの一覧（U-85）。サーバーでも、2 つの一覧に項目を分けて描き、選んだ値を hidden の欄で出す
+const transferHtml = render(
+  h(TransferList, {
+    label: '権限',
+    name: 'roles',
+    defaultValue: ['edit'],
+    items: [
+      { value: 'read', label: '閲覧' },
+      { value: 'edit', label: '編集' },
+      { value: 'bill', label: '請求', disabled: true },
+    ],
+  }),
+);
+const transferLists = transferHtml.split('role="listbox"');
+if (
+  transferHtml.startsWith('<div class="g-transfer" role="group" aria-label="権限"><div class="g-transfer-body"><div class="g-transfer-pane">') &&
+  transferLists.length === 3 &&
+  (transferLists[1]?.match(/role="option"/g) ?? []).length === 2 &&
+  (transferLists[2]?.match(/role="option"/g) ?? []).length === 1 &&
+  /role="option" aria-selected="false" aria-disabled="true">/.test(transferLists[1] ?? '') &&
+  !transferHtml.includes('data-active') &&
+  (transferHtml.match(/<button [^>]*aria-disabled="true"/g) ?? []).length === 2 &&
+  transferHtml.includes('<input type="hidden" name="roles" value="edit"/>') &&
+  transferHtml.endsWith('<span class="g-sr-only" role="status"><span></span></span></div>')
+) {
+  ok('TransferList renders both lists with their items, the two disabled move buttons, the hidden inputs and an empty status on the server');
+} else {
+  fail('TransferList renders both lists with their items, the two disabled move buttons, the hidden inputs and an empty status on the server');
 }
 
 if (failed) {

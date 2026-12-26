@@ -1,7 +1,7 @@
 import type ja from '../ja/uiSortable';
 
 export default {
-  lead: 'Components for screens where the user decides the order: a list for reordering steps or settings, and a kanban board for moving work between columns. In both, items move not only by dragging but just as well from a menu and from the keyboard.',
+  lead: 'Components for screens where the user decides the order: a list for reordering steps or settings, and a kanban board for moving work between columns. In both, items move not only by dragging but just as well from a menu and from the keyboard. The transfer list, which moves items between two lists, lives here too.',
   sortable: {
     title: 'Sortable lists',
     intro: 'SortableList places a handle in front of each item. Drag the handle, and a copy of the item follows the pointer while the original moves ahead to where it will land. On release, onReorder passes the order after the move. Your app holds the order.',
@@ -42,6 +42,33 @@ export default {
       'The component holds no rules for counting the cards in a column or capping them. Your app looks at the result it receives in onMove and decides whether to accept it (if columns is not changed, the card goes back to where it was).',
     ],
   },
+  transfer: {
+    title: 'Transfer list',
+    intro: 'TransferList moves some of a large set of items over to the chosen side. Use it where what is chosen and what is not should be seen side by side, as when assigning permissions, picking the columns a table shows, or choosing recipients.',
+    exampleTitle: 'Choosing a member’s permissions',
+    exampleDescription: 'Press items to select them, then move them to the right with “Add”. Double-clicking an item moves it too. “Manage billing” is an item that cannot be moved.',
+    keysCaption: 'List interaction',
+    head: { key: 'Input', action: 'Action' },
+    rows: [
+      { key: '↑ ↓, Home / End', action: 'Moves the highlight to another item. Items that cannot be moved are skipped' },
+      { key: 'Space, or click / tap', action: 'Selects or deselects the highlighted item' },
+      { key: 'Ctrl (⌘) + A', action: 'Selects every item in that list that can be moved. Press again to deselect them' },
+      { key: 'Enter', action: 'Moves the selected items to the opposite side. If nothing is selected, moves only the highlighted item' },
+      { key: 'Double-click', action: 'Moves just that item to the opposite side' },
+      { key: 'Type a character', action: 'Jumps to an item that starts with that character' },
+    ],
+    notes: [
+      'Each of the two lists is a single Tab stop. Even with 100 items, Tab passes through only the 2 lists and the 4 buttons.',
+      'The number of items and the number selected are read out as the description of the list (“2 of 5 selected”). A move is announced too (“2 items added”).',
+      'The buttons in between can take focus even while there is nothing to move (they are not set to disabled). If a button stops being usable right after it is pressed, focus is not lost.',
+      'The chosen values come in the order of items, not in the order they were moved. To let the user decide the order as well, have them reorder the chosen side separately with SortableList.',
+      'Items that cannot be moved (disabled) stay on the side they are on. “Add all” and “Remove all” do not move them either. Use this for permissions that are always granted and columns that cannot be removed.',
+      'In a narrow container, the two lists stack vertically and the arrows on the buttons point down and up.',
+      'The height of the lists can be changed with --g-transfer-size (15rem by default). When there are many items, the list scrolls inside.',
+      'There is no filter field. With hundreds of items, narrow the available side down with a search before passing it to items, or use Modal.MultiSelect.',
+      'Pass name, and the chosen values are submitted with the form as hidden fields with that name.',
+    ],
+  },
   choose: {
     title: 'Which to use',
     tableCaption: 'Choosing between the reordering components',
@@ -50,6 +77,7 @@ export default {
       { part: 'SortableList', when: 'Where the order of a single sequence is decided (steps, priorities, table columns, items shown on the home screen)' },
       { part: 'KanbanBoard', when: 'Where work or deals move between columns, one per status (tasks, hiring stages, deal stages)' },
       { part: 'DataTable sorting', when: 'Where rows are only re-sorted by value (the user is not deciding the order)' },
+      { part: 'TransferList', when: 'Where some of a large set of items are chosen and set apart (permissions, the columns a table shows, recipients). The order is not decided' },
     ],
   },
   codeCaption: 'Usage',

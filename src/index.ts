@@ -157,6 +157,7 @@ export { barcodeBars } from './internal/barcode';
 export { Countdown } from './countdown';
 export { SeatMap } from './seat-map';
 export { Poll } from './poll';
+export { TransferList } from './transfer-list';
 export { Badge, Avatar, AvatarGroup, Kbd, Divider, Card, Stat, EmptyState, DescriptionList, Timeline } from './display';
 export { Progress, Spinner, Skeleton, Banner } from './feedback';
 export { Tabs } from './tabs';
@@ -511,6 +512,7 @@ export type { CountdownProps } from './countdown';
 export type { CountdownUnit } from './internal/countdown';
 export type { SeatMapProps, SeatMapRow, SeatMapSeat, SeatMapZone } from './seat-map';
 export type { PollOption, PollProps } from './poll';
+export type { TransferItem, TransferListProps } from './transfer-list';
 export type {
   StatusTone,
   BadgeProps,

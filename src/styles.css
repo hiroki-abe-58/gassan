@@ -6203,6 +6203,50 @@
     .g-poll-bar::before { forced-color-adjust: none; background: CanvasText; }
     .g-poll-result[data-active] > .g-poll-bar::before { background: Highlight; }
   }
+
+  /* --- 9.75 transfer list（U-85） ----------------------------------------------------------------
+   * 2 つの一覧と、その間のボタン。項目の形は、セレクトの一覧（.g-option）と同じ。指している項目の枠は、一覧に
+   * フォーカスがある間だけ出す（data-active は、その間だけ付く）。一覧の高さは --g-transfer-size（既定 15rem）。
+   * 狭い器（34rem 未満）では縦に積み、ボタンを 2 列（20rem 未満では 1 列）に並べて、矢印を下・上に向ける。 */
+  .g-transfer { container-type: inline-size; }
+  .g-transfer-body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; }
+  .g-transfer-pane {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    align-self: stretch;
+    border: 1px solid var(--g-border-strong);
+    border-radius: var(--g-radius-control);
+    background: var(--g-surface);
+    overflow: hidden;
+  }
+  .g-transfer-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 8px 12px; border-block-end: 1px solid var(--g-border); }
+  .g-transfer-title { font-size: 0.875rem; font-weight: 650; }
+  .g-transfer-count { color: var(--g-fg-muted); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .g-transfer-pane > :is(.g-transfer-list, .g-transfer-empty) { grid-area: 2 / 1; }
+  .g-transfer-list { position: relative; block-size: var(--g-transfer-size, 15rem); overflow-y: auto; overscroll-behavior: contain; padding: 4px; }
+  .g-transfer-list:focus-visible { outline: 2px solid var(--g-focus); outline-offset: -2px; border-radius: 0 0 calc(var(--g-radius-control) - 1px) calc(var(--g-radius-control) - 1px); }
+  .g-transfer-list > .g-option:not([aria-disabled="true"], [aria-selected="true"]):hover { background: var(--g-hover); }
+  .g-transfer-list > .g-option[data-active] { outline: 2px solid var(--g-focus); outline-offset: -2px; }
+  .g-transfer-desc { display: block; color: var(--g-fg-muted); font-size: 0.8125rem; font-weight: 400; }
+  .g-transfer-empty { align-self: start; pointer-events: none; }
+  .g-transfer-actions { display: grid; gap: 8px; }
+  .g-transfer-arrow { flex: none; inline-size: 16px; block-size: 16px; }
+  @container (max-width: 34rem) {
+    .g-transfer-body { grid-template-columns: minmax(0, 1fr); }
+    .g-transfer-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .g-transfer-arrow { rotate: 90deg; }
+    .g-transfer-list { block-size: var(--g-transfer-size, 11rem); }
+  }
+  /* さらに狭い器では、ボタンを 1 列にする（2 列では、字幅の広い書体で「Remove all」が入らない） */
+  @container (max-width: 20rem) {
+    .g-transfer-actions { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (forced-colors: active) {
+    .g-transfer-list > .g-option[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .g-transfer-list > .g-option[aria-selected="true"] > .g-option-check { color: HighlightText; }
+    .g-transfer-list > .g-option[aria-selected="true"] .g-transfer-desc { color: HighlightText; }
+    :is(.g-transfer-list:focus-visible, .g-transfer-list > .g-option[data-active]) { outline-color: CanvasText; }
+  }
 }
 
 /* ===========================================================================

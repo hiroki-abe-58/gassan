@@ -80,6 +80,7 @@ import barcodeBasic from './barcodeBasic';
 import countdownBasic from './countdownBasic';
 import seatMapBasic from './seatMapBasic';
 import pollBasic from './pollBasic';
+import transferListBasic from './transferListBasic';
 import signatureBasic from './signatureBasic';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
@@ -228,6 +229,7 @@ export default {
   countdownBasic,
   seatMapBasic,
   pollBasic,
+  transferListBasic,
   signatureBasic,
   quickStart,
   rangeReport,

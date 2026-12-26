@@ -606,6 +606,16 @@ export interface GassanLabels {
   pollVotes: (count: number) => string;
   pollYours: string;
   pollClosed: string;
+  /** 振り分けの一覧（U-85）。2 つの一覧の見出し、間のボタン、一覧の説明（印を付けた数と全体の数）、移した知らせ、空の一覧の文。 */
+  transferAvailable: string;
+  transferChosen: string;
+  transferAdd: string;
+  transferRemove: string;
+  transferAddAll: string;
+  transferRemoveAll: string;
+  transferCount: (marked: number, total: number) => string;
+  transferMoved: (count: number, added: boolean) => string;
+  transferEmpty: string;
   /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
   mixerPan: string;
   mixerPanValue: (percent: number) => string;
@@ -1045,6 +1055,15 @@ export const japaneseLabels: GassanLabels = {
   pollVotes: (count) => `${count.toLocaleString('ja-JP')} 票`,
   pollYours: 'あなたの投票',
   pollClosed: '投票は終了しました',
+  transferAvailable: '選べる項目',
+  transferChosen: '選んだ項目',
+  transferAdd: '追加',
+  transferRemove: '外す',
+  transferAddAll: 'すべて追加',
+  transferRemoveAll: 'すべて外す',
+  transferCount: (marked, total) => (marked === 0 ? `${String(total)} 件` : `${String(total)} 件中 ${String(marked)} 件を選択中`),
+  transferMoved: (count, added) => `${String(count)} 件を${added ? '追加しました' : '外しました'}`,
+  transferEmpty: '項目はありません',
   mixerPan: 'パン',
   mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'ソロ',
@@ -1484,6 +1503,15 @@ export const englishLabels: GassanLabels = {
   pollVotes: (count) => (count === 1 ? '1 vote' : `${count.toLocaleString('en-US')} votes`),
   pollYours: 'Your vote',
   pollClosed: 'Voting has closed',
+  transferAvailable: 'Available',
+  transferChosen: 'Chosen',
+  transferAdd: 'Add',
+  transferRemove: 'Remove',
+  transferAddAll: 'Add all',
+  transferRemoveAll: 'Remove all',
+  transferCount: (marked, total) => (marked === 0 ? englishCount(total, 'item') : `${String(marked)} of ${String(total)} selected`),
+  transferMoved: (count, added) => `${englishCount(count, 'item')} ${added ? 'added' : 'removed'}`,
+  transferEmpty: 'No items',
   mixerPan: 'Pan',
   mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'Solo',

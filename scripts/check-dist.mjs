@@ -365,6 +365,8 @@ import { gzipSync } from 'node:zlib';
  * 新しい束は SeatMap 13,094 B。Modal だけ 49,171 → 49,267 B・Button だけ 14,923 → 15,020 B（文言 5 語のぶん）。
  * 同日、投票（U-84 Poll、文言は部品 5 語）を足した。予算は変えていない（残りは CJS で約 4.1 KB・CSS で約 1.3 KB）。
  * 新しい束は Poll 18,819 B（選択肢の束とフォームの部品を含む）。Modal だけ 49,267 → 49,349 B・Button だけ 15,020 → 15,103 B。
+ * 同日、振り分けの一覧（U-85 TransferList、文言は部品 9 語）を足した。予算は変えていない（残りは CJS で約 2.3 KB・CSS で約 1.0 KB。
+ * 次に部品を足すときは、どちらかを上げることになる）。新しい束は TransferList 18,757 B。Modal だけ 49,349 → 49,453 B・Button だけ 15,103 → 15,209 B。
  */
 const BUDGETS = {
   'dist/index.js': 363 * 1024,
@@ -800,6 +802,7 @@ const REQUIRED_EXPORTS = [
   'Countdown',
   'SeatMap',
   'Poll',
+  'TransferList',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];
