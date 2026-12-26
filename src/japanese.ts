@@ -31,10 +31,14 @@ const IDEOGRAPHIC_SPACE = /* @__PURE__ */ String.fromCharCode(0x3000);
 const COMBINING_DAKUTEN = /* @__PURE__ */ String.fromCharCode(0x3099);
 const COMBINING_HANDAKUTEN = /* @__PURE__ */ String.fromCharCode(0x309a);
 
-/** 濁点（゛）・半濁点（゜）を前のかなと 1 文字に合わせる（カ゛ → ガ）。合わせられない組はそのまま。 */
+/**
+ * 濁点（゛）・半濁点（゜）と、その結合用の文字を、前のかなと 1 文字に合わせる（カ゛ → ガ）。合わせられない組はそのまま。
+ * 文字列の全体には NFC を掛けない。人名や地名の旧字体（互換漢字の 塚・神・福 など）が、別の字に置き換わる。
+ */
 function composeKana(value: string): string {
-  return value.normalize('NFC').replace(/([ぁ-ゖァ-ヺ])([゛゜])/g, (pair, base: string, mark: string) => {
-    const combined = (base + (mark === '゛' ? COMBINING_DAKUTEN : COMBINING_HANDAKUTEN)).normalize('NFC');
+  const pairs = new RegExp(`([ぁ-ゖゝァ-ヺヽ])(゛|゜|${COMBINING_DAKUTEN}|${COMBINING_HANDAKUTEN})`, 'g');
+  return value.replace(pairs, (pair, base: string, mark: string) => {
+    const combined = (base + (mark === '゛' || mark === COMBINING_DAKUTEN ? COMBINING_DAKUTEN : COMBINING_HANDAKUTEN)).normalize('NFC');
     return combined.length === 1 ? combined : pair;
   });
 }
@@ -176,9 +180,9 @@ export function isPhoneNumber(value: string): boolean {
   return /^0(?:[2-9]0|800)/.test(digits) ? digits.length === 11 : digits.length === 10;
 }
 
-/** 携帯電話の番号（060・070・080・090 の 11 桁）か。SMS で確認コードを送れる番号かを見分けるため。 */
+/** 携帯電話の番号（060・070・080・090 の 11 桁）か。SMS で確認コードを送れる番号かを見分けるため。0800（着信課金）は違う。 */
 export function isMobilePhone(value: string): boolean {
-  return isPhoneNumber(value) && /^0[6-9]0/.test(normalizePhone(value));
+  return isPhoneNumber(value) && /^0[6-9]0(?!0)/.test(normalizePhone(value));
 }
 
 /**

@@ -9,7 +9,7 @@ import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { IconButton, Menu, Popover, Tooltip } from '../src';
+import { IconButton, Menu, Modal, Popover, Tooltip } from '../src';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -150,6 +150,57 @@ describe('ポップオーバー / U-20', () => {
     expect(screen.getByRole('dialog', { name: '表示の絞り込み' })).toBeInTheDocument();
     expect(document.body).toHaveFocus();
   });
+
+  it('U-20 中で開いたメニューとセレクトの一覧の Esc は、それだけを閉じる（ポップオーバーは開いたまま）', async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover trigger={<button type="button">絞り込み</button>} title="表示の絞り込み">
+        <Menu trigger={<button type="button">並び順</button>} items={[{ value: 'new', label: '新しい順' }]} />
+        <Modal.Select aria-label="状態" options={[{ value: 'open', label: '未対応' }]} />
+      </Popover>,
+    );
+    await user.click(screen.getByRole('button', { name: '絞り込み' }));
+    const sorter = screen.getByRole('button', { name: '並び順' });
+    sorter.focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: '新しい順' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).toBeNull();
+    expect(screen.getByRole('dialog', { name: '表示の絞り込み' })).toBeInTheDocument();
+    expect(sorter).toHaveFocus();
+
+    screen.getByRole('combobox', { name: '状態' }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(screen.getByRole('dialog', { name: '表示の絞り込み' })).toBeInTheDocument();
+    // 何も開いていなければ、Esc はポップオーバーを閉じる
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('U-20 中の起点に出ている吹き出し（U-19）の Esc は、吹き出しだけを消す（ポップオーバーは開いたまま）', async () => {
+    const user = userEvent.setup();
+    render(
+      <Popover trigger={<button type="button">共有</button>} title="共有">
+        <Tooltip content="リンクを写します">
+          <IconButton label="コピー">
+            <svg aria-hidden="true" />
+          </IconButton>
+        </Tooltip>
+      </Popover>,
+    );
+    screen.getByRole('button', { name: '共有' }).focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: 'コピー' })).toHaveFocus();
+    expect(bubble()).not.toBeNull();
+    await user.keyboard('{Escape}');
+    expect(bubble()).toBeNull();
+    expect(screen.getByRole('dialog', { name: '共有' })).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
 });
 
 describe('メニュー / U-21', () => {
@@ -243,6 +294,44 @@ describe('メニュー / U-21', () => {
     expect(within(menu).getAllByRole('menuitem')).toHaveLength(3);
     expect(fireEvent.keyDown(within(menu).getByRole('menuitem', { name: '新しい順' }), { key: 'Escape' })).toBe(false);
     expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('U-21 起点の Enter を押しっぱなしにしても（繰り返しの keydown）、開いた直後の項目を選ばない', () => {
+    const { onSelect, trigger } = setup();
+    trigger.focus();
+    // Enter の keydown で、ブラウザは click を出す（detail は 0）
+    fireEvent.click(trigger, { detail: 0 });
+    const first = screen.getByRole('menuitem', { name: '名前を変更' });
+    expect(first).toHaveFocus();
+    expect(fireEvent.keyDown(first, { key: 'Enter', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(first, { key: ' ', repeat: true })).toBe(false);
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('menu')).toBeInTheDocument();
+    // 押し直した Enter では選ぶ
+    fireEvent.keyDown(first, { key: 'Enter' });
+    expect(onSelect).toHaveBeenCalledWith('rename');
+  });
+
+  it('U-21 最初から開いているメニューの起点で ↓ を押すと、最初の項目へ入る（控えを残して、後で別の欄からフォーカスを奪わない）', async () => {
+    const user = userEvent.setup();
+    function Page(): ReactNode {
+      const [text, setText] = useState('');
+      return (
+        <>
+          <Menu defaultOpen trigger={<button type="button">操作</button>} items={ITEMS} />
+          <input aria-label="メモ" value={text} onChange={(event) => setText(event.target.value)} />
+        </>
+      );
+    }
+    render(<Page />);
+    screen.getByRole('button', { name: '操作' }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('menuitem', { name: '名前を変更' })).toHaveFocus();
+    const memo = screen.getByRole('textbox', { name: 'メモ' });
+    memo.focus();
+    await user.keyboard('ab');
+    expect(memo).toHaveFocus();
+    expect(memo).toHaveValue('ab');
   });
 
   it('checked を渡した項目は menuitemradio になり、選ばれている 1 つを aria-checked と印で示す。印の場所は、選ばれていない項目にも取る', async () => {

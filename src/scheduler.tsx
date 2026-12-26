@@ -24,6 +24,7 @@ import {
   startOfMonth,
   startOfWeek,
   todayISO,
+  validISO,
   weekdayOf,
 } from './internal/dates';
 import { warnDuplicateKeys, warnOnce } from './internal/dom';
@@ -249,7 +250,7 @@ export function Scheduler({
   holidays,
   dayStart = '00:00',
   dayEnd = '24:00',
-  slotMinutes = 30,
+  slotMinutes: slotProp = 30,
   scrollTime = '08:00',
   hourCycle,
   maxEventsPerDay = 3,
@@ -277,14 +278,21 @@ export function Scheduler({
   const refocus = useRef<string | null>(null);
 
   const offered = views.length > 0 ? views : VIEWS;
-  const todayDay = today === undefined ? todayISO() : today;
+  // 読めない today は、印を出さない（日付の計算を落とさない）
+  const todayDay = today === undefined ? todayISO() : validISO(today);
+  // コマの分が正の数でなければ（設定から来た 0 など）、既定に戻す
+  const slotMinutes = slotProp > 0 ? slotProp : 30;
   const [current, setCurrent] = useControllable<SchedulerView>(view, defaultView ?? offered[0] ?? 'month', onViewChange);
-  const [selected, setSelected] = useControllable<string>(date, defaultDate ?? todayDay ?? todayISO(), onDateChange);
+  const [picked, setSelected] = useControllable<string>(date, defaultDate ?? todayDay ?? todayISO(), onDateChange);
+  // 読めない日付（アドレスから来た値など）は、今日として描く
+  const selected = validISO(picked) ?? todayDay ?? todayISO();
   /** 時間の表で指している時間帯（その日の 0 時からの分）。null は上の行（その日そのもの）。 */
   const [slot, setSlot] = useState<number | null>(null);
   /** 「ほか」の窓を開いている日。 */
   const [more, setMore] = useState<string | null>(null);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState({ text: '' });
+  /** 利用側に頼んだ変更（予定と、頼む前の日時）。focus は、置いた先の予定へフォーカスを戻すか。 */
+  const asked = useRef<{ id: string; start: number; end: number; focus: boolean } | null>(null);
   /** 端末のいまの時刻（その日の 0 時からの分）。サーバーと端末で食い違うので、描いた後に入れる。 */
   const [clock, setClock] = useState<number | null>(null);
 
@@ -327,12 +335,24 @@ export function Scheduler({
     // 日が変わると予定は作り直され、フォーカスを失う。予定表の中（か、どこにも無い）なら、置いた先へ戻す
     const root = rootRef.current;
     const active = root?.ownerDocument.activeElement;
-    if (root && (!active || active === root.ownerDocument.body || root.contains(active))) refocus.current = booking.event.id;
+    const focus = Boolean(root && (!active || active === root.ownerDocument.body || root.contains(active)));
+    asked.current = { id: booking.event.id, start: booking.start, end: booking.end, focus };
     onEventChange({ event: booking.event, ...stampRange(booking.allDay, start, end) });
-    setStatus(labels.schedulerChanged(booking.event.title, when(booking.allDay, start, end)));
-    // 動かした先の日を選ぶ（表示の外へ出たら、表示が追いかける）
-    setSelected(dayOf(start));
   };
+
+  // 頼んだ変更は、予定が実際に変わった後に読み上げる（いまの日時を言う）。利用側が受け入れなかったら、何も言わず、日も動かさない
+  useEffect(() => {
+    const request = asked.current;
+    if (!request) return;
+    asked.current = null;
+    const now = byId.get(request.id);
+    if (!now || (now.start === request.start && now.end === request.end)) return;
+    if (request.focus) refocus.current = request.id;
+    // 同じ文でも描き直す（置いた先へフォーカスを戻すため）
+    setStatus({ text: labels.schedulerChanged(now.event.title, when(now.allDay, now.start, now.end)) });
+    // 動かした先の日を選ぶ（表示の外へ出たら、表示が追いかける）
+    setSelected(dayOf(now.start));
+  }, [bookings]);
 
   const drag = useBookingDrag({ rootRef, from, to, slot: slotMinutes, bookingOf: (id) => byId.get(id), onDrop: commit });
   const { draft } = drag;
@@ -351,7 +371,10 @@ export function Scheduler({
   useEffect(() => {
     if (!moveFocus.current) return;
     moveFocus.current = false;
-    bodyRef.current?.querySelector<HTMLElement>('[data-roving="0"]')?.focus();
+    // 利用側が受け入れなかった移動の控えが残っていても、ほかの所（頭の帯のボタン）からフォーカスを奪わない
+    const body = bodyRef.current;
+    const active = document.activeElement;
+    if (body && (!active || active === document.body || body.contains(active))) body.querySelector<HTMLElement>('[data-roving="0"]')?.focus();
   }, [selected, cursor, current]);
 
   useEffect(() => {
@@ -491,7 +514,8 @@ export function Scheduler({
     }
     // Shift を足すと、終わりだけを動かす。終日は日ごと、時刻つきは時間の表でコマごと
     if (booking.allDay ? across === 0 : zone !== 'time' || down === 0) return;
-    commit(booking, booking.start, Math.max(booking.end + delta, booking.start + (booking.allDay ? DAY_MINUTES : slotMinutes)));
+    // 1 コマより短い予定を、縮める操作で 1 コマへ伸ばさない
+    commit(booking, booking.start, Math.max(booking.end + delta, Math.min(booking.end, booking.start + (booking.allDay ? DAY_MINUTES : slotMinutes))));
   };
 
   interface Shape {
@@ -538,6 +562,8 @@ export function Scheduler({
         tabIndex={shape.tabbable === false ? -1 : undefined}
         aria-describedby={movable ? hintId : undefined}
         onClick={() => {
+          // 「ほか」の窓の中から選んだら、窓ごと消える前に起点へフォーカスを戻す（開いた先を閉じた後に、そこへ戻れる）
+          if (zone === 'list') rootRef.current?.querySelector<HTMLElement>('.g-sched-more[aria-expanded="true"]')?.focus();
           setMore(null);
           onEventSelect?.(event);
         }}
@@ -872,7 +898,7 @@ export function Scheduler({
         </span>
       ) : null}
       <span className="g-sr-only" role="status">
-        {status}
+        {status.text}
       </span>
     </div>
   );

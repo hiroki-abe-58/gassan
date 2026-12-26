@@ -11,6 +11,7 @@ import {
   formatDateRange,
   startOfMonth,
   todayISO,
+  validISO,
   DATE_RANGE_PRESETS,
   type DateRange,
 } from './internal/dates';
@@ -263,6 +264,8 @@ export function ModalDateRangePicker({
   const base = useId();
   const titleId = `${base}-title`;
   const valueId = `${base}-value`;
+  // 両端が日付として読めるときだけ、期間として見せる
+  const shown = range && validISO(range.start) && validISO(range.end) ? range : null;
 
   const close = (refocus: boolean): void => {
     setOpen(false);
@@ -300,8 +303,8 @@ export function ModalDateRangePicker({
         onClick={() => (open ? close(false) : show())}
       >
         {/* ラベルで名前を付けるとボタンの中の文字は名前にならないので、値は説明として読ませる */}
-        <span id={valueId} className="g-select-value" data-placeholder={range ? undefined : ''}>
-          {range ? formatDateRange(labels.locale, range) : (placeholder ?? labels.chooseRange)}
+        <span id={valueId} className="g-select-value" data-placeholder={shown ? undefined : ''}>
+          {shown ? formatDateRange(labels.locale, shown) : (placeholder ?? labels.chooseRange)}
         </span>
         <Icon name="calendar" className="g-select-icon" />
       </button>

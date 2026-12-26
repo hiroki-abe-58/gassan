@@ -4,7 +4,7 @@
  * 見た目と実際のドラッグはヘッドレス Chrome で確かめる。ここでは役割と名前・メニュー・キー・ポインタの流れ・
  * 呼び出しと読み上げを見る。jsdom はレイアウトを持たないので、項目の位置は「上から 50px ごと」に見立てる。
  */
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -259,6 +259,82 @@ describe('並べ替えられる一覧 / U-40', () => {
     fireEvent.keyDown(handle('設計'), { key: 'ArrowDown', altKey: true });
     expect(order()).toEqual(['b', 'a', 'c', 'd']);
     expect(status()).toBe('「設計」を 4 個のうち 2 番目へ移しました');
+  });
+
+  it('U-40 利用側が受け入れなかった並べ替えの後、隣の欄で打っている間に、つまみへフォーカスを奪わない', async () => {
+    const user = userEvent.setup();
+    function Page(): ReactNode {
+      const [note, setNote] = useState('');
+      return (
+        <>
+          <SortableList label="作業の順" items={TASKS} itemKey={(task) => task.id} itemLabel={(task) => task.title} renderItem={(task) => <span>{task.title}</span>} onReorder={() => undefined} />
+          <input aria-label="メモ" value={note} onChange={(event) => setNote(event.target.value)} />
+        </>
+      );
+    }
+    render(<Page />);
+    handle('実装').focus();
+    fireEvent.keyDown(handle('実装'), { key: 'ArrowUp', altKey: true });
+    const memo = screen.getByRole('textbox', { name: 'メモ' });
+    await user.click(memo);
+    await user.keyboard('ab');
+    expect(memo).toHaveFocus();
+    expect(memo).toHaveValue('ab');
+  });
+
+  it('U-40 利用側が遅れて反映した並べ替え（保存中の印を出してから、返事の後で並びを替える）も、反映した時に読み上げる', () => {
+    let apply = (): void => undefined;
+    function Saved(): ReactNode {
+      const [items, setItems] = useState(TASKS);
+      const [saving, setSaving] = useState(false);
+      return (
+        <div aria-busy={saving}>
+          <SortableList
+            label="作業の順"
+            items={items}
+            itemKey={(task) => task.id}
+            itemLabel={(task) => task.title}
+            renderItem={(task) => <span>{task.title}</span>}
+            onReorder={(next) => {
+              setSaving(true);
+              apply = () => {
+                setItems(next);
+                setSaving(false);
+              };
+            }}
+          />
+        </div>
+      );
+    }
+    render(<Saved />);
+    handle('設計').focus();
+    fireEvent.keyDown(handle('設計'), { key: 'ArrowDown', altKey: true });
+    expect(order()).toEqual(['a', 'b', 'c', 'd']);
+    expect(status()).toBe('');
+    act(() => apply());
+    expect(order()).toEqual(['b', 'a', 'c', 'd']);
+    expect(status()).toBe('「設計」を 4 個のうち 2 番目へ移しました');
+  });
+
+  it('U-40 受け入れなかった並べ替えの後、ほかの項目が消えて位置の数字が変わっても、動かしていない項目を「移しました」と読まない', () => {
+    function Guarded(): ReactNode {
+      const [items, setItems] = useState(TASKS);
+      return (
+        <>
+          <SortableList label="作業の順" items={items} itemKey={(task) => task.id} itemLabel={(task) => task.title} renderItem={(task) => <span>{task.title}</span>} onReorder={() => undefined} />
+          <button type="button" onClick={() => setItems((current) => current.filter((task) => task.id !== 'a'))}>
+            設計を消す
+          </button>
+        </>
+      );
+    }
+    render(<Guarded />);
+    handle('検証').focus();
+    fireEvent.keyDown(handle('検証'), { key: 'ArrowUp', altKey: true });
+    expect(status()).toBe('');
+    fireEvent.click(screen.getByRole('button', { name: '設計を消す' }));
+    expect(order()).toEqual(['b', 'c', 'd']);
+    expect(status()).toBe('');
   });
 
   it('U-40 引いている間の動きと離す合図は window で受ける（並べ替えで項目の DOM が動き、つまみに合図が届かなくなっても続く）。窓を離れたらやめる', () => {

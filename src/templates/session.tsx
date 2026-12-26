@@ -1,9 +1,10 @@
-import { Fragment, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { ModalBody } from '../body';
 import { Button, IconButton } from '../button';
 import { Avatar } from '../display';
 import { ModalClose, ModalControls, ModalDescription, ModalHeader, ModalTitle } from '../header';
+import { useFocusAfterGone } from '../internal/focus-after';
 import { Icon } from '../internal/icons';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { usePhrase } from '../phrase';
@@ -93,6 +94,8 @@ export function PasskeyPromptPage({ onCreate, onLater, continueHref, aside, clas
           variant="primary"
           block
           onAction={async () => {
+            // 前の失敗の文は先に消す（同じ文で失敗しても、出し直して読ませる）
+            setError(null);
             const failure = await runAction(onCreate, passkey.failed);
             setError(failure);
             if (!failure) setCreated(true);
@@ -162,15 +165,23 @@ export function AccountChooserPage({
   const listRef = useRef<HTMLUListElement>(null);
   const anotherRef = useRef<HTMLButtonElement>(null);
 
+  /** 外そうとしているアカウントと、その行の位置。いつ外れるかは利用側しだい（サーバーの返事を待つこともある）。 */
+  const removing = useRef<{ account: RememberedAccount; index: number } | null>(null);
+  // 外した行は消えるので、次の行（無ければ前の行、どれも無ければ「別のアカウントを使う」）へ
+  const hold = useFocusAfterGone(() => {
+    const rows = listRef.current?.querySelectorAll<HTMLButtonElement>('.g-account-choice');
+    return rows?.[Math.min(removing.current?.index ?? 0, rows.length - 1)] ?? anotherRef.current;
+  });
+  // 一覧から消えた描画の後に知らせる（まだ残っているのに「外しました」と言わない）
+  useEffect(() => {
+    const gone = removing.current?.account;
+    if (gone && !accounts.some((account) => account.id === gone.id)) setStatus(accountChooser.removed(gone.email));
+  }, [accounts]);
+
   const remove = (account: RememberedAccount, index: number): void => {
+    removing.current = { account, index };
+    hold();
     onRemove?.(account);
-    setStatus(accountChooser.removed(account.email));
-    // 外した行は消えるので、次の行（無ければ前の行、どれも無ければ「別のアカウントを使う」）へ
-    requestAnimationFrame(() => {
-      const rows = listRef.current?.querySelectorAll<HTMLButtonElement>('.g-account-choice');
-      const target = rows?.[Math.min(index, rows.length - 1)] ?? anotherRef.current;
-      target?.focus();
-    });
   };
 
   return (

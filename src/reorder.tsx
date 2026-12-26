@@ -146,8 +146,8 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
   const playing = useRef(new WeakMap<Element, Animation>());
   /** 動かした後にフォーカスを戻すつまみ（DOM の中を動いた要素は、フォーカスを失う）。 */
   const refocus = useRef<string | null>(null);
-  /** 利用側に頼んだ移動（動かした項目と、動かす前の位置）。 */
-  const asked = useRef<{ id: string; from: ReorderPlace } | null>(null);
+  /** 利用側に頼んだ移動（動かした項目と、頼んだ時の並び）。 */
+  const asked = useRef<{ id: string; was: readonly ReorderGroup[] } | null>(null);
   const vertical = orientation === 'vertical';
   const shown = drag ? drag.draft : groups;
 
@@ -173,7 +173,9 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
     if (root && refocus.current !== null) {
       const handle = itemEl(refocus.current)?.querySelector<HTMLElement>('.g-reorder-handle');
       refocus.current = null;
-      if (handle && root.ownerDocument.activeElement !== handle) handle.focus();
+      // 受け入れられなかった移動の控えが残っていても、ほかの所（外の欄）からフォーカスを奪わない
+      const active = root.ownerDocument.activeElement;
+      if (handle && active !== handle && (!active || active === root.ownerDocument.body || root.contains(active))) handle.focus();
     }
     if (!from || !root || motionStill(root)) return;
     const duration = readCssDurationMs(root, '--g-dur-slow', 260);
@@ -207,9 +209,16 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
   // 利用側が受け入れなかったら、何も言わない（部品は並びを持たないので、決めるのは利用側）
   useEffect(() => {
     const request = asked.current;
-    if (!request) return;
+    const key = (list: readonly ReorderGroup[]): string => JSON.stringify(list.map((group) => group.ids));
+    // 並びの中身が同じ間は待つ（保存の返事の後に、遅れて反映する利用側がある）
+    if (!request || key(groups) === key(request.was)) return;
     asked.current = null;
-    if (!samePlace(placeOf(groups, request.id), request.from)) announce(request.id, groups);
+    const home = (list: readonly ReorderGroup[]): ReorderGroup | undefined => list.find((group) => group.ids.includes(request.id));
+    const was = home(request.was);
+    const now = home(groups);
+    // ほかの項目が足されたり消えたりして数字だけ変わったのは、移動ではない。前後とも残っている項目の中での位置で比べる
+    const rank = (a: ReorderGroup, b: ReorderGroup): number => a.ids.filter((other) => b.ids.includes(other)).indexOf(request.id);
+    if (was && now && (was.id !== now.id || rank(was, now) !== rank(now, was))) announce(request.id, groups);
   }, [groups]);
 
   /** メニューとキーからの移動。すぐに確定する。 */
@@ -219,7 +228,7 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
     const next = applyMove(groups, id, to);
     remember();
     refocus.current = id;
-    asked.current = { id, from };
+    asked.current = { id, was: groups };
     onMove({ id, from, to }, next);
   };
 
@@ -279,7 +288,7 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
     const from = placeOf(drag.origin, drag.id);
     const to = placeOf(drag.draft, drag.id);
     if (!commit || !from || !to || samePlace(from, to)) return;
-    asked.current = { id: drag.id, from };
+    asked.current = { id: drag.id, was: drag.origin };
     onMove({ id: drag.id, from, to }, [...drag.draft]);
   });
 

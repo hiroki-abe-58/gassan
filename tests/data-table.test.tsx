@@ -161,6 +161,17 @@ describe('データの表 / U-26', () => {
     expect(status).toHaveTextContent('1 件を選択中');
   });
 
+  it('U-26 一部だけ選んだ状態の「すべて選択」を押しても、利用側が選択を変えなければ、一部（mixed）の表示のまま', async () => {
+    const user = userEvent.setup();
+    render(<DataTable label="メンバー" columns={COLUMNS} rows={MEMBERS} getRowId={(member) => member.id} selectable selected={['m2']} onSelectedChange={vi.fn()} />);
+    const all = screen.getByRole<HTMLInputElement>('checkbox', { name: 'すべて選択' });
+    expect(all.indeterminate).toBe(true);
+    // ブラウザは押した時点で indeterminate を外す。選択が変わらなければ、付け直す
+    await user.click(all);
+    expect(all.indeterminate).toBe(true);
+    expect(all).not.toBeChecked();
+  });
+
   it('選べない行（canSelect）にはチェックボックスを置かず、「すべて選択」の対象からも外す', async () => {
     const user = userEvent.setup();
     const onSelectedChange = vi.fn();

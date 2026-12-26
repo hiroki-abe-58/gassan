@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { ModalBody } from '../body';
 import { ModalClose, ModalControls, ModalDescription, ModalHeader, ModalTitle } from '../header';
-import { useControllable } from '../internal/controllable';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { usePhrase } from '../phrase';
 import { ModalRoot } from '../root';
@@ -90,7 +89,13 @@ export function AuthDialog({
   const labels = useTemplateLabels(AUTH_DIALOG_LABELS);
   const phrase = usePhrase();
   const { common, signIn, signUp, forgotPassword } = labels;
-  const [current, setCurrent] = useControllable<AuthDialogMode>(mode, defaultMode, onModeChange);
+  // 窓の中で切り替えた画面。閉じたら忘れ、次は defaultMode の画面で開く（useControllable は defaultMode を最初の 1 度しか読まない）
+  const [chosen, setChosen] = useState<AuthDialogMode | null>(null);
+  const current = mode ?? chosen ?? defaultMode;
+  const setCurrent = (next: AuthDialogMode): void => {
+    setChosen(next);
+    onModeChange?.(next);
+  };
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -100,13 +105,16 @@ export function AuthDialog({
   useEffect(() => {
     if (!switched.current) return;
     switched.current = false;
-    bodyRef.current?.querySelector<HTMLElement>('input:not([type="hidden"]), button')?.focus();
+    // 入力欄を先に探す（外部の ID のボタンが欄より上にある）。送った後の画面には欄が無いので、ボタンへ
+    const body = bodyRef.current;
+    (body?.querySelector<HTMLElement>('input:not([type="hidden"])') ?? body?.querySelector<HTMLElement>('button'))?.focus();
   }, [current, sentTo]);
 
   // 閉じたら、次に開いたときは選んだ画面の初めから
   useEffect(() => {
     if (open) return;
     setSentTo(null);
+    setChosen(null);
   }, [open]);
 
   const go = (next: AuthDialogMode): void => {

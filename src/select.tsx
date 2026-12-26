@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import type { ControlAria } from './fields';
+import { useChangeStatus } from './internal/change-status';
 import { useControllable } from './internal/controllable';
 import { focusInputOnFrame, isComposing, warnDuplicateKeys } from './internal/dom';
 import { Icon } from './internal/icons';
@@ -45,6 +46,8 @@ interface ListboxProps {
   open: boolean;
   id: string;
   labelledBy: string | undefined;
+  /** 起点の aria-label。指せる要素（labelledBy）が無いときの、一覧の名前。 */
+  label: string | undefined;
   options: readonly SelectOption[];
   active: number;
   /** その value を選んでいるか。 */
@@ -64,7 +67,7 @@ interface ListboxProps {
  * 「いまどれを指しているか」だけを伝える。押下で起点からフォーカスを奪わないよう、
  * mousedown の既定動作を止める。
  */
-function Listbox({ open, id, labelledBy, options, active, isSelected, multiple, anchorRef, onActive, onPick, onDismiss }: ListboxProps): ReactNode {
+function Listbox({ open, id, labelledBy, label, options, active, isSelected, multiple, anchorRef, onActive, onPick, onDismiss }: ListboxProps): ReactNode {
   const labels = useLabels();
   const phrase = usePhrase();
   const listRef = useRef<HTMLUListElement>(null);
@@ -75,7 +78,7 @@ function Listbox({ open, id, labelledBy, options, active, isSelected, multiple, 
 
   return (
     <Popup open={open} anchorRef={anchorRef} onDismiss={onDismiss} scrollbars onMouseDown={(event) => event.preventDefault()}>
-      <ul ref={listRef} className="g-listbox" role="listbox" id={id} aria-labelledby={labelledBy} aria-multiselectable={multiple ? true : undefined}>
+      <ul ref={listRef} className="g-listbox" role="listbox" id={id} aria-labelledby={labelledBy} aria-label={labelledBy ? undefined : label} aria-multiselectable={multiple ? true : undefined}>
         {options.map((option, index) => (
           <li
             key={option.value}
@@ -233,7 +236,7 @@ export function ModalSelect({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-activedescendant={open && active >= 0 ? `${listId}-${String(active)}` : undefined}
+        aria-activedescendant={open && options[active] ? `${listId}-${String(active)}` : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
@@ -253,6 +256,7 @@ export function ModalSelect({
         open={open}
         id={listId}
         labelledBy={ariaLabelledBy ?? labelId ?? id}
+        label={ariaLabel}
         options={options}
         active={active}
         isSelected={(candidate) => candidate === selected}
@@ -361,6 +365,8 @@ export function ModalCombobox({
     if (isComposing(event)) return;
     const { key } = event;
     if (!open) {
+      // 閉じたまま Enter で送るときは、打ちかけを先に確定する（見えている名前と違う値を送らない）。送信は止めない
+      if (key === 'Enter') commit();
       if (key !== 'ArrowDown' && key !== 'ArrowUp') return;
       const index = shown.findIndex((option) => option.value === selected);
       setActive(event.altKey ? -1 : index >= 0 ? index : firstEnabled(shown, key === 'ArrowUp'));
@@ -391,7 +397,7 @@ export function ModalCombobox({
         aria-autocomplete="list"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-activedescendant={open && active >= 0 ? `${listId}-${String(active)}` : undefined}
+        aria-activedescendant={open && shown[active] ? `${listId}-${String(active)}` : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
@@ -434,6 +440,7 @@ export function ModalCombobox({
         open={open}
         id={listId}
         labelledBy={ariaLabelledBy ?? id}
+        label={ariaLabel}
         options={shown}
         active={active}
         isSelected={(candidate) => candidate === selected}
@@ -498,7 +505,6 @@ export function ModalMultiSelect({
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const [announcement, setAnnouncement] = useState('');
   const anchorRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listId = `${useId()}-listbox`;
@@ -506,10 +512,16 @@ export function ModalMultiSelect({
 
   const shown = filterOptions(options, query);
   const labelOf = (candidate: string): string => options.find((option) => option.value === candidate)?.label ?? candidate;
+  // 読み上げは、値が実際に変わったときに（利用側が受け取らなければ読まない）
+  const [status, changing] = useChangeStatus(
+    selected,
+    (item) => labels.tagAdded(labelOf(item)),
+    (item) => labels.tagRemoved(labelOf(item)),
+  );
 
   const remove = (candidate: string): void => {
     setSelected(selected.filter((item) => item !== candidate));
-    setAnnouncement(labels.tagRemoved(labelOf(candidate)));
+    changing();
   };
 
   /** 候補を決める。選んでいれば外し、選んでいなければ足す。一覧は開いたままにする。 */
@@ -518,7 +530,7 @@ export function ModalMultiSelect({
     if (selected.includes(option.value)) remove(option.value);
     else {
       setSelected([...selected, option.value]);
-      setAnnouncement(labels.tagAdded(option.label));
+      changing();
     }
     // 打って絞っていたら、次を探せるように欄を空に戻す。指す位置は、同じ候補に合わせ直す
     if (query !== '') {
@@ -532,7 +544,8 @@ export function ModalMultiSelect({
     const { key } = event;
     if (key === 'Backspace') {
       const last = selected[selected.length - 1];
-      if (query === '' && last !== undefined) {
+      // 押しっぱなし（打った文字を消し終えた後の繰り返し）では外さない
+      if (query === '' && last !== undefined && !event.repeat) {
         event.preventDefault();
         remove(last);
       }
@@ -597,7 +610,7 @@ export function ModalMultiSelect({
         aria-autocomplete="list"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
-        aria-activedescendant={open && active >= 0 ? `${listId}-${String(active)}` : undefined}
+        aria-activedescendant={open && shown[active] ? `${listId}-${String(active)}` : undefined}
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         aria-describedby={ariaDescribedBy}
@@ -643,6 +656,7 @@ export function ModalMultiSelect({
         open={open}
         id={listId}
         labelledBy={ariaLabelledBy ?? id}
+        label={ariaLabel}
         options={shown}
         active={active}
         isSelected={(candidate) => selected.includes(candidate)}
@@ -653,9 +667,7 @@ export function ModalMultiSelect({
         onDismiss={() => setOpen(false)}
       />
       {name ? selected.map((item) => <input key={item} type="hidden" name={name} value={item} />) : null}
-      <span className="g-sr-only" role="status">
-        {announcement}
-      </span>
+      {status}
     </div>
   );
 }

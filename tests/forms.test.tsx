@@ -5,11 +5,13 @@
  * 配線（名前・説明・エラー）、値の持ち方（制御／非制御）、キー操作、ポップアップの閉じ方。
  * top layer への描画と見た目は jsdom では確かめられない（実機は VERIFICATION.md）。
  */
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import { useState, type ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GassanProvider, Modal, englishLabels } from '../src';
 import { addMonths, monthGrid } from '../src/date-picker';
@@ -180,9 +182,29 @@ describe('パスワード / I-04', () => {
     expect(input).toHaveAttribute('type', 'text');
     expect(toggle).toHaveAttribute('aria-pressed', 'true');
   });
+
+  it('I-04 表示中（type="text"）は、頭文字の大文字化と自動修正を止める（autocapitalize="none"・autocorrect="off"）', async () => {
+    const user = userEvent.setup();
+    render(<Modal.PasswordInput aria-label="パスワード" />);
+    const input = screen.getByLabelText('パスワード');
+    expect(input).not.toHaveAttribute('autocapitalize');
+    await user.click(screen.getByRole('button', { name: 'パスワードを表示' }));
+    expect(input).toHaveAttribute('autocapitalize', 'none');
+    expect(input).toHaveAttribute('autocorrect', 'off');
+  });
 });
 
 describe('検索 / I-05', () => {
+  it('I-05 読み取り専用（readOnly）の検索欄は、消すボタンでも値を消せない', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<Modal.SearchInput aria-label="検索" value="東京" readOnly onChange={onChange} />);
+    const clear = screen.getByRole('button', { name: '入力を消す' });
+    expect(clear).toBeDisabled();
+    await user.click(clear);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it('消すボタンで値が空になり、利用側の onChange が呼ばれ、フォーカスが入力欄に戻る', async () => {
     const user = userEvent.setup();
     function Search(): ReactNode {
@@ -198,6 +220,21 @@ describe('検索 / I-05', () => {
 });
 
 describe('テキストエリア / I-06', () => {
+  it('I-06 非制御の欄を form の reset で戻したら、文字数も初めの数に戻る', async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <Modal.Textarea aria-label="本文" maxLength={20} defaultValue="下書き" />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    await user.type(screen.getByRole('textbox', { name: '本文' }), 'です');
+    expect(document.querySelector('.g-counter')).toHaveTextContent('5 / 20');
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.getByRole('textbox', { name: '本文' })).toHaveValue('下書き');
+    expect(document.querySelector('.g-counter')).toHaveTextContent('3 / 20');
+  });
+
   it('maxLength を渡すと文字数を出し、aria-describedby に足す', async () => {
     const user = userEvent.setup();
     render(<Modal.Textarea aria-label="メモ" aria-describedby="help" maxLength={10} />);
@@ -229,6 +266,69 @@ describe('数値ステッパー / I-07', () => {
     expect(input).toHaveValue(10);
   });
 
+  it('I-07 非制御の数値は form の reset で初めの値に戻り、止められた（preventDefault）reset では戻さない', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <form>
+        <Modal.NumberField aria-label="数" name="n" defaultValue={1} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    expect(screen.getByRole('spinbutton', { name: '数' })).toHaveValue(3);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.getByRole('spinbutton', { name: '数' })).toHaveValue(1);
+    // 戻した後の + は、初めの値から数える
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    expect(screen.getByRole('spinbutton', { name: '数' })).toHaveValue(2);
+    unmount();
+
+    render(
+      <form onReset={(event) => event.preventDefault()}>
+        <Modal.NumberField aria-label="数" name="n" defaultValue={1} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    expect(screen.getByRole('spinbutton', { name: '数' })).toHaveValue(3);
+  });
+
+  it('I-07 step が範囲を割り切らないときも、+ は格子の上（検証に通る値）で止まり、それ以上は押せない', async () => {
+    const user = userEvent.setup();
+    render(<Modal.NumberField aria-label="個数" min={0} max={10} step={3} defaultValue={6} />);
+    const input = screen.getByRole<HTMLInputElement>('spinbutton', { name: '個数' });
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    expect(input).toHaveValue(9);
+    // 次の格子（12）は範囲の外。10 に寄せると、step に合わない値としてブラウザの検証に止められる
+    expect(screen.getByRole('button', { name: '増やす' })).toBeDisabled();
+    expect(input.validity.stepMismatch).toBe(false);
+    expect(clampToStep(12, 0, 10, 3)).toBe(9);
+  });
+
+  it('I-07 min が step より細かい・値が格子に乗らない・step がとても小さいときも、+ と − は隣の格子へ動く', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Modal.NumberField aria-label="長さ" min={0.5} max={5} step={1} />);
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    expect(screen.getByRole('spinbutton')).toHaveValue(0.5);
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    expect(screen.getByRole('spinbutton')).toHaveValue(1.5);
+    unmount();
+
+    render(<Modal.NumberField aria-label="点" min={0} max={100} step={5} defaultValue={3} />);
+    await user.click(screen.getByRole('button', { name: '増やす' }));
+    expect(screen.getByRole('spinbutton')).toHaveValue(5);
+    await user.clear(screen.getByRole('spinbutton'));
+    await user.type(screen.getByRole('spinbutton'), '3');
+    await user.click(screen.getByRole('button', { name: '減らす' }));
+    expect(screen.getByRole('spinbutton')).toHaveValue(0);
+    expect(clampToStep(3e-7, 0, 1, 1e-7)).toBe(3e-7);
+    // 割り算の誤差（0.7999… / 0.1）で、+ が同じ値に留まらない
+    expect(clampToStep(0.7 + 0.1, 0, 1, 0.1, Math.floor)).toBe(0.8);
+  });
+
   it('clampToStep は min を起点に格子へ乗せ、浮動小数の誤差を残さない', () => {
     expect(clampToStep(0.1 + 0.2, 0, 1, 0.1)).toBe(0.3);
     expect(clampToStep(7, 1, 10, 3)).toBe(7);
@@ -257,6 +357,21 @@ describe('確認コード / I-08', () => {
     render(<Modal.CodeInput aria-label="確認コード" length={4} onComplete={onComplete} />);
     fireEvent.change(screen.getByRole('textbox'), { target: { value: '4821' } });
     expect(onComplete).toHaveBeenCalledWith('4821');
+  });
+
+  it('I-08 form の reset で入力欄が空に戻ったら、桁の箱も空に戻る', async () => {
+    const user = userEvent.setup();
+    render(
+      <form>
+        <Modal.CodeInput aria-label="確認コード" length={4} />
+        <button type="reset">戻す</button>
+      </form>,
+    );
+    fireEvent.change(screen.getByRole('textbox'), { target: { value: '48' } });
+    expect(document.querySelectorAll('.g-code-cell[data-filled]')).toHaveLength(2);
+    await user.click(screen.getByRole('button', { name: '戻す' }));
+    expect(screen.getByRole('textbox')).toHaveValue('');
+    expect(document.querySelectorAll('.g-code-cell[data-filled]')).toHaveLength(0);
   });
 
   it('貼り付けは全体の置き換え（埋まった後でも新しいコードが入る）', () => {
@@ -355,6 +470,57 @@ describe('選択肢の束 / I-09', () => {
     expect(screen.queryByRole('radiogroup')).toBeNull();
   });
 
+  it('I-09 非制御の束（チェックボックス・ラジオ・セグメント・評価）は form の reset で初めの選択に戻り、次に選んだときに消した選択が戻らない', async () => {
+    const user = userEvent.setup();
+    const onColors = vi.fn();
+    const colors = [
+      { value: 'red', label: '赤' },
+      { value: 'blue', label: '青' },
+    ];
+    const sizes = [
+      { value: 's', label: '小' },
+      { value: 'l', label: '大' },
+    ];
+    const form = (disabled: boolean): ReactNode => (
+      <form data-testid="form">
+        <Modal.CheckboxGroup aria-label="色" name="color" options={colors} onValueChange={onColors} />
+        <Modal.RadioGroup aria-label="大きさ" name="size" options={sizes} defaultValue="s" disabled={disabled} />
+        <Modal.Segmented aria-label="並び" name="view" options={[{ value: 'list', label: '一覧' }, { value: 'grid', label: '格子' }]} defaultValue="list" disabled={disabled} />
+        <Modal.Rating aria-label="評価" name="stars" />
+        <button type="reset">条件を消す</button>
+      </form>
+    );
+    const { rerender } = render(form(false));
+    await user.click(screen.getByRole('checkbox', { name: '赤' }));
+    await user.click(screen.getByRole('radio', { name: '大' }));
+    await user.click(screen.getByRole('radio', { name: '格子' }));
+    await user.click(screen.getByRole('radio', { name: '5段階中4' }));
+    await user.click(screen.getByRole('button', { name: '条件を消す' }));
+    expect(document.querySelectorAll('.g-star[data-on]')).toHaveLength(0);
+    // reset の後に 1 つ選ぶ: 消した「赤」が一緒に戻らない
+    await user.click(screen.getByRole('checkbox', { name: '青' }));
+    expect(onColors).toHaveBeenLastCalledWith(['blue']);
+    // ほかの理由で描き直しても、reset の前の選択へ戻らない
+    rerender(form(true));
+    const sent = new FormData(screen.getByTestId<HTMLFormElement>('form'));
+    expect(sent.getAll('color')).toEqual(['blue']);
+    expect(screen.getByRole('radio', { name: '小' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: '一覧' })).toBeChecked();
+  });
+
+  it('I-09 indeterminate のチェックボックスを押しても、利用側が indeterminate を外さなければ mixed のまま（印と状態を食い違わせない）', async () => {
+    const user = userEvent.setup();
+    render(
+      <Modal.Checkbox indeterminate checked={false} onCheckedChange={() => undefined}>
+        すべて選択
+      </Modal.Checkbox>,
+    );
+    const box = screen.getByRole<HTMLInputElement>('checkbox', { name: 'すべて選択' });
+    await user.click(box);
+    expect(box.indeterminate).toBe(true);
+    expect(box).not.toBeChecked();
+  });
+
   it('チェックボックスの indeterminate は mixed として伝わり、補足は説明になる', () => {
     render(
       <Modal.Checkbox indeterminate description="一部だけ選択中">
@@ -428,6 +594,66 @@ describe('スライダー / I-10', () => {
 /* ========================================================================== */
 
 describe('セレクト / I-11', () => {
+  /** aria-activedescendant が指している選択肢（指していない・無い要素を指しているなら null）。 */
+  const pointed = (combo: HTMLElement): HTMLElement | null => document.getElementById(combo.getAttribute('aria-activedescendant') ?? '');
+
+  it('I-11 PageDown / PageUp は端の無効な選択肢を指さず、選べる選択肢が無ければ End で開いても何も指さない', async () => {
+    const user = userEvent.setup();
+    const edges = [
+      { value: 'a', label: 'あ', disabled: true },
+      { value: 'b', label: 'い' },
+      { value: 'c', label: 'う' },
+      { value: 'd', label: 'え', disabled: true },
+    ];
+    const { unmount } = render(<Modal.Select aria-label="字" options={edges} />);
+    const select = screen.getByRole('combobox', { name: '字' });
+    select.focus();
+    await user.keyboard('{ArrowDown}{PageDown}');
+    expect(pointed(select)).toHaveTextContent('う');
+    await user.keyboard('{PageUp}');
+    expect(pointed(select)).toHaveTextContent('い');
+    unmount();
+
+    render(<Modal.Select aria-label="無効" options={edges.map((option) => ({ ...option, disabled: true }))} />);
+    const none = screen.getByRole('combobox', { name: '無効' });
+    none.focus();
+    await user.keyboard('{End}');
+    expect(none).toHaveAttribute('aria-expanded', 'true');
+    expect(none).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('I-11 開いている間に選択肢が減っても、消えた選択肢を指したままにせず、矢印で動ける', async () => {
+    const user = userEvent.setup();
+    const many = ['a', 'b', 'c', 'd', 'e'].map((value) => ({ value, label: value }));
+    const { rerender } = render(<Modal.Select aria-label="字" options={many} defaultValue="e" />);
+    const select = screen.getByRole('combobox', { name: '字' });
+    select.focus();
+    await user.keyboard('{ArrowDown}');
+    expect(pointed(select)).toHaveTextContent('e');
+    rerender(<Modal.Select aria-label="字" options={many.slice(0, 2)} defaultValue="e" />);
+    expect(select).not.toHaveAttribute('aria-activedescendant');
+    await user.keyboard('{ArrowUp}');
+    expect(pointed(select)).toHaveTextContent('b');
+  });
+
+  it('I-11 aria-label だけで名前を付けたとき（id なし）は、一覧にも同じ名前を付ける', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Modal.Select aria-label="果物" options={FRUITS} />
+        <Modal.Combobox aria-label="果物を探す" options={FRUITS} />
+        <Modal.MultiSelect aria-label="果物をいくつか" options={FRUITS} />
+      </>,
+    );
+    for (const name of ['果物', '果物を探す', '果物をいくつか']) {
+      const combo = screen.getByRole('combobox', { name });
+      combo.focus();
+      await user.keyboard('{ArrowDown}');
+      expect(screen.getByRole('listbox')).toHaveAttribute('aria-label', name);
+      await user.keyboard('{Escape}');
+    }
+  });
+
   it('<label for> で名前が付く（起点がボタンなので）', () => {
     render(
       <>
@@ -544,6 +770,38 @@ describe('コンボボックス / I-12', () => {
     { value: 'kyoto', label: 'キョウト' },
     { value: 'osaka', label: 'オオサカ' },
   ];
+
+  it('I-12 候補が無い文字を打って閉じた後に ↑ で開いても、無い候補を指さない', async () => {
+    const user = userEvent.setup();
+    render(<Modal.Combobox aria-label="都道府県" options={PREFS} />);
+    const input = screen.getByRole('combobox', { name: '都道府県' });
+    await user.type(input, 'zzz');
+    await user.keyboard('{Escape}{ArrowUp}');
+    expect(input).toHaveAttribute('aria-expanded', 'true');
+    expect(input).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('I-12 候補の名前を打って Esc で一覧を閉じ、Enter でフォームを送ると、打った名前の候補が選ばれて送られる', async () => {
+    const user = userEvent.setup();
+    const sent: (FormDataEntryValue | null)[] = [];
+    render(
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          sent.push(new FormData(event.currentTarget).get('pref'));
+        }}
+      >
+        <Modal.Combobox aria-label="都道府県" name="pref" options={PREFS} defaultValue="tokyo" />
+        <button type="submit">送る</button>
+      </form>,
+    );
+    const input = screen.getByRole('combobox', { name: '都道府県' });
+    await user.clear(input);
+    await user.type(input, 'おおさか');
+    await user.keyboard('{Escape}{Enter}');
+    expect(sent).toEqual(['osaka']);
+    expect(input).toHaveValue('オオサカ');
+  });
 
   it('打つと絞り込み、最初の候補を指して Enter で決まる', async () => {
     const user = userEvent.setup();
@@ -691,6 +949,107 @@ describe('カレンダー / I-13', () => {
     expect(grid).toHaveLength(42);
     expect(grid[0]).toBe('2026-09-28');
   });
+
+  it('I-13 指していない日をポインタで押して決めても、フォーカスは起点のボタンへ戻る', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <Modal.DatePicker aria-label="日付" defaultValue="2026-03-10" />
+        <Modal.DateRangePicker aria-label="期間" months={1} defaultValue={{ start: '2026-03-10', end: '2026-03-12' }} />
+      </>,
+    );
+    const date = screen.getByRole('button', { name: '日付' });
+    await user.click(date);
+    await user.click(dayButton('2026年3月19日木曜日'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(date).toHaveFocus();
+
+    const range = screen.getByRole('button', { name: '期間' });
+    await user.click(range);
+    await user.click(dayButton('2026年3月16日月曜日'));
+    await user.click(dayButton('2026年3月19日木曜日'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(range).toHaveFocus();
+  });
+
+  it('I-13 値が空文字や YYYY-MM-DD でない文字列でも落とさず、未選択として描いて開く', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(
+      <>
+        <Modal.DatePicker aria-label="空" value="" />
+        <Modal.DatePicker aria-label="日時" value="2026-03-10T00:00:00Z" />
+        <Modal.DatePicker aria-label="斜線" value="2026/03/10" />
+      </>,
+    );
+    for (const name of ['空', '日時', '斜線']) {
+      expect(screen.getByRole('button', { name }).querySelector('.g-select-value')).toHaveAttribute('data-placeholder');
+    }
+    await user.click(screen.getByRole('button', { name: '空' }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog.querySelectorAll('.g-day[tabindex="0"]')).toHaveLength(1);
+    expect(dialog).toContainElement(document.activeElement as HTMLElement);
+    unmount();
+
+    render(
+      <>
+        <Modal.Calendar aria-label="空の表" value="" />
+        <Modal.Calendar aria-label="斜線の表" value="2026/03/10" />
+      </>,
+    );
+    expect(document.querySelectorAll('.g-day[tabindex="0"]')).toHaveLength(2);
+    expect(document.querySelector('[aria-selected="true"]')).toBeNull();
+  });
+
+  it('I-13 制御の値が外から別の月に変わったら、表もその月へ移る。同じ値のままの描き直しでは、利用者が送った月を戻さない', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Modal.Calendar aria-label="予約日" value="2026-03-10" />);
+    rerender(<Modal.Calendar aria-label="予約日" value="2026-07-22" />);
+    expect(dayButton('2026年7月22日水曜日')).toHaveAttribute('tabindex', '0');
+    await user.click(screen.getByRole('button', { name: '次の月' }));
+    rerender(<Modal.Calendar aria-label="予約日" value="2026-07-22" />);
+    expect(screen.getByRole('button', { name: '2026年8月22日土曜日' })).toHaveAttribute('tabindex', '0');
+  });
+});
+
+describe('カレンダーの「今日」とサーバーでの描画 / I-13', () => {
+  const zone = process.env.TZ;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    // UTC では 3 月 9 日の夜、日本時間では 3 月 10 日の朝 5 時
+    vi.setSystemTime(new Date('2026-03-09T20:00:00Z'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    if (zone === undefined) delete process.env.TZ;
+    else process.env.TZ = zone;
+  });
+
+  it('I-13 サーバー（UTC）と見ている人（日本時間）で今日が違っても hydration で食い違わず、今日の印と Tab の止まる日は端末の今日に揃う', async () => {
+    process.env.TZ = 'UTC';
+    const html = renderToString(<Modal.Calendar aria-label="予約日" />);
+    process.env.TZ = 'Asia/Tokyo';
+    const container = document.createElement('div');
+    let root: Root | undefined;
+    try {
+      const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+      const recoverable: unknown[] = [];
+      container.innerHTML = html;
+      document.body.append(container);
+      await act(async () => {
+        root = hydrateRoot(container, <Modal.Calendar aria-label="予約日" />, { onRecoverableError: (cause) => recoverable.push(cause) });
+      });
+      expect(recoverable).toEqual([]);
+      expect(error).not.toHaveBeenCalled();
+      const labelsOf = (selector: string): (string | null)[] => [...container.querySelectorAll(selector)].map((node) => node.getAttribute('aria-label'));
+      expect(labelsOf('[aria-current="date"]')).toEqual(['2026年3月10日火曜日']);
+      expect(labelsOf('.g-day[tabindex="0"]')).toEqual(['2026年3月10日火曜日']);
+    } finally {
+      act(() => root?.unmount());
+      container.remove();
+    }
+    // 今日の印は、端末の時間帯が分かってから出す（サーバーの HTML には入れない）
+    expect(html).not.toContain('aria-current');
+  });
 });
 
 /* ========================================================================== */
@@ -733,6 +1092,48 @@ describe('ファイル / I-14', () => {
     render(<Modal.FileDrop aria-label="写真" defaultValue={[png]} onValueChange={onValueChange} />);
     fireEvent.drop(document.querySelector('.g-dropzone') as Element, { dataTransfer: { files: [pdf] } });
     expect(onValueChange).toHaveBeenLastCalledWith([pdf]);
+  });
+
+  it('I-14 accept で弾いたファイルと、利用側が受け取らなかったファイルを、input（フォームで送る中身）に残さない', () => {
+    // jsdom には DataTransfer が無く、input.files は本物の FileList しか受けないので、部品が使う分だけ置く
+    class FakeDataTransfer {
+      files: File[] = [];
+      items = { add: (file: File) => void this.files.push(file) };
+    }
+    vi.stubGlobal('DataTransfer', FakeDataTransfer);
+    const original = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'files');
+    const held = new WeakMap<HTMLInputElement, File[]>();
+    Object.defineProperty(HTMLInputElement.prototype, 'files', {
+      configurable: true,
+      get(this: HTMLInputElement) {
+        return held.get(this) ?? [];
+      },
+      set(this: HTMLInputElement, next: File[]) {
+        held.set(this, next);
+      },
+    });
+    /** ファイルの選択（ネイティブの選択は input の中身を置き換える）。 */
+    const choose = (name: string, files: File[]): string[] => {
+      const input = screen.getByLabelText(name) as HTMLInputElement;
+      held.set(input, files);
+      fireEvent.change(input);
+      return [...(input.files ?? [])].map((file) => file.name);
+    };
+    try {
+      render(
+        <>
+          <Modal.FileDrop aria-label="書類" name="doc" accept=".pdf" multiple />
+          <Modal.FileDrop aria-label="受け取らない" name="none" value={[]} onValueChange={() => undefined} />
+        </>,
+      );
+      expect(choose('書類', [pdf])).toEqual(['memo.pdf']);
+      // 「すべてのファイル」に切り替えて選ぶと、accept に合わないファイルも届く
+      expect(choose('書類', [png])).toEqual(['memo.pdf']);
+      expect(choose('受け取らない', [pdf])).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+      if (original) Object.defineProperty(HTMLInputElement.prototype, 'files', original);
+    }
   });
 });
 
@@ -801,6 +1202,17 @@ describe('タグ / I-21', () => {
     expect(input).toHaveValue('c');
   });
 
+  it('I-21 弾いたタグの後ろに続けて打っても、次のタグとつながらない（打った区切りを欄に残す）', async () => {
+    const user = userEvent.setup();
+    render(<Modal.TagInput aria-label="宛先" validate={(tag) => tag.includes('@')} />);
+    const input = screen.getByRole('textbox', { name: '宛先' });
+    await user.type(input, 'taro,hanako@example.com,');
+    expect(tags()).toEqual(['hanako@example.com']);
+    expect(input).toHaveValue('taro, ');
+    await user.tab();
+    expect(input).toHaveValue('taro');
+  });
+
   it('空の入力欄の Backspace は最後のタグを入力欄へ戻し、× は名前付きで外して入力欄へ戻る', async () => {
     const user = userEvent.setup();
     render(<Modal.TagInput aria-label="タグ" defaultValue={['営業', '開発']} name="tags" />);
@@ -813,6 +1225,21 @@ describe('タグ / I-21', () => {
     await user.click(screen.getByRole('button', { name: '営業 を取り除く' }));
     expect(screen.getByRole('status')).toHaveTextContent('営業 を取り除きました');
     expect(input).toHaveFocus();
+  });
+
+  it('I-21 利用側が変更を受け取らなかった（制御の値が変わらない）ら、付けた・外したと読み上げず、Backspace でタグの文字を欄へ写さない', async () => {
+    const user = userEvent.setup();
+    render(<Modal.TagInput aria-label="タグ" value={['赤']} onValueChange={() => undefined} />);
+    const input = screen.getByRole('textbox', { name: 'タグ' });
+    await user.click(screen.getByRole('button', { name: '赤 を取り除く' }));
+    expect(tags()).toEqual(['赤']);
+    expect(screen.getByRole('status').textContent).toBe('');
+    await user.type(input, '青{Enter}');
+    expect(tags()).toEqual(['赤']);
+    expect(screen.getByRole('status').textContent).toBe('');
+    await user.clear(input);
+    await user.keyboard('{Backspace}');
+    expect(input).toHaveValue('');
   });
 
   it('IME の変換中の Enter と読点では付けない（確定してから分ける）', () => {

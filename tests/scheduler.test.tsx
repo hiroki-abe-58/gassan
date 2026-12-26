@@ -595,6 +595,81 @@ describe('Scheduler / 一覧と書式', () => {
     expect(messages.some((message) => message.includes('「bad」の start が読めない'))).toBe(true);
     expect(messages.some((message) => message.includes('events の id が重複している（dup）'))).toBe(true);
   });
+
+  it('U-42 読めない date・defaultDate・today（日付でない文字列・日時の文字列）でも落ちず、今日（読めなければ端末の今日）を選ぶ', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    for (const value of ['abc', '2026/10/20', '2026-10-20T09:00', '2026-13-45']) {
+      const { unmount } = show({ date: value });
+      expect(title()).toBe('2026年10月');
+      expect(cell(/^2026年10月20日/)).toHaveAttribute('aria-selected', 'true');
+      unmount();
+    }
+    for (const view of ['month', 'week', 'day', 'agenda'] as const) {
+      const { unmount } = show({ defaultDate: 'abc', defaultView: view });
+      expect(title()).not.toBe('');
+      unmount();
+    }
+    // today が読めなければ、印を付けず、端末の今日（2026-10-20）を選ぶ
+    show({ today: 'abc' });
+    expect(cell(/^2026年10月20日/)).toHaveAttribute('aria-selected', 'true');
+    expect(document.querySelector('[aria-current="date"]')).toBeNull();
+  });
+
+  it('U-42 slotMinutes が正の数でなければ（0・NaN）、30 分のコマで描く', () => {
+    for (const value of [0, Number.NaN, -15]) {
+      const { unmount } = show({ defaultView: 'day', defaultDate: '2026-10-20', slotMinutes: value as 30, onSlotSelect: () => undefined });
+      expect(screen.getAllByRole('gridcell', { name: /^2026年10月20日火曜日、\d/ })).toHaveLength(48);
+      unmount();
+    }
+  });
+
+  it('U-42 「ほか」の窓の中の予定をキーで選ぶと、窓が消える前に、窓を開いたボタンへフォーカスを戻す（開いた先を閉じた後に、そこへ戻れる）', async () => {
+    const user = userEvent.setup();
+    const many: SchedulerEvent[] = [
+      ...EVENTS,
+      { id: 'sync', title: '進み具合の共有', start: '2026-10-20T15:00', end: '2026-10-20T15:30' },
+      { id: 'leave', title: '佐藤さん休み', start: '2026-10-20' },
+    ];
+    show({ defaultDate: '2026-10-20', onEventSelect: () => undefined }, many);
+    const more = event('10月20日(火)、予定 5 件');
+    more.focus();
+    await user.keyboard('{Enter}');
+    within(screen.getByRole('dialog', { name: '10月20日(火)' })).getByRole('button', { name: /^進み具合の共有/ }).focus();
+    await user.keyboard('{Enter}');
+    expect(more).toHaveAttribute('aria-expanded', 'false');
+    expect(more).toHaveFocus();
+  });
+
+  it('U-42 利用側が受け入れなかった日の移動（date を制御）の後、頭の帯の「次の月」を押しても、フォーカスを升へ奪わない', async () => {
+    const user = userEvent.setup();
+    function Guarded(): ReactNode {
+      const [date, setDate] = useState('2026-10-01');
+      return (
+        <Scheduler
+          label="チームの予定"
+          events={[]}
+          today="2026-10-20"
+          date={date}
+          onDateChange={(next) => {
+            if (next >= '2026-10-01') setDate(next);
+          }}
+        />
+      );
+    }
+    render(<Guarded />);
+    act(() => cell(/^2026年10月1日/).focus());
+    await user.keyboard('{ArrowLeft}');
+    expect(title()).toBe('2026年10月');
+    const next = screen.getByRole('button', { name: '次の月' });
+    next.focus();
+    await user.keyboard('{Enter}');
+    expect(title()).toBe('2026年11月');
+    expect(next).toHaveFocus();
+    // 升の上のキーでは、これまでどおりフォーカスが付いていく
+    act(() => cell(/^2026年11月1日/).focus());
+    await user.keyboard('{ArrowRight}');
+    expect(cell(/^2026年11月2日/)).toHaveFocus();
+  });
 });
 
 /* -------------------------------------------------------------------------- */
@@ -693,6 +768,53 @@ describe('Scheduler / 予定をキーで動かす', () => {
     expect(warn.mock.calls.some((call) => String(call[0]).includes('onEventSelect も渡し'))).toBe(true);
     // 押しても開かないが、動かせるのでボタンにする
     expect(event(/^朝会/)).toBeInTheDocument();
+  });
+
+  it('U-43 利用側が受け入れなかった変更（events を変えない）は読み上げず、選んでいる日も動かさない。受け入れられた変更は、いまの日時で読み上げる', async () => {
+    const user = userEvent.setup();
+    // 「朝会」は動かさせない利用側
+    function Guarded(): ReactNode {
+      const [events, setEvents] = useState(EVENTS);
+      return (
+        <Scheduler
+          label="チームの予定"
+          events={events}
+          today="2026-10-20"
+          defaultDate="2026-10-20"
+          onEventSelect={() => undefined}
+          onEventChange={(change) => {
+            if (change.event.id !== 'standup') setEvents((current) => current.map((item) => (item.id === change.event.id ? { ...item, start: change.start, end: change.end } : item)));
+          }}
+        />
+      );
+    }
+    render(<Guarded />);
+    event(/^朝会/).focus();
+    await user.keyboard('{Alt>}{ArrowRight}{/Alt}');
+    expect(event('朝会、10月20日(火) 09:30〜10:00')).toHaveFocus();
+    expect(status()).toBe('');
+    // 月をまたぐ移動を断られても、予定の無い月へ表示が飛ばない
+    await user.keyboard('{Alt>}{ArrowDown}{ArrowDown}{/Alt}');
+    expect(title()).toBe('2026年10月');
+    expect(cell(/^2026年10月20日/)).toHaveAttribute('aria-selected', 'true');
+    expect(status()).toBe('');
+    event(/^昼食会/).focus();
+    await user.keyboard('{Alt>}{ArrowRight}{/Alt}');
+    expect(status()).toBe('「昼食会」を 10月21日(水) 12:00〜13:00 に変えました');
+    expect(cell(/^2026年10月21日/)).toHaveAttribute('aria-selected', 'true');
+    expect(event('昼食会、10月21日(水) 12:00〜13:00')).toHaveFocus();
+  });
+
+  it('U-43 1 コマより短い予定の終わりは、Alt + Shift + ↑ で伸びない（縮める操作で長くしない）。↓ では 1 コマ伸びる', async () => {
+    const user = userEvent.setup();
+    const onEventChange = vi.fn<(change: SchedulerChange) => void>();
+    const short: SchedulerEvent[] = [{ id: 'call', title: '電話', start: '2026-10-20T09:00', end: '2026-10-20T09:10' }];
+    render(<Board initial={short} defaultView="day" defaultDate="2026-10-20" onEventChange={onEventChange} onEventSelect={() => undefined} />);
+    event(/^電話/).focus();
+    await user.keyboard('{Alt>}{Shift>}{ArrowUp}{/Shift}{/Alt}');
+    expect(onEventChange).not.toHaveBeenCalled();
+    await user.keyboard('{Alt>}{Shift>}{ArrowDown}{/Shift}{/Alt}');
+    expect(onEventChange).toHaveBeenLastCalledWith({ event: short[0], start: '2026-10-20T09:00', end: '2026-10-20T09:40' });
   });
 });
 

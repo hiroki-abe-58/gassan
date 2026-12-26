@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 
 import type { ControlAria } from './fields';
+import { useChangeStatus } from './internal/change-status';
 import { useControllable } from './internal/controllable';
 import { focusInputOnFrame, isComposing } from './internal/dom';
 import { Icon } from './internal/icons';
@@ -71,7 +72,7 @@ export function ModalTagInput({
   const inputRef = useRef<HTMLInputElement>(null);
   const [tags, setTags] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
   const [text, setText] = useState('');
-  const [announcement, setAnnouncement] = useState('');
+  const [status, changing] = useChangeStatus(tags, labels.tagAdded, labels.tagRemoved);
   /** IME で変換中か。input イベントの isComposing を持たない環境もあるので、composition のイベントでも持つ。 */
   const composing = useRef(false);
 
@@ -90,17 +91,19 @@ export function ModalTagInput({
       if ((max !== undefined && next.length >= max) || (validate && !validate(tag))) rejected.push(tag);
       else next.push(tag);
     }
-    const added = next.slice(tags.length);
-    if (added.length > 0) {
+    if (next.length > tags.length) {
       setTags(next);
-      setAnnouncement(added.map(labels.tagAdded).join(' '));
+      changing();
     }
-    setText([...rejected, tail.trimStart()].filter(Boolean).join(`${separators[0] ?? ','} `));
+    // 弾いたものの後ろには、打った区切りを残す（続けて打つ次のタグと、つながらないように）
+    const sep = `${separators[0] ?? ','} `;
+    setText(rejected.join(sep) + (keepTail && rejected.length > 0 ? sep : '') + tail.trimStart());
   };
 
-  const remove = (tag: string): void => {
+  const remove = (tag: string, restore = false): void => {
     setTags(tags.filter((item) => item !== tag));
-    setAnnouncement(labels.tagRemoved(tag));
+    // 入力欄へ戻すのは、そのタグが実際に外れてから（利用側が受け取らなければ、同じ文字を 2 つ見せない）
+    changing(restore ? (now) => now.includes(tag) || setText(tag) : undefined);
   };
 
   const hasSeparator = (raw: string): boolean => splitTags(raw, separators).length > 1;
@@ -172,8 +175,7 @@ export function ModalTagInput({
           } else if (event.key === 'Backspace' && text === '' && tags.length > 0) {
             event.preventDefault();
             const last = tags[tags.length - 1] ?? '';
-            remove(last);
-            setText(last);
+            remove(last, true);
           }
         }}
         onPaste={(event) => {
@@ -195,9 +197,7 @@ export function ModalTagInput({
         </datalist>
       ) : null}
       {name ? tags.map((tag) => <input key={tag} type="hidden" name={name} value={tag} />) : null}
-      <span className="g-sr-only" role="status">
-        {announcement}
-      </span>
+      {status}
     </div>
   );
 }

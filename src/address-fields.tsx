@@ -128,6 +128,11 @@ export function AddressFields({
     update(patch);
     return { status: 'filled', address: `${prefecture}${candidate.city}${candidate.town}` };
   };
+  // 結果が届くのは後の描画。引いたときの apply を呼ぶと、古い onValueChange が、待つ間の利用側の変更を巻き戻す
+  const applyRef = useRef(apply);
+  useLayoutEffect(() => {
+    applyRef.current = apply;
+  });
 
   const digits = digitsOf(current.postalCode);
   useEffect(() => {
@@ -146,7 +151,7 @@ export function AddressFields({
             if (cancelled) return;
             const [first] = candidates;
             if (!first) setLookupState({ status: 'none' });
-            else if (candidates.length === 1) setLookupState(apply(first, false));
+            else if (candidates.length === 1) setLookupState(applyRef.current(first, false));
             else setLookupState({ status: 'candidates', candidates });
           },
           () => {

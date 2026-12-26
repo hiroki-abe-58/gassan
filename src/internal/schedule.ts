@@ -5,7 +5,7 @@
  * 端末の時差と夏時間で日がずれず、日をまたぐ予定も足し算で済む。時差は扱わない（利用側が、見せたい土地の壁時計の
  * 時刻に直して渡す）。
  */
-import { addDays, formatISO, parseISO, startOfMonth, startOfWeek } from './dates';
+import { addDays, formatISO, parseISO, startOfMonth, startOfWeek, validISO } from './dates';
 import { DAY_MINUTES, formatTime, parseTime } from './times';
 
 export type SchedulerView = 'month' | 'week' | 'day' | 'agenda';
@@ -62,8 +62,7 @@ export const minutesAsDate = (at: number): Date => new Date(at * 60_000);
 
 function readStamp(value: string | undefined): { at: number; timed: boolean } | null {
   const match = STAMP.exec(value ?? '');
-  // 13 月や 41 日は、Date が次の月へ繰り上げてしまう。書き戻して同じにならなければ、読めない日付
-  if (!match?.[1] || Number.isNaN(parseISO(match[1]).getTime()) || formatISO(parseISO(match[1])) !== match[1]) return null;
+  if (!match?.[1] || !validISO(match[1])) return null;
   if (match[2] === undefined) return { at: toMinutes(match[1]), timed: false };
   const time = parseTime(match[2]);
   return time === null ? null : { at: toMinutes(match[1], time), timed: true };

@@ -54,6 +54,19 @@ describe('I-25 全角と半角', () => {
     expect(normalizeAddress('メゾンドール１０１')).toBe('メゾンドール101');
     expect(normalizeAddress('ｺｰﾎﾟ1ー2')).toBe('コーポ1-2');
   });
+
+  it('I-25 人名や地名の旧字体（互換漢字の 塚・晴・神・福・隆・鶴）は、そろえても別の字に置き換えない', () => {
+    // CP932 の IBM 拡張の漢字。Windows の IME がそのまま出し、全体に NFC を掛けると統合漢字に変わる
+    const old = [0xfa10, 0xfa12, 0xfa19, 0xfa1b, 0xf9dc, 0xfa2d].map((code) => String.fromCharCode(code)).join('');
+    const codes = (value: string): string[] => [...value].map((ch) => ch.charCodeAt(0).toString(16));
+    expect(codes(normalizeText(old))).toEqual(codes(old));
+    expect(codes(normalizeAddress(old))).toEqual(codes(old));
+    expect(codes(toFullWidth(old))).toEqual(codes(old));
+    expect(codes(toKatakana(old))).toEqual(codes(old));
+    expect(codes(toHiragana(old))).toEqual(codes(old));
+    // かなと結合用の濁点・半濁点の組は、今までどおり 1 文字に合わせる
+    expect(normalizeText(`か${String.fromCharCode(0x3099)}ハ${String.fromCharCode(0x309a)}いすゝ${String.fromCharCode(0x3099)}`)).toBe('がパいすゞ');
+  });
 });
 
 describe('I-25 ひらがなとカタカナ', () => {
@@ -133,6 +146,12 @@ describe('I-25 郵便番号と電話番号', () => {
     expect(isMobilePhone('080 1234 5678')).toBe(true);
     expect(isMobilePhone('050-1234-5678')).toBe(false);
     expect(isMobilePhone('03-1234-5678')).toBe(false);
+  });
+
+  it('I-25 0800（着信課金。SMS を受け取れない）は、携帯電話の番号とみなさない', () => {
+    expect(isMobilePhone('0800-123-4567')).toBe(false);
+    expect(isMobilePhone('080-0123-4567')).toBe(false);
+    expect(isMobilePhone('080-1234-5678')).toBe(true);
   });
 });
 

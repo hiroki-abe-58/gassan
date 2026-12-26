@@ -55,6 +55,36 @@ describe('コマンドパレット / U-27', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('U-27 開くキーを押しっぱなしにしても（繰り返しの keydown）、開いた直後に閉じない。ブラウザの動きは止めたまま', () => {
+    const onOpenChange = vi.fn();
+    render(<CommandPalette items={ITEMS} onOpenChange={onOpenChange} />);
+    act(() => {
+      fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    });
+    let notPrevented = true;
+    act(() => {
+      notPrevented = fireEvent.keyDown(document, { key: 'k', ctrlKey: true, repeat: true });
+    });
+    expect(notPrevented).toBe(false);
+    expect(onOpenChange.mock.calls).toEqual([[true]]);
+    expect(screen.getByRole('dialog', { name: 'コマンドパレット' })).toBeInTheDocument();
+  });
+
+  it('U-27 key を持たない keydown（ブラウザの自動入力が出すもの）が来ても落ちない', () => {
+    render(<CommandPalette items={ITEMS} />);
+    // リスナーの中の例外は dispatchEvent からは出てこず、window の error に届く
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent): void => {
+      errors.push(event.error);
+      event.preventDefault();
+    };
+    window.addEventListener('error', onError);
+    document.dispatchEvent(new Event('keydown', { bubbles: true }));
+    window.removeEventListener('error', onError);
+    expect(errors).toEqual([]);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
   it('打った文字を名前・補足・別名と突き合わせ（全角半角・かなの種類を区別しない）、名前の頭に当てはまるものから並べて当てはまった所を太字にし、数を読み上げる', async () => {
     const user = userEvent.setup();
     render(<CommandPalette items={ITEMS} defaultOpen />);

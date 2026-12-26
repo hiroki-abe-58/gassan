@@ -104,7 +104,11 @@ export function ModalCheckbox({
             required={required}
             aria-invalid={invalid}
             aria-describedby={[describedBy, description ? descriptionId : null].filter(Boolean).join(' ') || undefined}
-            onChange={(event) => setOn(event.target.checked)}
+            onChange={(event) => {
+              // ブラウザは押した時点で indeterminate を外す。利用側が外すまでは、渡された値のままにする
+              event.target.indeterminate = indeterminate;
+              setOn(event.target.checked);
+            }}
           />
           <Icon name={indeterminate ? 'minus' : 'check'} className="g-check-icon" />
         </span>
@@ -174,14 +178,14 @@ export function ModalRadioGroup({
 }: ModalRadioGroupProps): ReactNode {
   const phrase = usePhrase();
   const autoName = useId();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   useWarnDuplicateValues('Modal.RadioGroup', options);
 
   return (
     <div
       {...domPassthrough(rest, 'Modal.RadioGroup')}
+      ref={rootRef}
       {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })}
       className={className ? `g-choices ${className}` : 'g-choices'}
       data-orientation={orientation}
@@ -363,7 +367,8 @@ export function ModalCheckboxGroup({
 }: ModalCheckboxGroupProps): ReactNode {
   const phrase = usePhrase();
   const autoName = useId();
-  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]), rootRef);
   useWarnDuplicateValues('Modal.CheckboxGroup', options);
   const toggle = (target: string, on: boolean): void => {
     setSelected(options.filter((option) => (option.value === target ? on : selected.includes(option.value))).map((option) => option.value));
@@ -372,6 +377,7 @@ export function ModalCheckboxGroup({
   return (
     <div
       {...domPassthrough(rest, 'Modal.CheckboxGroup')}
+      ref={rootRef}
       {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy }, 'group')}
       className={className ? `g-choices ${className}` : 'g-choices'}
       data-orientation={orientation}
@@ -443,11 +449,9 @@ export function ModalSegmented({
 }: ModalSegmentedProps): ReactNode {
   const phrase = usePhrase();
   const autoName = useId();
-  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
-  useWarnDuplicateValues('Modal.Segmented', options);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [selected, setSelected] = useControllable<string | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), containerRef);
+  useWarnDuplicateValues('Modal.Segmented', options);
   useIndicator(containerRef, checkedSegment, selected);
 
   return (
@@ -514,14 +518,14 @@ export function ModalRating({
 }: ModalRatingProps): ReactNode {
   const labels = useLabels();
   const autoName = useId();
-  const [rating, setRating] = useControllable<number | null>(value, defaultValue, (next) => {
-    if (next !== null) onValueChange?.(next);
-  });
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [rating, setRating] = useControllable<number | null>(value, defaultValue, (next) => next !== null && onValueChange?.(next), rootRef);
   const steps = Array.from({ length: max }, (_, index) => index + 1);
 
   return (
     <div
       {...domPassthrough(rest, 'Modal.Rating')}
+      ref={rootRef}
       {...groupRole({ 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledBy })}
       className={className ? `g-rating ${className}` : 'g-rating'}
       data-disabled={disabled ? '' : undefined}

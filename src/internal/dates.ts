@@ -17,6 +17,14 @@ export const DATE_RANGE_PRESETS = ['today', 'yesterday', 'last7', 'last30', 'thi
 
 export type DateRangePresetKey = (typeof DATE_RANGE_PRESETS)[number];
 
+/**
+ * 暦にある 'YYYY-MM-DD' ならそのまま、違えば null。空文字・日時・区切りの違う値は未選択として扱う（Invalid Date で落とさない）。
+ * 13 月や 41 日は、Date が次の月へ繰り上げてしまう。書き戻して同じにならなければ、読めない日付。
+ */
+export function validISO(iso: string | null | undefined): string | null {
+  return iso && /^\d{4}-\d\d-\d\d$/.test(iso) && formatISO(parseISO(iso)) === iso ? iso : null;
+}
+
 export function parseISO(iso: string): Date {
   const [y = 1970, m = 1, d = 1] = iso.split('-').map(Number);
   return new Date(Date.UTC(y, m - 1, d));

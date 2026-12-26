@@ -75,13 +75,14 @@ export function ModalFileDrop({
   const inputRef = useRef<HTMLInputElement>(null);
 
   // 一覧と input の中身をそろえる。取り除いたファイルが form 送信に残らないように。
-  useEffect(() => {
+  const sync = (): void => {
     const input = inputRef.current;
     if (!input || typeof DataTransfer !== 'function') return;
     const transfer = new DataTransfer();
     for (const file of files) transfer.items.add(file);
     input.files = transfer.files;
-  }, [files]);
+  };
+  useEffect(sync, [files]);
 
   const add = (incoming: File[]): void => {
     const accepted = incoming.filter((file) => acceptsFile(file, accept));
@@ -131,7 +132,11 @@ export function ModalFileDrop({
           aria-describedby={ariaDescribedBy}
           aria-invalid={ariaInvalid}
           aria-required={ariaRequired}
-          onChange={(event) => add([...(event.target.files ?? [])])}
+          onChange={(event) => {
+            add([...(event.target.files ?? [])]);
+            // 弾いた・利用側が受け取らなかったときは一覧が変わらず、上の effect が走らない。選んだものを input に残さない
+            sync();
+          }}
         />
         <Icon name="upload" className="g-dropzone-icon" />
         {/* 読み上げでは input そのものが「ファイルを選択」のボタンになるので、案内は重ねて読ませない。 */}

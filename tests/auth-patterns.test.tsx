@@ -139,6 +139,50 @@ describe('窓のログインと登録 / P-21', () => {
     await user.click(within(sent).getByRole('button', { name: 'ログインに戻る' }));
     expect(screen.getByRole('dialog', { name: 'ログイン' })).toBeInTheDocument();
   });
+
+  it('P-21 非制御では、窓の中で登録へ切り替えて閉じても、次に開いたときは defaultMode の画面。閉じている間に変えた defaultMode にも合わせる', async () => {
+    const user = userEvent.setup();
+    const onModeChange = vi.fn();
+    function Uncontrolled() {
+      const [open, setOpen] = useState(false);
+      const [first, setFirst] = useState<'signIn' | 'signUp'>('signIn');
+      const openWith = (mode: 'signIn' | 'signUp') => () => {
+        setFirst(mode);
+        setOpen(true);
+      };
+      return (
+        <>
+          <button type="button" onClick={openWith('signIn')}>
+            ヘッダのログイン
+          </button>
+          <button type="button" onClick={openWith('signUp')}>
+            無料で始める
+          </button>
+          <AuthDialog open={open} onOpenChange={setOpen} defaultMode={first} onModeChange={onModeChange} onSignIn={vi.fn()} onSignUp={vi.fn()} />
+        </>
+      );
+    }
+    renderInSite(<Uncontrolled />);
+    await user.click(screen.getByRole('button', { name: 'ヘッダのログイン' }));
+    await user.click(within(screen.getByRole('dialog', { name: 'ログイン' })).getByRole('button', { name: 'アカウントを作る' }));
+    await user.click(within(screen.getByRole('dialog', { name: 'アカウントを作る' })).getByRole('button', { name: '閉じる' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(screen.getByRole('button', { name: 'ヘッダのログイン' }));
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('ログイン');
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: '閉じる' }));
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    await user.click(screen.getByRole('button', { name: '無料で始める' }));
+    expect(screen.getByRole('dialog')).toHaveAccessibleName('アカウントを作る');
+    // onModeChange は、窓の中で切り替えたときだけ（開き直しでは呼ばない）
+    expect(onModeChange.mock.calls).toEqual([['signUp']]);
+  });
+
+  it('P-21 外部の ID のボタンがあっても、画面を切り替えたら、そのボタンではなく最初の入力欄へフォーカスを移す', async () => {
+    const user = userEvent.setup();
+    renderInSite(<AuthDialog open onOpenChange={vi.fn()} onSignIn={vi.fn()} onSignUp={vi.fn()} providers={[{ id: 'google', name: 'Google', onClick: vi.fn() }]} />);
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'アカウントを作る' }));
+    expect(within(screen.getByRole('dialog', { name: 'アカウントを作る' })).getByLabelText('お名前')).toHaveFocus();
+  });
 });
 
 describe('メールアドレスを先に聞くログイン / P-22', () => {
@@ -342,6 +386,142 @@ describe('本登録の手順 / P-25', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('保存できませんでした');
     expect(screen.getByRole('heading', { level: 1, name: 'ご職業' })).toBeInTheDocument();
   });
+
+  it('P-25 確認の画面から直した値でほかの手順の確かめが通らなくなったら、登録せずにその手順へ戻して理由を読む', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    function Dependent() {
+      const [age, setAge] = useState('30');
+      const [consent, setConsent] = useState(false);
+      const steps: RegistrationStep[] = [
+        {
+          id: 'profile',
+          title: 'お客様情報',
+          content: (
+            <label>
+              年齢
+              <input value={age} onChange={(event) => setAge(event.target.value)} />
+            </label>
+          ),
+        },
+        {
+          id: 'guardian',
+          title: '保護者の同意',
+          content: (
+            <label>
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              保護者が同意しています
+            </label>
+          ),
+          validate: () => (Number(age) < 18 && !consent ? '保護者の同意が必要です' : null),
+        },
+      ];
+      return <RegistrationWizardPage steps={steps} defaultStep="guardian" onSubmit={onSubmit} />;
+    }
+    renderInSite(<Dependent />);
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    await screen.findByRole('heading', { level: 1, name: '入力内容の確認' });
+    await user.click(screen.getByRole('button', { name: 'お客様情報を修正する' }));
+    await user.clear(screen.getByLabelText('年齢'));
+    await user.type(screen.getByLabelText('年齢'), '12');
+    await user.click(screen.getByRole('button', { name: '確認に戻る' }));
+    await user.click(await screen.findByRole('button', { name: '登録する' }));
+    expect(await screen.findByRole('heading', { level: 1, name: '保護者の同意' })).toHaveFocus();
+    expect(screen.getByRole('alert')).toHaveTextContent('保護者の同意が必要です');
+    expect(onSubmit).not.toHaveBeenCalled();
+    // 直したら、確認の画面へ帰って登録できる
+    await user.click(screen.getByRole('checkbox', { name: '保護者が同意しています' }));
+    await user.click(screen.getByRole('button', { name: '確認に戻る' }));
+    await user.click(await screen.findByRole('button', { name: '登録する' }));
+    await vi.waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  it('P-25 直す所を残したまま「次へ」を 2 度押したら、同じ理由でも読み直す（知らせを作り直す）', async () => {
+    const user = userEvent.setup();
+    renderInSite(<Wizard />);
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    const first = await screen.findByRole('alert');
+    expect(first).toHaveTextContent('氏名を入力してください');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    const second = await screen.findByRole('alert');
+    expect(second).toHaveTextContent('氏名を入力してください');
+    expect(second).not.toBe(first);
+  });
+
+  it('P-25 保存に 2 度続けて失敗しても、同じ文を読み直す（走らせる前に前の文を消す）', async () => {
+    const user = userEvent.setup();
+    let finish: ((result: { error: string }) => void) | undefined;
+    const onSave = (): Promise<{ error: string }> =>
+      new Promise((resolve) => {
+        finish = resolve;
+      });
+    renderInSite(<Wizard defaultStep="job" onSave={onSave} />);
+    const fail = async (): Promise<void> => {
+      await act(async () => {
+        finish?.({ error: '保存できませんでした' });
+        await Promise.resolve();
+      });
+    };
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    await fail();
+    expect(await screen.findByRole('alert')).toHaveTextContent('保存できませんでした');
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    // 返事を待つ間は、前の失敗の文を出したままにしない
+    expect(screen.queryByRole('alert')).toBeNull();
+    await fail();
+    expect(await screen.findByRole('alert')).toHaveTextContent('保存できませんでした');
+  });
+
+  it('P-25 「次へ」の保存を待つ間に「戻る」を押しても、保存は 1 度で、手順は 1 つだけ動く', async () => {
+    const user = userEvent.setup();
+    const pending: (() => void)[] = [];
+    const onSave = vi.fn(
+      () =>
+        new Promise<undefined>((resolve) => {
+          pending.push(() => resolve(undefined));
+        }),
+    );
+    const onStepChange = vi.fn();
+    const steps: RegistrationStep[] = [
+      { id: 'a', title: '手順 A', content: <p>a</p> },
+      { id: 'b', title: '手順 B', content: <p>b</p> },
+      { id: 'c', title: '手順 C', content: <p>c</p> },
+    ];
+    renderInSite(<RegistrationWizardPage steps={steps} defaultStep="b" onSave={onSave} onStepChange={onStepChange} onSubmit={vi.fn()} />);
+    await user.click(screen.getByRole('button', { name: '次へ' }));
+    await user.click(screen.getByRole('button', { name: '戻る' }));
+    await act(async () => {
+      for (const resolve of pending) resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onStepChange.mock.calls).toEqual([['c']]);
+    expect(await screen.findByRole('heading', { level: 1, name: '手順 C' })).toBeInTheDocument();
+  });
+
+  it('P-25 「保存してあとで続ける」を続けて 2 度押しても、保存と onSaveAndExit は 1 度だけ', async () => {
+    const user = userEvent.setup();
+    const pending: (() => void)[] = [];
+    const onSave = vi.fn(
+      () =>
+        new Promise<undefined>((resolve) => {
+          pending.push(() => resolve(undefined));
+        }),
+    );
+    const onSaveAndExit = vi.fn();
+    renderInSite(<Wizard defaultStep="job" onSave={onSave} onSaveAndExit={onSaveAndExit} />);
+    const exit = screen.getByRole('button', { name: '保存してあとで続ける' });
+    await user.click(exit);
+    await user.click(exit);
+    await act(async () => {
+      for (const resolve of pending) resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(onSaveAndExit).toHaveBeenCalledTimes(1));
+    expect(onSave).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('電話番号と SMS / P-26', () => {
@@ -369,6 +549,16 @@ describe('電話番号と SMS / P-26', () => {
     await user.click(screen.getByRole('button', { name: '電話番号を変える' }));
     expect(screen.getByLabelText('携帯電話の番号')).toBeInTheDocument();
   });
+
+  it('P-26 0800（着信課金。SMS を受け取れない）の番号には、携帯電話の番号を求めて、送らない', async () => {
+    const user = userEvent.setup();
+    const onSend = vi.fn();
+    renderInSite(<PhoneSignInPage onSend={onSend} onVerify={vi.fn()} />);
+    const phone = screen.getByLabelText('携帯電話の番号');
+    await user.type(phone, '0800-123-4567{Enter}');
+    expect(phone).toHaveAccessibleDescription(expect.stringContaining('SMS を受け取れる携帯電話の番号'));
+    expect(onSend).not.toHaveBeenCalled();
+  });
 });
 
 describe('パスキー / P-27', () => {
@@ -394,6 +584,38 @@ describe('パスキー / P-27', () => {
     await user.click(screen.getByRole('button', { name: 'パスキーを作る' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'パスキーを作りました' })).toHaveFocus();
     expect(screen.getByRole('link', { name: '続ける' })).toHaveAttribute('href', '/app');
+  });
+
+  /** 押してから返事が届くまでの間、前の失敗の文が出たままでないこと（消してから出し直せば、同じ文でも読み直す）。 */
+  async function failsTwice(button: string, render: (action: () => Promise<{ error: string }>) => ReactNode): Promise<void> {
+    const user = userEvent.setup();
+    let finish: (() => void) | undefined;
+    const action = (): Promise<{ error: string }> =>
+      new Promise((resolve) => {
+        finish = () => resolve({ error: 'パスキーを確かめられませんでした' });
+      });
+    const fail = async (): Promise<void> => {
+      await act(async () => {
+        finish?.();
+        await Promise.resolve();
+      });
+    };
+    renderInSite(render(action));
+    await user.click(screen.getByRole('button', { name: button }));
+    await fail();
+    expect(await screen.findByRole('alert')).toHaveTextContent('パスキーを確かめられませんでした');
+    await user.click(screen.getByRole('button', { name: button }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    await fail();
+    expect(await screen.findByRole('alert')).toHaveTextContent('パスキーを確かめられませんでした');
+  }
+
+  it('P-27 パスキーでのログインに同じ理由で 2 度失敗しても読み直す（走らせる前に、前の失敗の文を消す）', async () => {
+    await failsTwice('パスキーでログイン', (onPasskey) => <SignInPage onSubmit={vi.fn()} onPasskey={onPasskey} />);
+  });
+
+  it('P-27 パスキーを作るのに同じ理由で 2 度失敗しても読み直す（走らせる前に、前の失敗の文を消す）', async () => {
+    await failsTwice('パスキーを作る', (onCreate) => <PasskeyPromptPage onCreate={onCreate} onLater={vi.fn()} />);
   });
 });
 
@@ -421,6 +643,38 @@ describe('アカウントの選択 / P-28', () => {
     expect(screen.getByRole('status')).toHaveTextContent('hana@example.com をこの端末から外しました。');
     await vi.waitFor(() => expect(screen.getByRole('button', { name: /佐藤 太郎/ })).toHaveFocus());
     expect(screen.getByRole('button', { name: '別のアカウントを使う' })).toBeInTheDocument();
+  });
+
+  it('P-28 利用側が遅れて外す（サーバーの返事を待つ）なら、外れる前に「外しました」と言わず、一覧から消えた後に知らせてフォーカスを移す', async () => {
+    const user = userEvent.setup();
+    let finish: (() => void) | undefined;
+    function Chooser() {
+      const [list, setList] = useState([
+        { id: 'a', name: '山田 花子', email: 'hana@example.com' },
+        { id: 'b', name: '佐藤 太郎', email: 'taro@example.com' },
+      ]);
+      return (
+        <AccountChooserPage
+          accounts={list}
+          onChoose={vi.fn()}
+          onUseAnother={vi.fn()}
+          onRemove={(account) => {
+            finish = () => setList((rows) => rows.filter((row) => row.id !== account.id));
+          }}
+        />
+      );
+    }
+    renderInSite(<Chooser />);
+    await user.click(screen.getByRole('button', { name: 'hana@example.com をこの端末から外す' }));
+    // 次の描画のコマを過ぎても、まだ一覧に残っている間は言わない
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(screen.getByRole('button', { name: /山田 花子/ })).toBeInTheDocument();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    act(() => finish?.());
+    expect(screen.getByRole('status')).toHaveTextContent('hana@example.com をこの端末から外しました。');
+    expect(screen.getByRole('button', { name: /佐藤 太郎/ })).toHaveFocus();
   });
 });
 
@@ -475,6 +729,15 @@ describe('購入の後のアカウント作成 / P-30', () => {
     expect(onCreate).toHaveBeenCalledWith({ password: 'correct-horse-battery' });
     expect(await screen.findByRole('heading', { level: 2, name: 'アカウントを作りました' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('次回から、このメールアドレスとパスワードでログインできます。');
+  });
+
+  it('P-30 作れたらフォームが消えるので、フォーカスを文書の頭に落とさず、カードの見出しへ移す', async () => {
+    const user = userEvent.setup();
+    renderInSite(<GuestAccountCard email="hana@example.com" onCreate={vi.fn()} />);
+    // 作る前の見出しは、Tab でもスクリプトでも止まらない（サーバーで描く HTML は変えない）
+    expect(screen.getByRole('heading', { level: 2, name: 'アカウントを作りませんか' })).not.toHaveAttribute('tabindex');
+    await user.type(screen.getByLabelText('パスワード'), 'correct-horse-battery{Enter}');
+    expect(await screen.findByRole('heading', { level: 2, name: 'アカウントを作りました' })).toHaveFocus();
   });
 });
 

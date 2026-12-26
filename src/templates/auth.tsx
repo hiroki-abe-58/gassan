@@ -420,6 +420,12 @@ export function TwoFactorPage({
       <form className="g-auth-form" noValidate onSubmit={form.handleSubmit}>
         <ErrorSummary title={common.errorSummary} items={form.summary} summaryRef={form.summaryRef} />
         <FormError>{form.formError}</FormError>
+        {/* コードの欄より上に置く。桁がそろうと送るので、下にあると選ぶ前に送ってしまう */}
+        {trustDays ? (
+          <ModalCheckbox name="trust" checked={form.values.trust} onCheckedChange={(checked) => form.set('trust', checked)}>
+            {twoFactor.trust(trustDays)}
+          </ModalCheckbox>
+        ) : null}
         <ModalField id={form.idOf('code')} label={twoFactor.code} required requiredBadge={false} error={form.errors.code}>
           {(control) => (
             <ModalCodeInput
@@ -432,11 +438,6 @@ export function TwoFactorPage({
             />
           )}
         </ModalField>
-        {trustDays ? (
-          <ModalCheckbox name="trust" checked={form.values.trust} onCheckedChange={(checked) => form.set('trust', checked)}>
-            {twoFactor.trust(trustDays)}
-          </ModalCheckbox>
-        ) : null}
         <Button type="submit" variant="primary" block loading={form.pending}>
           {twoFactor.submit}
         </Button>
@@ -618,7 +619,8 @@ export function VerifyEmailPage({
 }: VerifyEmailPageProps): ReactNode {
   const labels = useTemplateLabels(VERIFY_EMAIL_LABELS);
   const { verifyEmail } = labels;
-  const layout = { ...domPassthrough(rest, 'VerifyEmailPage'), className, aside };
+  // status が変わると、押していたボタンごと画面が入れ替わる。フォーカスを文書の頭に落とさず、見出しへ
+  const layout = { ...domPassthrough(rest, 'VerifyEmailPage'), className, aside, headingRef: useFocusOnChange(status) };
   if (status === 'verified') {
     return (
       <AuthLayout {...layout} title={verifyEmail.verifiedTitle} description={verifyEmail.verifiedDescription}>
@@ -664,7 +666,7 @@ export function SignOutPage({ status = 'done', onConfirm, cancelHref, title, des
   const { links } = useSiteConfig();
   const labels = useTemplateLabels(SIGN_OUT_LABELS);
   const { common, signOut } = labels;
-  const layout = { ...domPassthrough(rest, 'SignOutPage'), className, aside };
+  const layout = { ...domPassthrough(rest, 'SignOutPage'), className, aside, headingRef: useFocusOnChange(status) };
   if (status === 'confirm') {
     const back = cancelHref ?? links.home;
     return (

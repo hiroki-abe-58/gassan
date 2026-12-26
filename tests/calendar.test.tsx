@@ -164,6 +164,15 @@ describe('期間の選択 / I-17', () => {
     expect(screen.getByRole('status')).toHaveTextContent('開始日を選んでください');
   });
 
+  it('I-17 期間の両端が空文字でも落とさず、未選択として描いて開く', async () => {
+    const user = userEvent.setup();
+    render(<Modal.DateRangePicker aria-label="集計期間" months={1} value={{ start: '', end: '' }} />);
+    const trigger = screen.getByRole('button', { name: '集計期間' });
+    expect(trigger.querySelector('.g-select-value')).toHaveAttribute('data-placeholder');
+    await user.click(trigger);
+    expect(screen.getByRole('dialog').querySelectorAll('.g-day[tabindex="0"]')).toHaveLength(1);
+  });
+
   it('DateRangePicker は終了日を選ぶと閉じ、よく使う期間は 1 回で決まる', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

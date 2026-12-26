@@ -95,4 +95,40 @@ describe('右クリックのメニュー / U-34', () => {
     fireEvent.pointerDown(screen.getByTestId('file'));
     expect(screen.queryByRole('menu')).toBeNull();
   });
+
+  it('U-34 文字を打つ欄にフォーカスがあるときの Shift+F10 と ContextMenu キーも、ブラウザのメニューに任せる（右クリックと同じ）', () => {
+    render(
+      <ContextMenu label="行の操作" items={items()}>
+        <div>
+          <input aria-label="名前" defaultValue="見積書" />
+        </div>
+      </ContextMenu>,
+    );
+    const field = screen.getByRole('textbox', { name: '名前' });
+    field.focus();
+    expect(fireEvent.keyDown(field, { key: 'F10', shiftKey: true })).toBe(true);
+    expect(fireEvent.keyDown(field, { key: 'ContextMenu' })).toBe(true);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
+  it('U-34 選ぶ・Esc で閉じたとき、onOpenChange(false) は 1 度だけ呼ぶ（開く前の場所へ戻すフォーカスで、もう一度閉じない）', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(
+      <>
+        <button type="button">前</button>
+        <ContextMenu label="ファイルの操作" items={items()} onOpenChange={onOpenChange}>
+          <div data-testid="file">見積書.pdf</div>
+        </ContextMenu>
+      </>,
+    );
+    screen.getByRole('button', { name: '前' }).focus();
+    fireEvent.contextMenu(screen.getByTestId('file'), { clientX: 120, clientY: 80 });
+    await user.keyboard('{ArrowDown}{Enter}');
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    fireEvent.contextMenu(screen.getByTestId('file'), { clientX: 120, clientY: 80 });
+    await user.keyboard('{Escape}');
+    expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]]);
+    expect(screen.getByRole('button', { name: '前' })).toHaveFocus();
+  });
 });

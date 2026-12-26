@@ -1420,7 +1420,8 @@ for (const [label, passed] of [
       /<input type="hidden" name="owners" value="suzuki"\/><input type="hidden" name="owners" value="sato"\/>/.test(multiSelectHtml) &&
       /aria-label="鈴木 大輔 を取り除く"/.test(multiSelectHtml) &&
       !/role="listbox"/.test(multiSelectHtml) &&
-      /<span class="g-sr-only" role="status"><\/span>/.test(multiSelectHtml),
+      // 読み上げの節は、知らせるたびに中の節を作り直す形（同じ文でも読ませる）
+      /<span class="g-sr-only" role="status"><span><\/span><\/span>/.test(multiSelectHtml),
   ],
   [
     'DateTimePicker renders a named group with the date and the time and submits one combined value on the server',

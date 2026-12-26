@@ -169,9 +169,11 @@ export function CommandPalette({
     if (hotkey === false) return undefined;
     const parsed = parseHotkey(hotkey);
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.isComposing || event.defaultPrevented || !pressed(event, parsed)) return;
+      // key を持たない keydown（ブラウザの自動入力が出す）は見ない
+      if (event.isComposing || event.defaultPrevented || typeof event.key !== 'string' || !pressed(event, parsed)) return;
       event.preventDefault();
-      toggle();
+      // 押しっぱなしの繰り返しでは、開いた直後に閉じない
+      if (!event.repeat) toggle();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);

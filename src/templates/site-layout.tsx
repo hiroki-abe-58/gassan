@@ -77,7 +77,8 @@ export function SiteLayout({ children, current, actions, className, ...rest }: S
               <ul className="g-site-nav-list">
                 {nav.map((item) => (
                   <li key={item.href}>
-                    <SiteLink href={item.href} className="g-site-nav-link" aria-current={item.href === current ? 'page' : undefined}>
+                    {/* クライアントで移るリンクでは枠が残る。押したら、狭い器で開いた案内を畳む */}
+                    <SiteLink href={item.href} className="g-site-nav-link" aria-current={item.href === current ? 'page' : undefined} onClick={() => setOpen(false)}>
                       {phrase(item.label)}
                     </SiteLink>
                   </li>

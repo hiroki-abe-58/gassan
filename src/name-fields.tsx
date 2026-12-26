@@ -95,10 +95,11 @@ export function NameFields({
       replacing.current[part] = input.value !== '' && input.selectionStart === 0 && input.selectionEnd === input.value.length;
     },
     onCompositionUpdate: (event: CompositionEvent<HTMLInputElement>) => {
-      if (READING.test(event.data)) readings.current[part] = event.data;
+      // 空は、打ちかけを全部消した。前の読みを残すと、何も確定していないのにフリガナへ入る
+      if (!event.data || READING.test(event.data)) readings.current[part] = event.data;
     },
     onCompositionEnd: (event: CompositionEvent<HTMLInputElement>) => {
-      const reading = READING.test(event.data) ? event.data : readings.current[part];
+      const reading = !event.data || READING.test(event.data) ? event.data : readings.current[part];
       readings.current[part] = '';
       if (!reading || !auto(part)) return;
       const before = replacing.current[part] ? '' : latest.current[KANA_KEY[part]];

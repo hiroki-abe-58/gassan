@@ -127,6 +127,29 @@ describe('いくつも選べるセレクト / I-38', () => {
     expect(status).toHaveTextContent('佐藤 を取り除きました');
   });
 
+  it('I-38 Backspace の押しっぱなし（キーの繰り返し）では、選んだものを外さない', () => {
+    const onValueChange = vi.fn();
+    render(<Modal.MultiSelect aria-label="担当" options={TEAM} defaultValue={['sato', 'suzuki']} onValueChange={onValueChange} />);
+    // 打った文字を押しっぱなしで消し終えた後も、繰り返しの keydown は続く
+    fireEvent.keyDown(input(), { key: 'Backspace', repeat: true });
+    fireEvent.keyDown(input(), { key: 'Backspace', repeat: true });
+    expect(onValueChange).not.toHaveBeenCalled();
+    fireEvent.keyDown(input(), { key: 'Backspace' });
+    expect(onValueChange).toHaveBeenLastCalledWith(['sato']);
+  });
+
+  it('I-38 利用側が変更を受け取らなかった（制御の値が変わらない）ら、選んだ・外したと読み上げない', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Modal.MultiSelect aria-label="担当" options={TEAM} value={['sato']} onValueChange={() => undefined} />);
+    const status = container.querySelector('.g-multi > [role="status"]');
+    await user.click(screen.getByRole('button', { name: '佐藤 を取り除く' }));
+    expect(chips()).toEqual(['佐藤']);
+    expect(status?.textContent).toBe('');
+    await user.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    expect(chips()).toEqual(['佐藤']);
+    expect(status?.textContent).toBe('');
+  });
+
   it('Esc は一覧だけを閉じてモーダルに届かせず、離れると打ちかけの文字を消す', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

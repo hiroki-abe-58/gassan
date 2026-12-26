@@ -85,7 +85,6 @@ export function TreeView({
   const visible = flatten(items, open, null, []);
   const [focusId, setFocusId] = useState<string | null>(null);
   const itemRefs = useRef(new Map<string, HTMLLIElement>());
-  const moveTo = useRef<string | null>(null);
   const typeahead = useTypeahead();
 
   const ids = collectIds(items, []).join('\u0000');
@@ -106,15 +105,9 @@ export function TreeView({
   while (tabStop !== null && !isVisible(tabStop)) tabStop = parentOf.get(tabStop) ?? null;
   if (tabStop === null) tabStop = visible[0]?.node.id ?? null;
 
-  // キーで動いた先へフォーカスを移す（描いた後に。開いた子はこの時に初めて DOM にある）
-  useEffect(() => {
-    const id = moveTo.current;
-    moveTo.current = null;
-    if (id !== null) itemRefs.current.get(id)?.focus();
-  });
-
+  // 移る先は見えている項目だけなので、その場で移す（描いた後まで控えると、描き直しの無いときに残り、後でフォーカスを奪う）
   const focus = (id: string): void => {
-    moveTo.current = id;
+    itemRefs.current.get(id)?.focus();
     setFocusId(id);
   };
   const toggle = (id: string, next: boolean): void => {
@@ -128,10 +121,11 @@ export function TreeView({
   const onKeyDown = (event: ReactKeyboardEvent<HTMLUListElement>): void => {
     const index = visible.findIndex((entry) => entry.node.id === tabStop);
     const current = visible[index];
-    if (!current) return;
+    // 修飾キーつきの組み合わせ（Alt + ← の「戻る」など）は、ブラウザに任せる
+    if (!current || event.ctrlKey || event.metaKey || event.altKey) return;
     const { node, parent } = current;
     const branch = Boolean(node.children && node.children.length > 0);
-    const printable = event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+    const printable = event.key.length === 1;
     if (event.key === 'ArrowDown') {
       const next = visible[index + 1];
       if (next) focus(next.node.id);

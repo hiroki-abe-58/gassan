@@ -215,6 +215,56 @@ describe('トースト / N-01〜N-08', () => {
     expect(outside).toHaveFocus();
   });
 
+  it('N-03 戻り先の無いまま、フォーカスのある最後のトーストを閉じても（× を押す・toast.dismiss）、次のトーストは止まらずに時間で閉じる', () => {
+    vi.useFakeTimers();
+    render(<ToastHost />);
+    // どこにもフォーカスが無いページで × を押す（通知へ入る前の場所が無い）
+    act(() => {
+      toast('A');
+    });
+    const close = within(items()[0] as HTMLElement).getByRole('button', { name: '通知を閉じる' });
+    act(() => close.focus());
+    fireEvent.click(close);
+    expect(items()).toHaveLength(0);
+    act(() => {
+      toast('B');
+    });
+    expect(region()).not.toHaveAttribute('data-paused');
+    act(() => vi.advanceTimersByTime(5000));
+    expect(items()).toHaveLength(0);
+    // 中にフォーカスがある間に、外から閉じる
+    let id = '';
+    act(() => {
+      id = toast('C');
+    });
+    act(() => within(items()[0] as HTMLElement).getByRole('button', { name: '通知を閉じる' }).focus());
+    act(() => toast.dismiss(id));
+    act(() => {
+      toast('D');
+    });
+    expect(region()).not.toHaveAttribute('data-paused');
+    act(() => vi.advanceTimersByTime(5000));
+    expect(items()).toHaveLength(0);
+  });
+
+  it('N-03 ポインタが乗ったまま最後のトーストが消えても、次のトーストは止まらない', () => {
+    vi.useFakeTimers();
+    render(<ToastHost />);
+    act(() => {
+      toast('A');
+    });
+    fireEvent.pointerEnter(region().querySelector('ol') as HTMLElement);
+    expect(region()).toHaveAttribute('data-paused');
+    act(() => toast.dismiss());
+    expect(items()).toHaveLength(0);
+    act(() => {
+      toast('B');
+    });
+    expect(region()).not.toHaveAttribute('data-paused');
+    act(() => vi.advanceTimersByTime(5000));
+    expect(items()).toHaveLength(0);
+  });
+
   it('印はトーンごとに付け、飾りとして読ませない。読み込み中は回る印', () => {
     render(<ToastHost max={5} />);
     act(() => {

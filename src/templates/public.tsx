@@ -215,7 +215,13 @@ export function FaqPage({ items, search, title, description, layout = true, clas
   const [query, setQuery] = useState('');
   // アドレスの #id の質問を開いて見せる。描いた後に開く（サーバーの描画と食い違わないように）。
   useEffect(() => {
-    const id = decodeURIComponent(window.location.hash.slice(1));
+    // # の後ろは誰でも書ける。% の形として壊れている（#100%）と decodeURIComponent が投げ、ページごと落ちる
+    let id: string;
+    try {
+      id = decodeURIComponent(window.location.hash.slice(1));
+    } catch {
+      return;
+    }
     if (!items.some((item) => item.id === id)) return;
     const target = document.getElementById(id);
     if (target instanceof HTMLDetailsElement) target.open = true;
@@ -529,7 +535,8 @@ export function ContactPage({
       if (!values.agree) errors.agree = contact.agreeRequired;
       return errors;
     },
-    onSubmit,
+    // 確かめるときと同じく、前後の空白（全角も）を落としたアドレスを渡す
+    onSubmit: (values) => onSubmit({ ...values, email: values.email.trim() }),
     onSuccess: ({ email }) => setSentTo(email.trim()),
     submitFailed: common.submitFailed,
   });
