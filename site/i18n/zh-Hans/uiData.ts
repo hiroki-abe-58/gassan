@@ -22,6 +22,22 @@ export default {
     exampleTitle: 'API 示例',
     exampleDescription: '用右上角的按钮复制后，图标会换成对勾，并播报“已复制”。',
   },
+  diff: {
+    title: '差异显示',
+    intro: '`DiffView` 把两个字符串的差异逐行展示出来。用于确认条款或设置的变更、文档的变更历史，以及审计日志中的“变更前、变更后”。',
+    exampleTitle: '展示条款的变更',
+    exampleDescription: '新增的行和删除的行，用底色和符号（+ / −）来表示。行内有变化的词，颜色会加深。离得远的行会省略，可以用按钮全部显示。',
+    notes: [
+      '新增的行和删除的行，不只靠颜色来区分。会加上符号（+ / −），并向读屏播报“新增”“删除”。在强制颜色模式下底色会消失，所以用下划线和删除线来表示行内的差异。',
+      '删除的行和新增的行成对时，还会比较行内的内容，只把不同的词加深。英语和韩文按词比较，汉字、假名和泰文按单个字符比较，数字则连同千位分隔符算作一个整体（“1,200”）。不相似的行（只是换成了另一句话）不会加深。',
+      '离变更处较远的行会省略，只显示行数。前后保留的行数由 `context`（默认 3）决定，设为 `Infinity` 则从一开始就全部显示。有省略的行时，会带上显示全部行的按钮。',
+      '内容会换行（不让它横向滚动）。选中复制时，行号和符号不会一起被带上。',
+      '一定要加上名称（`label`）。像“服务条款的变更”这样，写明是什么的差异。',
+      '比较的单位是行。求的是最短的差异，所以即使有几千行，只要差异少，很快就能算完。差异超过 2,000 行时，不再逐行细比，而是当作全部删除后再全部新增来展示。',
+      '想自己绘制时（左右并排、只显示数量），使用 `diffLines(before, after)`。它返回未更改的行、删除的行和新增的行，并附带行号和行内的差异（`spans`）。',
+    ],
+    code: "import { DiffView, diffLines } from '@genelab/gassan';\n\n<DiffView before={previous.body} after={current.body} label=\"服务条款的变更\" />\n\n// 把设置（JSON）的变更连同所有行一起展示\n<DiffView\n  before={JSON.stringify(before, null, 2)}\n  after={JSON.stringify(after, null, 2)}\n  label=\"通知设置的变更\"\n  context={Infinity}\n/>\n\n// 只需要数量时\nconst lines = diffLines(previous.body, current.body);\nconst added = lines.filter((line) => line.type === 'added').length;",
+  },
   labels: {
     full: '路径与操作',
     narrow: '窄容器',

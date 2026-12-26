@@ -347,6 +347,10 @@ import { gzipSync } from 'node:zlib';
  * ほかの認証のページの束（SignInPage・TwoFactorPage・SignOutPage）に載らない（束の中身を見て確かめた）。
  * 新しい束は TwoFactorSetupPage 24,589 B（TwoFactorPage は 21,016 B）。
  * 残りは JS が約 8.0 KB（CJS）、templates.css が約 1.0 KB、styles.css が約 0.8 KB。
+ * 同日、差分の表示（U-79 DiffView・diffLines、文言は部品 11 語）を足した。予算は変えていない。差分の計算は自作（依存なし）。
+ * 部品の文言を足したので、名前つき import でだけ使う束も少し増える: Modal だけ 48,902 → 49,041 B・Button だけ 14,655 → 14,795 B。
+ * 新しい束は DiffView 16,965 B。
+ * 残りは JS が約 5.3 KB（CJS）、templates.css が約 1.0 KB、styles.css が約 0.4 KB。次に CSS を足すときは、予算を上げる。
  */
 const BUDGETS = {
   'dist/index.js': 355 * 1024,
@@ -773,6 +777,8 @@ const REQUIRED_EXPORTS = [
   // QR コード。U-78。
   'QrCode',
   'qrMatrix',
+  'DiffView',
+  'diffLines',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];

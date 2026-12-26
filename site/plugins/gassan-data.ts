@@ -428,6 +428,8 @@ const EXTRA_INTERFACES = new Set([
   // データの表（U-26）とアプリの枠（P-12）。
   'DataTableColumn',
   'DataTableSort',
+  'DiffLine',
+  'DiffSpan',
   'AppNavSection',
   'AppNavItem',
   'AppAccount',

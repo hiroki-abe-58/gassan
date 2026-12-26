@@ -22,6 +22,22 @@ export default {
     exampleTitle: 'API 예제',
     exampleDescription: '오른쪽 위의 버튼으로 복사하면, 아이콘이 체크 표시로 바뀌고 “복사했습니다”를 읽어 준다.',
   },
+  diff: {
+    title: '차이 표시',
+    intro: '`DiffView`는 두 문자열의 차이를 줄 단위로 보여 준다. 약관이나 설정의 변경 확인, 문서의 변경 이력, 감사 로그의 “변경 전·변경 후”에 쓴다.',
+    exampleTitle: '약관의 변경 보여 주기',
+    exampleDescription: '추가한 줄과 삭제한 줄을 바탕색과 기호(+ / −)로 나타낸다. 줄 안에서 바뀐 단어는 진하게 칠한다. 멀리 떨어진 줄은 생략하고, 버튼으로 전부 표시할 수 있다.',
+    notes: [
+      '추가한 줄과 삭제한 줄을 색만으로 구분하지 않는다. 기호(+ / −)를 붙이고, 스크린 리더에는 “추가”, “삭제”라고 전한다. 강제 색상 모드에서는 바탕색이 사라지므로, 줄 안의 차이를 밑줄과 취소선으로 나타낸다.',
+      '삭제한 줄과 추가한 줄이 짝을 이루는 곳은 줄 안도 비교해서 다른 단어만 진하게 칠한다. 영어나 한글은 단어 단위로, 한자·가나·태국 문자는 한 글자 단위로 비교하며, 숫자는 자릿수 구분 기호까지 통째로 하나로 다룬다(“1,200”). 비슷하지 않은 줄(다른 문장으로 바뀌었을 뿐인 줄)은 칠하지 않는다.',
+      '바뀐 곳에서 멀리 떨어진 줄은 생략하고 줄 수만 표시한다. 앞뒤에 남기는 줄 수는 `context`(기본값 3)로 정하며, `Infinity`로 하면 처음부터 전부 표시한다. 생략한 줄이 있을 때는 모든 줄을 표시하는 버튼이 붙는다.',
+      '내용은 줄을 바꿔 표시한다(가로로 스크롤하게 하지 않는다). 줄 번호와 기호는 선택해서 복사할 때 딸려 오지 않는다.',
+      '이름(`label`)은 반드시 붙인다. “이용 약관의 변경”처럼 무엇의 차이인지를 적는다.',
+      '비교하는 단위는 줄이다. 가장 짧은 차이를 구하므로, 수천 줄이라도 차이가 적으면 금방 끝난다. 차이가 2,000줄을 넘을 때는 세세하게 비교하지 않고, 전부 삭제하고 새로 추가한 것으로 보여 준다.',
+      '직접 그릴 때(좌우로 나란히 놓기·개수만 표시하기)는 `diffLines(before, after)`를 쓴다. 바뀌지 않은 줄·삭제한 줄·추가한 줄을 줄 번호, 줄 안의 차이(`spans`)와 함께 돌려준다.',
+    ],
+    code: "import { DiffView, diffLines } from '@genelab/gassan';\n\n<DiffView before={previous.body} after={current.body} label=\"이용 약관의 변경\" />\n\n// 설정(JSON)의 변경을 모든 줄과 함께 보여 준다\n<DiffView\n  before={JSON.stringify(before, null, 2)}\n  after={JSON.stringify(after, null, 2)}\n  label=\"알림 설정의 변경\"\n  context={Infinity}\n/>\n\n// 개수만 필요할 때\nconst lines = diffLines(previous.body, current.body);\nconst added = lines.filter((line) => line.type === 'added').length;",
+  },
   labels: {
     full: '경로와 작업',
     narrow: '좁은 컨테이너',

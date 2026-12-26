@@ -41,6 +41,7 @@ import generationQueueBasic from './generationQueueBasic';
 import imperativeConfirm from './imperativeConfirm';
 import japaneseAddress from './japaneseAddress';
 import dateTimeEvent from './dateTimeEvent';
+import diffBasic from './diffBasic';
 import inlineEditProject from './inlineEditProject';
 import richTextArticle from './richTextArticle';
 import japaneseBank from './japaneseBank';
@@ -166,6 +167,7 @@ export default {
   generationQueueBasic,
   imperativeConfirm,
   dateTimeEvent,
+  diffBasic,
   inlineEditProject,
   richTextArticle,
   japaneseAddress,

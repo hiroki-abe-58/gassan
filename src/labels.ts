@@ -567,6 +567,21 @@ export interface GassanLabels {
   timelineRemoved: (title: string) => string;
   /** ツアー（U-75）の、最後の手順のボタン。 */
   tourDone: string;
+  /**
+   * 差分の表示（U-79）。足した行と消した行の数・違いが無いとき・変わらない行を出す切り替え（押すと字が替わる）・
+   * 省いた行の数・行の印（読み上げ）・列の名前（読み上げ）。
+   */
+  diffSummary: (added: number, removed: number) => string;
+  diffNone: string;
+  diffShowAll: string;
+  diffShowChanges: string;
+  diffSkipped: (count: number) => string;
+  diffAdded: string;
+  diffRemoved: string;
+  diffBeforeLine: string;
+  diffAfterLine: string;
+  diffChange: string;
+  diffContent: string;
   /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
   mixerPan: string;
   mixerPanValue: (percent: number) => string;
@@ -978,6 +993,17 @@ export const japaneseLabels: GassanLabels = {
   timelineRemoveHint: 'Delete キーで削除できます',
   timelineRemoved: (title) => `「${title}」を削除しました`,
   tourDone: '完了',
+  diffSummary: (added, removed) => `${String(added)} 行を追加、${String(removed)} 行を削除`,
+  diffNone: '違いはありません',
+  diffShowAll: '変わらない行も表示',
+  diffShowChanges: '変わった所だけ表示',
+  diffSkipped: (count) => `変わらない ${String(count)} 行`,
+  diffAdded: '追加',
+  diffRemoved: '削除',
+  diffBeforeLine: '変更前の行',
+  diffAfterLine: '変更後の行',
+  diffChange: '変更',
+  diffContent: '内容',
   mixerPan: 'パン',
   mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'ソロ',
@@ -1389,6 +1415,17 @@ export const englishLabels: GassanLabels = {
   timelineRemoveHint: 'Press Delete to remove it.',
   timelineRemoved: (title) => `Deleted ${title}`,
   tourDone: 'Done',
+  diffSummary: (added, removed) => `${String(added)} ${added === 1 ? 'line' : 'lines'} added, ${String(removed)} removed`,
+  diffNone: 'No differences',
+  diffShowAll: 'Show unchanged lines',
+  diffShowChanges: 'Show changes only',
+  diffSkipped: (count) => `${String(count)} unchanged ${count === 1 ? 'line' : 'lines'}`,
+  diffAdded: 'Added',
+  diffRemoved: 'Removed',
+  diffBeforeLine: 'Old line',
+  diffAfterLine: 'New line',
+  diffChange: 'Change',
+  diffContent: 'Content',
   mixerPan: 'Pan',
   mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'Solo',

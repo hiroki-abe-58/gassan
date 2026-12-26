@@ -197,6 +197,8 @@ import {
   AudioEditorPage,
   QrCode,
   qrMatrix,
+  DiffView,
+  diffLines,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3082,6 +3084,23 @@ if (
   ok('TwoFactorSetupPage renders the two steps, the QR code, the grouped key and the code field on the server, and keeps the backup codes back until the code is verified');
 } else {
   fail('TwoFactorSetupPage renders the two steps, the QR code, the grouped key and the code field on the server, and keeps the backup codes back until the code is verified');
+}
+
+// 差分の表示（U-79）。サーバーでも、数・表・印・行の中の違い・省いた行を描く。違いが無ければ、表を出さない
+const diffHtml = render(h(DiffView, { before: '月額 1,200 円\n同じ\n同じ\nb', after: '月額 1,500 円\n同じ\n同じ\nb\nd', label: '変更', context: 0 }));
+if (
+  diffHtml.startsWith('<div class="g-diff" role="group" aria-label="変更"><div class="g-diff-bar"><p class="g-diff-summary">2 行を追加、1 行を削除</p><button type="button"') &&
+  diffHtml.includes('<thead class="g-sr-only"><tr><th scope="col">変更前の行</th><th scope="col">変更後の行</th><th scope="col">変更</th><th scope="col">内容</th></tr></thead>') &&
+  diffHtml.includes('<tr data-kind="removed"><td class="g-diff-num">1</td><td class="g-diff-num"></td><td class="g-diff-sign"><span aria-hidden="true">−</span><span class="g-sr-only">削除</span></td><td class="g-diff-text">月額 <del class="g-diff-mark">1,200</del> 円</td></tr>') &&
+  diffHtml.includes('<td class="g-diff-text">月額 <ins class="g-diff-mark">1,500</ins> 円</td>') &&
+  diffHtml.includes('<tr class="g-diff-gap"><td colSpan="4">変わらない 3 行</td></tr>') &&
+  diffHtml.includes('<td class="g-diff-text"><ins>d</ins></td>') &&
+  render(h(DiffView, { before: 'a', after: 'a\n', label: '変更' })) === '<div class="g-diff" role="group" aria-label="変更"><div class="g-diff-bar"><p class="g-diff-summary">違いはありません</p></div></div>' &&
+  diffLines('a\nb', 'a\nc').map((line) => line.type).join() === 'same,removed,added'
+) {
+  ok('DiffView renders the counts, the table with hidden headers, the signs, the inline marks and the skipped rows on the server, and no table when nothing differs');
+} else {
+  fail('DiffView renders the counts, the table with hidden headers, the signs, the inline marks and the skipped rows on the server, and no table when nothing differs');
 }
 
 if (failed) {

@@ -5974,6 +5974,53 @@
     aspect-ratio: 1;
     forced-color-adjust: none;
   }
+
+  /* --- 9.69 diff view（U-79） ---------------------------------------------------------------------
+   * 行番号（変更前・変更後）・印（+ / −）・内容の表。足した行と消した行は、地の色と印の両方で示す（色だけにしない）。
+   * 行の中の違いは、濃い地の色。内容は折り返す（横にスクロールさせない）。行番号と印は、選んで写すときに付いてこない。 */
+  .g-diff {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--g-border);
+    border-radius: var(--g-radius);
+    background: var(--g-surface);
+  }
+  .g-diff-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; min-block-size: 40px; padding: 2px 4px 2px 16px; }
+  .g-diff-summary { margin: 0; color: var(--g-fg-muted); font-size: 0.875rem; }
+  .g-diff-table {
+    inline-size: 100%;
+    border-block-start: 1px solid var(--g-border);
+    border-collapse: collapse;
+    font: 0.8125rem/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    tab-size: 2;
+  }
+  .g-diff-table td { padding: 0 8px; vertical-align: top; }
+  /* 幅は中身（数字・印）まで縮める。数字には折れる所が無いので、nowrap は要らない */
+  :is(.g-diff-num, .g-diff-sign) { inline-size: 1%; user-select: none; }
+  .g-diff-num { color: var(--g-fg-muted); font-variant-numeric: tabular-nums; text-align: end; }
+  .g-diff-sign { text-align: center; }
+  .g-diff-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .g-diff-text :is(ins, del) { text-decoration: none; }
+  .g-diff-table tr[data-kind="added"] { background: color-mix(in srgb, var(--g-success) 12%, var(--g-surface)); }
+  .g-diff-table tr[data-kind="removed"] { background: color-mix(in srgb, var(--g-danger) 10%, var(--g-surface)); }
+  /* 色の付いた行では、行番号も本文の色にする（控えめな色だと、地の色との差が足りなくなる） */
+  .g-diff-table tr:is([data-kind="added"], [data-kind="removed"]) > .g-diff-num { color: var(--g-fg); }
+  .g-diff-mark { border-radius: 3px; }
+  ins.g-diff-mark { background: color-mix(in srgb, var(--g-success) 32%, var(--g-surface)); }
+  del.g-diff-mark { background: color-mix(in srgb, var(--g-danger) 28%, var(--g-surface)); }
+  .g-diff-gap > td {
+    padding-block: 2px;
+    background: color-mix(in srgb, var(--g-fg) 4%, var(--g-surface));
+    color: var(--g-fg-muted);
+    text-align: center;
+  }
+  @media (forced-colors: active) {
+    /* 地の色が消える。行は印（+ / −）で分かるので、行の中の違いを、下線と取り消し線で示す */
+    ins.g-diff-mark { text-decoration: underline; }
+    del.g-diff-mark { text-decoration: line-through; }
+    .g-diff-gap > td { border-block: 1px solid CanvasText; }
+  }
 }
 
 /* ===========================================================================

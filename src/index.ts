@@ -148,6 +148,8 @@ export { Checklist } from './checklist';
 export { Tour } from './tour';
 export { QrCode } from './qr-code';
 export { qrMatrix } from './internal/qr';
+export { DiffView } from './diff-view';
+export { diffLines } from './internal/diff';
 export { Badge, Avatar, AvatarGroup, Kbd, Divider, Card, Stat, EmptyState, DescriptionList, Timeline } from './display';
 export { Progress, Spinner, Skeleton, Banner } from './feedback';
 export { Tabs } from './tabs';
@@ -492,6 +494,8 @@ export type { ChecklistProps, ChecklistItem } from './checklist';
 export type { TourProps, TourStep } from './tour';
 export type { QrCodeProps } from './qr-code';
 export type { QrLevel } from './internal/qr';
+export type { DiffViewProps } from './diff-view';
+export type { DiffLine, DiffSpan } from './internal/diff';
 export type {
   StatusTone,
   BadgeProps,
