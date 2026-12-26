@@ -600,6 +600,12 @@ export interface GassanLabels {
   seatMapSelected: string;
   seatMapTaken: string;
   seatMapMax: (max: number) => string;
+  /** 投票（U-84）。送るボタン、選ばずに送ったときの文、票の数、自分が投票した選択肢の印、締め切りの文。 */
+  pollVote: string;
+  pollRequired: string;
+  pollVotes: (count: number) => string;
+  pollYours: string;
+  pollClosed: string;
   /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
   mixerPan: string;
   mixerPanValue: (percent: number) => string;
@@ -1034,6 +1040,11 @@ export const japaneseLabels: GassanLabels = {
   seatMapSelected: '選択中',
   seatMapTaken: '予約済み',
   seatMapMax: (max) => `選べるのは ${String(max)} 席までです`,
+  pollVote: '投票する',
+  pollRequired: '選択肢を選んでください',
+  pollVotes: (count) => `${count.toLocaleString('ja-JP')} 票`,
+  pollYours: 'あなたの投票',
+  pollClosed: '投票は終了しました',
   mixerPan: 'パン',
   mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'ソロ',
@@ -1468,6 +1479,11 @@ export const englishLabels: GassanLabels = {
   seatMapSelected: 'Selected',
   seatMapTaken: 'Taken',
   seatMapMax: (max) => `You can select up to ${String(max)} seats`,
+  pollVote: 'Vote',
+  pollRequired: 'Choose an option',
+  pollVotes: (count) => (count === 1 ? '1 vote' : `${count.toLocaleString('en-US')} votes`),
+  pollYours: 'Your vote',
+  pollClosed: 'Voting has closed',
   mixerPan: 'Pan',
   mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'Solo',

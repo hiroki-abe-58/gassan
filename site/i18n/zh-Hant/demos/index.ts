@@ -76,6 +76,7 @@ import qrCodeBasic from './qrCodeBasic';
 import barcodeBasic from './barcodeBasic';
 import countdownBasic from './countdownBasic';
 import seatMapBasic from './seatMapBasic';
+import pollBasic from './pollBasic';
 import signatureBasic from './signatureBasic';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
@@ -223,6 +224,7 @@ export default {
   barcodeBasic,
   countdownBasic,
   seatMapBasic,
+  pollBasic,
   signatureBasic,
   quickStart,
   rangeReport,

@@ -6162,6 +6162,47 @@
     :is(.g-seats-seat[aria-disabled="true"], .g-seats-swatch[data-state="taken"]) { border-style: dashed; border-color: GrayText; color: GrayText; }
     .g-seats-seat:focus-visible { outline-color: Highlight; }
   }
+
+  /* --- 9.74 poll（U-84） -------------------------------------------------------------------------
+   * 投票の前は選択肢の束と「投票する」、後は結果の一覧。結果は、名前・票の数・割合を字で出し、その下に細い帯を引く
+   * （字を帯に重ねない。割合で字の地が変わると、コントラストが保てない）。帯の長さは --g-poll-share（0〜1）。
+   * 自分が投票した選択肢は、帯の色・太い字・印で示す。狭い器（22rem 未満）では、名前を 1 行目いっぱいに置き、
+   * 票の数と割合をその下に並べる（3 列のままだと、名前が文節の途中で折れる）。 */
+  .g-poll { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  /* 答えた後にフォーカスを受け取る器（U-59・I-46 も）。枠が字に触れないよう、少し離す */
+  :is(.g-helpful, .g-nps, .g-poll)[data-state="done"]:focus-visible { outline-offset: 6px; border-radius: 4px; }
+  .g-poll-question { margin: 0; font-size: 1rem; font-weight: 650; line-height: 1.5; }
+  .g-poll-results { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 0; list-style: none; }
+  .g-poll-result { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: baseline; gap: 4px 12px; }
+  .g-poll-label { display: flex; align-items: baseline; gap: 6px; min-inline-size: 0; }
+  /* flex の項目は、既定では最長の文節より縮まない。min 0 で、器より長い文節だけを字の単位で折らせる（.g-btn-label と同じ） */
+  .g-poll-name { min-inline-size: 0; overflow-wrap: break-word; }
+  .g-poll-result[data-active] > .g-poll-label { font-weight: 700; }
+  /* 印は、字の基線に底をそろえてから少し下げる（名前が 2 行に折れても、票の数と割合は 1 行目にそろう） */
+  .g-poll-check { flex: none; inline-size: 16px; block-size: 16px; translate: 0 0.15em; color: var(--g-accent); }
+  .g-poll-count { color: var(--g-fg-muted); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+  .g-poll-share { min-inline-size: 4ch; font-weight: 650; font-variant-numeric: tabular-nums; text-align: end; }
+  .g-poll-bar { grid-column: 1 / -1; block-size: 8px; border-radius: 4px; background: var(--g-hover); overflow: hidden; }
+  .g-poll-bar::before {
+    content: "";
+    display: block;
+    inline-size: calc(var(--g-poll-share, 0) * 100%);
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--g-border-strong);
+  }
+  .g-poll-result[data-active] > .g-poll-bar::before { background: var(--g-accent); }
+  .g-poll-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+  .g-poll-foot { display: flex; flex-wrap: wrap; gap: 2px 12px; margin: 0; color: var(--g-fg-muted); font-size: 0.8125rem; }
+  @container (max-width: 22rem) {
+    .g-poll-result { grid-template-columns: minmax(0, 1fr) auto; }
+    .g-poll-label { grid-column: 1 / -1; }
+  }
+  @media (forced-colors: active) {
+    .g-poll-bar { border: 1px solid CanvasText; }
+    .g-poll-bar::before { forced-color-adjust: none; background: CanvasText; }
+    .g-poll-result[data-active] > .g-poll-bar::before { background: Highlight; }
+  }
 }
 
 /* ===========================================================================

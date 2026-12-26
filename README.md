@@ -18,17 +18,17 @@ Line breaking for Japanese, Chinese and Korean and accessibility are written dow
 
 **Documentation site: <https://hiroki-abe-58.github.io/gassan/#/en>**
 — design principles (why modals exist, the 4-layer model, the 5 kinds, accessibility), styles (scrim, color and contrast, theme, sizing, line breaking, motion),
-live demos and the API of every component and form control, the page templates, and the specification of 389 behaviors, laid out like the Material Design 3 guidelines.
+live demos and the API of every component and form control, the page templates, and the specification of 390 behaviors, laid out like the Material Design 3 guidelines.
 The site is available in English, [日本語](https://hiroki-abe-58.github.io/gassan/), [简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans), [繁體中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hant), [한국어](https://hiroki-abe-58.github.io/gassan/#/ko) and [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) (switch with the globe button in the top bar).
 It has a light / dark theme and a choice of primary colors; whichever color you pick, its text and fills are derived to meet the WCAG contrast ratios.
 Every table, count and API description on the site is generated at build time from the specification and the type definitions; no number is written by hand.
 
-The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 389 behaviors, a decision matrix and a quality rubric).
+The full design lives in [`modal.skill.md`](./modal.skill.md) (a table of 390 behaviors, a decision matrix and a quality rubric).
 Put that file in the context when coding with an AI assistant.
 
 | Document | Contents |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 389 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
+| [`docs/traceability.md`](./docs/traceability.md) | Maps each of the 390 behaviors in `modal.skill.md` to the tests and CSS that satisfy it. Verified mechanically by `npm run check:trace` |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | The original requirements broken down, one row each: implemented / achieved by composition / on the roadmap |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | Minimal examples of putting gassan's form controls inside a modal, and notes on wrapping components from other libraries for what gassan does not provide |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | Native `<dialog>` vs Base UI vs React Aria vs Radix (as of 2026-09-29, primary sources only) |
@@ -284,6 +284,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `SignaturePad` | A box where a person signs by drawing with a finger, a pen or a mouse (electronic contracts, signatures on delivery, consent). No dependencies. The value is a list of strokes held as fractions of the box, so it does not depend on the size of the screen. It can be drawn with the keyboard too (the arrow keys and Space). Undo one stroke at a time, or clear them all. `signatureSvg` turns the strokes into a single SVG string (it runs on a server too) |
 | `Countdown` | Counts the time left until an end time, once a second (the end of a sale, the hold on a booking slot, the wait before something can be sent again). Either a cell for each unit, or a clock form (9:59) that can sit inside a sentence. The number of cells does not change as the time left goes down. It is not announced every second; only the milestones (10 minutes left, 1 minute left and so on) and the end are. When it reaches 0, `onComplete` is called. It can be rendered on the server too, with no hydration mismatch |
 | `SeatMap` | Shows the seats of a cinema, a hall or a vehicle in their layout, for people to choose from (aisles, taken seats, price zones, a limit on how many can be chosen). The arrow keys move to the next seat, and Space chooses it. Zones do not rely on color alone; they are written out and read out too. A wide map scrolls sideways |
+| `Poll` | Shows a question and its options; after voting, the same box turns into the results (one choice or several, closed polls). Results stay hidden until you vote. Each result is written out as a name, a vote count and a percentage, with the bar drawn below the text. Your own vote is shown with a mark and read out, not by color alone |
 | `CodeBlock` `TreeView` `NotificationCenter` `Checklist` | A code block with a copy button, a tree view you move through with the arrow keys and by typing, a notification center opened from a bell, and an onboarding checklist that moves focus to the next step |
 | `ScrollArea` `PageScrollbar` | Scrollbars the library draws itself, so they look the same in every browser and OS (scrolling itself stays native). Scroll areas inside the components — the modal body, lists, chat, tables — use the same bars |
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | The groundwork of an app screen: a toolbar you move through with the arrow keys, split panes with a divider you can drag, move with the keyboard or collapse, a bottom navigation bar for phones, and a list that renders only the visible rows however many thousands there are |

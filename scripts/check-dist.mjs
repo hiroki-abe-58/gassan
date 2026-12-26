@@ -363,6 +363,8 @@ import { gzipSync } from 'node:zlib';
  * 同日、座席の表（U-83 SeatMap、文言は部品 5 語）を足した。styles.css が予算を 420 B 超えたので、42 → 44 KiB に上げた
  * （前の引き上げと同じ 2 KiB。残りは約 1.6 KB）。JS は変えていない（残りは CJS で約 5.3 KB）。
  * 新しい束は SeatMap 13,094 B。Modal だけ 49,171 → 49,267 B・Button だけ 14,923 → 15,020 B（文言 5 語のぶん）。
+ * 同日、投票（U-84 Poll、文言は部品 5 語）を足した。予算は変えていない（残りは CJS で約 4.1 KB・CSS で約 1.3 KB）。
+ * 新しい束は Poll 18,819 B（選択肢の束とフォームの部品を含む）。Modal だけ 49,267 → 49,349 B・Button だけ 15,020 → 15,103 B。
  */
 const BUDGETS = {
   'dist/index.js': 363 * 1024,
@@ -797,6 +799,7 @@ const REQUIRED_EXPORTS = [
   'barcodeBars',
   'Countdown',
   'SeatMap',
+  'Poll',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];

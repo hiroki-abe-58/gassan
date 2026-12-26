@@ -23,6 +23,25 @@ export default {
     exampleTitle: 'Comments with replies',
     exampleDescription: '“Reply” opens a box you can send from. “3 replies” folds them. “Show more replies” loads the rest.',
   },
+  poll: {
+    title: 'Poll',
+    intro:
+      '`Poll` shows a question and its options, and once you vote, the same box switches to the results. Use it for a poll attached to a post, or where a community is asked “what to cover next”.',
+    exampleTitle: 'Choose one and vote',
+    exampleDescription: 'Choose one and press “Vote”, and it switches to the results. Below it is a closed poll (one where any number of options could be chosen).',
+    notes: [
+      'The results are not shown before you vote, because the vote counts would sway the answers. Only the total number of votes is shown.',
+      'The results are listed in the order you pass them. Sorted by the number of votes, the option you chose would move and you would lose sight of it.',
+      'The results give the name, the number of votes and the percentage as text. The bar is decorative and is drawn below the text. Laid over the text, it would change the background color behind the text depending on the percentage, and make it hard to read.',
+      'The option you voted for is shown not by the color of the bar alone, but also by a mark and bold text, and it is read out as “Your vote”.',
+      'When the vote is sent, the results take focus, because the button that was pressed disappears from the page. If it could not be sent, the chosen option is kept and the reason is shown.',
+      'The component does not hold the vote counts. Send the id you receive in `onVote` to your server, and pass the new counts back in `options`. For someone who has already voted, pass `voted` to show the results from the start.',
+      'In a poll where any number of options can be chosen (`multiple`), the votes add up to more than the number of people. To make the number of people the denominator of the percentages, pass `voters`.',
+      'Percentages are rounded to whole numbers, so they may not add up to 100%.',
+      'When the poll has closed, pass `closed`. Even people who have not voted are shown only the results. Write the time left until it closes in `footer` (use `Countdown` to tick the seconds).',
+      'Changing or withdrawing a vote, adding options and a list of who voted are not included.',
+    ],
+  },
   behavior: {
     title: 'Design decisions',
     body: [

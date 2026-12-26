@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 import type { PageProps } from '../../routes';
 import CommentThreadBasic from '../../demos/CommentThreadBasic';
 import commentThreadBasicSource from '../../demos/CommentThreadBasic.tsx?raw';
+import PollBasic from '../../demos/PollBasic';
+import pollBasicSource from '../../demos/PollBasic.tsx?raw';
 import PostBasic from '../../demos/PostBasic';
 import postBasicSource from '../../demos/PostBasic.tsx?raw';
 import ReactionButtonsBasic from '../../demos/ReactionButtonsBasic';
@@ -16,7 +18,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-56', 'U-57', 'U-58'];
+const IDS = ['U-56', 'U-57', 'U-58', 'U-84'];
 
 export function UiCommunityPage({ rest }: PageProps): ReactNode {
   const { nav, uiCommunity: t } = useT();
@@ -48,6 +50,15 @@ export function UiCommunityPage({ rest }: PageProps): ReactNode {
             </Example>
           </Section>
 
+          <Section id="poll" title={t.poll.title} intro={md(t.poll.intro)}>
+            <Example title={t.poll.exampleTitle} description={t.poll.exampleDescription} code={pollBasicSource} demo="pollBasic">
+              <PollBasic />
+            </Example>
+            <Prose>
+              <Paras items={t.poll.notes} />
+            </Prose>
+          </Section>
+
           <Section id="behavior" title={t.behavior.title}>
             <Prose>
               <Paras items={t.behavior.body} />
@@ -67,6 +78,8 @@ export function UiCommunityPage({ rest }: PageProps): ReactNode {
           <ApiTable name="PostImage" />
           <ApiTable name="CommentThreadProps" title="CommentThread" />
           <ApiTable name="ThreadComment" />
+          <ApiTable name="PollProps" title="Poll" />
+          <ApiTable name="PollOption" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

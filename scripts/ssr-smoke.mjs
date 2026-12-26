@@ -205,6 +205,7 @@ import {
   barcodeBars,
   Countdown,
   SeatMap,
+  Poll,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3193,6 +3194,28 @@ if (
   ok('SeatMap renders a named grid with the seat names, the selected seat as the only tab stop, a taken seat and the legend on the server');
 } else {
   fail('SeatMap renders a named grid with the seat names, the selected seat as the only tab stop, a taken seat and the legend on the server');
+}
+
+// 投票（U-84）。サーバーでも、投票の前は選択肢の束だけを描き（結果は出さない）、投票した後は結果を字で描く
+const pollOptions = [
+  { id: 'a', label: '朝', votes: 30 },
+  { id: 'b', label: '夜', votes: 70 },
+];
+const pollFormHtml = render(h(Poll, { question: 'いつ？', options: pollOptions }));
+const pollDoneHtml = render(h(Poll, { question: 'いつ？', options: pollOptions, voted: ['b'] }));
+if (
+  pollFormHtml.startsWith('<form class="g-poll" noValidate=""><fieldset class="g-field g-fieldset">') &&
+  (pollFormHtml.match(/type="radio"/g) ?? []).length === 2 &&
+  !pollFormHtml.includes('g-poll-bar') &&
+  !pollFormHtml.includes('%') &&
+  pollFormHtml.includes('<p class="g-poll-foot"><span>100 票</span></p>') &&
+  /^<div class="g-poll" data-state="done" role="group" aria-labelledby="[^"]+" tabindex="-1"><p id="[^"]+" class="g-poll-question">/.test(pollDoneHtml) &&
+  pollDoneHtml.includes('<span class="g-poll-count">30 票</span><span class="g-poll-share">30%</span><span class="g-poll-bar" aria-hidden="true" style="--g-poll-share:0.3"></span>') &&
+  /<li class="g-poll-result" data-active="">.*<span class="g-sr-only"> あなたの投票<\/span><\/span><span class="g-poll-count">70 票<\/span><span class="g-poll-share">70%<\/span>/.test(pollDoneHtml)
+) {
+  ok('Poll renders only the choices before voting and the results as text (names, counts, percentages, your vote) after voting on the server');
+} else {
+  fail('Poll renders only the choices before voting and the results as text (names, counts, percentages, your vote) after voting on the server');
 }
 
 if (failed) {
