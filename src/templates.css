@@ -1758,6 +1758,13 @@
   @container (min-width: 560px) {
     .g-invoice-parties { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  /* 明細は 4 列。器が狭いと、見出しの語（Description・Quantity）だけで器を越えるので、字と余白を詰める
+   * （320px・英語・幅の広い字で、表が 318px、器が 288px だった） */
+  @container (max-width: 20rem) {
+    .g-invoice .g-order-items { font-size: 0.8125rem; }
+    .g-invoice .g-order-items :is(th, td) { padding-inline: 3px; }
+    .g-invoice .g-order-items thead th { font-size: 0.75rem; }
+  }
 
   /* --- T39 2 段階認証の登録（P-73） ------------------------------------------------------------
    * 手順は番号つきの一覧（番号は、一覧の印のまま）。QR コードは中央に置く。鍵とバックアップコードは等幅の字で、

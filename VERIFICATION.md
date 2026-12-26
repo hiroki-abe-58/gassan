@@ -52,7 +52,7 @@ SSR 時点でゲートが fail-closed になっていること、`Modal.Chart` �
 | `dist/index.js` (ESM) | 1,677,984 B | 378,528 B | 388,096 B |
 | `dist/index.cjs` | 1,739,660 B | 381,747 B | 388,096 B |
 | `dist/styles.css` | 284,767 B | 44,330 B | 45,056 B |
-| `dist/templates.css` | 99,008 B | 14,371 B | 15,360 B |
+| `dist/templates.css` | 99,232 B | 14,419 B | 15,360 B |
 
 追補前（13,495 B / 13,659 B / 4,503 B）からの増分は、退出 fallback・`Modal.Chart`・フッタ規則のぶん。
 2026-10-16 の増分（ESM gzip 19,551 B → 21,840 B）は、日本語・中国語・韓国語の折り返し（`Phrase` と文字種の規則）のぶん。
@@ -140,7 +140,7 @@ SSR 時点でゲートが fail-closed になっていること、`Modal.Chart` �
 
 同日の吹き出しの Esc と、減った選択肢の ↓（数行の修正 2 つ）で ESM gzip 378,463 B → 378,505 B、CSS と templates.css は変わらない。予算は変えていない。
 
-同日の狭い幅での折り返し 3 か所（請求書の備考と取引の日・編集の画面の案内を句で折る）で ESM gzip 378,505 B → 378,528 B、CSS と templates.css は変わらない。予算は変えていない。
+同日の狭い幅での折り返し 3 か所（請求書の備考と取引の日・編集の画面の案内を句で折る）で ESM gzip 378,505 B → 378,528 B、CSS は変わらない。templates.css は 14,371 B → 14,419 B（請求書の明細の表を、器が 20rem 以下のときだけ詰める規則。CI の字幅で、英語の 320px の表が器を 31px 越えていた）。予算は変えていない（templates.css の残りは約 0.9 KB）。
 
 同日の振り分けの一覧（U-85）で ESM gzip 364,426 B → 366,162 B、CSS 43,763 B → 44,091 B、templates.css は 14,297 B のまま（`TransferList`。値を移す計算と、同じ文でも読み上げる知らせは自作で、部品の文言は 9 語。項目の形・キーでの移動・文字を打って移る仕組み・ボタンは、既にある部品を使う）。予算は変えていない（残りは CJS で約 2.3 KB、CSS で約 1.0 KB、templates.css で約 1.0 KB。次に部品を足すときは、どちらかを上げることになる）。部品の文言を足したので、Modal だけの束は 49,349 B → 49,453 B、Button だけの束は 15,103 B → 15,209 B。新しい束は TransferList 18,757 B。
 2026-12-19 の土台の部品（U-36〜U-39）で ESM gzip 211,516 B → 216,218 B、CSS 28,529 B → 29,533 B（矢印キーで移るツールバー、掴んで引く・キーで動かす・畳む面の分割、スマホの下の案内、見えている行だけを描く長い一覧と、仕切りの読み上げの文言）。JS の予算を 214 KB に引き上げた。CSS は 29 KB の予算の中で、残りは約 160 B。名前つき import でだけ使うので、ほかの束に載るのは仕切りの読み上げの文言 2 つだけ（1 つの部品だけを Vite で束ねて minify した実測で、`Modal` だけ 43,953 B → 43,985 B・`MailboxPage` だけ 33,854 B → 33,881 B。`LineChart` だけ・`OrderReviewPage` だけ・`ServiceStatusPage` だけ・`SearchPage` だけ・`ScrollArea` だけ・`Button` だけも +26〜32 B）。新しい部品だけの束は `Toolbar` 8,418 B・`SplitPane` 8,524 B・`BottomNav` 8,028 B・`VirtualList` 10,595 B。
