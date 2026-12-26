@@ -23,6 +23,23 @@ export default {
     exampleTitle: 'Shipping method, color and size',
     exampleDescription: 'Press anywhere on a card to choose it. With the keyboard, Tab enters the group and the arrow keys move between the options.',
   },
+  seats: {
+    title: 'Choosing seats',
+    intro: '`SeatMap` shows the seats of a cinema, a hall or a vehicle in their layout, for people to choose from.',
+    exampleTitle: 'Choose up to 4 seats in a cinema',
+    exampleDescription: 'The colors show the price zones. Seats with diagonal lines are taken. Press another seat after choosing 4, and it tells you the limit on how many can be chosen.',
+    notes: [
+      'Pass the seats row by row (`rows`), each row listed from its start. `null` is an aisle and only takes up space. What shows inside a seat is its number (`label`), and together with the name of the row it is read out as “Row A, seat 3”.',
+      'The chosen seats are an array of ids (`value`). The total amount and the list of chosen seats are for your app to build from this array.',
+      'Taken seats (`taken`) are kept, not removed, because people judge which seats are free together with how the seats around them are filled. They can be reached with the keyboard too, and are read out as taken.',
+      '`max` is the limit on how many can be chosen. Press another seat at the limit, and it is not chosen; a message says so instead. When `max` is 1, the choice moves to the seat that was pressed.',
+      'Zones (`zones`) are differences in price or class. They show in the seat colors and in the legend. So that nothing relies on color alone, the zone of the seat under the pointer or with focus is written out below, and it is included in what is read out too.',
+      'With the keyboard, the arrow keys move to the next seat (skipping aisles), Home and End move to the ends of the row, Ctrl + Home and Ctrl + End move to the ends of the map, and Space or Enter chooses a seat or removes the choice. Only one seat is a Tab stop.',
+      'A wide map scrolls sideways inside its container. Shrinking the seats would make them impossible to press, so they are not shrunk. The size of a seat can be changed with `--g-seat-size` (2rem by default).',
+      'Someone else may take a seat while a person is still choosing. Fetching the availability again and passing `taken` again, and, when a chosen seat has been taken, removing it from `value` and telling the person, are the responsibility of your app. If seats are held only for a limited time, combine it with `Countdown`.',
+    ],
+    code: "import { SeatMap } from '@genelab/gassan';\n\n<SeatMap\n  label=\"Seats\"\n  front=\"Screen\"\n  rows={[\n    { label: 'A', seats: [{ id: 'A-1', label: '1' }, { id: 'A-2', label: '2', taken: true }, null, { id: 'A-3', label: '3' }] },\n  ]}\n  max={4}\n  value={seats}\n  onValueChange={setSeats}\n/>",
+  },
   behavior: {
     title: 'Design decisions',
     body: [

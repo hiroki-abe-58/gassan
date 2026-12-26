@@ -7,6 +7,8 @@ import ProductGridBasic from '../../demos/ProductGridBasic';
 import productGridBasicSource from '../../demos/ProductGridBasic.tsx?raw';
 import RadioCardsBasic from '../../demos/RadioCardsBasic';
 import radioCardsBasicSource from '../../demos/RadioCardsBasic.tsx?raw';
+import SeatMapBasic from '../../demos/SeatMapBasic';
+import seatMapBasicSource from '../../demos/SeatMapBasic.tsx?raw';
 import { useT } from '../../i18n';
 import { ApiTable } from '../../ui/ApiTable';
 import { CodeBlock } from '../../ui/Code';
@@ -16,7 +18,7 @@ import { Paras, md } from '../../ui/Markdown';
 import { Prose, Section } from '../../ui/Page';
 import { SpecTable } from '../../ui/Spec';
 
-const IDS = ['U-51', 'U-52', 'U-53', 'I-44'];
+const IDS = ['U-51', 'U-52', 'U-53', 'I-44', 'U-83'];
 
 export function UiProductPage({ rest }: PageProps): ReactNode {
   const { nav, uiProduct: t } = useT();
@@ -48,6 +50,16 @@ export function UiProductPage({ rest }: PageProps): ReactNode {
             </Example>
           </Section>
 
+          <Section id="seats" title={t.seats.title} intro={md(t.seats.intro)}>
+            <Example title={t.seats.exampleTitle} description={t.seats.exampleDescription} code={seatMapBasicSource} demo="seatMapBasic">
+              <SeatMapBasic />
+            </Example>
+            <Prose>
+              <Paras items={t.seats.notes} />
+            </Prose>
+            <CodeBlock lang="tsx" code={t.seats.code} />
+          </Section>
+
           <Section id="behavior" title={t.behavior.title}>
             <Prose>
               <Paras items={t.behavior.body} />
@@ -67,6 +79,10 @@ export function UiProductPage({ rest }: PageProps): ReactNode {
           <ApiTable name="ProductGridProps" title="ProductGrid" />
           <ApiTable name="RadioCardsProps" title="RadioCards" />
           <ApiTable name="RadioCardOption" />
+          <ApiTable name="SeatMapProps" title="SeatMap" />
+          <ApiTable name="SeatMapRow" />
+          <ApiTable name="SeatMapSeat" />
+          <ApiTable name="SeatMapZone" />
         </>
       )}
       a11y={() => <SpecTable ids={IDS} caption={t.a11yCaption} />}

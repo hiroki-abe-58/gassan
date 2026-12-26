@@ -594,6 +594,12 @@ export interface GassanLabels {
   /** 残り時間（U-82）。節目の知らせ（label は部品の名前、text は「10 分」のような残り）と、終わりの知らせ。 */
   countdownRemaining: (label: string, text: string) => string;
   countdownDone: (label: string) => string;
+  /** 座席の表（U-83）。席の名前（notes は、区分と「予約済み」）、凡例の 3 語、上限で選べなかったときの知らせ。 */
+  seatMapSeat: (row: string, seat: string, notes: readonly string[]) => string;
+  seatMapAvailable: string;
+  seatMapSelected: string;
+  seatMapTaken: string;
+  seatMapMax: (max: number) => string;
   /** ミキサー（U-71）とレベルメーター（U-72）。左右の位置の名前と読み（-100〜100。0 は真ん中）・ソロ・メーターの名前・音割れ。 */
   mixerPan: string;
   mixerPanValue: (percent: number) => string;
@@ -1023,6 +1029,11 @@ export const japaneseLabels: GassanLabels = {
   signatureStatus: (strokes) => (strokes === 0 ? '署名は空です' : `線は ${String(strokes)} 本`),
   countdownRemaining: (label, text) => `${label}、残り ${text}`,
   countdownDone: (label) => `${label}、時間になりました`,
+  seatMapSeat: (row, seat, notes) => [`${row} 列 ${seat} 番`, ...notes].join('、'),
+  seatMapAvailable: '空席',
+  seatMapSelected: '選択中',
+  seatMapTaken: '予約済み',
+  seatMapMax: (max) => `選べるのは ${String(max)} 席までです`,
   mixerPan: 'パン',
   mixerPanValue: (percent) => (percent === 0 ? '中央' : `${percent < 0 ? '左' : '右'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'ソロ',
@@ -1452,6 +1463,11 @@ export const englishLabels: GassanLabels = {
   signatureStatus: (strokes) => (strokes === 0 ? 'The signature is empty' : strokes === 1 ? '1 stroke' : `${String(strokes)} strokes`),
   countdownRemaining: (label, text) => `${label}: ${text} left`,
   countdownDone: (label) => `${label}: time is up`,
+  seatMapSeat: (row, seat, notes) => [`Row ${row}, seat ${seat}`, ...notes].join(', '),
+  seatMapAvailable: 'Available',
+  seatMapSelected: 'Selected',
+  seatMapTaken: 'Taken',
+  seatMapMax: (max) => `You can select up to ${String(max)} seats`,
   mixerPan: 'Pan',
   mixerPanValue: (percent) => (percent === 0 ? 'Center' : `${percent < 0 ? 'Left' : 'Right'} ${String(Math.abs(percent))}%`),
   mixerSolo: 'Solo',

@@ -360,11 +360,14 @@ import { gzipSync } from 'node:zlib';
  * 同日、残り時間（U-82 Countdown、文言は部品 2 語）を足した。CJS が予算を 541 B 超えたので、JS を 355 → 363 KiB に上げた
  * （前の引き上げと同じ 8 KiB。数字は VERIFICATION.md の同じ日の行）。styles.css は 78 B の増加で収まった（残りは約 0.1 KB。次に CSS を足すときは上げる）。
  * 新しい束は Countdown 12,397 B。Modal だけ 49,132 → 49,171 B・Button だけ 14,884 → 14,923 B（文言 2 語のぶん）。
+ * 同日、座席の表（U-83 SeatMap、文言は部品 5 語）を足した。styles.css が予算を 420 B 超えたので、42 → 44 KiB に上げた
+ * （前の引き上げと同じ 2 KiB。残りは約 1.6 KB）。JS は変えていない（残りは CJS で約 5.3 KB）。
+ * 新しい束は SeatMap 13,094 B。Modal だけ 49,171 → 49,267 B・Button だけ 14,923 → 15,020 B（文言 5 語のぶん）。
  */
 const BUDGETS = {
   'dist/index.js': 363 * 1024,
   'dist/index.cjs': 363 * 1024,
-  'dist/styles.css': 42 * 1024,
+  'dist/styles.css': 44 * 1024,
   'dist/templates.css': 15 * 1024,
 };
 
@@ -793,6 +796,7 @@ const REQUIRED_EXPORTS = [
   'Barcode',
   'barcodeBars',
   'Countdown',
+  'SeatMap',
   // 2 段階認証の登録。P-73。
   'TwoFactorSetupPage',
 ];

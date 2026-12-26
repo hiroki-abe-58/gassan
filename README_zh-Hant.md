@@ -18,17 +18,17 @@
 
 **文件網站：<https://hiroki-abe-58.github.io/gassan/#/zh-Hant>**
 — 以類似 Material Design 3 指南的形式，整理了設計理念（modal 存在的理由、四層模型、五種類型、無障礙）、樣式（遮罩層、色彩與對比、主題、尺寸、換行、動態效果）、
-每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 388 項行為的規格。
+每個元件與表單元件可實際操作的示範與 API、頁面範本，以及 389 項行為的規格。
 網站提供 [English](https://hiroki-abe-58.github.io/gassan/#/en)、[日本語](https://hiroki-abe-58.github.io/gassan/)、[简体中文](https://hiroki-abe-58.github.io/gassan/#/zh-Hans)、繁體中文、[한국어](https://hiroki-abe-58.github.io/gassan/#/ko) 與 [ไทย](https://hiroki-abe-58.github.io/gassan/#/th) 版本（用頂端列的地球圖示按鈕切換）。
 網站可切換淺色 / 深色主題與主色；無論選哪個顏色，文字與填色都會經過推算，以符合 WCAG 的對比度要求。
 網站上所有的表格、數量與 API 說明，都是在建置時從規格書與型別定義自動產生，沒有任何手寫的數字。
 
-完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（388 項行為表、決策矩陣、品質評分準則）。
+完整的設計寫在 [`modal.skill.md`](./modal.skill.md)（389 項行為表、決策矩陣、品質評分準則）。
 用 AI 助理寫程式時，請把這個檔案放進上下文（context）。
 
 | 文件 | 內容 |
 |---|---|
-| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 388 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
+| [`docs/traceability.md`](./docs/traceability.md) | `modal.skill.md` 的 389 項行為分別由哪些測試、哪些 CSS 滿足的對照表。由 `npm run check:trace` 自動驗證 |
 | [`docs/requirements-audit.md`](./docs/requirements-audit.md) | 將原始需求逐項拆解，每項一列，標示已實作 / 透過組合達成 / 列入路線圖 |
 | [`docs/control-recipes.md`](./docs/control-recipes.md) | 在 modal 中放入 gassan 表單元件的最小範例，以及從其他函式庫包裝 gassan 沒有的元件時的注意事項 |
 | [`docs/library-landscape.md`](./docs/library-landscape.md) | 原生 `<dialog>`、Base UI、React Aria、Radix 的比較（截至 2026-09-29，僅引用第一手資料） |
@@ -283,6 +283,7 @@ const plain = <GassanProvider lineBreak="browser">{edit}</GassanProvider>;
 | `DiffView` | 逐行顯示兩個字串的差異（確認條款或設定的變更、文件的變更紀錄、稽核紀錄的變更前後）。沒有相依套件。新增的行和刪除的行，以底色、符號（+ / −）和朗讀的文字來表示，行內有變更的詞也會塗上較深的顏色。離變更較遠的行會省略，可以用按鈕全部顯示。`diffLines` 會傳回行的陣列（想自己繪製時使用） |
 | `SignaturePad` | 在框內用手指、筆或滑鼠描畫來簽名的欄位（電子合約、簽收的簽名、同意）。沒有相依套件。值是以相對於框的比例保存的筆畫陣列，不受畫面大小影響。用鍵盤也能書寫（方向鍵與 Space）。可以一次退回 1 條筆畫，也可以全部清除。`signatureSvg` 會把筆畫轉成 1 張 SVG 的字串（在伺服器上也能執行） |
 | `Countdown` | 每秒計算一次距離結束時刻的剩餘時間（特賣的結束、預約時段的保留、重新傳送之前的等待時間）。每個單位一格，或是可以放在句子之中的時鐘形式（9:59）。格子的數量即使剩餘時間減少也不會改變。不會每秒朗讀，只通知關鍵時間點（剩餘 10 分鐘、1 分鐘等）與結束。變成 0 時會呼叫 `onComplete`。在伺服器端也能繪製，hydration 不會出現差異 |
+| `SeatMap` | 把電影院、表演廳或交通工具的座位，依照實際的排列顯示出來讓人選擇（走道、已售出的座位、票價的分區、可選數量的上限）。以方向鍵移到相鄰的座位，以 Space 選取。分區不只依賴顏色，也會以文字與朗讀呈現。較寬的座位表可橫向捲動 |
 | `CodeBlock` `TreeView` `NotificationCenter` `Checklist` | 附複製按鈕的程式碼區塊、可用方向鍵與輸入字元移動的樹狀檢視、從鈴鐺開啟的通知清單，以及完成一步後把焦點移到下一步的入門清單 |
 | `ScrollArea` `PageScrollbar` | 自行繪製的捲軸，在各瀏覽器與作業系統中外觀一致（捲動本身仍交給瀏覽器）。互動視窗內文、清單、聊天、表格等元件內部的捲動也使用同樣的捲軸 |
 | `Toolbar` `SplitPane` `BottomNav` `VirtualList` | 應用程式畫面的基礎：以方向鍵移動的工具列，可拖曳分隔線、用鍵盤調整或收合的分割窗格，手機上的底部導覽，以及無論有幾千筆都只繪製可見列的清單 |

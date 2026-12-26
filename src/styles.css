@@ -6065,6 +6065,103 @@
   .g-countdown-cell { display: inline-grid; justify-items: center; gap: 2px; min-inline-size: 2.5em; }
   .g-countdown-number { font-size: 1.75em; font-weight: 700; line-height: 1.1; }
   .g-countdown-unit { font-size: 0.75em; color: var(--g-fg-muted); }
+
+  /* --- 9.73 seat map（U-83） ---------------------------------------------------------------------
+   * 席の格子（role="grid"）。行は subgrid で列をそろえる。広い表は、器の中で横に送る（表は縮めない。席が押せなくなる）。
+   * 席の色は --g-seat-color（区分の色）。空いている席は縁と薄い地、選んだ席はアクセントで塗る、埋まっている席は斜めの線。
+   * 席の大きさは --g-seat-size（既定 2rem。24px より小さくしない）。 */
+  .g-seats { display: grid; gap: 12px; min-inline-size: 0; }
+  .g-seats-scroll { position: relative; overflow-x: auto; overscroll-behavior-x: contain; padding-block: 4px; padding-inline: 0 4px; }
+  .g-seats-plan { display: grid; gap: 16px; inline-size: max-content; margin-inline: auto; }
+  .g-seats-front {
+    padding-block: 4px;
+    border-radius: 4px;
+    background: var(--g-hover);
+    color: var(--g-fg-muted);
+    font-size: 0.75rem;
+    text-align: center;
+  }
+  .g-seats-grid {
+    display: grid;
+    grid-template-columns: auto repeat(var(--g-seats-columns, 1), var(--g-seat-size, 2rem));
+    gap: 4px;
+  }
+  .g-seats-row { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+  /* 横に送っても、行の名前は手前に残す（下を通る席が透けないよう、面の色を敷く） */
+  .g-seats-row-label {
+    position: sticky;
+    inset-inline-start: 0;
+    align-self: stretch;
+    display: grid;
+    align-items: center;
+    padding-inline: 4px 6px;
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
+    background: var(--g-surface);
+    color: var(--g-fg-muted);
+    font-size: 0.75rem;
+    text-align: end;
+  }
+  :is(.g-seats-seat, .g-seats-swatch) {
+    border: 1.5px solid var(--g-seat-color, var(--g-border-strong));
+    border-radius: 6px 6px 3px 3px;
+    background: color-mix(in srgb, var(--g-seat-color, var(--g-border-strong)) 14%, var(--g-surface));
+  }
+  .g-seats-seat {
+    display: grid;
+    place-items: center;
+    block-size: var(--g-seat-size, 2rem);
+    /* キーで移った席が、手前に残る行の名前の下に隠れないようにする */
+    scroll-margin-inline: 3rem 4px;
+    color: var(--g-fg);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    cursor: pointer;
+    user-select: none;
+  }
+  .g-seats-seat[data-active]:not([aria-disabled="true"], [aria-selected="true"]) {
+    background: color-mix(in srgb, var(--g-seat-color, var(--g-border-strong)) 32%, var(--g-surface));
+  }
+  :is(.g-seats-seat[aria-selected="true"], .g-seats-swatch[data-state="selected"]) {
+    border-color: var(--g-accent);
+    background: var(--g-accent);
+    color: var(--g-on-accent);
+    font-weight: 700;
+  }
+  :is(.g-seats-seat[aria-disabled="true"], .g-seats-swatch[data-state="taken"]) {
+    border-color: var(--g-border);
+    background:
+      linear-gradient(to top right, transparent calc(50% - 1px), var(--g-border-strong) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px)),
+      var(--g-hover);
+    color: var(--g-fg-muted);
+  }
+  .g-seats-seat[aria-disabled="true"] { cursor: not-allowed; }
+  .g-seats-seat:focus-visible { outline: 2px solid var(--g-focus); outline-offset: 2px; }
+  .g-seats-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    min-block-size: 20px;
+    color: var(--g-fg-muted);
+    font-size: 0.75rem;
+  }
+  .g-seats-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; }
+  .g-seats-legend > li { display: inline-flex; align-items: center; gap: 6px; }
+  .g-seats-swatch { flex: none; inline-size: 14px; block-size: 14px; border-radius: 4px 4px 2px 2px; }
+  .g-seats-readout { color: var(--g-fg); font-variant-numeric: tabular-nums; }
+  @media (forced-colors: active) {
+    :is(.g-seats-seat[aria-selected="true"], .g-seats-swatch[data-state="selected"]) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background: Highlight;
+      color: HighlightText;
+    }
+    :is(.g-seats-seat[aria-disabled="true"], .g-seats-swatch[data-state="taken"]) { border-style: dashed; border-color: GrayText; color: GrayText; }
+    .g-seats-seat:focus-visible { outline-color: Highlight; }
+  }
 }
 
 /* ===========================================================================

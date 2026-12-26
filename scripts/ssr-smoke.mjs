@@ -204,6 +204,7 @@ import {
   Barcode,
   barcodeBars,
   Countdown,
+  SeatMap,
   TwoFactorSetupPage,
   Waveform,
   MediaTimeline,
@@ -3163,6 +3164,35 @@ if (
   ok('Countdown renders a named timer with a fixed number of cells on the server, keeps the zero cells and hides the done content when the end has passed, and renders the clock form');
 } else {
   fail('Countdown renders a named timer with a fixed number of cells on the server, keeps the zero cells and hides the done content when the end has passed, and renders the clock form');
+}
+
+// 座席の表（U-83）。サーバーでも、名前のある格子・席の名前・選んでいる席・埋まっている席・凡例を描く
+const seatMapHtml = render(
+  h(SeatMap, {
+    label: '座席',
+    front: 'スクリーン',
+    rows: [
+      { label: 'A', seats: [{ id: 'A-1', label: '1', zone: 's' }, { id: 'A-2', label: '2', zone: 's', taken: true }, null, { id: 'A-3', label: '3', zone: 's' }] },
+      { label: 'B', seats: [{ id: 'B-1', label: '1' }, null, null, { id: 'B-3', label: '3' }] },
+    ],
+    zones: [{ id: 's', label: 'S 席' }],
+    defaultValue: ['A-3'],
+    max: 2,
+  }),
+);
+if (
+  seatMapHtml.startsWith('<div class="g-seats"><div class="g-seats-scroll"><div class="g-seats-plan"><div class="g-seats-front">スクリーン</div><div role="grid" aria-label="座席" aria-multiselectable="true" class="g-seats-grid" style="--g-seats-columns:4">') &&
+  (seatMapHtml.match(/role="gridcell"/g) ?? []).length === 5 &&
+  (seatMapHtml.match(/tabindex="0"/g) ?? []).length === 1 &&
+  /role="gridcell" tabindex="0" aria-label="A 列 3 番、S 席" aria-selected="true"/.test(seatMapHtml) &&
+  /aria-label="A 列 2 番、S 席、予約済み" aria-disabled="true"/.test(seatMapHtml) &&
+  seatMapHtml.includes('aria-label="B 列 1 番" aria-selected="false"') &&
+  seatMapHtml.includes('<span class="g-seats-swatch" data-state="taken" aria-hidden="true"></span>予約済み</li>') &&
+  seatMapHtml.endsWith('<span class="g-sr-only" role="status"></span></div>')
+) {
+  ok('SeatMap renders a named grid with the seat names, the selected seat as the only tab stop, a taken seat and the legend on the server');
+} else {
+  fail('SeatMap renders a named grid with the seat names, the selected seat as the only tab stop, a taken seat and the legend on the server');
 }
 
 if (failed) {

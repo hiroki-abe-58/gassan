@@ -78,6 +78,7 @@ import playerAudio from './playerAudio';
 import qrCodeBasic from './qrCodeBasic';
 import barcodeBasic from './barcodeBasic';
 import countdownBasic from './countdownBasic';
+import seatMapBasic from './seatMapBasic';
 import signatureBasic from './signatureBasic';
 import playerChapters from './playerChapters';
 import playerVideo from './playerVideo';
@@ -224,6 +225,7 @@ export default {
   qrCodeBasic,
   barcodeBasic,
   countdownBasic,
+  seatMapBasic,
   signatureBasic,
   quickStart,
   rangeReport,

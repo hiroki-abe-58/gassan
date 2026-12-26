@@ -23,6 +23,23 @@ export default {
     exampleTitle: '配送方式、颜色与尺码',
     exampleDescription: '按下卡片的任意位置都可以选中。用键盘时，按 Tab 进入选项组，用方向键在选项之间移动。',
   },
+  seats: {
+    title: '选座',
+    intro: '`SeatMap` 把电影院、剧场、交通工具的座位，按实际的排列展示出来供用户选择。',
+    exampleTitle: '在电影院的座位中，最多选 4 个',
+    exampleDescription: '颜色的不同表示票价的分区。带斜线的座位是已售的座位。选满 4 个之后再按其他座位，会提示可选数量的上限。',
+    notes: [
+      '按排（`rows`）传入，每排的座位从起始一侧依次排列。`null` 是过道，只占位置。座位里显示的是编号（`label`），播报时与排的名称合在一起，读作“A 排 3 号”。',
+      '选中的座位是 id 的数组（`value`）。合计金额和已选座位的列表，由使用方根据这个数组来做。',
+      '已售的座位（`taken`）不会去掉，而是保留下来。因为哪里还空着，要结合周围的售出情况一起看。用键盘也能移到上面，并且会播报为不可选。',
+      '`max` 是可选数量的上限。达到上限时再按其他座位，不会选中，而是给出提示。`max` 为 1 时，会改选为按下的座位。',
+      '分区（`zones`）表示票价或等级的不同，体现在座位的颜色和图例上。为了不只靠颜色，当前指向的座位的分区会用文字显示在下方，也会包含在播报里。',
+      '用键盘时，按方向键移到相邻的座位（跳过过道），按 Home 和 End 移到这一排的两端，按 Ctrl + Home 和 Ctrl + End 移到整张表的两端，按 Space 或 Enter 选中或取消。Tab 键只在 1 个座位上停留。',
+      '较宽的座位表，在容器里横向滚动。把座位缩小就按不到了，所以不缩小。座位的大小可以用 `--g-seat-size`（默认 2rem）更改。',
+      '选座期间，座位可能被其他人订走。重新获取座位的空余情况并重新传入 `taken`，在已选的座位变为已售时把它从 `value` 中去掉并通知用户，这是使用方的责任。如果保留的时间有限，就与 `Countdown` 搭配使用。',
+    ],
+    code: "import { SeatMap } from '@genelab/gassan';\n\n<SeatMap\n  label=\"座位\"\n  front=\"银幕\"\n  rows={[\n    { label: 'A', seats: [{ id: 'A-1', label: '1' }, { id: 'A-2', label: '2', taken: true }, null, { id: 'A-3', label: '3' }] },\n  ]}\n  max={4}\n  value={seats}\n  onValueChange={setSeats}\n/>",
+  },
   behavior: {
     title: '设计思路',
     body: [

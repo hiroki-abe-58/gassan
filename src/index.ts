@@ -155,6 +155,7 @@ export { signatureSvg } from './internal/signature';
 export { Barcode } from './barcode';
 export { barcodeBars } from './internal/barcode';
 export { Countdown } from './countdown';
+export { SeatMap } from './seat-map';
 export { Badge, Avatar, AvatarGroup, Kbd, Divider, Card, Stat, EmptyState, DescriptionList, Timeline } from './display';
 export { Progress, Spinner, Skeleton, Banner } from './feedback';
 export { Tabs } from './tabs';
@@ -507,6 +508,7 @@ export type { BarcodeProps } from './barcode';
 export type { BarcodeFormat } from './internal/barcode';
 export type { CountdownProps } from './countdown';
 export type { CountdownUnit } from './internal/countdown';
+export type { SeatMapProps, SeatMapRow, SeatMapSeat, SeatMapZone } from './seat-map';
 export type {
   StatusTone,
   BadgeProps,
