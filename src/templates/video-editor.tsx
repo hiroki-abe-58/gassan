@@ -13,7 +13,7 @@ import { type BreadcrumbItem } from '../navigation';
 import { PageHeader } from '../page-header';
 import { ScrollArea } from '../scroll-area';
 import { Tabs } from '../tabs';
-import { FormError, runAction, type SubmitResult } from './form';
+import { runAction, type SubmitResult } from './form';
 import { HistoryButtons } from './history-buttons';
 import { videoEditorLabels } from './labels';
 import { useTemplateLabels } from './site';
@@ -128,7 +128,9 @@ export function VideoEditorPage({
 
   const save = async (): Promise<void> => {
     setError(null);
-    setError(await runAction(() => onSave(project), l.saveFailed));
+    // うまくいったときは、何も書かない（待つ間に出た、別の理由を消さない）
+    const failed = await runAction(() => onSave(project), l.saveFailed);
+    if (failed !== null) setError(failed);
   };
 
   const captions = (
@@ -159,10 +161,8 @@ export function VideoEditorPage({
           </>
         }
       />
-      <FormError>{session.error}</FormError>
-      <p className="g-sr-only" role="status">
-        {session.status}
-      </p>
+      {session.error}
+      {session.status}
       <div className="g-video-editor-body">
         <VideoPlayer className="g-video-editor-preview" label={l.preview} src={src} poster={poster} crossOrigin={crossOrigin} mediaRef={videoRef} onTimeUpdate={setTime} />
         <ScrollArea className="g-video-editor-panel" viewportClassName="g-video-editor-panel-body">

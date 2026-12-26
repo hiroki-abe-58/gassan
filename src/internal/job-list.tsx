@@ -66,20 +66,23 @@ export function JobList<Active extends string, Row extends JobRow<Active>>({
   const labels = useLabels();
   const phrase = usePhrase();
   const rootRef = useRef<HTMLDivElement>(null);
-  /** ボタンを押した行の位置。行が消えた後に、フォーカスを戻す先を決める。 */
-  const pressed = useRef<number | null>(null);
+  /** ボタンを押した行（そのときの段階と位置）。行が消えた後に、フォーカスを戻す先を決める。 */
+  const pressed = useRef<{ id: string; status: string; index: number } | null>(null);
   const percent = new Intl.NumberFormat(labels.locale, { style: 'percent', maximumFractionDigits: 0 });
 
   // 行が消えたとき（やめる・消す）と、押したボタンが消えたとき（やり直すと、失敗の行が進んでいる行に変わる）に見る
   const stateKey = items.map((item) => `${item.id}:${item.status}`).join('\u0000');
   useEffect(() => {
-    const index = pressed.current;
-    pressed.current = null;
+    const was = pressed.current;
     const node = rootRef.current;
+    if (!was || !node) return;
+    // ほかの行が進んだだけなら、覚えたままにする（やめる・やり直すの返事は、遅れて来ることがある）
+    if (items.find((item) => item.id === was.id)?.status === was.status) return;
+    pressed.current = null;
     // 押したボタンが消えてフォーカスを失ったときだけ動かす（ほかへ移っていたら、奪わない）
-    if (index === null || !node || (document.activeElement !== null && document.activeElement !== document.body)) return;
+    if (document.activeElement !== null && document.activeElement !== document.body) return;
     const rows = node.querySelectorAll('.g-uploads-item');
-    (rows[Math.min(index, rows.length - 1)]?.querySelector('button') ?? node).focus();
+    (rows[Math.min(was.index, rows.length - 1)]?.querySelector('button') ?? node).focus();
   }, [stateKey]);
 
   return (
@@ -92,9 +95,11 @@ export function JobList<Active extends string, Row extends JobRow<Active>>({
           {items.map((item, index) => {
             const running = item.status === active;
             const waiting = running || item.status === 'queued';
+            // 字と線（Progress）で同じ値を見せる: 数でなければ「分からない」、範囲の外は端に寄せる
+            const progress = item.progress !== undefined && Number.isFinite(item.progress) ? Math.min(1, Math.max(0, item.progress)) : undefined;
             const close = waiting ? onCancel : onRemove;
             const press = (action: (id: string) => void): void => {
-              pressed.current = index;
+              pressed.current = { id: item.id, status: item.status, index };
               action(item.id);
             };
             return (
@@ -104,9 +109,9 @@ export function JobList<Active extends string, Row extends JobRow<Active>>({
                   <div className="g-uploads-line">
                     <span className="g-uploads-name">{item.name}</span>
                     {meta(item)}
-                    <span className="g-uploads-state">{running && item.progress !== undefined ? percent.format(item.progress) : stateText(item.status)}</span>
+                    <span className="g-uploads-state">{running && progress !== undefined ? percent.format(progress) : stateText(item.status)}</span>
                   </div>
-                  {running ? <Progress label={item.name} hideLabel showValue={false} size="sm" value={item.progress === undefined ? undefined : item.progress * 100} /> : null}
+                  {running ? <Progress label={item.name} hideLabel showValue={false} size="sm" value={progress === undefined ? undefined : progress * 100} /> : null}
                   {item.status === 'error' && item.error ? <p className="g-uploads-error">{phrase(item.error)}</p> : null}
                 </div>
                 <div className="g-uploads-actions">

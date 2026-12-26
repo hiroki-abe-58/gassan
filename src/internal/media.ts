@@ -24,7 +24,10 @@ export interface MediaState {
 const INITIAL: MediaState = { paused: true, waiting: false, failed: false, time: 0, duration: 0, buffered: 0, volume: 1, muted: false, rate: 1 };
 
 /** 要素が状態を変えたことを知らせる合図。どれが来ても、要素から全部を読み直す。 */
-const EVENTS = ['play', 'playing', 'pause', 'waiting', 'canplay', 'ended', 'timeupdate', 'durationchange', 'loadedmetadata', 'progress', 'seeking', 'seeked', 'volumechange', 'ratechange', 'emptied'];
+const EVENTS = ['play', 'playing', 'pause', 'waiting', 'canplay', 'ended', 'timeupdate', 'durationchange', 'loadedmetadata', 'progress', 'seeking', 'seeked', 'volumechange', 'ratechange', 'emptied', 'loadstart'];
+
+/** 置いた直後の読み（合図ではないので、名前を自分で付ける）。 */
+const MOUNT = 'mount';
 
 /** 「待っている」を終わらせる合図（続きが届いた・止めた・終わった・読み直した・読めなかった）。 */
 const ENDS_WAITING = ['playing', 'canplay', 'pause', 'ended', 'emptied', 'error'];
@@ -39,8 +42,9 @@ function bufferedEnd(media: HTMLMediaElement): number {
 }
 
 function read(media: HTMLMediaElement, previous: MediaState, type: string): MediaState {
-  // source を並べたときの失敗は、要素の error ではなく networkState（3 は、使える source が無い）に出る
-  const failed = type !== 'emptied' && (media.error != null || media.networkState === 3);
+  // source を並べたときの失敗は、要素の error ではなく networkState（3 は、使える source が無い）に出る。
+  // 置いた直後の 3 は、失敗と決めない（Chrome は、src を書いてから次のタスクまで、資源を選んでいる途中も 3 にする）
+  const failed = type !== 'emptied' && (media.error != null || (media.networkState === 3 && type !== MOUNT));
   const waiting = type === 'waiting' || (previous.waiting && !ENDS_WAITING.includes(type));
   return {
     paused: media.paused,
@@ -67,17 +71,21 @@ export function useMediaState(ref: RefObject<HTMLMediaElement | null>): MediaSta
   useEffect(() => {
     const media = ref.current;
     if (!media) return undefined;
-    const sync = (event?: Event): void => {
+    const update = (type: string): void => {
       setState((previous) => {
-        const next = read(media, previous, event?.type ?? '');
+        const next = read(media, previous, type);
         return same(previous, next) ? previous : next;
       });
     };
-    sync();
+    const sync = (event: Event): void => update(event.type);
+    update(MOUNT);
+    // 置いた直後の 3 が、資源を選んでいる途中なのか、置く前に失敗していた（サーバーで描いた要素）のかは、1 タスク後に読めば分かる
+    const settle = media.networkState === 3 ? setTimeout(() => update(''), 0) : undefined;
     for (const type of EVENTS) media.addEventListener(type, sync);
     // source の読み込みの失敗は親へ上がってこないので、下りの段で受ける
     media.addEventListener('error', sync, true);
     return () => {
+      clearTimeout(settle);
       for (const type of EVENTS) media.removeEventListener(type, sync);
       media.removeEventListener('error', sync, true);
     };

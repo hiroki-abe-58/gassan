@@ -10,7 +10,7 @@ import { MediaTimeline, type MediaMarker } from '../media-timeline';
 import { Mixer, type MixerChange, type MixerChannel } from '../mixer';
 import { type BreadcrumbItem } from '../navigation';
 import { PageHeader } from '../page-header';
-import { FormError, runAction, type SubmitResult } from './form';
+import { runAction, type SubmitResult } from './form';
 import { HistoryButtons } from './history-buttons';
 import { audioEditorLabels } from './labels';
 import { useTemplateLabels } from './site';
@@ -134,7 +134,9 @@ export function AudioEditorPage({
 
   const save = async (): Promise<void> => {
     setError(null);
-    setError(await runAction(() => onSave(project), l.saveFailed));
+    // うまくいったときは、何も書かない（待つ間に出た、別の理由を消さない）
+    const failed = await runAction(() => onSave(project), l.saveFailed);
+    if (failed !== null) setError(failed);
   };
 
   return (
@@ -153,10 +155,8 @@ export function AudioEditorPage({
           </>
         }
       />
-      <FormError>{session.error}</FormError>
-      <p className="g-sr-only" role="status">
-        {session.status}
-      </p>
+      {session.error}
+      {session.status}
       {onPlayingChange ? (
         <div className="g-audio-editor-transport" role="group" aria-label={l.transport}>
           <Button iconStart={<Icon name={playing ? 'pause' : 'play'} />} onClick={() => onPlayingChange(!playing)}>

@@ -194,6 +194,20 @@ describe('色の調整のパネル / U-61', () => {
     expect(screen.getByRole('button', { name: 'リセット' })).toBeDisabled();
   });
 
+  it('U-61 数でない値と抜けている項目は 0、範囲の外の値は端として扱う。スライダー・横の字・知らせる値をそろえる', () => {
+    const onValueChange = vi.fn();
+    const broken: Partial<ImageAdjustments> = { ...NO_ADJUSTMENTS, saturation: Number.NaN, brightness: 500, fade: -20 };
+    delete broken.contrast;
+    render(<ImageAdjustPanel label="色の調整" value={broken} onValueChange={onValueChange} />);
+    expect(['明るさ', 'コントラスト', '彩度', 'フェード'].map((name) => slider(name).valueAsNumber)).toEqual([100, 0, 0, 0]);
+    expect(slider('明るさ')).toHaveAttribute('aria-valuetext', '+100');
+    expect(slider('彩度')).toHaveAttribute('aria-valuetext', '0');
+    expect([...document.querySelectorAll('.g-adjust .g-slider-value')].map((value) => value.textContent)).toEqual(['+100', '0', '0', '0', '0', '0', '0']);
+    // ほかの項目を動かしても、直した値で知らせる（数でない値・範囲の外の値を、そのまま返さない）
+    fireEvent.change(slider('セピア'), { target: { value: '80' } });
+    expect(onValueChange).toHaveBeenLastCalledWith({ ...NO_ADJUSTMENTS, brightness: 100, sepia: 80 });
+  });
+
   it('U-61 スライダーとリセットの名前は、文言の表から出す（英語）', () => {
     render(
       <GassanProvider labels={englishLabels}>
@@ -408,6 +422,17 @@ describe('ヒストグラム / U-64', () => {
     );
     // 33 + 33 では 100 に足りないぶんは、明るい所に寄せる
     expect(chart('Histogram')).toHaveAccessibleDescription('Shadows 33%, midtones 33%, highlights 34%');
+  });
+
+  it('U-64 割合は、丸めても 0% を下回らない（足して 100 のまま）。山の無い分布は、線を描かない', () => {
+    // 暗い所 101 / 200（50.5 → 51）、中間 99 / 200（49.5 → 50）。そのまま引くと、明るい所が -1 になる
+    const { rerender } = render(<ImageHistogram label="ヒストグラム" data={histogram({ 10: 101, 100: 99 }, 200)} />);
+    expect(chart()).toHaveAccessibleDescription('暗い所 51%、中間 49%、明るい所 0%');
+    // 数えた画素はあるのに、段がどれも 0（数えた側の食い違い）。高さを決められないので、線は出さない
+    rerender(<ImageHistogram label="ヒストグラム" data={histogram({}, 10)} />);
+    expect(chart().querySelectorAll('.g-histogram-area')).toHaveLength(0);
+    rerender(<ImageHistogram label="ヒストグラム" data={{ ...histogram({}, 10), red: histogram({}, 0).luma }} channels="rgb" />);
+    expect([...chart().querySelectorAll('.g-histogram-area')].every((area) => !(area.getAttribute('d') ?? '').includes('NaN'))).toBe(true);
   });
 
   it('U-64 countHistogram は、赤・緑・青と輝度を段ごとに数える。透けきった画素は数えない', () => {

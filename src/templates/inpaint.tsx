@@ -93,6 +93,7 @@ export function InpaintPage({
   const { inpaint: l } = useTemplateLabels(INPAINT_LABELS);
   const phrase = usePhrase();
   const headingId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -102,17 +103,27 @@ export function InpaintPage({
   const [attempted, setAttempted] = useState(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<ReactNode>(null);
-  const [acceptFailure, setAcceptFailure] = useState<ReactNode>(null);
+  /** 「この絵にする」の失敗と、それがどの絵（result の src）のことか。絵が替わったら、前の絵の失敗は出さない。 */
+  const [acceptFailure, setAcceptFailure] = useState<{ src: string | undefined; error: ReactNode } | null>(null);
+  // 絵（src）が替わったら、前の絵に塗った範囲は捨てる（割合で持つ線なので、別の絵にそのまま乗ってしまう）
+  const [paintedOn, setPaintedOn] = useState(src);
+  if (paintedOn !== src) {
+    setPaintedOn(src);
+    setStrokes([]);
+  }
   const comparing = result !== null && result !== undefined;
   const painted = strokes.some((stroke) => stroke.tool === 'brush');
   const promptMissing = promptRequired && prompt.trim() === '';
 
-  // 面が替わると、押したボタンが消える。比較に替わったら見出しへ、塗る面に戻ったらプロンプトへ、フォーカスを移す
+  // 面が替わると、押したボタンが消える。比較に替わったら見出しへ、塗る面に戻ったらプロンプトへ、フォーカスを移す。
+  // ページの外で何かをしている間（待つ間に、ほかの欄で打っている）は、奪わない
   const shown = useRef(comparing);
   useEffect(() => {
     if (shown.current === comparing) return;
     shown.current = comparing;
-    (comparing ? headingRef : promptRef).current?.focus();
+    const root = rootRef.current;
+    const active = root?.ownerDocument.activeElement;
+    if (root && (!active || active === root.ownerDocument.body || root.contains(active))) (comparing ? headingRef : promptRef).current?.focus();
   }, [comparing]);
 
   const submit = (event: FormEvent<HTMLFormElement>): void => {
@@ -134,19 +145,21 @@ export function InpaintPage({
     });
   };
   const accept = async (): Promise<void> => {
+    const accepted = result?.src;
     setAcceptFailure(null);
-    setAcceptFailure(await runAction(onAccept, l.acceptFailed));
+    const error = await runAction(onAccept, l.acceptFailed);
+    setAcceptFailure(error === null ? null : { src: accepted, error });
   };
 
   return (
-    <div {...domPassthrough(rest, 'InpaintPage')} className={cx('g-inpaint', className)}>
+    <div {...domPassthrough(rest, 'InpaintPage')} ref={rootRef} className={cx('g-inpaint', className)}>
       <PageHeader title={title} description={description} breadcrumbs={breadcrumbs} actions={actions} />
       {comparing ? (
         <section className="g-inpaint-compare" aria-labelledby={headingId}>
           <h2 id={headingId} ref={headingRef} className="g-inpaint-heading" tabIndex={-1}>
             {l.compare}
           </h2>
-          <FormError>{acceptFailure}</FormError>
+          <FormError>{acceptFailure?.src === result.src ? acceptFailure.error : null}</FormError>
           <ImageCompare label={l.compare} before={{ src, alt }} after={result} ratio={`${String(width)} / ${String(height)}`} />
           <div className="g-inpaint-actions">
             <Button variant="primary" onAction={accept}>

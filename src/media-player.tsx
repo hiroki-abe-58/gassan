@@ -117,7 +117,9 @@ function usePlayer(ref: RefObject<HTMLMediaElement | null>): Player {
   };
   const seekTo = (seconds: number): void =>
     withMedia((media) => {
-      media.currentTime = Math.min(Math.max(0, seconds), Number.isFinite(media.duration) ? media.duration : 0);
+      // 長さが分からない間と、終わりの無い配信では、動かさない（つまみが使えないのと同じ条件。0 へ書くと、頭へ飛ぶ）
+      if (!Number.isFinite(media.duration) || media.duration <= 0) return;
+      media.currentTime = Math.min(Math.max(0, seconds), media.duration);
     });
   const setVolume = (volume: number): void =>
     withMedia((media) => {
@@ -164,9 +166,13 @@ function handleKeys(event: ReactKeyboardEvent<HTMLElement>, player: Player, togg
   if (!(target instanceof Element) || target.closest('[role="menu"]')) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   const forward = key === 'ArrowRight' || key === 'ArrowUp';
-  if (key === 'k' || (key === ' ' && !target.closest('button'))) player.toggle();
-  else if (key === 'm') player.toggleMute();
-  else if (key === 'f' && toggleFullscreen) toggleFullscreen();
+  // 切り替えは、押しっぱなし（repeat）では繰り返さない。既定の動き（Space でページが送られる）は止めたまま。矢印は繰り返す
+  const once = (action: () => void): void => {
+    if (!event.repeat) action();
+  };
+  if (key === 'k' || (key === ' ' && !target.closest('button'))) once(player.toggle);
+  else if (key === 'm') once(player.toggleMute);
+  else if (key === 'f' && toggleFullscreen) once(toggleFullscreen);
   else if (!key.startsWith('Arrow') || target.closest('.g-player-volume')) return;
   else if (key === 'ArrowLeft' || key === 'ArrowRight' || target.closest('.g-player-seek')) player.seekBy(forward ? SKIP : -SKIP);
   else player.nudgeVolume(forward ? VOLUME_STEP : -VOLUME_STEP);
@@ -302,6 +308,24 @@ const showTrack = (element: HTMLTrackElement | null): void => {
   if (element) element.track.mode = 'showing';
 };
 
+/** 選んだ字幕。undefined は、まだ選んでいない。null は「オフ」を選んだ。 */
+type CaptionChoice = Pick<PlayerTrack, 'src' | 'srcLang'> | null | undefined;
+
+/**
+ * 出す字幕の位置（出さないなら -1）。選んだ字幕は位置ではなく src で持ち、描くたびに tracks から引く
+ * （次の動画へ差し替わったとき、同じ位置の別の言語を出さない）。同じ src が無ければ同じ言語、それも無ければ default。
+ */
+function captionIndex(tracks: readonly PlayerTrack[], choice: CaptionChoice): number {
+  if (choice === null) return -1;
+  if (choice) {
+    const same = tracks.findIndex((track) => track.src === choice.src);
+    if (same >= 0) return same;
+    const language = tracks.findIndex((track) => track.srcLang === choice.srcLang);
+    if (language >= 0) return language;
+  }
+  return tracks.findIndex((track) => track.default);
+}
+
 /** iPhone の Safari は要素の全画面を持たず、video 要素だけを OS のプレーヤーで全画面にできる。 */
 const hasNativeFullscreen = (video: HTMLVideoElement): video is HTMLVideoElement & { webkitEnterFullscreen: () => void } =>
   'webkitEnterFullscreen' in video;
@@ -365,10 +389,12 @@ export function VideoPlayer({
   const player = usePlayer(video);
   const sources = useSources(video, src);
   const fullscreen = useFullscreen(root, video);
-  const [caption, setCaption] = useState(() => tracks.findIndex((track) => track.default));
+  const [choice, setChoice] = useState<CaptionChoice>(undefined);
   const { state } = player;
 
+  const caption = captionIndex(tracks, choice);
   const shownTrack = caption >= 0 ? tracks[caption] : undefined;
+  const setCaption = (index: number): void => setChoice(tracks[index] ?? null);
 
   const captionItems: MenuItem[] = [
     { value: '-1', label: labels.mediaCaptionsOff, checked: caption < 0 },

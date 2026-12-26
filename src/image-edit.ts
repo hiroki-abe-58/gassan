@@ -231,7 +231,8 @@ export async function flattenLayers(layers: readonly FlattenLayer[], options: Fl
     const flat = surface(options.width ?? base.width, options.height ?? base.height, 'flattenLayers');
     stack.forEach((layer, index) => {
       const image = loaded[index]?.image;
-      const opacity = Math.min(100, Math.max(0, layer.opacity ?? 100));
+      // 数でない値を globalAlpha に入れると、ブラウザは無視して、前のレイヤーの濃さのまま描く。持たないときと同じ 100 にする
+      const opacity = layer.opacity === undefined || Number.isNaN(layer.opacity) ? 100 : Math.min(100, Math.max(0, layer.opacity));
       if (!image || layer.visible === false || opacity === 0) return;
       flat.context.globalAlpha = opacity / 100;
       flat.context.drawImage(image, 0, 0, flat.canvas.width, flat.canvas.height);

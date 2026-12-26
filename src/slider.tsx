@@ -24,6 +24,12 @@ function fill(start: number, end: number): CSSProperties {
   return { '--g-fill-start': `${String(start)}%`, '--g-fill-end': `${String(end)}%` } as CSSProperties;
 }
 
+/**
+ * 値を範囲の中に収める。数でない値（NaN）は、下の端。
+ * 範囲の外の値は、ブラウザが input の値を中に収める。表示・読み上げ・塗りにも、同じ値を使う。
+ */
+const within = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, Number.isNaN(value) ? min : value));
+
 /* -------------------------------------------------------------------------- */
 /* Slider                                                                     */
 /* -------------------------------------------------------------------------- */
@@ -69,7 +75,8 @@ export function ModalSlider({
   'aria-required': ariaRequired,
   ...rest
 }: ModalSliderProps): ReactNode {
-  const [current, setCurrent] = useControllable(value, defaultValue ?? min, onValueChange);
+  const [stored, setCurrent] = useControllable(value, defaultValue ?? min, onValueChange);
+  const current = within(stored, min, max);
   const text = formatValue ? formatValue(current) : String(current);
   const from = percentOf(origin, min, max);
   const to = percentOf(current, min, max);
@@ -154,11 +161,14 @@ export function ModalRangeSlider({
   ...rest
 }: ModalRangeSliderProps): ReactNode {
   const labels = useLabels();
-  const [[low, high], setRange] = useControllable<readonly [number, number]>(
+  const [range, setRange] = useControllable<readonly [number, number]>(
     value,
     defaultValue ?? [min, max],
     (next) => onValueChange?.([next[0], next[1]]),
   );
+  // 範囲の外の値と、逆さの値（下限 > 上限）は、中に収めてから描く（知らせる値も、収めた値から作る）
+  const low = within(range[0], min, max);
+  const high = Math.max(low, within(range[1], min, max));
   const show = formatValue ?? String;
   return (
     <div

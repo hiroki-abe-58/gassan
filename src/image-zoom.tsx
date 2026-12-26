@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 
 import { IconButton } from './button';
 import { useControllable } from './internal/controllable';
@@ -26,6 +26,8 @@ export interface ImageZoomProps extends DataAttributes {
   className?: string;
 }
 
+/** 拡大の上限の既定。 */
+const DEFAULT_MAX_SCALE = 4;
 /** ボタンとキーの 1 段。 */
 const STEP = 1.5;
 /** 2 度押しで行き来する拡大率。 */
@@ -70,19 +72,25 @@ const ratioOf = (image: HTMLImageElement | null): number | null =>
  * 拡大と縮小は、ボタン・キー（+ / - / 0）・2 度押し・Ctrl とホイール（トラックパッドのつまむ動き）・2 本指でできる。
  * つまむ・引くにはボタンとスクロールの代わりがある（WCAG 2.5.1 / 2.5.7）。
  */
-export function ImageZoom({ src, alt, width, height, scale: scaleProp, defaultScale, onScaleChange, maxScale = 4, className, ...rest }: ImageZoomProps): ReactNode {
+export function ImageZoom({ src, alt, width, height, scale: scaleProp, defaultScale, onScaleChange, maxScale = DEFAULT_MAX_SCALE, className, ...rest }: ImageZoomProps): ReactNode {
   const labels = useLabels();
   const viewRef = useRef<HTMLDivElement | null>(null);
   const imageRef = useRef<HTMLImageElement | null>(null);
   const [value, setScale] = useControllable(scaleProp, defaultScale ?? 1, onScaleChange);
-  const scale = clamp(value, 1, maxScale);
+  // 上限は 1 以上（器より小さくしない）。数でない上限は既定に、数でない拡大率は 1 に戻す（表示・読み上げ・CSS の変数をそろえる）
+  const top = Number.isNaN(maxScale) ? DEFAULT_MAX_SCALE : Math.max(1, maxScale);
+  const scale = Number.isNaN(value) ? 1 : clamp(value, 1, top);
   const [natural, setNatural] = useState<number | null>(null);
   const ratio = width && height ? width / height : (natural ?? FALLBACK_RATIO);
 
-  // 続けて来る合図（ホイール・2 本指）は、描き直す前に次が来る。最後に頼んだ拡大率を覚えておき、そこから重ねる
+  // 続けて来る合図（ホイール・2 本指）は、描き直す前に次が来る。最後に頼んだ拡大率を覚えておき、そこから重ねる。
+  // 描くたびに、実際の拡大率に合わせ直す。頼んだら、利用側が値を変えなくても 1 回描き直す（受け入れられなかった拡大を、積み上げない）
   const target = useRef(scale);
   target.current = scale;
+  const [, recheck] = useReducer((turn: number) => turn + 1, 0);
   const pending = useRef<Anchor | null>(null);
+  /** 前に描いたときの拡大率。 */
+  const shown = useRef(scale);
 
   // 描く前に読み込みが終わっていた絵（キャッシュ・サーバーで描いた HTML）は、load の合図が来ない
   useEffect(() => {
@@ -94,7 +102,7 @@ export function ImageZoom({ src, alt, width, height, scale: scaleProp, defaultSc
   const zoomTo = useEvent((next: number, point?: Point): void => {
     const view = viewRef.current;
     const image = imageRef.current;
-    const wanted = clamp(next, 1, maxScale);
+    const wanted = clamp(next, 1, top);
     if (!view || !image || wanted === target.current) return;
     const box = view.getBoundingClientRect();
     const rect = image.getBoundingClientRect();
@@ -107,20 +115,24 @@ export function ImageZoom({ src, alt, width, height, scale: scaleProp, defaultSc
       ay: y - box.top,
     };
     target.current = wanted;
+    recheck();
     setScale(wanted);
   });
   const zoomBy = useEvent((factor: number, point?: Point): void => zoomTo(target.current * factor, point));
 
-  // 絵の大きさが変わった後、覚えておいた点が同じ場所に来るように送る
+  // 絵の大きさが変わった後、覚えておいた点が同じ場所に来るように送る。
+  // 拡大率が変わらなかった描き直し（利用側が受け入れなかった）では、覚えた点を捨てる（後の、関係のない変化で使わない）
   useLayoutEffect(() => {
     const anchor = pending.current;
     const view = viewRef.current;
     const image = imageRef.current;
     pending.current = null;
+    if (shown.current === scale) return;
+    shown.current = scale;
     if (!anchor || !view || !image) return;
     view.scrollLeft = image.offsetLeft + anchor.fx * image.offsetWidth - anchor.ax;
     view.scrollTop = image.offsetTop + anchor.fy * image.offsetHeight - anchor.ay;
-  }, [scale]);
+  });
 
   useEffect(() => {
     const view = viewRef.current;
@@ -228,7 +240,7 @@ export function ImageZoom({ src, alt, width, height, scale: scaleProp, defaultSc
             {labels.zoomLevel(percent)}
           </span>
         </span>
-        <IconButton size="sm" label={labels.zoomIn} aria-disabled={scale >= maxScale ? true : undefined} onClick={() => zoomBy(STEP)}>
+        <IconButton size="sm" label={labels.zoomIn} aria-disabled={scale >= top ? true : undefined} onClick={() => zoomBy(STEP)}>
           <Icon name="plus" />
         </IconButton>
         <IconButton size="sm" label={labels.zoomReset} aria-disabled={scale <= 1 ? true : undefined} onClick={() => zoomTo(1)}>

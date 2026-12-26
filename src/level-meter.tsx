@@ -36,7 +36,8 @@ function bar(level: number): ReactNode {
 export function LevelMeter({ label, level, orientation = 'horizontal', className, ...rest }: LevelMeterProps): ReactNode {
   const labels = useLabels();
   const [first, second] = typeof level === 'number' ? [level] : level;
-  const peak = second === undefined ? first : Math.max(first, second);
+  // 数でない振れは、音が無いものとして比べる（Math.max は、片方が NaN だと NaN を返し、もう片方の大きさが読まれなくなる）
+  const peak = second === undefined ? first : Math.max(Number.isNaN(first) ? 0 : first, Number.isNaN(second) ? 0 : second);
   const over = peak >= 1;
   const now = Math.round(Math.min(0, decibels(peak))) + 0;
   return (

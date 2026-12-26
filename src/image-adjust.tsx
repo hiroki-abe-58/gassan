@@ -41,6 +41,17 @@ export interface ImageAdjustPanelProps extends DataAttributes {
   className?: string;
 }
 
+/** 全部の項目が入った値にする。抜けている項目と数でない値は 0、範囲の外の値は端に寄せる（絵に掛ける側と同じ扱い）。 */
+function complete(value: Partial<ImageAdjustments>): ImageAdjustments {
+  const result = { ...NO_ADJUSTMENTS };
+  for (const key of ALL_CONTROLS) {
+    const [min, max] = ADJUSTMENT_RANGE[key];
+    const raw = value[key] ?? 0;
+    result[key] = Number.isFinite(raw) ? Math.min(max, Math.max(min, raw)) : 0;
+  }
+  return result;
+}
+
 /** 0 を中心にした値は、正に + を付ける（「+20」「-20」「0」）。 */
 const signed = (value: number): string => (value > 0 ? `+${String(value)}` : String(value));
 
@@ -54,8 +65,10 @@ const signed = (value: number): string => (value > 0 ? `+${String(value)}` : Str
 export function ImageAdjustPanel({ label, value, defaultValue, onValueChange, controls = ALL_CONTROLS, disabled = false, className, ...rest }: ImageAdjustPanelProps): ReactNode {
   const labels = useLabels();
   const base = useId();
-  const [current, setCurrent] = useControllable<Partial<ImageAdjustments>>(value, defaultValue ?? NO_ADJUSTMENTS, (next) => onValueChange?.({ ...NO_ADJUSTMENTS, ...next }));
-  const change = (patch: Partial<ImageAdjustments>): void => setCurrent({ ...NO_ADJUSTMENTS, ...current, ...patch });
+  const [given, setCurrent] = useControllable<Partial<ImageAdjustments>>(value, defaultValue ?? NO_ADJUSTMENTS, (next) => onValueChange?.({ ...NO_ADJUSTMENTS, ...next }));
+  // スライダー・横の字・知らせる値が、同じ値を指すようにする（スライダーは、自分で範囲に収める）
+  const current = complete(given);
+  const change = (patch: Partial<ImageAdjustments>): void => setCurrent({ ...current, ...patch });
 
   return (
     <div {...domPassthrough(rest, 'ImageAdjustPanel')} className={cx('g-adjust', className)} role="group" aria-label={label}>
@@ -72,7 +85,7 @@ export function ImageAdjustPanel({ label, value, defaultValue, onValueChange, co
               min={min}
               max={max}
               origin={0}
-              value={current[key] ?? 0}
+              value={current[key]}
               onValueChange={(next) => change({ [key]: next })}
               formatValue={min < 0 ? signed : undefined}
               showValue
@@ -212,8 +225,9 @@ function peakOf(channels: readonly (readonly number[])[]): number {
 /** 輝度で見た、暗い所・中間・明るい所の割合（百分率。足して 100）。 */
 function shares(data: ImageHistogramData): { shadows: number; midtones: number; highlights: number } {
   const sum = (from: number, to: number): number => data.luma.slice(from, to).reduce((total, count) => total + count, 0);
-  const shadows = Math.round((sum(0, 85) / data.total) * 100);
-  const midtones = Math.round((sum(85, 170) / data.total) * 100);
+  // 丸めた 2 つを足すと 100 を越えることがある（50.5 と 49.5）。後の割合は、残りの中に収める（負にしない）
+  const shadows = Math.min(100, Math.round((sum(0, 85) / data.total) * 100));
+  const midtones = Math.min(100 - shadows, Math.round((sum(85, 170) / data.total) * 100));
   return { shadows, midtones, highlights: 100 - shadows - midtones };
 }
 
@@ -238,10 +252,12 @@ export function ImageHistogram({ data, label, channels = 'luma', className, ...r
         ]
       : [{ id: 'luma', bins: drawn.luma }];
   const peak = peakOf(lines.map((line) => line.bins));
+  // 山が無い（段がどれも 0）と、高さを決められない（0 で割る）。線は出さない
+  const drawnLines = peak > 0 ? lines : [];
   return (
     <div {...domPassthrough(rest, 'ImageHistogram')} className={cx('g-histogram', className)} role="img" aria-label={label} aria-describedby={drawn ? summaryId : undefined}>
       <svg className="g-histogram-chart" viewBox={`0 0 ${String(LEVELS)} ${String(HEIGHT)}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        {lines.map((line) => (
+        {drawnLines.map((line) => (
           <path key={line.id} className="g-histogram-area" data-channel={line.id} d={areaPath(line.bins, peak)} />
         ))}
       </svg>

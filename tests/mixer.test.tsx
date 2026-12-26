@@ -70,6 +70,49 @@ describe('縦のスライダー / I-10', () => {
     // 右から左の文書の規則（to left）より後ろに書いて、縦が勝つ
     expect(css.indexOf('.g-slider[data-orientation="vertical"] {')).toBeGreaterThan(css.indexOf('.g-slider:dir(rtl) {'));
   });
+
+  it('I-10 範囲の外の値と、数でない値は、中に収めて、input・表示・読み上げ・塗りをそろえる', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const format = (value: number): string => `${String(value)} 個`;
+    const shown = (input: HTMLElement): string => input.closest('.g-slider')?.querySelector('.g-slider-value')?.textContent ?? '';
+    // 値を持つ（uncontrolled）間に、max が後から縮む
+    const first = render(<Modal.Slider aria-label="量" defaultValue={80} showValue formatValue={format} />);
+    first.rerender(<Modal.Slider aria-label="量" defaultValue={80} max={50} showValue formatValue={format} />);
+    const amount = screen.getByRole('slider', { name: '量' });
+    expect(amount).toHaveValue('50');
+    expect(amount).toHaveAttribute('aria-valuetext', '50 個');
+    expect(shown(amount)).toBe('50 個');
+    expect(fill(amount)).toEqual(['0%', '100%']);
+    first.unmount();
+    const second = render(<Modal.Slider aria-label="比" min={10} max={20} value={Number.NaN} showValue />);
+    const ratio = screen.getByRole('slider', { name: '比' });
+    expect(ratio).toHaveValue('10');
+    expect(shown(ratio)).toBe('10');
+    expect(fill(ratio)).toEqual(['0%', '0%']);
+    second.rerender(<Modal.Slider aria-label="比" min={10} max={20} value={-5} showValue />);
+    expect(ratio).toHaveValue('10');
+    expect(shown(ratio)).toBe('10');
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it('I-10 2 つ摘みは、範囲の外の値と逆さの値を、中に収め、下限を上限より上にしないで描き、知らせる', () => {
+    const onValueChange = vi.fn();
+    const shown = (): string => document.querySelector('.g-slider-value')?.textContent ?? '';
+    const first = render(<Modal.RangeSlider aria-label="価格" defaultValue={[-50, 200]} showValue onValueChange={onValueChange} />);
+    const low = screen.getByRole('slider', { name: '下限' });
+    expect(low).toHaveValue('0');
+    expect(screen.getByRole('slider', { name: '上限' })).toHaveValue('100');
+    expect(shown()).toBe('0 – 100');
+    expect(fill(low)).toEqual(['0%', '100%']);
+    fireEvent.change(low, { target: { value: '10' } });
+    expect(onValueChange).toHaveBeenLastCalledWith([10, 100]);
+    first.unmount();
+    render(<Modal.RangeSlider aria-label="価格" value={[80, 20]} showValue />);
+    expect(screen.getByRole('slider', { name: '下限' })).toHaveValue('80');
+    expect(screen.getByRole('slider', { name: '上限' })).toHaveValue('80');
+    expect(shown()).toBe('80 – 80');
+    expect(fill(screen.getByRole('slider', { name: '下限' }))).toEqual(['80%', '80%']);
+  });
 });
 
 describe('レベルメーター / U-72', () => {
@@ -121,6 +164,18 @@ describe('レベルメーター / U-72', () => {
     expect(length(right)).toBe('1');
     expect(right).toHaveAttribute('data-over');
     expect(meter).toHaveAttribute('aria-valuetext', '音割れ');
+  });
+
+  it('U-72 左右の片方が数でなくても、読む値は、もう片方の大きさ', () => {
+    const { rerender } = render(<LevelMeter label="レベル" level={[Number.NaN, 0.5]} />);
+    const meter = screen.getByRole('meter');
+    // 0.5 は -6 dB
+    expect(meter).toHaveAttribute('aria-valuenow', '-6');
+    expect(meter).toHaveAttribute('aria-valuetext', '-6 dB');
+    expect(length(bars(meter)[0])).toBe('0');
+    rerender(<LevelMeter label="レベル" level={[1.2, Number.NaN]} />);
+    expect(meter).toHaveAttribute('aria-valuetext', '音割れ');
+    expect(meter).toHaveAttribute('data-over');
   });
 
   it('U-72 向きは既定が横。縦を渡せ、data-* と className も渡せる', () => {
@@ -278,6 +333,24 @@ describe('ミキサー / U-71', () => {
     expect(control('効果音', 'slider', 'パン')).toHaveAttribute('aria-valuetext', '左 100%');
     fireEvent.change(control('効果音', 'slider', '音量'), { target: { value: '0.4' } });
     expect(onChange.mock.calls[0]?.[0]).toEqual([{ id: 'a', title: '効果音', volume: 0.4, pan: -3, source: 'fx.wav' }]);
+  });
+
+  it('U-71 数でない音量とパン（NaN）は、音量 0 と中央として描く。mixerGain は 0〜1 に収めて返す', () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    render(<Desk initial={[{ id: 'a', title: '効果音', volume: Number.NaN, pan: Number.NaN }]} />);
+    expect(control('効果音', 'slider', '音量')).toHaveValue('0');
+    expect(control('効果音', 'slider', '音量')).toHaveAttribute('aria-valuetext', '0%');
+    expect(fill(control('効果音', 'slider', '音量'))).toEqual(['0%', '0%']);
+    expect(strip('効果音').querySelector('.g-mixer-value')).toHaveTextContent('0%');
+    expect(control('効果音', 'slider', 'パン')).toHaveValue('0');
+    expect(control('効果音', 'slider', 'パン')).toHaveAttribute('aria-valuetext', '中央');
+    // 鳴らす音量が 0 なので、鳴っていない印が付く
+    expect(strip('効果音')).toHaveAttribute('data-silent');
+    expect(error).not.toHaveBeenCalled();
+    expect(mixerGain({ volume: Number.NaN }, [])).toBe(0);
+    expect(mixerGain({ volume: Infinity }, [])).toBe(1);
+    expect(mixerGain({ volume: 1.5 }, [])).toBe(1);
+    expect(mixerGain({ volume: -1 }, [])).toBe(0);
   });
 
   it('U-71 チャンネルの id の重複は、開発時に知らせる。data-* と className を渡せる', () => {

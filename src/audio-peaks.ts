@@ -11,6 +11,8 @@ export interface ReadAudioPeaksOptions {
   count?: number;
 }
 
+const DEFAULT_COUNT = 512;
+
 /**
  * 音声のデータから、波形の山を読む。U-69。
  *
@@ -24,7 +26,9 @@ export interface ReadAudioPeaksOptions {
  */
 export async function readAudioPeaks(source: Blob | ArrayBuffer, options: ReadAudioPeaksOptions = {}): Promise<AudioPeaks> {
   if (typeof OfflineAudioContext === 'undefined') throw new Error('[gassan] readAudioPeaks: Web Audio is not available in this environment.');
-  const count = Math.max(1, Math.floor(options.count ?? 512));
+  // 数でない・有限でない数は、既定に戻す（その長さの配列は作れない）。小数は切り捨て、1 より小さければ 1 個
+  const wanted = Math.floor(options.count ?? DEFAULT_COUNT);
+  const count = Number.isFinite(wanted) ? Math.max(1, wanted) : DEFAULT_COUNT;
   // 解くだけなので、鳴らさない文脈を使う（音の出口を開かない。人の操作を待たない）。解くと渡した器は空になるので、写しを渡す
   const data = source instanceof Blob ? await source.arrayBuffer() : source.slice(0);
   const audio = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);

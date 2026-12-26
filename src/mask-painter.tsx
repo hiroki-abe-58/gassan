@@ -1,8 +1,8 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 
 import { Button, IconButton } from './button';
 import { useControllable } from './internal/controllable';
-import { REDO_ICON, UNDO_ICON, useUndoHistory } from './internal/history';
+import { REDO_ICON, UNDO_ICON } from './internal/history';
 import { PathIcon } from './internal/icons';
 import { useNaturalSize } from './internal/image-stage';
 import { maskPoint, paintMask, type MaskStroke } from './internal/mask';
@@ -38,9 +38,21 @@ const ERASER_ICON = 'M8.5 16.5 3.9 11.9a1.2 1.2 0 0 1 0-1.7l6.3-6.3a1.2 1.2 0 0 
 
 const NO_STROKES: readonly MaskStroke[] = [];
 
-/** 太さの範囲（絵の幅に対する百分率）。 */
+/** 太さの範囲と既定（絵の幅に対する百分率）。 */
 const MIN_SIZE = 1;
 const MAX_SIZE = 40;
+const DEFAULT_SIZE = 8;
+
+/** 元に戻す先（past）と、やり直す先（future）。どちらも、末尾が次に使う値。 */
+interface StrokeHistory {
+  past: readonly (readonly MaskStroke[])[];
+  future: readonly (readonly MaskStroke[])[];
+}
+
+const NO_HISTORY: StrokeHistory = { past: [], future: [] };
+
+/** 同じ線の並びか。配列を作り直しただけの value を、変わったものと見ない。 */
+const sameStrokes = (a: readonly MaskStroke[], b: readonly MaskStroke[]): boolean => a.length === b.length && a.every((stroke, index) => stroke === b[index]);
 
 /** キーの 1 回で動く量（絵に対する割合）。Shift で大きく動かす。 */
 const STEP = 0.01;
@@ -66,15 +78,24 @@ const percent = (value: number): string => `${String(value)}%`;
  * 値（MaskStroke の並び）は、絵に対する割合で持つ線なので、絵の画素数や画面の大きさに依らない。絵にするのは renderMask。
  * 塗る面はボタンで、矢印キーで動かし、Space / Enter で塗り始める・塗り終える（引かずに塗る手段）。
  */
-export function MaskPainter({ src, alt, label, value, defaultValue, onValueChange, defaultBrushSize = 8, crossOrigin, disabled = false, className, ...rest }: MaskPainterProps): ReactNode {
+export function MaskPainter({ src, alt, label, value, defaultValue, onValueChange, defaultBrushSize = DEFAULT_SIZE, crossOrigin, disabled = false, className, ...rest }: MaskPainterProps): ReactNode {
   const labels = useLabels();
   const hintId = useId();
   const sizeId = useId();
   const { ref: imageRef, natural, onLoad } = useNaturalSize(src);
   const [strokes, setStrokes] = useControllable<readonly MaskStroke[]>(value, defaultValue ?? NO_STROKES, (next) => onValueChange?.([...next]));
-  const history = useUndoHistory<readonly MaskStroke[]>();
+  // 履歴は、ここで持つ（受け入れられた変更だけを積み、外から値が替わったら捨てる）
+  const [history, setHistory] = useState(NO_HISTORY);
+  // 頼んだ変更（変える前の線と、受け入れられたら置く履歴）。頼んだら、利用側が値を変えなくても 1 回描き直して、受け入れられたかを見る
+  const asked = useRef<{ from: readonly MaskStroke[]; history: StrokeHistory } | null>(null);
+  const [, recheck] = useReducer((turn: number) => turn + 1, 0);
+  /** 前に描いたときの線（頼んでいない変化を見分ける）。 */
+  const seen = useRef(strokes);
+  const shownSrc = useRef(src);
+  /** 押しっぱなしの Enter の途中か。 */
+  const heldEnter = useRef(false);
   const [tool, setTool] = useState<MaskStroke['tool']>('brush');
-  const [size, setSize] = useState(Math.min(MAX_SIZE, Math.max(MIN_SIZE, defaultBrushSize)));
+  const [size, setSize] = useState(Number.isFinite(defaultBrushSize) ? Math.min(MAX_SIZE, Math.max(MIN_SIZE, defaultBrushSize)) : DEFAULT_SIZE);
   const [pointer, setPointer] = useState<Point | null>(null);
   const [keyAt, setKeyAt] = useState<Point>([0.5, 0.5]);
   const [painting, setPainting] = useState<'pointer' | 'key' | null>(null);
@@ -115,17 +136,33 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
     };
   }, [redraw, natural]);
 
-  /** 値を変えて、戻せるように前の値を取っておく。 */
-  const commit = (next: readonly MaskStroke[]): void => {
-    history.record(strokes);
+  // 線が変わったのを見てから、履歴を進めて、読み上げる（利用側が受け入れなかった変更では、何もしない）。
+  // 頼んでいないのに変わったとき（外から value が替わった・絵を替えて空にした）は、履歴を捨てる（前の線へは戻せない）
+  useEffect(() => {
+    const request = asked.current;
+    asked.current = null;
+    const changed = !sameStrokes(strokes, request ? request.from : seen.current);
+    seen.current = strokes;
+    if (!changed) return;
+    setHistory(request ? request.history : NO_HISTORY);
+    // 外から替わったときは、読み上げの文も空に戻す（次に引いた 1 本目が、前と同じ文でも伝わる）
+    setStatus(request ? labels.maskStatus(strokes.length) : '');
+  });
+
+  /** 値を変えるよう頼む。受け入れられたら、履歴を after にする。 */
+  const ask = (next: readonly MaskStroke[], after: StrokeHistory): void => {
+    asked.current = { from: strokes, history: after };
+    recheck();
     setStrokes(next);
-    setStatus(labels.maskStatus(next.length));
   };
+  /** 値を変えて、戻せるように前の値を取っておく。 */
+  const commit = (next: readonly MaskStroke[]): void => ask(next, { past: [...history.past, strokes], future: [] });
   const step = (direction: 'undo' | 'redo'): void => {
-    const target = history[direction](strokes);
+    const [from, to] = direction === 'undo' ? [history.past, history.future] : [history.future, history.past];
+    const target = from.at(-1);
     if (target === undefined) return;
-    setStrokes(target);
-    setStatus(labels.maskStatus(target.length));
+    const [rest, grown] = [from.slice(0, -1), [...to, strokes]];
+    ask(target, direction === 'undo' ? { past: rest, future: grown } : { past: grown, future: rest });
   };
 
   const begin = (at: Point, pointerId: number | null): void => {
@@ -150,6 +187,21 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
     else redraw();
   };
 
+  // 止められたら、塗りかけの線は捨てる（確定しない）。押せなくなったボタンには blur が来ないので、ここで片づける
+  useEffect(() => {
+    if (disabled) finish(false);
+  }, [disabled]);
+
+  // 線を部品が持っているときは、絵を替えたら空にする（前の絵の線と履歴を、次の絵に持ち越さない）
+  useEffect(() => {
+    if (shownSrc.current === src) return;
+    shownSrc.current = src;
+    if (value !== undefined) return;
+    finish(false);
+    setHistory(NO_HISTORY);
+    if (strokes.length > 0) setStrokes(NO_STROKES);
+  }, [src]);
+
   const pointAt = (event: ReactPointerEvent<HTMLButtonElement>): Point | null => {
     const box = stageRef.current?.getBoundingClientRect();
     return box && box.width > 0 && box.height > 0 ? maskPoint((event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height) : null;
@@ -157,7 +209,8 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
 
   const onPointerDown = (event: ReactPointerEvent<HTMLButtonElement>): void => {
     const at = pointAt(event);
-    if (event.button !== 0 || !at || draft.current) return;
+    // disabled の属性だけでは止まらない（ブラウザは、押せないボタンにも pointerdown を届ける。止まるのは click と mouse の合図だけ）
+    if (disabled || event.button !== 0 || !at || draft.current) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     setPointer(at);
     begin(at, event.pointerId);
@@ -173,6 +226,7 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
   };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>): void => {
+    heldEnter.current = event.key === 'Enter' && event.repeat;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
     if (event.key === 'Escape' && draft.current?.pointerId === null) {
       // やめるのは、塗りかけの線だけ（外のモーダルは閉じさせない）
@@ -192,7 +246,8 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
   };
   /** キーで押したとき（Space / Enter）だけ、塗り始める・塗り終える。ポインタの click は、引く操作の方で扱っている。 */
   const onClick = (event: ReactMouseEvent<HTMLButtonElement>): void => {
-    if (event.detail !== 0) return;
+    // Enter を押し続けると、ブラウザは click を繰り返し届ける。塗り始めと塗り終わりを繰り返さない（点の線が増え続ける）
+    if (event.detail !== 0 || heldEnter.current) return;
     if (draft.current?.pointerId === null) finish(true);
     else if (!draft.current) begin(keyAt, null);
   };
@@ -228,6 +283,9 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
               onPointerCancel={endPointer(false)}
               onPointerLeave={() => setPointer(null)}
               onKeyDown={onKeyDown}
+              onKeyUp={() => {
+                heldEnter.current = false;
+              }}
               onClick={onClick}
               // 塗りかけの線は、黙って捨てない
               onBlur={() => finish(true)}
@@ -245,8 +303,8 @@ export function MaskPainter({ src, alt, label, value, defaultValue, onValueChang
       <Toolbar label={labels.maskTools} className="g-mask-tools">
         {tools(labels.maskBrush, BRUSH_ICON, tool === 'brush', !disabled, () => setTool('brush'))}
         {tools(labels.maskEraser, ERASER_ICON, tool === 'eraser', !disabled, () => setTool('eraser'))}
-        {tools(labels.richTextUndo, UNDO_ICON, undefined, !disabled && history.canUndo, () => step('undo'))}
-        {tools(labels.richTextRedo, REDO_ICON, undefined, !disabled && history.canRedo, () => step('redo'))}
+        {tools(labels.richTextUndo, UNDO_ICON, undefined, !disabled && history.past.length > 0, () => step('undo'))}
+        {tools(labels.richTextRedo, REDO_ICON, undefined, !disabled && history.future.length > 0, () => step('redo'))}
         <Button size="sm" className="g-mask-clear" aria-disabled={disabled || strokes.length === 0 ? true : undefined} onClick={() => commit([])}>
           {labels.maskClear}
         </Button>

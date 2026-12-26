@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { useEffect, useId, useReducer, useRef, useState, type CSSProperties, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 
 import { Button, IconButton } from './button';
 import { ModalField } from './fields';
@@ -23,6 +23,7 @@ import {
 } from './internal/crop';
 import { PathIcon } from './internal/icons';
 import { rotatedImageStyle, useNaturalSize } from './internal/image-stage';
+import { useLiveStatus } from './internal/live-status';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { useLabels } from './labels';
 import { Tooltip } from './overlay';
@@ -92,6 +93,12 @@ const percent = (value: number): string => `${String(value * 100)}%`;
 const STEP = 0.01;
 const BIG_STEP = 0.1;
 
+/** 枠の最小の大きさの既定（元の絵の画素）。 */
+const DEFAULT_MIN_SIZE = 16;
+
+const sameCrop = (a: ImageCrop, b: ImageCrop): boolean =>
+  a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.rotate === b.rotate && a.flipX === b.flipX && a.flipY === b.flipY;
+
 interface Drag {
   pointerId: number;
   startX: number;
@@ -119,7 +126,7 @@ export function ImageCropper({
   onValueChange,
   aspect,
   shape = 'rect',
-  minSize = 16,
+  minSize = DEFAULT_MIN_SIZE,
   rotate = true,
   flip = true,
   fields = true,
@@ -137,15 +144,21 @@ export function ImageCropper({
   const { ref: imageRef, natural, onLoad } = useNaturalSize(src);
   const color = useColorFilter(adjustments, filter);
   const [dragging, setDragging] = useState(false);
-  const [status, setStatus] = useState('');
+  const [status, tell] = useLiveStatus();
   const [draft, setDraft] = useState<{ field: keyof CropPixels; value: number | null } | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
+  // 読み上げを頼んだ変更（変える前の値）。頼んだら、利用側が値を変えなくても 1 回描き直して、受け入れられたかを見る
+  const asked = useRef<ImageCrop | null>(null);
+  const [, recheck] = useReducer((turn: number) => turn + 1, 0);
+  const shownSrc = useRef(src);
 
   // 丸い枠は、正方形でだけ円になる
   const ratio = shape === 'round' ? 1 : aspect;
+  // 下限は 1 画素（0 や負の数では、枠が潰れる・裏返る）。数でなければ、既定に戻す
+  const least = Number.isNaN(minSize) ? DEFAULT_MIN_SIZE : Math.max(1, minSize);
   const size = natural ? displayedSize(crop.rotate, natural) : null;
-  const limits = size ? cropLimits(ratio, minSize, size) : null;
+  const limits = size ? cropLimits(ratio, least, size) : null;
   const shown = limits ? conformCrop(crop, limits) : crop;
   const pixels = natural ? cropPixels(shown, natural.width, natural.height) : null;
 
@@ -159,10 +172,32 @@ export function ImageCropper({
     // 直すのは、値か縛りが変わったときだけ（利用側が値を受け取らなくても、描くたびには知らせない）
   }, [mismatch, crop.x, crop.y, crop.width, crop.height, limits?.ratio, limits?.minWidth, limits?.minHeight]);
 
+  // 読み上げるのは、値が実際に変わったのを見てから（いまの枠を言う）。利用側が受け入れなかったら、何も言わない
+  useEffect(() => {
+    const from = asked.current;
+    asked.current = null;
+    if (from && pixels && !sameCrop(from, crop)) tell(labels.cropStatus(pixels));
+  });
+
+  // 値を部品が持っているときは、絵を替えたら初めの値に戻す（前の絵の枠・回転・反転を、次の絵に持ち越さない）
+  useEffect(() => {
+    if (shownSrc.current === src) return;
+    shownSrc.current = src;
+    setDraft(null);
+    const initial = defaultValue ?? FULL_CROP;
+    if (value !== undefined || sameCrop(crop, initial)) return;
+    conforming.current = true;
+    setCrop(initial);
+    conforming.current = false;
+  }, [src]);
+
   /** 変えた値を知らせる。キーとボタンでは、結果を読み上げる。 */
   const commit = (next: ImageCrop, announce: boolean): void => {
+    if (announce) {
+      asked.current = crop;
+      recheck();
+    }
     setCrop(next);
-    if (announce && natural) setStatus(labels.cropStatus(cropPixels(next, natural.width, natural.height)));
   };
 
   const dragHandlers = (edge: CropEdge | null): { onPointerDown: (event: ReactPointerEvent<HTMLButtonElement>) => void; onPointerMove: (event: ReactPointerEvent<HTMLButtonElement>) => void; onPointerUp: () => void; onPointerCancel: () => void; onLostPointerCapture: () => void } => {
@@ -207,7 +242,7 @@ export function ImageCropper({
     };
 
   /** 回した後の向きでの縛りに合わせる（比率を固定している間に回すと、枠の比率が逆になるため）。 */
-  const settle = (next: ImageCrop): ImageCrop => (natural ? conformCrop(next, cropLimits(ratio, minSize, displayedSize(next.rotate, natural))) : next);
+  const settle = (next: ImageCrop): ImageCrop => (natural ? conformCrop(next, cropLimits(ratio, least, displayedSize(next.rotate, natural))) : next);
 
   const fieldLabels: Record<keyof CropPixels, string> = { x: labels.cropLeft, y: labels.cropTop, width: labels.cropWidth, height: labels.cropHeight };
   const fieldMax = (field: keyof CropPixels): number => {
@@ -253,9 +288,7 @@ export function ImageCropper({
       <p id={hintId} hidden>
         {labels.cropKeys}
       </p>
-      <p className="g-sr-only" role="status">
-        {status}
-      </p>
+      {status}
       <Toolbar label={labels.cropTools} className="g-cropper-tools">
         {rotate ? tool(labels.rotateLeft, ROTATE_LEFT_ICON, () => rotateCrop(shown, -1)) : null}
         {rotate ? tool(labels.rotateRight, ROTATE_RIGHT_ICON, () => rotateCrop(shown, 1)) : null}

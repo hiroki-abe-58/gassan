@@ -308,6 +308,56 @@ describe('音の編集 / P-72', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 
+  it('P-72 元に戻すを続けて押しても、そのたびに読み上げる（同じ文でも、読み上げの節を作り直す）', () => {
+    mount();
+    const status = (): Element | null => document.querySelector('.g-audio-editor > [role="status"]');
+    fireEvent.click(within(strip('語り')).getByRole('button', { name: 'ミュート' }));
+    fireEvent.click(within(strip('音楽')).getByRole('button', { name: 'ソロ' }));
+    fireEvent.click(button('元に戻す'));
+    expect(status()).toHaveTextContent('元に戻しました');
+    const first = status()?.firstElementChild;
+    expect(first).toBeInstanceOf(HTMLElement);
+    fireEvent.click(button('元に戻す'));
+    expect(status()).toHaveTextContent('元に戻しました');
+    expect(status()?.firstElementChild).not.toBe(first);
+  });
+
+  it('P-72 置ける空きが無い素材を続けて足すと、そのたびに理由を知らせる（同じ文でも、知らせの節を作り直す）', () => {
+    mount();
+    fireEvent.click(button('「長い曲」をタイムラインに足す'));
+    const first = screen.getByRole('alert');
+    fireEvent.click(button('「長い曲」をタイムラインに足す'));
+    expect(screen.getByRole('alert')).toHaveTextContent('「長い曲」を置ける空きがありません。');
+    expect(screen.getByRole('alert')).not.toBe(first);
+  });
+
+  it('P-72 保存の成功は、待つ間に出た別の理由（置ける空きが無い）を消さない', async () => {
+    let settle: (result: undefined) => void = () => undefined;
+    const onSave = vi.fn(() => new Promise<undefined>((done) => (settle = done)));
+    mount({ onSave });
+    fireEvent.click(button('保存'));
+    fireEvent.click(button('「長い曲」をタイムラインに足す'));
+    expect(screen.getByRole('alert')).toHaveTextContent('「長い曲」を置ける空きがありません。');
+    await act(async () => {
+      settle(undefined);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(button('保存')).not.toHaveAttribute('aria-busy'));
+    expect(screen.getByRole('alert')).toHaveTextContent('「長い曲」を置ける空きがありません。');
+  });
+
+  it('P-72 再生位置が数でない（NaN）・刻みに乗らないときの「足す」は、0 秒から・刻みにそろえて、空きを探す', () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const quiet = { ...PROJECT, tracks: PROJECT.tracks.map((track) => ({ ...track, clips: [] })) };
+    const { onValueChange, rerender } = mount({ currentTime: Number.NaN, defaultValue: quiet });
+    fireEvent.click(button('「雨の音」をタイムラインに足す'));
+    expect(last(onValueChange).tracks[0]?.clips).toEqual([{ id: 'rain-1', title: '雨の音', start: 0, duration: 8, mediaId: 'rain', offset: 0 }]);
+    spy.mockRestore();
+    rerender(<AudioEditorPage title="番組の音" duration={30} media={MEDIA} defaultValue={quiet} currentTime={12.283412} onSave={vi.fn()} onValueChange={onValueChange} />);
+    fireEvent.click(button('「雨の音」をタイムラインに足す'));
+    expect(last(onValueChange).tracks[0]?.clips.at(-1)).toMatchObject({ id: 'rain-2', start: 12.3 });
+  });
+
   it('P-72 見出しの横に操作を足せ、data-* と className を渡せる', () => {
     mount({ actions: <a href="/audio">やめる</a>, className: 'mine', ...{ 'data-testid': 'editor' } });
     const root = screen.getByTestId('editor');

@@ -202,6 +202,87 @@ describe('写真の編集 / P-68', () => {
     expect(templatesCss).toMatch(/@media \(forced-colors: active\) \{\s*\.g-photo-editor-stage > \.g-btn\[aria-pressed="true"\] \{ forced-color-adjust: none; background: Highlight; color: HighlightText; \}/);
   });
 
+  it('P-68 スライダーを 1 本だけ動かした後のリセットも、1 回ぶんとして戻せる（直前のスライダーの分とまとめない）', () => {
+    const { onValueChange } = mount();
+    open('調整');
+    move('明るさ', 20);
+    move('明るさ', 30);
+    fireEvent.click(within(screen.getByRole('group', { name: '調整' })).getByRole('button', { name: 'リセット' }));
+    expect(last(onValueChange).adjustments).toEqual(NO_ADJUSTMENTS);
+    // 1 回目: リセットだけ戻る。2 回目: 明るさの 2 回ぶんが、まとめて戻る
+    fireEvent.click(button('元に戻す'));
+    expect(last(onValueChange).adjustments).toEqual({ ...NO_ADJUSTMENTS, brightness: 30 });
+    fireEvent.click(button('元に戻す'));
+    expect(last(onValueChange).adjustments).toEqual(NO_ADJUSTMENTS);
+    expect(button('元に戻す')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('P-68 枠を動かした後の切り抜きのリセットも、1 回ぶんとして戻せる（比率を固定していても）', () => {
+    const reset = (): HTMLElement => within(screen.getByRole('group', { name: '切り抜き' })).getByRole('button', { name: 'リセット' });
+    const { onValueChange, unmount } = mount({ defaultValue: { crop: { ...FULL_CROP, x: 0.2, y: 0.2, width: 0.5, height: 0.5 } } });
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowRight' });
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowRight' });
+    fireEvent.click(reset());
+    expect(last(onValueChange).crop).toEqual(FULL_CROP);
+    // 1 回目: リセットだけ戻る。2 回目: 動かした 2 回ぶんが、まとめて戻る
+    fireEvent.click(button('元に戻す'));
+    expect(last(onValueChange).crop.x).toBeCloseTo(0.22);
+    expect(last(onValueChange).crop.width).toBe(0.5);
+    fireEvent.click(button('元に戻す'));
+    expect(last(onValueChange).crop.x).toBeCloseTo(0.2);
+    expect(button('元に戻す')).toHaveAttribute('aria-disabled', 'true');
+    unmount();
+
+    // 比率を固定したページのリセットは、その比率で収まる最大の枠を、中央に置く（絵は 400 × 200。正方形なら、幅が半分）
+    const fixed = mount({ aspects: [{ id: 'square', label: '1:1', value: 1 }] });
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowRight' });
+    expect(last(fixed.onValueChange).crop.x).toBeCloseTo(0.26);
+    fireEvent.click(reset());
+    expect(last(fixed.onValueChange).crop).toMatchObject({ x: 0.25, width: 0.5, height: 1 });
+    fireEvent.click(button('元に戻す'));
+    expect(last(fixed.onValueChange).crop.x).toBeCloseTo(0.26);
+  });
+
+  it('P-68 何も変わらない操作（変えていないときのリセット・端での矢印キー）は、履歴に積まない。やり直す先も消さない', () => {
+    const { onValueChange } = mount();
+    // 初めの枠は、絵いっぱい。リセットしても、左の端で ← を押しても、何も変わらない
+    fireEvent.click(within(screen.getByRole('group', { name: '切り抜き' })).getByRole('button', { name: 'リセット' }));
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowLeft' });
+    expect(button('元に戻す')).toHaveAttribute('aria-disabled', 'true');
+    expect(onValueChange).not.toHaveBeenCalled();
+    open('調整');
+    fireEvent.click(within(screen.getByRole('group', { name: '調整' })).getByRole('button', { name: 'リセット' }));
+    expect(button('元に戻す')).toHaveAttribute('aria-disabled', 'true');
+    expect(onValueChange).not.toHaveBeenCalled();
+    // 戻した後に、何も変わらない操作をしても、やり直せる
+    move('明るさ', 30);
+    fireEvent.click(button('元に戻す'));
+    fireEvent.click(within(screen.getByRole('group', { name: '調整' })).getByRole('button', { name: 'リセット' }));
+    expect(button('やり直す')).not.toHaveAttribute('aria-disabled');
+    fireEvent.click(button('やり直す'));
+    expect(last(onValueChange).adjustments.brightness).toBe(30);
+  });
+
+  it('P-68 元に戻す・やり直すを続けて押しても、そのたびに読み上げる（同じ文でも、読み上げの節を作り直す）', () => {
+    mount();
+    open('調整');
+    move('明るさ', 30);
+    move('彩度', -50);
+    const status = (): Element | null => document.querySelector('.g-photo-editor > [role="status"]');
+    fireEvent.click(button('元に戻す'));
+    expect(status()).toHaveTextContent('元に戻しました');
+    const first = status()?.firstElementChild;
+    expect(first).toBeInstanceOf(HTMLElement);
+    fireEvent.click(button('元に戻す'));
+    expect(status()).toHaveTextContent('元に戻しました');
+    expect(status()?.firstElementChild).not.toBe(first);
+    fireEvent.click(button('やり直す'));
+    const redone = status()?.firstElementChild;
+    fireEvent.click(button('やり直す'));
+    expect(status()).toHaveTextContent('やり直しました');
+    expect(status()?.firstElementChild).not.toBe(redone);
+  });
+
   it('P-68 切り抜きの枠を続けて動かした分は 1 回で戻り、回す・反転は 1 回ずつ戻る', () => {
     const { onValueChange } = mount({ defaultValue: { crop: { ...FULL_CROP, x: 0.2, y: 0.2, width: 0.5, height: 0.5 } } });
     const frame = button('切り抜く範囲');

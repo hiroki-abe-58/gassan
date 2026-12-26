@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 
 import { Button } from './button';
 import { useControllable } from './internal/controllable';
@@ -45,6 +45,14 @@ export interface TransferListProps extends DataAttributes {
 
 type Side = 'source' | 'target';
 
+/** 指している項目。値で持つ（項目が増えても減っても、同じ項目を指す）。その項目が一覧から無くなったら、同じ位置（index）の項目を指す。 */
+interface Pointer {
+  value: string | undefined;
+  index: number;
+}
+
+const FIRST: Pointer = { value: undefined, index: 0 };
+
 /**
  * 振り分けの一覧（U-85）。たくさんの項目から、いくつかを選んだ側へ移す（権限の割り当て・表示する列・配信先）。
  *
@@ -58,10 +66,25 @@ export function TransferList({ label, items, value, defaultValue = [], onValueCh
   const id = useId();
   const typeahead = useTypeahead();
   const [selected, setSelected] = useControllable<readonly string[]>(value, defaultValue, (next) => onValueChange?.([...next]));
-  const [marked, setMarked] = useState<readonly string[]>([]);
-  const [active, setActive] = useState<Record<Side, number>>({ source: 0, target: 0 });
+  // 印は、付けた側ごとに持つ。描くときに「いまその側にあって動かせる項目」で絞る
+  // （後から動かせなくなった項目や、利用側が向かいへ移した項目に、外せない印を残さない）
+  const [marked, setMarked] = useState<Record<Side, readonly string[]>>({ source: [], target: [] });
+  const [active, setActive] = useState<Record<Side, Pointer>>({ source: FIRST, target: FIRST });
   const [focused, setFocused] = useState<Side | null>(null);
   const [status, tell] = useLiveStatus();
+  // 頼んだ移動。選んだ値が変わった後に、受け入れられていたぶんだけを読み上げて、印を片づける。
+  // 受け入れられなかったら、何もしない（value を渡している間は、決めるのは利用側）
+  const asked = useRef<{ side: Side; moving: readonly string[] } | undefined>(undefined);
+  useEffect(() => {
+    const request = asked.current;
+    if (!request) return;
+    asked.current = undefined;
+    const add = request.side === 'source';
+    const moved = request.moving.filter((entry) => selected.includes(entry) === add);
+    if (moved.length === 0) return;
+    setMarked((previous) => ({ ...previous, [request.side]: previous[request.side].filter((entry) => !moved.includes(entry)) }));
+    tell(labels.transferMoved(moved.length, add));
+  }, [selected, tell, labels]);
   const keys = items.map((item) => item.value).join('\u0000');
   useEffect(() => {
     warnDuplicateKeys('TransferList', 'items[].value', keys.split('\u0000'));
@@ -72,63 +95,78 @@ export function TransferList({ label, items, value, defaultValue = [], onValueCh
     target: items.filter((item) => selected.includes(item.value)),
   };
   const movable = (side: Side): string[] => lists[side].filter((item) => !item.disabled).map((item) => item.value);
-  const markedIn = (side: Side): string[] => movable(side).filter((entry) => marked.includes(entry));
+  const markedIn = (side: Side): string[] => movable(side).filter((entry) => marked[side].includes(entry));
+  const activeIn = (side: Side): number => {
+    const list = lists[side];
+    const pointer = active[side];
+    if (pointer.value !== undefined && list[pointer.index]?.value === pointer.value) return pointer.index;
+    const found = list.findIndex((item) => item.value === pointer.value);
+    return found >= 0 ? found : Math.min(pointer.index, list.length - 1);
+  };
+  const point = (side: Side, index: number): void => setActive({ ...active, [side]: { value: lists[side][index]?.value, index } });
 
   const move = (side: Side, moving: readonly string[]): void => {
     const next = transferMove(items, selected, moving, side === 'source');
-    const count = Math.abs(next.length - selected.length);
-    if (count === 0) return;
+    // 実際に動く項目。数は、ここから数える（value に同じ値が重なっていると、長さの差では数えられない）
+    const moved = moving.filter((entry) => next.includes(entry) !== selected.includes(entry));
+    if (moved.length === 0) return;
+    asked.current = { side, moving: moved };
     setSelected(next);
-    setMarked(marked.filter((entry) => !moving.includes(entry)));
-    tell(labels.transferMoved(count, side === 'source'));
   };
-  const toggle = (item: TransferItem | undefined): void => {
+  const toggle = (side: Side, item: TransferItem | undefined): void => {
     if (!item || item.disabled) return;
-    setMarked(marked.includes(item.value) ? marked.filter((entry) => entry !== item.value) : [...marked, item.value]);
+    const own = markedIn(side);
+    setMarked({ ...marked, [side]: own.includes(item.value) ? own.filter((entry) => entry !== item.value) : [...own, item.value] });
   };
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLUListElement>, side: Side): void => {
     const list = lists[side];
-    const at = Math.min(active[side], list.length - 1);
-    const point = (index: number): void => {
-      setActive({ ...active, [side]: index });
+    const at = activeIn(side);
+    const go = (index: number): void => {
+      point(side, index);
       event.currentTarget.children[index]?.scrollIntoView?.({ block: 'nearest' });
     };
+    // 押しっぱなし（repeat）では、付け外しも移動も繰り返さない。既定の動きは止めたまま
     if (event.key === ' ' && !typeahead.typing()) {
       event.preventDefault();
-      toggle(list[at]);
+      if (!event.repeat) toggle(side, list[at]);
       return;
     }
     if (event.key === 'Enter') {
       event.preventDefault();
+      if (event.repeat) return;
       const own = markedIn(side);
       const current = list[at];
+      // 指している項目が向かいへ移ったら、同じ位置の項目を指す（続けて Enter を押して、次の項目を移せる）
+      if (current) point(side, at);
       move(side, own.length > 0 ? own : current ? [current.value] : []);
       return;
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a') {
       event.preventDefault();
       const all = movable(side);
-      const rest = marked.filter((entry) => !all.includes(entry));
-      setMarked(all.every((entry) => marked.includes(entry)) ? rest : [...rest, ...all]);
+      setMarked({ ...marked, [side]: markedIn(side).length === all.length ? [] : all });
       return;
     }
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const next = navigate(event.key, list, at);
     if (next !== null) {
       event.preventDefault();
-      if (next >= 0) point(next);
+      if (next >= 0) go(next);
       return;
     }
     if (event.key.length === 1) {
+      // 語として読んだキーは、既定の動きを止める（途中の空白で、一覧が 1 画面ぶん送られる）
+      event.preventDefault();
       const found = typeahead.find(event.key, at, list.map((item) => item.label), (index) => Boolean(list[index]?.disabled));
-      if (found >= 0) point(found);
+      if (found >= 0) go(found);
     }
   };
 
   const pane = (side: Side): ReactNode => {
     const list = lists[side];
-    const at = Math.min(active[side], list.length - 1);
+    const at = activeIn(side);
+    const own = markedIn(side);
     const listId = `${id}-${side}`;
     return (
       <div className="g-transfer-pane">
@@ -137,7 +175,7 @@ export function TransferList({ label, items, value, defaultValue = [], onValueCh
             {phrase(side === 'source' ? (sourceLabel ?? labels.transferAvailable) : (targetLabel ?? labels.transferChosen))}
           </span>
           <span id={`${listId}-count`} className="g-transfer-count">
-            {labels.transferCount(markedIn(side).length, list.length)}
+            {labels.transferCount(own.length, list.length)}
           </span>
         </div>
         <ul
@@ -159,12 +197,12 @@ export function TransferList({ label, items, value, defaultValue = [], onValueCh
               id={`${listId}-${String(index)}`}
               className="g-option"
               role="option"
-              aria-selected={marked.includes(item.value)}
+              aria-selected={own.includes(item.value)}
               aria-disabled={item.disabled ? true : undefined}
               data-active={focused === side && index === at ? '' : undefined}
               onClick={() => {
-                setActive({ ...active, [side]: index });
-                toggle(item);
+                point(side, index);
+                toggle(side, item);
               }}
               onDoubleClick={() => move(side, [item.value])}
             >

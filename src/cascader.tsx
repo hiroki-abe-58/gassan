@@ -5,6 +5,7 @@ import { cascadeColumns, cascadeIsLeaf, cascadeStart, cascadeTrail } from './int
 import { useControllable } from './internal/controllable';
 import { warnDuplicateKeys } from './internal/dom';
 import { Icon } from './internal/icons';
+import { labelIdOf } from './internal/label-of';
 import { firstEnabled, navigate } from './internal/listbox';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { Popup } from './internal/popup';
@@ -106,9 +107,8 @@ export function Cascader({
 
   const show = (): void => {
     setActive(cascadeStart(options, selected));
-    // 木の名前は、ボタンに結ばれた label（Field のラベル）から取る。ボタンそのものを名前にすると、
-    // コンボボックスは「いまの値」を名前として返すので、木が「家電 / 炊飯器」のように読まれてしまう
-    setLabelId(triggerRef.current?.labels?.[0]?.id || undefined);
+    // 木の名前は、ボタンに結ばれた label（Field のラベル）から取る（ボタンを指すと、いまの値が名前になる）
+    setLabelId(labelIdOf(triggerRef.current));
     setOpen(true);
   };
   const pick = (path: readonly string[]): void => {

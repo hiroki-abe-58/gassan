@@ -4,18 +4,20 @@ import type { ImageCrop, Size } from './crop';
 
 /**
  * 絵の画素数を測る。ref と onLoad を img に渡す。読めるまでは null
- * （絵を替えた直後も null に戻る。前の絵の画素数で、枠や比率を出さない）。
+ * （絵を替えた直後も、読めなかったときも null。前の絵の画素数で、枠や比率を出さない）。
  */
 export function useNaturalSize(src: string): { ref: RefObject<HTMLImageElement | null>; natural: Size | null; onLoad: () => void } {
   const ref = useRef<HTMLImageElement>(null);
-  const [natural, setNatural] = useState<Size | null>(null);
+  // 測った値は、どの絵（src）のものかと組で持ち、違う絵の値は使わない。src を替えた直後に測り直すと、
+  // ブラウザがまだ前の絵の画素数を返すことがある（押した合図の中で替えると、同じタスクの中で測ることになる）
+  const [measured, setMeasured] = useState<{ src: string; size: Size | null } | null>(null);
   const measure = (): void => {
     const image = ref.current;
-    setNatural(image && image.naturalWidth > 0 && image.naturalHeight > 0 ? { width: image.naturalWidth, height: image.naturalHeight } : null);
+    setMeasured({ src, size: image && image.naturalWidth > 0 && image.naturalHeight > 0 ? { width: image.naturalWidth, height: image.naturalHeight } : null });
   };
-  // 読み込みが hydration より先に済んでいると、onLoad は呼ばれない
-  useEffect(measure, [src]);
-  return { ref, natural, onLoad: measure };
+  // 読み込みが hydration より先に済んでいると、onLoad は呼ばれない（初めの絵だけ。替えた絵には、必ず load か error が来る）
+  useEffect(measure, []);
+  return { ref, natural: measured?.src === src ? measured.size : null, onLoad: measure };
 }
 
 /**

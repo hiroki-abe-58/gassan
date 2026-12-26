@@ -166,6 +166,43 @@ describe('Waveform（U-69）', () => {
     expect(container.querySelector('.g-waveform-times')).toHaveTextContent('0:00.0 – 1:15.0');
   });
 
+  it('U-69 長さが後から分かっても、利用者が範囲を動かすまでは、全体を選んでいる', () => {
+    const onSelectionChange = vi.fn();
+    const { container, rerender } = render(<Waveform label="音声" peaks={[]} duration={0} onSelectionChange={onSelectionChange} />);
+    rerender(<Waveform label="音声" peaks={PEAKS} duration={120} onSelectionChange={onSelectionChange} />);
+    expect(screen.getByRole('slider', { name: '範囲の始め' })).toHaveValue('0');
+    expect(screen.getByRole('slider', { name: '範囲の終わり' })).toHaveValue('120');
+    expect(container.querySelector('.g-waveform-times')).toHaveTextContent('0:00.0 – 2:00.0');
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    // 動かした後は、長さが変わっても、動かした範囲のまま
+    fireEvent.change(screen.getByRole('slider', { name: '範囲の始め' }), { target: { value: '30' } });
+    expect(onSelectionChange).toHaveBeenLastCalledWith([30, 120]);
+    rerender(<Waveform label="音声" peaks={PEAKS} duration={300} onSelectionChange={onSelectionChange} />);
+    expect(container.querySelector('.g-waveform-times')).toHaveTextContent('0:30.0 – 2:00.0');
+  });
+
+  it('U-69 長さが有限でない（Infinity・NaN）間は、長さが分からないのと同じで、操作を出さない', () => {
+    const { container, rerender } = render(<Waveform label="音声" peaks={PEAKS} duration={Infinity} currentTime={30} onSeek={vi.fn()} onSelectionChange={vi.fn()} />);
+    expect(screen.getByRole('img', { name: '音声' })).toBeInTheDocument();
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    expect(container.querySelector('.g-waveform-times')).not.toBeInTheDocument();
+    expect(stageOf(container).getAttribute('style')).toBe('--g-wave-at: 0%;');
+    rerender(<Waveform label="音声" peaks={PEAKS} duration={Number.NaN} currentTime={30} onSeek={vi.fn()} onSelectionChange={vi.fn()} />);
+    expect(screen.queryByRole('slider')).not.toBeInTheDocument();
+    expect(stageOf(container).getAttribute('style')).toBe('--g-wave-at: 0%;');
+  });
+
+  it('U-69 再生位置や範囲が数でなくても、面の中に収めて描き、読み上げる', () => {
+    const { container } = render(<Waveform label="音声" peaks={PEAKS} duration={60} currentTime={Number.NaN} onSeek={vi.fn()} selection={[Number.NaN, Infinity]} onSelectionChange={vi.fn()} />);
+    expect(stageOf(container).style.getPropertyValue('--g-wave-at')).toBe('0%');
+    expect(stageOf(container).style.getPropertyValue('--g-wave-start')).toBe('0%');
+    expect(stageOf(container).style.getPropertyValue('--g-wave-end')).toBe('100%');
+    expect(screen.getByRole('slider', { name: '再生位置' })).toHaveAttribute('aria-valuetext', '1 分 0 秒のうち 0 秒');
+    expect(screen.getByRole('slider', { name: '範囲の始め' })).toHaveAttribute('aria-valuetext', '0 秒');
+    expect(screen.getByRole('slider', { name: '範囲の終わり' })).toHaveAttribute('aria-valuetext', '1 分 0 秒');
+    expect(container.querySelector('.g-waveform-times')).toHaveTextContent('0:00.0 – 1:00.0');
+  });
+
   it('U-69 再生位置と範囲は一緒に使え、Tab の順は「再生位置 → 始め → 終わり」', () => {
     render(<Waveform label="音声" peaks={PEAKS} duration={60} currentTime={5} onSeek={vi.fn()} defaultSelection={[10, 20]} />);
     expect(screen.getAllByRole('slider').map((slider) => slider.getAttribute('aria-label'))).toEqual(['再生位置', '範囲の始め', '範囲の終わり']);
@@ -286,6 +323,16 @@ describe('readAudioPeaks（U-69）', () => {
     const result = await readAudioPeaks(file, { count: 4 });
     expect(decoded[0]?.byteLength).toBe(3);
     expect(result.peaks).toEqual([0, 0.5, 0, 1]);
+  });
+
+  it('U-69 readAudioPeaks は、count が数でない・有限でないなら既定の 512 個にし、小数は切り捨て、1 より小さければ 1 個にする', async () => {
+    stubAudio([Array.from({ length: 2048 }, () => 0.5)], 12);
+    const lengthFor = async (count: number): Promise<number> => (await readAudioPeaks(new ArrayBuffer(8), { count })).peaks.length;
+    expect(await lengthFor(Number.NaN)).toBe(512);
+    expect(await lengthFor(Infinity)).toBe(512);
+    expect(await lengthFor(2.9)).toBe(2);
+    expect(await lengthFor(0)).toBe(1);
+    expect(await lengthFor(-5)).toBe(1);
   });
 
   it('U-69 readAudioPeaks は、Web Audio の無い所では、理由を言って断る', async () => {

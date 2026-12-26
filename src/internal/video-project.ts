@@ -108,9 +108,10 @@ export const renameClip = <T extends VideoEditorTrack>(tracks: readonly T[], id:
 
 /**
  * 素材を、at（再生位置）にいちばん近い空きへ足す。置けるトラック（同じ組で、鍵が無い）のうち、いちばん近くに置ける所を選ぶ。
- * 置ける所が無ければ null。
+ * 置ける所が無ければ null。長さが 0 以下か、数でない素材（長さがまだ分からない、など）も、足さない（見えず、掴めないクリップになる）。
  */
 export function addMedia<T extends VideoEditorTrack>(tracks: readonly T[], item: VideoEditorMedia, at: number, total: number): { tracks: T[]; track: T; id: string } | null {
+  if (!Number.isFinite(item.duration) || item.duration <= 0) return null;
   let best: { track: T; start: number } | null = null;
   for (const track of tracks) {
     if (track.locked === true || track.group !== item.group) continue;

@@ -108,6 +108,69 @@ describe('生成の待ち行列 / U-67', () => {
     expect(screen.getByRole('group', { name: '生成の待ち行列' })).toHaveFocus();
   });
 
+  it('U-67 GenerationQueue は、やめるを押してから行が消えるまでに、ほかの行の段階が変わっても、消えた後でフォーカスを同じ位置の行へ移す', () => {
+    // やめるのに時間が掛かる利用側（返事を待つ間は、行を残す）
+    const actions = { onCancel: () => undefined, onRetry: () => undefined, onRemove: () => undefined };
+    const { rerender } = render(<GenerationQueue items={[JOBS[1] as GenerationJob, JOBS[3] as GenerationJob, JOBS[2] as GenerationJob]} {...actions} />);
+    const cancel = screen.getByRole('button', { name: '雪の山小屋 の生成をやめる' });
+    cancel.focus();
+    fireEvent.click(cancel);
+    // 返事を待つ間に、ほかの行が進む。押した行は、そのまま
+    rerender(<GenerationQueue items={[JOBS[1] as GenerationJob, { ...(JOBS[3] as GenerationJob), status: 'running' }, JOBS[2] as GenerationJob]} {...actions} />);
+    expect(cancel).toHaveFocus();
+    // 返事が来て、押した行が消える
+    rerender(<GenerationQueue items={[{ ...(JOBS[3] as GenerationJob), status: 'running' }, JOBS[2] as GenerationJob]} {...actions} />);
+    expect(screen.getByRole('button', { name: '朝の市場 の生成をやめる' })).toHaveFocus();
+  });
+
+  it('U-67 GenerationQueue は、押した行がそのままなら、ほかの行の段階が変わっても、フォーカスを動かさない。押した行が変わっても、フォーカスがほかへ移っていたら奪わない', () => {
+    const actions = { onCancel: () => undefined, onRetry: () => undefined, onRemove: () => undefined };
+    const { rerender } = render(
+      <>
+        <button type="button">ほかの所</button>
+        <GenerationQueue items={[JOBS[2] as GenerationJob, JOBS[1] as GenerationJob]} {...actions} />
+      </>,
+    );
+    // 利用側は、すぐには状態を変えない。その間に、ページの余白を押す（フォーカスは body）
+    const retry = screen.getByRole('button', { name: '砂漠の列車 をもう一度生成' });
+    retry.focus();
+    fireEvent.click(retry);
+    retry.blur();
+    expect(document.body).toHaveFocus();
+    rerender(
+      <>
+        <button type="button">ほかの所</button>
+        <GenerationQueue items={[JOBS[2] as GenerationJob, { ...(JOBS[1] as GenerationJob), status: 'done' }]} {...actions} />
+      </>,
+    );
+    expect(document.body).toHaveFocus();
+    // ほかの所へ移った後で、押した行が変わる
+    screen.getByRole('button', { name: 'ほかの所' }).focus();
+    rerender(
+      <>
+        <button type="button">ほかの所</button>
+        <GenerationQueue items={[{ ...(JOBS[2] as GenerationJob), status: 'queued' }, { ...(JOBS[1] as GenerationJob), status: 'done' }]} {...actions} />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'ほかの所' })).toHaveFocus();
+  });
+
+  it('U-67 GenerationQueue は、範囲の外の進み具合を 0〜100% に収めて、字と線をそろえる。数でない進み具合は、分からないものとして扱う', () => {
+    render(
+      <GenerationQueue
+        items={[
+          { id: 'a', name: '越えた', status: 'running', progress: 1.5 },
+          { id: 'b', name: '負の数', status: 'running', progress: -0.2 },
+          { id: 'c', name: '数でない', status: 'running', progress: Number.NaN },
+        ]}
+      />,
+    );
+    expect([...document.querySelectorAll('.g-uploads-state')].map((node) => node.textContent)).toEqual(['100%', '0%', '生成中']);
+    expect(screen.getByRole('progressbar', { name: '越えた' })).toHaveAttribute('aria-valuenow', '100');
+    expect(screen.getByRole('progressbar', { name: '負の数' })).toHaveAttribute('aria-valuenow', '0');
+    expect(screen.getByRole('progressbar', { name: '数でない' })).not.toHaveAttribute('aria-valuenow');
+  });
+
   it('U-67 GenerationQueue の文言は、言語の表から来る（英語）。操作を渡さなければ、ボタンを出さない', () => {
     render(
       <GassanProvider labels={englishLabels}>
@@ -392,6 +455,67 @@ describe('画像の生成のページ / P-69', () => {
     onGenerate.mockResolvedValueOnce(undefined);
     await user.click(generate());
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+  });
+
+  it('P-69 ⌘ / Ctrl + Enter を押しっぱなしにしても、送るのは 1 回（キーの繰り返しでは送らない）', async () => {
+    // すぐ戻る onGenerate（受け付けるだけ）では、待つ間がすぐ終わる。繰り返しの合図のたびに送ると、同じ絵をいくつも頼んでしまう
+    const { onGenerate } = mountPage({ defaultValue: { prompt: '夜の港' } });
+    fireEvent.keyDown(promptField(), { key: 'Enter', metaKey: true });
+    await waitFor(() => expect(generate()).not.toHaveAttribute('aria-busy'));
+    for (let turn = 0; turn < 3; turn += 1) {
+      fireEvent.keyDown(promptField(), { key: 'Enter', metaKey: true, repeat: true });
+      await act(async () => {
+        await Promise.resolve();
+      });
+    }
+    expect(onGenerate).toHaveBeenCalledTimes(1);
+    // 離して、もう一度押せば送る
+    fireEvent.keyDown(promptField(), { key: 'Enter', ctrlKey: true });
+    expect(onGenerate).toHaveBeenCalledTimes(2);
+    await waitFor(() => expect(generate()).not.toHaveAttribute('aria-busy'));
+  });
+
+  it('P-69 sizes と maxCount が後から変わったら、選べる値に直して見せ、その値を送る', async () => {
+    const user = userEvent.setup();
+    const onGenerate = vi.fn<(request: GenerationRequest) => SubmitResult | Promise<SubmitResult>>();
+    const view = (props: PageProps): ReactNode => <GenerationStudioPage title="画像を作る" onGenerate={onGenerate} results={[]} defaultValue={{ prompt: '夜の港' }} {...props} />;
+    // 大きさの選択肢が、後から届く（初めは無い）
+    const { rerender } = render(view({}));
+    rerender(view({ sizes: SIZES }));
+    expect(screen.getByRole('radio', { name: '正方形' })).toBeChecked();
+    await user.click(generate());
+    expect(onGenerate).toHaveBeenLastCalledWith(expect.objectContaining({ size: 'square' }));
+    await waitFor(() => expect(generate()).not.toHaveAttribute('aria-busy'));
+
+    // 選んだ後で、選択肢と上限が替わる（モデルを替えた）。無い大きさ・上限を越えた枚数は、送らない
+    await user.click(screen.getByRole('radio', { name: '縦長 9:16' }));
+    await user.click(within(screen.getByRole('group', { name: '枚数' })).getByRole('radio', { name: '4' }));
+    rerender(view({ sizes: [{ id: 'banner', label: '帯' }, { id: 'icon', label: '小さい正方形' }], maxCount: 2 }));
+    expect(screen.getByRole('radio', { name: '帯' })).toBeChecked();
+    expect(within(screen.getByRole('group', { name: '枚数' })).getByRole('radio', { name: '2' })).toBeChecked();
+    await user.click(generate());
+    expect(onGenerate).toHaveBeenLastCalledWith(expect.objectContaining({ size: 'banner', count: 2 }));
+    await waitFor(() => expect(generate()).not.toHaveAttribute('aria-busy'));
+
+    // 選んだ値がまた選べるようになったら、その値に戻る（選んだことは、覚えている）
+    rerender(view({ sizes: SIZES, maxCount: 4 }));
+    expect(screen.getByRole('radio', { name: '縦長 9:16' })).toBeChecked();
+    expect(within(screen.getByRole('group', { name: '枚数' })).getByRole('radio', { name: '4' })).toBeChecked();
+  });
+
+  it('P-69 枚数の初めの値が数でなければ 1 にする。シードは、送るときに 0 以上の整数に直す', async () => {
+    const { onGenerate } = mountPage({ defaultValue: { prompt: '夜の港', count: Number.NaN } });
+    expect(within(screen.getByRole('group', { name: '枚数' })).getByRole('radio', { name: '1' })).toBeChecked();
+    // 欄を離れる前に Enter で送ると、欄の下限（0）はまだ効いていない
+    const seed = screen.getByRole('spinbutton', { name: /^シード/ });
+    fireEvent.change(seed, { target: { value: '-5.5' } });
+    fireEvent.submit(screen.getByRole('form', { name: '生成の設定' }));
+    expect(onGenerate).toHaveBeenLastCalledWith(expect.objectContaining({ count: 1, seed: 0 }));
+    await waitFor(() => expect(generate()).not.toHaveAttribute('aria-busy'));
+    fireEvent.change(seed, { target: { value: '41.6' } });
+    fireEvent.submit(screen.getByRole('form', { name: '生成の設定' }));
+    expect(onGenerate).toHaveBeenLastCalledWith(expect.objectContaining({ seed: 42 }));
+    await waitFor(() => expect(generate()).not.toHaveAttribute('aria-busy'));
   });
 
   it('P-69 jobs を渡すと、待ち行列を結果の前に出し、やめる・やり直す・消すを id で知らせる', async () => {

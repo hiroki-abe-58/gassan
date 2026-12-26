@@ -51,6 +51,9 @@ const UNLOCKED_ICON = `${LOCK_BODY}M7 9V6.5a3 3 0 0 1 5.7-1.3`;
 
 const percent = (value: number): string => `${String(value)}%`;
 
+/** スライダーに見せる不透明度。持たない・数でないときは 100（flattenLayers が描くのと同じ扱い）、範囲の外は端に寄せる。 */
+const shownOpacity = (opacity: number | undefined): number => (opacity === undefined || Number.isNaN(opacity) ? 100 : Math.min(100, Math.max(0, opacity)));
+
 /** 行の中の、押せるもの。行の余白を押したときだけ、レイヤーを選ぶ。 */
 const INTERACTIVE = 'button, input, textarea, a';
 
@@ -125,7 +128,7 @@ export function LayerPanel<T extends ImageLayer>({ label, layers, onLayersChange
           aria-labelledby={opacityId}
           min={0}
           max={100}
-          value={selected?.opacity ?? 100}
+          value={shownOpacity(selected?.opacity)}
           onValueChange={(next) => {
             if (selected) patch(selected.id, { opacity: next }, 'opacity');
           }}

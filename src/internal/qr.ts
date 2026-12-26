@@ -6,6 +6,8 @@
  * 型番（1〜40）は、入るいちばん小さいものを選ぶ。マスクは、仕様の減点の規則で、減点のいちばん少ないものを選ぶ。
  */
 
+import { warnOnce } from './dom';
+
 /** 誤り訂正の強さ。直せる割合は、L が約 7%、M が約 15%、Q が約 25%、H が約 30%。 */
 export type QrLevel = 'L' | 'M' | 'Q' | 'H';
 
@@ -182,7 +184,10 @@ function penalty(dark: Uint8Array, size: number): number {
  */
 export function qrMatrix(value: string, level: QrLevel = 'M'): boolean[][] | null {
   const bytes = new TextEncoder().encode(value);
-  const levelIndex = LEVELS.indexOf(level);
+  // 型の外の段（小文字・null）は、表に無い。そのまま進むとブロックの数が 0 になって、終わらなくなる
+  const known = LEVELS.indexOf(level);
+  if (known === -1) warnOnce('QrCode:level', `QrCode: level は 'L'・'M'・'Q'・'H' のどれかです（受け取った値: ${String(level)}）。'M' として描きます。`);
+  const levelIndex = known === -1 ? LEVELS.indexOf('M') : known;
   let version = 1;
   while (version <= 40 && 4 + (version < 10 ? 8 : 16) + bytes.length * 8 > dataCodewords(version, levelIndex) * 8) version += 1;
   if (version > 40) return null;

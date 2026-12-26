@@ -228,6 +228,39 @@ describe('並べ替えられる一覧 / U-40', () => {
     expect(screen.getByRole('menu')).toBeInTheDocument();
   });
 
+  it('U-40 利用側が受け入れなかった並べ替え（キー・引く）は、読み上げない。受け入れられた後は、いまの位置を読み上げる', () => {
+    mockLayout();
+    // 「検証」（c）は動かさせない利用側
+    function Guarded(): ReactNode {
+      const [items, setItems] = useState(TASKS);
+      return (
+        <SortableList
+          label="作業の順"
+          items={items}
+          itemKey={(task) => task.id}
+          itemLabel={(task) => task.title}
+          renderItem={(task) => <span>{task.title}</span>}
+          onReorder={(next, move) => {
+            if (move.id !== 'c') setItems(next);
+          }}
+        />
+      );
+    }
+    render(<Guarded />);
+    handle('検証').focus();
+    fireEvent.keyDown(handle('検証'), { key: 'ArrowUp', altKey: true });
+    expect(order()).toEqual(['a', 'b', 'c', 'd']);
+    expect(status()).toBe('');
+    dragTo(handle('検証'), { x: 10, y: 120 }, { x: 10, y: 10 });
+    fireEvent.pointerUp(handle('検証'), { pointerId: 1, clientX: 10, clientY: 10 });
+    expect(order()).toEqual(['a', 'b', 'c', 'd']);
+    expect(status()).toBe('');
+    // 受け入れられる移動は、読み上げる
+    fireEvent.keyDown(handle('設計'), { key: 'ArrowDown', altKey: true });
+    expect(order()).toEqual(['b', 'a', 'c', 'd']);
+    expect(status()).toBe('「設計」を 4 個のうち 2 番目へ移しました');
+  });
+
   it('U-40 引いている間の動きと離す合図は window で受ける（並べ替えで項目の DOM が動き、つまみに合図が届かなくなっても続く）。窓を離れたらやめる', () => {
     mockLayout();
     const onReorder = vi.fn();

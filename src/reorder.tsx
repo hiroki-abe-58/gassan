@@ -146,6 +146,8 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
   const playing = useRef(new WeakMap<Element, Animation>());
   /** 動かした後にフォーカスを戻すつまみ（DOM の中を動いた要素は、フォーカスを失う）。 */
   const refocus = useRef<string | null>(null);
+  /** 利用側に頼んだ移動（動かした項目と、動かす前の位置）。 */
+  const asked = useRef<{ id: string; from: ReorderPlace } | null>(null);
   const vertical = orientation === 'vertical';
   const shown = drag ? drag.draft : groups;
 
@@ -201,6 +203,15 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
     );
   };
 
+  // 頼んだ移動は、並びが変わった後に、その項目が実際に動いていたら読み上げる（いまの位置を言う）。
+  // 利用側が受け入れなかったら、何も言わない（部品は並びを持たないので、決めるのは利用側）
+  useEffect(() => {
+    const request = asked.current;
+    if (!request) return;
+    asked.current = null;
+    if (!samePlace(placeOf(groups, request.id), request.from)) announce(request.id, groups);
+  }, [groups]);
+
   /** メニューとキーからの移動。すぐに確定する。 */
   const move = (id: string, to: ReorderPlace): void => {
     const from = placeOf(groups, id);
@@ -208,8 +219,8 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
     const next = applyMove(groups, id, to);
     remember();
     refocus.current = id;
+    asked.current = { id, from };
     onMove({ id, from, to }, next);
-    announce(id, next);
   };
 
   /** 画面の点を、置く先（束と、引いている項目を抜いた後の位置）に直す。 */
@@ -268,8 +279,8 @@ export function useReorder({ groups, orientation, nameOf, onMove, renderGhost, d
     const from = placeOf(drag.origin, drag.id);
     const to = placeOf(drag.draft, drag.id);
     if (!commit || !from || !to || samePlace(from, to)) return;
+    asked.current = { id: drag.id, from };
     onMove({ id: drag.id, from, to }, [...drag.draft]);
-    announce(drag.id, drag.draft);
   });
 
   const dragId = drag?.id ?? null;

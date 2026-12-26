@@ -270,6 +270,12 @@ describe('レイヤーを重ねて書き出す / U-65', () => {
     expect(recorded.draws.map((draw) => draw.alpha)).toEqual([1, 1]);
     await expect(flattenLayers([])).rejects.toThrow('flattenLayers: レイヤーが無い。');
   });
+
+  it('U-65 flattenLayers は、数でない不透明度を 100 として描く（下のレイヤーの濃さを引き継がない）', async () => {
+    const recorded = mockCanvas();
+    await flattenLayers([{ source: picture(100), opacity: Number.NaN }, { source: picture(200), opacity: 30 }]);
+    expect(recorded.draws.map((draw) => draw.alpha)).toEqual([0.3, 1]);
+  });
 });
 
 /** 自分の値（絵）を足したレイヤー。 */
@@ -390,6 +396,17 @@ describe('レイヤーの一覧 / U-65', () => {
     expect(opacity()).toBeEnabled();
   });
 
+  it('U-65 範囲の外の不透明度は 0〜100 に収め、数でない不透明度は 100 として見せる（スライダー・横の字・読み上げをそろえる）', () => {
+    const shown = (): (string | null | undefined)[] => [opacity().value, opacity().getAttribute('aria-valuetext'), document.querySelector('.g-layers .g-adjust-row .g-slider-value')?.textContent];
+    const layers = (value: number): PhotoLayer[] => [{ id: 'waves', name: '波', opacity: value, source: 'waves.jpg' }];
+    const { rerender } = render(<LayerPanel label="レイヤー" layers={layers(150)} onLayersChange={vi.fn()} selectedId="waves" />);
+    expect(shown()).toEqual(['100', '100%', '100%']);
+    rerender(<LayerPanel label="レイヤー" layers={layers(-20)} onLayersChange={vi.fn()} selectedId="waves" />);
+    expect(shown()).toEqual(['0', '0%', '0%']);
+    rerender(<LayerPanel label="レイヤー" layers={layers(Number.NaN)} onLayersChange={vi.fn()} selectedId="waves" />);
+    expect(shown()).toEqual(['100', '100%', '100%']);
+  });
+
   it('U-65 名前は、その場で変えられる。前後の空白は削る。空の名前は保存せずに、理由を出す', async () => {
     const user = userEvent.setup();
     const onChange = vi.fn<(next: PhotoLayer[], change: LayerChange) => void>();
@@ -428,6 +445,18 @@ describe('レイヤーの一覧 / U-65', () => {
     expect(onChange).toHaveBeenLastCalledWith([LAYERS[1], LAYERS[0], LAYERS[2]], { type: 'reorder', id: 'waves', from: 0, to: 1 });
     // 選んでいるレイヤーは、動かしても選んだまま
     expect(select('波')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('U-65 利用側が受け入れなかった並べ替えは、読み上げない', () => {
+    const onLayersChange = vi.fn();
+    render(<LayerPanel label="レイヤー" layers={LAYERS} onLayersChange={onLayersChange} />);
+    const handle = screen.getByRole('button', { name: '「波」を並べ替える' });
+    handle.focus();
+    fireEvent.keyDown(handle, { key: 'ArrowDown', altKey: true });
+    expect(onLayersChange).toHaveBeenCalledTimes(1);
+    expect(names()).toEqual(['波', '渦', '背景']);
+    // 一覧の中の読み上げ（並べ替え・名前の編集）は、どれも黙ったまま
+    expect([...document.querySelectorAll('.g-sortable [role="status"]')].map((node) => node.textContent).join('')).toBe('');
   });
 
   it('U-65 disabled は、選ぶ・切り替える・不透明度・名前・並べ替えを、まとめて止める', () => {
@@ -747,6 +776,134 @@ describe('マスクのブラシ / U-66', () => {
     expect(tool('ブラシ')).toHaveAttribute('aria-pressed', 'true');
     fireEvent.click(tool('すべて消す'));
     expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('U-66 disabled の間は、ポインタでも塗れない（ブラウザは、押せないボタンにも pointerdown を届ける）。塗っている途中で disabled になったら、塗りかけを捨てる', () => {
+    const onValueChange = vi.fn();
+    mockCanvas();
+    const { rerender } = render(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} disabled />);
+    stage().getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200, toJSON: () => ({}) });
+    drag([100, 50], [200, 100]);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(stage()).not.toHaveAttribute('data-dragging');
+    // 引いている途中で disabled になる。離しても、線にしない
+    rerender(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} />);
+    fireEvent.pointerDown(surface(), { pointerId: 1, button: 0, clientX: 100, clientY: 50 });
+    expect(stage()).toHaveAttribute('data-dragging');
+    rerender(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} disabled />);
+    expect(stage()).not.toHaveAttribute('data-dragging');
+    fireEvent.pointerUp(surface(), { pointerId: 1, clientX: 200, clientY: 100 });
+    expect(onValueChange).not.toHaveBeenCalled();
+    // キーで塗っている途中も同じ（押されたままにしない）
+    rerender(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} />);
+    surface().focus();
+    fireEvent.click(surface(), { detail: 0 });
+    fireEvent.keyDown(surface(), { key: 'ArrowRight' });
+    expect(surface()).toHaveAttribute('aria-pressed', 'true');
+    rerender(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} disabled />);
+    expect(surface()).toHaveAttribute('aria-pressed', 'false');
+    rerender(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} />);
+    expect(surface()).toHaveAttribute('aria-pressed', 'false');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('U-66 Enter の押しっぱなし（repeat）から来た click では、塗り始めと塗り終わりを繰り返さない', () => {
+    const onValueChange = vi.fn();
+    mount(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} />);
+    surface().focus();
+    // 1 回目の Enter で塗り始める。押し続けると、ブラウザは keydown（repeat）と click を繰り返し届ける
+    fireEvent.keyDown(surface(), { key: 'Enter' });
+    fireEvent.click(surface(), { detail: 0 });
+    for (let i = 0; i < 5; i += 1) {
+      fireEvent.keyDown(surface(), { key: 'Enter', repeat: true });
+      fireEvent.click(surface(), { detail: 0 });
+    }
+    fireEvent.keyUp(surface(), { key: 'Enter' });
+    expect(surface()).toHaveAttribute('aria-pressed', 'true');
+    expect(onValueChange).not.toHaveBeenCalled();
+    // 離してから、もう一度押すと、塗り終える
+    fireEvent.keyDown(surface(), { key: 'Enter' });
+    fireEvent.click(surface(), { detail: 0 });
+    expect(surface()).toHaveAttribute('aria-pressed', 'false');
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('U-66 利用側が受け入れなかった変更は、読み上げず、履歴にも積まない', () => {
+    const onValueChange = vi.fn();
+    const fixed: MaskStroke[] = [];
+    mount(<MaskPainter src="photo.jpg" alt="" label="マスク" value={fixed} onValueChange={onValueChange} />);
+    drag([100, 50], [200, 100]);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(status()).toBe('');
+    expect(tool('元に戻す')).toHaveAttribute('aria-disabled', 'true');
+    expect(tool('やり直す')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('U-66 自分が出した値と違う value が外から来たら、履歴を捨てる（前の絵の線へ、元に戻せない）', () => {
+    const counts: number[] = [];
+    function Host(): ReactNode {
+      const [strokes, setStrokes] = useState<readonly MaskStroke[]>([]);
+      return (
+        <>
+          <button type="button" onClick={() => setStrokes([])}>
+            次の絵
+          </button>
+          <MaskPainter
+            src="photo.jpg"
+            alt=""
+            label="マスク"
+            value={strokes}
+            onValueChange={(next) => {
+              counts.push(next.length);
+              setStrokes(next);
+            }}
+          />
+        </>
+      );
+    }
+    mount(<Host />);
+    drag([100, 50], [200, 100]);
+    drag([120, 60], [160, 80]);
+    // 受け入れられた変更は、履歴に積む（元に戻せる・やり直せる）
+    fireEvent.click(tool('元に戻す'));
+    expect(counts).toEqual([1, 2, 1]);
+    expect(tool('やり直す')).not.toHaveAttribute('aria-disabled');
+    expect(status()).toBe('線は 1 本');
+    fireEvent.click(screen.getByRole('button', { name: '次の絵' }));
+    expect(tool('元に戻す')).toHaveAttribute('aria-disabled', 'true');
+    expect(tool('やり直す')).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(tool('元に戻す'));
+    expect(counts).toEqual([1, 2, 1]);
+    // 読み上げの文も空に戻す（次に引いた 1 本目が、前と同じ文でも伝わる）
+    expect(status()).toBe('');
+    drag([100, 50], [200, 100]);
+    expect(status()).toBe('線は 1 本');
+  });
+
+  it('U-66 value を渡していないとき、絵を替えたら、線と履歴を空にして知らせる', () => {
+    const onValueChange = vi.fn();
+    mockCanvas();
+    const { rerender } = render(<MaskPainter src="photo.jpg" alt="" label="マスク" onValueChange={onValueChange} />);
+    stage().getBoundingClientRect = () => ({ x: 0, y: 0, left: 0, top: 0, right: 400, bottom: 200, width: 400, height: 200, toJSON: () => ({}) });
+    drag([100, 50], [200, 100]);
+    drag([120, 60], [160, 80]);
+    rerender(<MaskPainter src="other.jpg" alt="" label="マスク" onValueChange={onValueChange} />);
+    expect(onValueChange).toHaveBeenLastCalledWith([]);
+    fireEvent.load(document.querySelector('.g-mask-image') as HTMLElement);
+    for (const name of ['元に戻す', 'やり直す', 'すべて消す']) expect(tool(name)).toHaveAttribute('aria-disabled', 'true');
+    // 線が無いままなら、絵を替えても知らせない
+    const calls = onValueChange.mock.calls.length;
+    rerender(<MaskPainter src="third.jpg" alt="" label="マスク" onValueChange={onValueChange} />);
+    expect(onValueChange).toHaveBeenCalledTimes(calls);
+  });
+
+  it('U-66 defaultBrushSize が数でなければ、既定の太さ（8）にする', () => {
+    const onValueChange = vi.fn();
+    mount(<MaskPainter src="photo.jpg" alt="" label="マスク" defaultBrushSize={Number.NaN} onValueChange={onValueChange} />);
+    expect(size().value).toBe('8');
+    expect((document.querySelector('.g-mask-cursor') as HTMLElement).style.inlineSize).toBe('8%');
+    drag([100, 50], [200, 100]);
+    expect((onValueChange.mock.lastCall?.[0] as MaskStroke[])[0]?.size).toBe(0.08);
   });
 
   it('U-66 文言は英語にできる。data-* と className は根に付き、crossOrigin は絵に付く', () => {

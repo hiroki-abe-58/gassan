@@ -78,9 +78,11 @@ export function fitsLimits(crop: ImageCrop, limits: CropLimits): boolean {
 export function conformCrop(crop: ImageCrop, limits: CropLimits): ImageCrop {
   if (fitsLimits(crop, limits)) return crop;
   if (limits.ratio === null) {
-    const width = clamp(crop.width, limits.minWidth, 1);
-    const height = clamp(crop.height, limits.minHeight, 1);
-    return { ...crop, width, height, x: clamp(crop.x, 0, 1 - width), y: clamp(crop.y, 0, 1 - height) };
+    // 数でない値（NaN）は、端に寄せても数にならない。絵の全体から直す
+    const from = [crop.x, crop.y, crop.width, crop.height].every(Number.isFinite) ? crop : FULL_CROP;
+    const width = clamp(from.width, limits.minWidth, 1);
+    const height = clamp(from.height, limits.minHeight, 1);
+    return { ...crop, width, height, x: clamp(from.x, 0, 1 - width), y: clamp(from.y, 0, 1 - height) };
   }
   const width = Math.min(1, limits.ratio);
   const height = width / limits.ratio;

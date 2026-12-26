@@ -12,6 +12,7 @@ import type { ControlAria } from './fields';
 import { useControllable } from './internal/controllable';
 import { focusInputOnFrame, isComposing, warnDuplicateKeys } from './internal/dom';
 import { Icon } from './internal/icons';
+import { labelIdOf } from './internal/label-of';
 import { firstEnabled, navigate } from './internal/listbox';
 import { domPassthrough, type DataAttributes } from './internal/passthrough';
 import { Popup } from './internal/popup';
@@ -153,6 +154,7 @@ export function ModalSelect({
   });
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [labelId, setLabelId] = useState<string>();
   const anchorRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const typeahead = useTypeahead();
@@ -165,6 +167,8 @@ export function ModalSelect({
 
   const show = (index: number): void => {
     setActive(index);
+    // 一覧の名前は、ボタンに結ばれた label（Field のラベル）から取る（ボタンを指すと、いまの値が名前になる）
+    setLabelId(labelIdOf(triggerRef.current));
     setOpen(true);
   };
   const pick = (index: number): void => {
@@ -248,7 +252,7 @@ export function ModalSelect({
       <Listbox
         open={open}
         id={listId}
-        labelledBy={ariaLabelledBy ?? id}
+        labelledBy={ariaLabelledBy ?? labelId ?? id}
         options={options}
         active={active}
         isSelected={(candidate) => candidate === selected}

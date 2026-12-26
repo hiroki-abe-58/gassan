@@ -578,6 +578,123 @@ describe('動画のプレーヤー / U-46', () => {
     expect(video.load).toHaveBeenCalledTimes(2);
   });
 
+  it('U-46 置いた直後の networkState が 3 でも（資源を選んでいる途中）、失敗と決めない。1 タスク後も 3 のままなら、文を出す', async () => {
+    // Chrome は、src を書いた直後から次のタスクまで、networkState を 3（NO_SOURCE）にする。押した中で置くと、effect がその間に走る
+    let networkState = 3;
+    vi.spyOn(HTMLMediaElement.prototype, 'networkState', 'get').mockImplementation(() => networkState);
+    const task = (): Promise<void> => act(() => new Promise<void>((done) => setTimeout(done, 0)));
+    const { unmount } = render(<VideoPlayer label="製品の紹介" src="/intro.mp4" preload="none" />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    networkState = 1;
+    await task();
+    expect(screen.queryByRole('alert')).toBeNull();
+    unmount();
+    // 置く前に読めなくなっていた（サーバーで描いた要素が、hydration の前に失敗した）ときは、3 のまま
+    networkState = 3;
+    render(<VideoPlayer label="製品の紹介" src="/missing.mp4" preload="none" />);
+    expect(screen.queryByRole('alert')).toBeNull();
+    await task();
+    expect(screen.getByRole('alert')).toHaveTextContent('再生できませんでした');
+  });
+
+  it('U-46 再生した後で src を差し替えても、文を出したままにしない（読み始めの loadstart で読み直す）', () => {
+    render(<VideoPlayer label="製品の紹介" src="/intro.mp4" preload="none" />);
+    const video = mediaOf('製品の紹介');
+    // Chrome の順（実測）: emptied → timeupdate（どちらも networkState は 3）→ loadstart（読み始めて 2）→ suspend（1）
+    emit(video, 'emptied', { networkState: 3 });
+    emit(video, 'timeupdate');
+    emit(video, 'loadstart', { networkState: 2 });
+    emit(video, 'suspend', { networkState: 1 });
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('U-46 長さが分からない間と、終わりの無い配信では、← → で再生位置を動かさない', async () => {
+    const user = userEvent.setup();
+    render(<VideoPlayer label="製品の紹介" src="/live.m3u8" />);
+    const video = mediaOf('製品の紹介');
+    video.currentTime = 100;
+    screen.getByRole('button', { name: '再生' }).focus();
+    await user.keyboard('{ArrowRight}{ArrowLeft}');
+    expect(video.currentTime).toBe(100);
+    emit(video, 'durationchange', { duration: Infinity });
+    expect(seekOf()).toBeDisabled();
+    await user.keyboard('{ArrowRight}{ArrowLeft}');
+    expect(video.currentTime).toBe(100);
+    emit(video, 'durationchange', { duration: 300 });
+    await user.keyboard('{ArrowRight}');
+    expect(video.currentTime).toBe(105);
+  });
+
+  it('U-46 選んだ字幕は src で持つ。tracks が差し替わったら、同じ src、無ければ同じ言語、それも無ければ default、default も無ければオフ', async () => {
+    const user = userEvent.setup();
+    const fr = { src: '/b.fr.vtt', srcLang: 'fr', label: 'Français' };
+    const de = { src: '/b.de.vtt', srcLang: 'de', label: 'Deutsch' };
+    const { rerender } = render(<VideoPlayer label="製品の紹介" src="/a.mp4" tracks={TRACKS} />);
+    const state = (): string[] => screen.getAllByRole('menuitemradio').map((item) => `${item.textContent ?? ''}=${item.getAttribute('aria-checked') ?? ''}`);
+    // まだ選んでいない間は、差し替わった tracks の default に従う（位置では選ばない）
+    rerender(<VideoPlayer label="製品の紹介" src="/b.mp4" tracks={[fr, de, { src: '/b.en.vtt', srcLang: 'en', label: 'English', default: true }]} />);
+    expect(shownTracks('製品の紹介')).toEqual(['en:showing']);
+    await user.click(screen.getByRole('button', { name: '字幕' }));
+    await user.click(screen.getByRole('menuitemradio', { name: 'Deutsch' }));
+    expect(shownTracks('製品の紹介')).toEqual(['de:showing']);
+    // 並びが変わっても、同じ src
+    rerender(<VideoPlayer label="製品の紹介" src="/b.mp4" tracks={[de, fr]} />);
+    expect(shownTracks('製品の紹介')).toEqual(['de:showing']);
+    // 同じ src が無ければ、同じ言語
+    rerender(<VideoPlayer label="製品の紹介" src="/c.mp4" tracks={[fr, { src: '/c.de.vtt', srcLang: 'de', label: 'Deutsch' }]} />);
+    expect(mediaOf('製品の紹介').querySelector('track')).toHaveAttribute('src', '/c.de.vtt');
+    // 言語も無ければ、default
+    rerender(<VideoPlayer label="製品の紹介" src="/a.mp4" tracks={TRACKS} />);
+    expect(shownTracks('製品の紹介')).toEqual(['ja:showing']);
+    await user.click(screen.getByRole('button', { name: '字幕' }));
+    expect(state()).toEqual(['オフ=false', '日本語=true', 'English=false']);
+    await user.keyboard('{Escape}');
+    // default も無ければ、オフ（メニューの印も「オフ」に付く）
+    rerender(<VideoPlayer label="製品の紹介" src="/d.mp4" tracks={[fr, { src: '/d.en.vtt', srcLang: 'en', label: 'English' }]} />);
+    expect(shownTracks('製品の紹介')).toEqual([]);
+    await user.click(screen.getByRole('button', { name: '字幕' }));
+    expect(state()).toEqual(['オフ=true', 'Français=false', 'English=false']);
+  });
+
+  it('U-46 tracks が後から届いても、default の字幕を出す。オフを選んだ後は、差し替わってもオフのまま', async () => {
+    const user = userEvent.setup();
+    const ja = { src: '/captions.ja.vtt', srcLang: 'ja', label: '日本語', default: true };
+    const { rerender } = render(<VideoPlayer label="製品の紹介" src="/intro.mp4" tracks={[]} />);
+    rerender(<VideoPlayer label="製品の紹介" src="/intro.mp4" tracks={[ja]} />);
+    expect(shownTracks('製品の紹介')).toEqual(['ja:showing']);
+    expect(screen.getByRole('button', { name: '字幕' })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(screen.getByRole('button', { name: '字幕' }));
+    expect(shownTracks('製品の紹介')).toEqual([]);
+    rerender(<VideoPlayer label="製品の紹介" src="/next.mp4" tracks={[{ ...ja, src: '/next.ja.vtt' }]} />);
+    expect(shownTracks('製品の紹介')).toEqual([]);
+    expect(screen.getByRole('button', { name: '字幕' })).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('U-46 k・m・f・Space の押しっぱなし（repeat）では、切り替えを繰り返さない。矢印は繰り返す', () => {
+    const { request } = stubFullscreen();
+    render(<VideoPlayer label="製品の紹介" src="/intro.mp4" />);
+    const video = mediaOf('製品の紹介');
+    emit(video, 'durationchange', { duration: 60 });
+    const seek = seekOf();
+    seek.focus();
+    fireEvent.keyDown(seek, { key: 'k' });
+    expect(video.paused).toBe(false);
+    // 既定の動き（Space でページが送られる）は、押しっぱなしの間も止める
+    expect(fireEvent.keyDown(seek, { key: 'k', repeat: true })).toBe(false);
+    expect(fireEvent.keyDown(seek, { key: ' ', repeat: true })).toBe(false);
+    expect(video.paused).toBe(false);
+    fireEvent.keyDown(seek, { key: 'm' });
+    fireEvent.keyDown(seek, { key: 'm', repeat: true });
+    expect(video.muted).toBe(true);
+    fireEvent.keyDown(seek, { key: 'f' });
+    fireEvent.keyDown(seek, { key: 'f', repeat: true });
+    expect(request).toHaveBeenCalledTimes(1);
+    video.currentTime = 10;
+    fireEvent.keyDown(seek, { key: 'ArrowRight' });
+    fireEvent.keyDown(seek, { key: 'ArrowRight', repeat: true });
+    expect(video.currentTime).toBe(20);
+  });
+
   it('onPlay・onPause・onEnded と、onTimeUpdate（秒）を呼ぶ。mediaRef は video 要素に届き、再生の間の描き直しでは呼び直さない', async () => {
     const user = userEvent.setup();
     const calls: string[] = [];

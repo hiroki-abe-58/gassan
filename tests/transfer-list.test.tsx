@@ -304,6 +304,108 @@ describe('振り分けの一覧 / U-85', () => {
     warn.mockRestore();
   });
 
+  it('U-85 利用側が受け入れなかった移動は、読み上げず、印も残す', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { container } = render(<TransferList label="権限" items={ITEMS} value={[]} onValueChange={onValueChange} />);
+    await user.tab();
+    await user.keyboard(' {Enter}');
+    expect(onValueChange).toHaveBeenLastCalledWith(['read']);
+    expect(names(target())).toEqual([]);
+    expect(status(container)).toBe('');
+    expect(markedNames(source())).toEqual(['閲覧']);
+  });
+
+  it('U-85 印を付けた項目が後から動かせなくなったら、印を外して数えない', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<TransferList label="権限" items={ITEMS} />);
+    await user.tab();
+    await user.keyboard(' ');
+    expect(markedNames(source())).toEqual(['閲覧']);
+    rerender(<TransferList label="権限" items={ITEMS.map((item) => (item.value === 'read' ? { ...item, disabled: true } : item))} />);
+    expect(markedNames(source())).toEqual([]);
+    expect(source()).toHaveAccessibleDescription('5 件');
+    expect(screen.getByRole('button', { name: '追加' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('U-85 印を付けた項目を利用側が向かいへ移したら、向かいでは印が付いていない', async () => {
+    const user = userEvent.setup();
+    function Host(): ReactNode {
+      const [value, setValue] = useState<string[]>([]);
+      return (
+        <>
+          <TransferList label="権限" items={ITEMS} value={value} onValueChange={setValue} />
+          <button type="button" onClick={() => setValue(['read'])}>
+            外から移す
+          </button>
+        </>
+      );
+    }
+    render(<Host />);
+    await user.click(within(source()).getByRole('option', { name: /^閲覧/ }));
+    expect(markedNames(source())).toEqual(['閲覧']);
+    await user.click(screen.getByRole('button', { name: '外から移す' }));
+    expect(names(target())).toEqual(['閲覧']);
+    expect(markedNames(target())).toEqual([]);
+    expect(target()).toHaveAccessibleDescription('1 件');
+    expect(screen.getByRole('button', { name: '外す' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('U-85 文字を打って移るキーは、既定の動きを止める（途中の空白で一覧を送らせない）', () => {
+    render(
+      <TransferList
+        label="都市"
+        items={[
+          { value: 'ny', label: 'new york' },
+          { value: 'nd', label: 'new delhi' },
+        ]}
+      />,
+    );
+    source().focus();
+    expect(fireEvent.keyDown(source(), { key: 'n' })).toBe(false);
+    expect(fireEvent.keyDown(source(), { key: ' ' })).toBe(false);
+    // 途中の空白は語の一部で、印は付けない
+    expect(markedNames(source())).toEqual([]);
+    // 修飾キーつきの字（ブラウザの操作）は取らない
+    expect(fireEvent.keyDown(source(), { key: 'r', ctrlKey: true })).toBe(true);
+  });
+
+  it('U-85 value に同じ値が重なっていても、移した数は、実際に動かした項目から数える', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { container } = render(<TransferList label="権限" items={ITEMS} defaultValue={['read', 'read']} onValueChange={onValueChange} />);
+    await user.tab();
+    await user.keyboard('{Enter}');
+    expect(onValueChange).toHaveBeenLastCalledWith(['read', 'write']);
+    expect(names(target())).toEqual(['閲覧', '編集']);
+    expect(status(container)).toBe('1 件を追加しました');
+  });
+
+  it('U-85 Enter と Space の押しっぱなし（repeat）では、移さず、印も変えない', () => {
+    const onValueChange = vi.fn();
+    render(<TransferList label="権限" items={ITEMS} onValueChange={onValueChange} />);
+    source().focus();
+    fireEvent.keyDown(source(), { key: 'Enter' });
+    expect(fireEvent.keyDown(source(), { key: 'Enter', repeat: true })).toBe(false);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(names(target())).toEqual(['閲覧']);
+    fireEvent.keyDown(source(), { key: ' ' });
+    expect(fireEvent.keyDown(source(), { key: ' ', repeat: true })).toBe(false);
+    expect(markedNames(source())).toEqual(['編集']);
+  });
+
+  it('U-85 指している項目は、向かいから戻った項目が前に入っても変わらない', async () => {
+    const user = userEvent.setup();
+    render(<TransferList label="権限" items={ITEMS} defaultValue={['read']} />);
+    await user.tab();
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption(source())).toHaveTextContent('公開');
+    target().focus();
+    await user.keyboard('{Enter}');
+    expect(names(source())).toEqual(['閲覧', '編集', '公開', '請求', '管理']);
+    expect(activeOption(source())).toHaveTextContent('公開');
+  });
+
   it('U-85 英語では、見出し・ボタン・説明・知らせを英語にする', async () => {
     const user = userEvent.setup();
     const { container } = render(

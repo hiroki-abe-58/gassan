@@ -174,6 +174,8 @@ export function isComposing(event: ReactKeyboardEvent): boolean {
 export function submitOnModEnter(event: ReactKeyboardEvent<HTMLTextAreaElement>): void {
   if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey) || isComposing(event)) return;
   event.preventDefault();
+  // 押しっぱなしの繰り返しでは送らない（すぐ受け付ける送り先だと、待つ間がすぐ終わり、繰り返しのたびに送ってしまう）
+  if (event.repeat) return;
   event.currentTarget.form?.requestSubmit();
 }
 

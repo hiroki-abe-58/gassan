@@ -4,10 +4,13 @@ import { Button } from '../button';
 import { ModalField } from '../fields';
 import { ModalInput, ModalNumberField } from '../inputs';
 import { useUndoHistory, type UndoHistory } from '../internal/history';
+import { useLiveStatus } from '../internal/live-status';
 import { clockOf, spokenTime } from '../internal/media';
+import { snapTo } from '../internal/timeline';
 import { addMarker, addMedia, bindMedia, placeClip, removeClip, renameClip, splitClip, type VideoEditorClip, type VideoEditorMedia, type VideoEditorTrack } from '../internal/video-project';
 import { useLabels } from '../labels';
 import type { MediaClipChange, MediaClipRemove, MediaClipSplit, MediaMarker, MediaTimelineProps } from '../media-timeline';
+import { FormError } from './form';
 
 /** 時間の刻み（秒）。タイムライン・字幕・マーカーで揃える。 */
 export const STEP = 0.1;
@@ -65,9 +68,10 @@ export interface TimelineProjectSession<T extends VideoEditorTrack, P> {
   /** 値を変える（変える前の値を、履歴に積む）。tag を渡すと、同じ tag で続けた分は、1 回で戻る。 */
   change: (next: P, tag?: string) => void;
   step: (direction: 'undo' | 'redo') => void;
-  /** 読み上げる文と、ページの上に出す理由。 */
-  status: string;
+  /** 読み上げの節（role="status"）と、ページの上に出す理由の知らせ（role="alert"）。どちらも、ページの中に、そのまま置く。 */
+  status: ReactNode;
   error: ReactNode;
+  /** 理由を出す（null で消す）。同じ文を続けて出しても、そのたびに知らせる。 */
   setError: (error: ReactNode) => void;
   selection: Selection;
   setSelection: (selection: Selection) => void;
@@ -102,8 +106,11 @@ export function useTimelineProject<T extends VideoEditorTrack, P extends Timelin
   const [project, setProject] = useState(initial);
   const history = useUndoHistory<P>();
   const [selection, setSelection] = useState<Selection>(null);
-  const [status, setStatus] = useState('');
-  const [error, setError] = useState<ReactNode>(null);
+  // 同じ文が続いても（元に戻すを続けて押す・同じ素材を続けて足す）、読み上げの節を作り直して伝える
+  const [status, setStatus] = useLiveStatus();
+  // ページの上の理由も同じ（置けない素材を続けて足す）。出すたびに番号を進めて、知らせを作り直す（番号は、FormError の key）
+  const [failure, setFailure] = useState<{ reason: ReactNode; turn: number }>({ reason: null, turn: 0 });
+  const setError = (reason: ReactNode): void => setFailure((previous) => ({ reason, turn: previous.turn + 1 }));
   const inspectorRef = useRef<HTMLDivElement>(null);
 
   const adopt = (next: P): void => {
@@ -127,8 +134,11 @@ export function useTimelineProject<T extends VideoEditorTrack, P extends Timelin
   const chosenClip = selection?.kind === 'clip' ? tracks.flatMap((track) => track.clips).find((clip) => clip.id === selection.id) : undefined;
   const chosenMarker = selection?.kind === 'marker' ? project.markers.find((marker) => marker.id === selection.id) : undefined;
 
-  const patchMarker = (id: string, patch: Partial<MediaMarker>, tag?: string): void =>
-    change({ ...project, markers: project.markers.map((marker) => (marker.id === id ? { ...marker, ...patch } : marker)) }, tag);
+  const patchMarker = (marker: MediaMarker, patch: Partial<MediaMarker>, tag?: string): void => {
+    // 何も変わらない入力（終わりに張り付いたまま、外の値を打つ）は、積まない（戻すものが無く、やり直す先だけが消える）
+    if ((Object.keys(patch) as (keyof MediaMarker)[]).every((key) => patch[key] === marker[key])) return;
+    change({ ...project, markers: project.markers.map((candidate) => (candidate.id === marker.id ? { ...candidate, ...patch } : candidate)) }, tag);
+  };
 
   return {
     project,
@@ -136,7 +146,7 @@ export function useTimelineProject<T extends VideoEditorTrack, P extends Timelin
     change,
     step,
     status,
-    error,
+    error: <FormError key={failure.turn}>{failure.reason}</FormError>,
     setError,
     selection,
     setSelection,
@@ -151,7 +161,8 @@ export function useTimelineProject<T extends VideoEditorTrack, P extends Timelin
     splitClip: (split) => change({ ...project, tracks: splitClip(project.tracks, split) }),
     removeClip: ({ clip }) => change({ ...project, tracks: removeClip(project.tracks, clip.id) }),
     add: (item) => {
-      const placed = addMedia(project.tracks, item, time, duration);
+      // 再生の途中の位置は、刻みに乗らない（分割・マーカーと同じく、刻みにそろえる）。数でない位置は、先頭として扱う
+      const placed = addMedia(project.tracks, item, snapTo(Number.isFinite(time) ? time : 0, STEP), duration);
       if (!placed) {
         setError(words.noRoom(item.title));
         return;
@@ -166,7 +177,7 @@ export function useTimelineProject<T extends VideoEditorTrack, P extends Timelin
         seek(marker.time);
         setSelection({ kind: 'marker', id: marker.id });
       },
-      onMarkerChange: ({ marker, time: to }) => patchMarker(marker.id, { time: to }, nudged(marker.time, to) ? `marker:${marker.id}:time` : undefined),
+      onMarkerChange: ({ marker, time: to }) => patchMarker(marker, { time: to }, nudged(marker.time, to) ? `marker:${marker.id}:time` : undefined),
       onMarkerAdd: (at) => {
         const added = addMarker(project.markers, at, words.markerName);
         change({ ...project, markers: added.markers });
@@ -180,7 +191,7 @@ export function useTimelineProject<T extends VideoEditorTrack, P extends Timelin
       clip: chosenClip,
       marker: chosenMarker,
       onClipRename: (clip, title) => change({ ...project, tracks: renameClip(project.tracks, clip.id, title) }, `clip:${clip.id}:title`),
-      onMarkerPatch: (marker, patch) => patchMarker(marker.id, patch, `marker:${marker.id}:${patch.title === undefined ? 'time' : 'title'}`),
+      onMarkerPatch: (marker, patch) => patchMarker(marker, patch, `marker:${marker.id}:${patch.title === undefined ? 'time' : 'title'}`),
       onMarkerRemove: (marker) => {
         change({ ...project, markers: project.markers.filter((candidate) => candidate.id !== marker.id) });
         setSelection(null);
@@ -229,8 +240,10 @@ interface SelectionInspectorProps {
 /** 「選んでいる物」の枠。選んだクリップの名前、選んだマーカーの名前と時間を直す。何も選んでいなければ、案内を出す。 */
 export function SelectionInspector({ inspectorRef, words, duration, clip, marker, onClipRename, onMarkerPatch, onMarkerRemove, children }: SelectionInspectorProps): ReactNode {
   const headingId = useId();
+  // マーカーの時間の欄に、打っている途中の値（空・長さの外）。欄には残して、マーカーへは中に収めた値を映す。欄を離れたら捨てる
+  const [draft, setDraft] = useState<{ value: number | null } | null>(null);
   return (
-    <div ref={inspectorRef} className="g-edit-inspector" role="group" aria-labelledby={headingId} tabIndex={-1}>
+    <div ref={inspectorRef} className="g-edit-inspector" role="group" aria-labelledby={headingId} tabIndex={-1} onBlur={() => setDraft(null)}>
       <h2 id={headingId} className="g-edit-heading">
         {words.inspector}
       </h2>
@@ -240,7 +253,7 @@ export function SelectionInspector({ inspectorRef, words, duration, clip, marker
         ) : marker ? (
           <>
             <ModalField label={words.markerTitle}>{(control) => <ModalInput {...control} value={marker.title} onChange={(event) => onMarkerPatch(marker, { title: event.target.value })} />}</ModalField>
-            {/* 空にはできない（空の間は、前の時間のまま）ので、「任意」は出さない */}
+            {/* 空のままにはできない（空の間は、前の時間のまま。欄を離れると、その時間に戻る）ので、「任意」は出さない */}
             <ModalField label={words.markerTime} required requiredBadge={false}>
               {(control) => (
                 <ModalNumberField
@@ -249,9 +262,12 @@ export function SelectionInspector({ inspectorRef, words, duration, clip, marker
                   max={duration}
                   step={STEP}
                   unit={words.seconds}
-                  value={marker.time}
+                  value={draft ? draft.value : marker.time}
                   onValueChange={(value) => {
-                    if (value !== null) onMarkerPatch(marker, { time: Math.min(duration, Math.max(0, value)) });
+                    const time = value === null ? marker.time : Math.min(duration, Math.max(0, value));
+                    // 打った値がそのまま入ったら、欄はマーカーの時間を見せる（＋ − のボタンでは、欄にフォーカスが無いこともある）
+                    setDraft(time === value ? null : { value });
+                    onMarkerPatch(marker, { time });
                   }}
                 />
               )}

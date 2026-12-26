@@ -9,6 +9,7 @@ import { ImagePreview } from '../image-preview';
 import { IMAGE_FILTERS, NO_ADJUSTMENTS, type ImageAdjustments, type ImageFilter, type ImageHistogramData } from '../internal/color-matrix';
 import { FULL_CROP, type ImageCrop } from '../internal/crop';
 import { useUndoHistory } from '../internal/history';
+import { useLiveStatus } from '../internal/live-status';
 import { domPassthrough, type DataAttributes } from '../internal/passthrough';
 import { type BreadcrumbItem } from '../navigation';
 import { PageHeader } from '../page-header';
@@ -74,14 +75,28 @@ interface Snapshot {
   aspect: string | undefined;
 }
 
-/** 枠を動かした・大きさを変えただけなら、続けた分を 1 回で戻す。回す・反転は、1 回ずつ戻す。 */
-const cropTag = (before: ImageCrop, after: ImageCrop): string | undefined =>
-  before.rotate === after.rotate && before.flipX === after.flipX && before.flipY === after.flipY ? 'crop' : undefined;
+/** 平らな値（切り抜き・調整）が、同じ中身か。 */
+const sameValues = <T extends object>(a: T, b: T): boolean => (Object.keys(a) as (keyof T)[]).every((key) => a[key] === b[key]);
 
-/** 同じスライダーを続けて動かした分は、1 回で戻す。リセット（いくつも変わる）は、1 回ぶん。 */
+const sameEdits = (a: PhotoEdits, b: PhotoEdits): boolean => a.filter === b.filter && sameValues(a.crop, b.crop) && sameValues(a.adjustments, b.adjustments);
+
+/** 絵いっぱい（比率を固定していれば、その比率で収まる最大）の、中央の枠か。「リセット」が作る枠。 */
+const fillsImage = (crop: ImageCrop): boolean => (crop.width === 1 || crop.height === 1) && crop.x === (1 - crop.width) / 2 && crop.y === (1 - crop.height) / 2;
+
+/**
+ * 枠を動かした・大きさを変えただけなら、続けた分を 1 回で戻す。回す・反転は、1 回ずつ戻す。
+ * リセット（絵いっぱいの枠に戻る）も、1 回ぶん（直前に動かした分とまとめると、リセットを取り消せない）。
+ */
+const cropTag = (before: ImageCrop, after: ImageCrop): string | undefined =>
+  before.rotate === after.rotate && before.flipX === after.flipX && before.flipY === after.flipY && !fillsImage(after) ? 'crop' : undefined;
+
+/**
+ * 同じスライダーを続けて動かした分は、1 回で戻す。リセット（全部が 0 になる）は、1 回ぶん
+ * （1 本だけ動かしていたときも、そのスライダーの分とまとめない。まとめると、リセットを取り消せない）。
+ */
 function adjustTag(before: ImageAdjustments, after: ImageAdjustments): string | undefined {
   const changed = (Object.keys(after) as (keyof ImageAdjustments)[]).filter((key) => before[key] !== after[key]);
-  return changed.length === 1 ? `adjust:${String(changed[0])}` : undefined;
+  return changed.length === 1 && !sameValues(after, NO_ADJUSTMENTS) ? `adjust:${String(changed[0])}` : undefined;
 }
 
 /**
@@ -125,7 +140,8 @@ export function PhotoEditorPage({
   const [tool, setTool] = useState<Tool>('crop');
   const [aspect, setAspect] = useState(choices[0]?.id);
   const [original, setOriginal] = useState(false);
-  const [status, setStatus] = useState('');
+  // 同じ文が続いても（元に戻すを続けて押す）、読み上げの節を作り直して伝える
+  const [status, setStatus] = useLiveStatus();
   const [error, setError] = useState<ReactNode>(null);
   const [histogram, setHistogram] = useState<ImageHistogramData | null>(null);
   const filter = filters.find((item) => item.id === edits.filter);
@@ -139,6 +155,8 @@ export function PhotoEditorPage({
     onValueChange?.(next);
   };
   const change = (next: PhotoEdits, tag?: string): void => {
+    // 何も変わらない操作（変えていないときのリセット・端での矢印キー）は、積まない（戻すものが無く、やり直す先だけが消える）
+    if (sameEdits(edits, next)) return;
     history.record({ edits, aspect }, tag);
     adopt(next);
   };
@@ -211,9 +229,7 @@ export function PhotoEditorPage({
         />
       </PageHeader>
       <FormError>{error}</FormError>
-      <p className="g-sr-only" role="status">
-        {status}
-      </p>
+      {status}
       <div className="g-photo-editor-body" data-tool={tool}>
         <div className="g-photo-editor-stage">
           {tool === 'crop' ? (

@@ -40,14 +40,20 @@ export interface WaveformProps extends DataAttributes {
 export function Waveform({ label, peaks, duration, currentTime, onSeek, selection, defaultSelection, onSelectionChange, step = 0.1, className, ...rest }: WaveformProps): ReactNode {
   const labels = useLabels();
   const shapeId = useId();
-  const length = Math.max(0, duration);
+  // 有限でない長さ（読む前の NaN・終わりの無い配信の Infinity）は、長さが分からないのと同じに扱う
+  const length = Number.isFinite(duration) ? Math.max(0, duration) : 0;
   const selectable = selection !== undefined || defaultSelection !== undefined || onSelectionChange !== undefined;
-  const [range, setRange] = useControllable<readonly [number, number]>(selection, defaultSelection ?? [0, length], (next) => onSelectionChange?.([next[0], next[1]]));
+  // null は、まだ範囲を決めていない（全体）。長さが後から分かっても、利用者が動かすまでは全体のまま
+  const [chosen, setRange] = useControllable<readonly [number, number] | null>(selection, defaultSelection ?? null, (next) => {
+    if (next) onSelectionChange?.([next[0], next[1]]);
+  });
+  const range = chosen ?? [0, length];
   const path = useMemo(() => barsPath(peaks), [peaks]);
   const count = Math.max(1, peaks.length);
   const digits = digitsOf(step);
   const withHours = length >= 3600;
-  const clamp = (time: number): number => Math.min(length, Math.max(0, time));
+  // 数でない値（NaN）は、頭に置く（NaN のままだと、表示・読み上げ・CSS の変数が NaN になる）
+  const clamp = (time: number): number => Math.min(length, Math.max(0, Number.isNaN(time) ? 0 : time));
   const low = clamp(range[0]);
   const high = Math.max(low, clamp(range[1]));
   const at = currentTime === undefined ? undefined : clamp(currentTime);

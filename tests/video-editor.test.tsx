@@ -538,6 +538,106 @@ describe('動画の編集 / P-71', () => {
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
   });
 
+  it('P-71 マーカーの時間の欄は、空にして打ち直せる（空の間は前の時間のまま。欄を離れると、いまの時間を見せる）', () => {
+    const { onValueChange } = mount();
+    fireEvent.click(clip(/^章 1/));
+    const at = within(inspector()).getByRole('spinbutton', { name: '時間' });
+    at.focus();
+    // 消しても、欄に前の数が戻って来ない（戻ると、最後の 1 桁を消せず、打ち直せない）
+    fireEvent.change(at, { target: { value: '' } });
+    expect(at).toHaveValue(null);
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(lane('マーカー')).toEqual(['章 1、5 秒']);
+    fireEvent.change(at, { target: { value: '12' } });
+    expect(at).toHaveValue(12);
+    expect(last(onValueChange).markers[0]?.time).toBe(12);
+    // 長さの外の値は、欄に残して、マーカーは端に寄せる。欄を離れたら、マーカーの時間を見せる
+    fireEvent.change(at, { target: { value: '45' } });
+    expect(at).toHaveValue(45);
+    expect(last(onValueChange).markers[0]?.time).toBe(30);
+    fireEvent.blur(at);
+    expect(at).toHaveValue(30);
+    // 空のまま離れても、マーカーの時間に戻る
+    fireEvent.change(at, { target: { value: '' } });
+    fireEvent.blur(at);
+    expect(at).toHaveValue(30);
+    expect(last(onValueChange).markers[0]?.time).toBe(30);
+  });
+
+  it('P-71 マーカーの時間が変わらない入力（終わりに張り付いたまま、外の値を打つ）は、履歴に積まない', () => {
+    const { onValueChange } = mount({ defaultValue: { ...PROJECT, markers: [{ id: 'marker-1', time: 30, title: '終わり' }] } });
+    fireEvent.click(clip(/^終わり/));
+    fireEvent.change(within(inspector()).getByRole('spinbutton', { name: '時間' }), { target: { value: '300' } });
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(button('元に戻す')).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('P-71 同じ素材を続けて足す・元に戻すを続けて押すと、そのたびに読み上げる（同じ文でも、読み上げの節を作り直す）', () => {
+    mount({ media: [{ id: 'jingle', title: '効果音', duration: 1, group: 'audio' }] });
+    const status = (): Element | null => document.querySelector('.g-video-editor > [role="status"]');
+    seek(20);
+    fireEvent.click(button('「効果音」をタイムラインに足す'));
+    expect(status()).toHaveTextContent('「効果音」を 音楽 に足しました');
+    const first = status()?.firstElementChild;
+    expect(first).toBeInstanceOf(HTMLElement);
+    fireEvent.click(button('「効果音」をタイムラインに足す'));
+    expect(lane('音楽')).toHaveLength(3);
+    expect(status()).toHaveTextContent('「効果音」を 音楽 に足しました');
+    expect(status()?.firstElementChild).not.toBe(first);
+    fireEvent.click(button('元に戻す'));
+    expect(status()).toHaveTextContent('元に戻しました');
+    const undone = status()?.firstElementChild;
+    fireEvent.click(button('元に戻す'));
+    expect(status()).toHaveTextContent('元に戻しました');
+    expect(status()?.firstElementChild).not.toBe(undone);
+  });
+
+  it('P-71 置ける空きが無い素材を続けて足すと、そのたびに理由を知らせる（同じ文でも、知らせの節を作り直す）', () => {
+    mount();
+    fireEvent.click(button('「曲」をタイムラインに足す'));
+    const first = screen.getByRole('alert');
+    fireEvent.click(button('「曲」をタイムラインに足す'));
+    expect(screen.getByRole('alert')).toHaveTextContent('「曲」を置ける空きがありません。');
+    expect(screen.getByRole('alert')).not.toBe(first);
+  });
+
+  it('P-71 保存の成功は、待つ間に出た別の理由（置ける空きが無い）を消さない', async () => {
+    let settle: (result: undefined) => void = () => undefined;
+    const onSave = vi.fn(() => new Promise<undefined>((done) => (settle = done)));
+    mount({ onSave });
+    fireEvent.click(button('保存'));
+    fireEvent.click(button('「曲」をタイムラインに足す'));
+    expect(screen.getByRole('alert')).toHaveTextContent('「曲」を置ける空きがありません。');
+    await act(async () => {
+      settle(undefined);
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(button('保存')).not.toHaveAttribute('aria-busy'));
+    expect(screen.getByRole('alert')).toHaveTextContent('「曲」を置ける空きがありません。');
+  });
+
+  it('P-71 素材の「足す」は、刻みに乗らない再生位置（再生の途中）を、刻みにそろえて置く', () => {
+    const { onValueChange } = mount();
+    video().currentTime = 17.283412;
+    fireEvent.timeUpdate(video());
+    fireEvent.click(button('「海」をタイムラインに足す'));
+    expect(last(onValueChange).tracks[0]?.clips.at(-1)).toMatchObject({ id: 'sea-1', start: 17.3, duration: 8 });
+  });
+
+  it('P-71 長さが 0 以下か、数でない素材は、足さない（置けない理由を出して、値は変えない）', () => {
+    const [sea] = MEDIA;
+    if (!sea) throw new Error('media not found');
+    expect(addMedia(PROJECT.tracks, { ...sea, duration: 0 }, 0, 30)).toBeNull();
+    expect(addMedia(PROJECT.tracks, { ...sea, duration: -3 }, 0, 30)).toBeNull();
+    expect(addMedia(PROJECT.tracks, { ...sea, duration: Number.NaN }, 0, 30)).toBeNull();
+    expect(addMedia(PROJECT.tracks, { ...sea, duration: Number.POSITIVE_INFINITY }, 0, 30)).toBeNull();
+    const { onValueChange } = mount({ media: [{ id: 'still', title: '静止画', duration: 0, group: 'video' }] });
+    fireEvent.click(button('「静止画」をタイムラインに足す'));
+    expect(screen.getByRole('alert')).toHaveTextContent('「静止画」を置ける空きがありません。');
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(lane('映像')).toHaveLength(2);
+  });
+
   it('P-71 見出しの横に操作を足せ、data-* と className を渡せる', () => {
     mount({ actions: <a href="/videos">やめる</a>, className: 'mine', ...{ 'data-testid': 'editor' } });
     const root = screen.getByTestId('editor');

@@ -1386,6 +1386,21 @@ describe('MediaTimeline のクリップの波形（U-77）', () => {
     expect(slicePeaks([...peaks], 8, 1, 4)).not.toBe(slicePeaks(peaks, 8, 1, 4));
   });
 
+  it('U-77 slicePeaks の控えは、素材ごとに直近の 64 件まで（古い範囲は捨て、使い続けている範囲は同じ配列のまま）', () => {
+    const peaks = Array.from({ length: 200 }, (_, index) => index / 200);
+    const kept = slicePeaks(peaks, 200, 0, 10);
+    const dropped = slicePeaks(peaks, 200, 1, 10);
+    // 端を引いて、別の範囲を 100 通り切り出す。その間も、描くたびに切り出される範囲（kept）は、同じ配列のまま
+    for (let from = 2; from < 102; from += 1) {
+      slicePeaks(peaks, 200, from, 10);
+      expect(slicePeaks(peaks, 200, 0, 10)).toBe(kept);
+    }
+    // 使われなくなった範囲は捨てている（もう一度頼まれたら、同じ中身を切り出し直す）
+    expect(slicePeaks(peaks, 200, 1, 10)).not.toBe(dropped);
+    expect(slicePeaks(peaks, 200, 1, 10)).toEqual(dropped);
+    expect(slicePeaks(peaks, 200, 101, 10)).toBe(slicePeaks(peaks, 200, 101, 10));
+  });
+
   it('U-77 波形は名前の下に敷き、名前と重ねない。下の操作を塞がず、強制カラーでも残る', () => {
     expect(css).toMatch(/\.g-media-timeline \{[^}]*--g-tl-wave: calc\(\(var\(--g-tl-track\) - 8px\) \* 0\.45\);/);
     expect(css).toContain('.g-media-timeline-clip:has(> .g-media-timeline-wave) { padding-block-end: var(--g-tl-wave); }');

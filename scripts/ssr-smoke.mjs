@@ -2589,7 +2589,7 @@ if (
   photoEditorHtml.includes('<div role="tablist" aria-label="編集の道具" class="g-tablist">') &&
   (photoEditorHtml.match(/role="tab"/g) ?? []).length === 3 &&
   /<button type="button" role="tab" id="[^"]+-tab-crop" class="g-tab" aria-selected="true" tabindex="0">/.test(photoEditorHtml) &&
-  photoEditorHtml.includes('<p class="g-sr-only" role="status"></p><div class="g-photo-editor-body" data-tool="crop"><div class="g-photo-editor-stage"><div role="radiogroup" aria-label="比率" class="g-segmented">') &&
+  photoEditorHtml.includes('<span class="g-sr-only" role="status"><span></span></span><div class="g-photo-editor-body" data-tool="crop"><div class="g-photo-editor-stage"><div role="radiogroup" aria-label="比率" class="g-segmented">') &&
   (photoEditorHtml.match(/class="g-segment-input"/g) ?? []).length === 4 &&
   /<input type="radio" class="g-segment-input" name="[^"]+" checked="" value="free"\/>/.test(photoEditorHtml) &&
   photoEditorHtml.includes('<div class="g-cropper" role="group" aria-label="切り抜き"><div class="g-cropper-stage" data-loading=""><img class="g-cropper-image" src="/photo.jpg" alt="湖と山" draggable="false"/></div>') &&

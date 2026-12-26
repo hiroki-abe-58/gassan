@@ -44,17 +44,19 @@ export interface MixerProps<T extends MixerChannel = MixerChannel> extends DataA
 /** mixerGain が見る値（音量・ミュート・ソロ）。 */
 type MixerGainInput = Pick<MixerChannel, 'volume' | 'muted' | 'solo'>;
 
+/** 範囲の中に収める。数でない値（NaN）は 0（音量なら無音、パンなら中央）。描く値と、鳴らす値を、同じにする。 */
+const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, Number.isNaN(value) ? 0 : value));
+
 /**
- * 実際に鳴らす音量。ミュートなら 0。どれかがソロなら、ソロでないチャンネルは 0
+ * 実際に鳴らす音量（0〜1 に収める）。ミュートなら 0。どれかがソロなら、ソロでないチャンネルは 0
  * （solo を渡していないチャンネルは、ソロに加わらないので、そのまま）。
  */
 export function mixerGain(channel: MixerGainInput, channels: readonly MixerGainInput[]): number {
   if (channel.muted === true) return 0;
   if (channel.solo === false && channels.some((other) => other.solo === true)) return 0;
-  return channel.volume;
+  return clamp(channel.volume, 0, 1);
 }
 
-const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
 const percent = (value: number): string => `${String(Math.round(value * 100))}%`;
 
 /**

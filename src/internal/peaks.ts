@@ -16,8 +16,15 @@ export function barsPath(peaks: readonly number[]): string {
 const SLICES = /* @__PURE__ */ new WeakMap<readonly number[], Map<string, readonly number[]>>();
 
 /**
+ * 全体の山ごとに持つ控えの数。端を引くたびに別の範囲が残り、全体の山が生きている間は消えないので、直近のものだけにする。
+ * 同じ素材を使うクリップがこれより多いと、描くたびに切り出し直す（同じ配列を返せなくなるだけで、中身は同じ）。
+ */
+const KEPT = 64;
+
+/**
  * 全体の山（長さ total 秒）から、from 秒から length 秒ぶんを切り出す。範囲の外は切り捨てる。
  * 山の並びと範囲が同じなら、同じ配列を返す（描くたびに切り出しても、受け取る側の描き直しを増やさない）。
+ * 控えは、全体の山ごとに、最後に使った順で KEPT 件まで。
  */
 export function slicePeaks(peaks: readonly number[], total: number, from: number, length: number): readonly number[] {
   if (total <= 0) return [];
@@ -27,6 +34,10 @@ export function slicePeaks(peaks: readonly number[], total: number, from: number
   const slices = SLICES.get(peaks) ?? new Map<string, readonly number[]>();
   SLICES.set(peaks, slices);
   const slice = slices.get(key) ?? peaks.slice(first, last);
+  // 使った順に並べ直して、いちばん古いものから捨てる（Map は、足した順に並ぶ）
+  slices.delete(key);
   slices.set(key, slice);
+  const oldest = slices.size > KEPT ? slices.keys().next().value : undefined;
+  if (oldest !== undefined) slices.delete(oldest);
   return slice;
 }

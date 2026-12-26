@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import { useState, type ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { FULL_CROP, GassanProvider, ImageCropper, cropPixels, englishLabels, renderImage, type ImageCrop } from '../src';
@@ -91,6 +92,26 @@ describe('画像の切り抜き / U-60', () => {
     rerender(<ImageCropper label="写真の切り抜き" src="/other.jpg" alt="湖と山" />);
     expect(stage()).toHaveAttribute('data-loading');
     expect(screen.queryByRole('button', { name: '切り抜く範囲' })).toBeNull();
+    natural = { width: 300, height: 300 };
+    fireEvent.load(within(root()).getByRole('img'));
+    expect(pixels()).toEqual([0, 0, 300, 300]);
+  });
+
+  it('U-60 絵を替えた直後に、前の絵の画素数がまだ読めても、新しい絵が読めるまで枠を出さない。読めなかったら、出さないまま', () => {
+    const { rerender } = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="湖と山" />);
+    expect(pixels()).toEqual([0, 0, 400, 200]);
+    // ブラウザは、src を替えた同じタスクの中では、前の絵の画素数を返す（Chrome で測った）。画素数は 400 × 200 のまま
+    rerender(<ImageCropper label="写真の切り抜き" src="/missing.jpg" alt="湖と山" />);
+    expect(stage()).toHaveAttribute('data-loading');
+    expect(screen.queryByRole('button', { name: '切り抜く範囲' })).toBeNull();
+    expect(screen.queryByRole('spinbutton')).toBeNull();
+    // 読めなかった絵は、画素数が 0 になって、error が来る
+    natural = { width: 0, height: 0 };
+    fireEvent.error(within(root()).getByRole('img'));
+    expect(stage()).toHaveAttribute('data-loading');
+    expect(screen.queryByRole('button', { name: '切り抜く範囲' })).toBeNull();
+    // 読める絵に替えて、読めたら出す
+    rerender(<ImageCropper label="写真の切り抜き" src="/other.jpg" alt="湖と山" />);
     natural = { width: 300, height: 300 };
     fireEvent.load(within(root()).getByRole('img'));
     expect(pixels()).toEqual([0, 0, 300, 300]);
@@ -337,6 +358,89 @@ describe('画像の切り抜き / U-60', () => {
     expect(pixels()).toEqual([200, 50, 200, 100]);
     // 合っている値は、直さない（描き直しのたびに知らせない）
     expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('U-60 利用側が受け入れなかった変更（キー・回す・リセット）は、読み上げない。受け入れられたら、いまの枠を読み上げる', () => {
+    const onValueChange = vi.fn();
+    const { unmount } = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" value={HALF} onValueChange={onValueChange} />);
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowRight', shiftKey: true });
+    fireEvent.click(button('右に 90 度回す'));
+    fireEvent.click(button('リセット'));
+    expect(onValueChange).toHaveBeenCalledTimes(3);
+    expect(pixels()).toEqual([100, 50, 200, 100]);
+    expect(status()).toBe('');
+    unmount();
+
+    // 頼んだ値と違う値で受け入れられたら、渡された（いまの）枠を読む
+    function Half(): ReactNode {
+      const [crop, setCrop] = useState(HALF);
+      return <ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" value={crop} onValueChange={(next) => setCrop({ ...next, x: 0.3 })} />;
+    }
+    render(<Half />);
+    fireEvent.keyDown(button('切り抜く範囲'), { key: 'ArrowRight', shiftKey: true });
+    expect(status()).toBe('幅 200・高さ 100 ピクセル、左から 120・上から 50');
+  });
+
+  it('U-60 同じ文の読み上げも、変えるたびに伝える（読み上げの節を作り直す）', () => {
+    render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" />);
+    const region = root().querySelector('[role="status"]') as HTMLElement;
+    fireEvent.click(button('左右に反転'));
+    const first = region.firstChild;
+    expect(status()).toBe('幅 400・高さ 200 ピクセル、左から 0・上から 0');
+    // 絵の全体のまま反転すると、位置も大きさも同じ（文が変わらない）
+    fireEvent.click(button('左右に反転'));
+    expect(status()).toBe('幅 400・高さ 200 ピクセル、左から 0・上から 0');
+    expect(region.firstChild).not.toBe(first);
+  });
+
+  it('U-60 value を渡していないとき、絵を替えたら、枠・回転・反転を初めの値に戻して知らせる（conform）。value を渡していれば、戻さない', () => {
+    const onValueChange = vi.fn();
+    const { rerender, unmount } = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="湖と山" defaultValue={HALF} onValueChange={onValueChange} />);
+    fireEvent.click(button('右に 90 度回す'));
+    fireEvent.click(button('左右に反転'));
+    expect(within(root()).getByRole('img').style.transform).toContain('rotate(90deg)');
+    rerender(<ImageCropper label="写真の切り抜き" src="/other.jpg" alt="湖と山" defaultValue={HALF} onValueChange={onValueChange} />);
+    expect(onValueChange).toHaveBeenLastCalledWith(HALF, 'conform');
+    natural = { width: 300, height: 300 };
+    fireEvent.load(within(root()).getByRole('img'));
+    expect(within(root()).getByRole('img').style.transform).toBe('translate(-50%, -50%) rotate(0deg) scale(1, 1)');
+    expect(pixels()).toEqual([75, 75, 150, 150]);
+    // 初めの値のままなら、知らせない
+    const calls = onValueChange.mock.calls.length;
+    rerender(<ImageCropper label="写真の切り抜き" src="/third.jpg" alt="湖と山" defaultValue={HALF} onValueChange={onValueChange} />);
+    expect(onValueChange).toHaveBeenCalledTimes(calls);
+    unmount();
+
+    // 利用側が値を持っているときは、絵を替えても部品は触らない
+    const turned: ImageCrop = { ...HALF, rotate: 90 };
+    const controlled = vi.fn();
+    const next = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" value={turned} onValueChange={controlled} />);
+    next.rerender(<ImageCropper label="写真の切り抜き" src="/other.jpg" alt="" value={turned} onValueChange={controlled} />);
+    expect(controlled).not.toHaveBeenCalled();
+  });
+
+  it('U-60 minSize が 0 や負の数なら 1 画素、数でなければ既定の 16 画素を下限にする。値に数でないものがあれば、絵の全体から直す', () => {
+    const { unmount } = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" defaultValue={HALF} minSize={0} />);
+    for (let i = 0; i < 8; i += 1) fireEvent.keyDown(button('右の辺'), { key: 'ArrowLeft', shiftKey: true });
+    expect(pixels()).toEqual([100, 50, 1, 100]);
+    // 枠も、1 画素ぶん（400 画素の 0.25%）で止まる（潰れない）
+    expect(Number.parseFloat(root().querySelector<HTMLElement>('.g-cropper-frame')?.style.width ?? '')).toBeCloseTo(0.25);
+    unmount();
+    const negative = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" defaultValue={HALF} minSize={-50} />);
+    for (let i = 0; i < 8; i += 1) fireEvent.keyDown(button('右の辺'), { key: 'ArrowLeft', shiftKey: true });
+    expect(pixels()).toEqual([100, 50, 1, 100]);
+    negative.unmount();
+    const missing = render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" defaultValue={HALF} minSize={Number.NaN} />);
+    for (let i = 0; i < 8; i += 1) fireEvent.keyDown(button('右の辺'), { key: 'ArrowLeft', shiftKey: true });
+    expect(pixels()).toEqual([100, 50, 16, 100]);
+    missing.unmount();
+
+    // 数でない値は、絵の全体（比率を固定していれば、収まる最大）に直して知らせる
+    const onValueChange = vi.fn();
+    render(<ImageCropper label="写真の切り抜き" src="/photo.jpg" alt="" defaultValue={{ ...HALF, x: Number.NaN }} onValueChange={onValueChange} />);
+    expect(pixels()).toEqual([0, 0, 400, 200]);
+    expect(onValueChange).toHaveBeenLastCalledWith(FULL_CROP, 'conform');
+    expect(root().querySelector<HTMLElement>('.g-cropper-frame')?.style.left).toBe('0%');
   });
 
   it('U-60 英語では、名前と読み上げを英語で出す', () => {

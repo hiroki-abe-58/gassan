@@ -32,6 +32,9 @@ export interface ImageCompareProps extends DataAttributes {
   className?: string;
 }
 
+/** 仕切りの初めの位置（真ん中）。 */
+const DEFAULT_AT = 50;
+
 /** つまみの印（左右の矢印）。この部品だけが使うので、共有の表（ICONS）には入れない。 */
 const GRIP_ICON = 'M7.5 6.5 4 10l3.5 3.5M12.5 6.5 16 10l-3.5 3.5';
 
@@ -44,7 +47,9 @@ const GRIP_ICON = 'M7.5 6.5 4 10l3.5 3.5M12.5 6.5 16 10l-3.5 3.5';
  */
 export function ImageCompare({ label, before, after, value, defaultValue, onValueChange, ratio, className, ...rest }: ImageCompareProps): ReactNode {
   const labels = useLabels();
-  const [at, setAt] = useControllable(value, defaultValue ?? 50, onValueChange);
+  const [position, setAt] = useControllable(value, defaultValue ?? DEFAULT_AT, onValueChange);
+  // 切り抜き・つまみ（range は自分で 0〜100 に収める）・読み上げが、同じ位置を指すようにする
+  const at = Number.isNaN(position) ? DEFAULT_AT : Math.min(100, Math.max(0, position));
   const beforeLabel = before.label ?? labels.compareBefore;
   const afterLabel = after.label ?? labels.compareAfter;
   const style = { '--g-compare-at': `${String(at)}%`, ...(ratio ? { '--g-ratio': ratio } : {}) } as CSSProperties;

@@ -245,6 +245,59 @@ describe('描き直しのページ / P-70', () => {
     expect(onAccept).toHaveBeenCalledTimes(3);
   });
 
+  it('P-70 result が渡ったとき、フォーカスがページの外にあれば、奪わない。塗る面に戻るときも同じ', () => {
+    const handlers = { onGenerate: () => undefined, onAccept: () => undefined, onDiscard: () => undefined };
+    const view = (result: typeof RESULT | null): ReactNode => (
+      <>
+        <input aria-label="検索" />
+        <InpaintPage title="描き直す" src="/before.jpg" alt="湖と山" width={1200} height={800} result={result} {...handlers} />
+      </>
+    );
+    const { rerender } = render(view(null));
+    // 待つ間に、ページの外（アプリの検索欄）で打っている
+    const outside = screen.getByRole('textbox', { name: '検索' });
+    outside.focus();
+    rerender(view(RESULT));
+    expect(screen.getByRole('heading', { level: 2, name: '描き直しの前後' })).toBeInTheDocument();
+    expect(outside).toHaveFocus();
+    rerender(view(null));
+    expect(outside).toHaveFocus();
+  });
+
+  it('P-70 前の「この絵にする」の失敗は、次の結果の比較には出さない', async () => {
+    const user = userEvent.setup();
+    let settle: (result: SubmitResult) => void = () => undefined;
+    const { show, onAccept } = mountPage({ result: RESULT, defaultValue: { prompt: '気球', strokes: STROKES } });
+    onAccept.mockImplementationOnce(() => new Promise<SubmitResult>((done) => (settle = done)));
+    await user.click(screen.getByRole('button', { name: 'この絵にする' }));
+    // 待つ間に戻って、その後で、前の絵の保存が失敗する
+    await user.click(screen.getByRole('button', { name: '戻って直す' }));
+    show({ result: null });
+    await act(async () => {
+      settle({ error: '保存先がいっぱいです。' });
+      await Promise.resolve();
+    });
+    show({ result: { src: '/after-2.jpg', alt: '湖と山。空に気球が 2 つ' } });
+    expect(within(screen.getByRole('region', { name: '描き直しの前後' })).queryByRole('alert')).toBeNull();
+  });
+
+  it('P-70 src が替わったら、前の絵に塗った範囲を消す（プロンプトは残す）', async () => {
+    const user = userEvent.setup();
+    const { show, onGenerate } = mountPage({ defaultValue: { prompt: '気球', strokes: STROKES } });
+    show({ src: '/another.jpg', defaultValue: { prompt: '気球', strokes: STROKES } });
+    fireEvent.load(screen.getByRole('img', { name: '湖と山' }));
+    expect(promptField()).toHaveValue('気球');
+    // 前の絵の範囲のままでは、送れない（新しい絵に、塗り直す）
+    await user.click(redraw());
+    expect(onGenerate).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent('描き直す範囲を塗ってください');
+    paint();
+    await user.click(redraw());
+    expect(onGenerate).toHaveBeenCalledTimes(1);
+    expect(onGenerate.mock.calls[0]![0].strokes).toHaveLength(1);
+    expect(onGenerate.mock.calls[0]![0].strokes).not.toEqual(STROKES);
+  });
+
   it('P-70 初めから result があるときは、フォーカスを動かさない。比較のまま絵が替わっても、動かさない', () => {
     const view = (result: typeof RESULT): ReactNode => (
       <>

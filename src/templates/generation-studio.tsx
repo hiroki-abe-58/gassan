@@ -121,8 +121,11 @@ export function GenerationStudioPage({
   const promptRef = useRef<HTMLTextAreaElement>(null);
   const [prompt, setPrompt] = useState(defaultValue?.prompt ?? '');
   const [negative, setNegative] = useState(defaultValue?.negativePrompt ?? '');
-  const [size, setSize] = useState(defaultValue?.size ?? sizes[0]?.id);
-  const [count, setCount] = useState(Math.min(maxCount, Math.max(1, defaultValue?.count ?? 1)));
+  // 選んだ値は覚えておき、見せる値・送る値は、いまの選択肢と上限から描くたびに導く（sizes と maxCount は、後から届く・替わることがある）
+  const [wantedSize, setSize] = useState(defaultValue?.size);
+  const size = sizes.some((item) => item.id === wantedSize) ? wantedSize : sizes[0]?.id;
+  const [wantedCount, setCount] = useState(defaultValue?.count ?? 1);
+  const count = Math.min(maxCount, Math.max(1, Number.isFinite(wantedCount) ? wantedCount : 1));
   const [seed, setSeed] = useState<number | null>(defaultValue?.seed ?? null);
   /** 送ろうとした後は、空のプロンプトを欄で責める（打っている途中では責めない）。 */
   const [attempted, setAttempted] = useState(false);
@@ -144,7 +147,9 @@ export function GenerationStudioPage({
     setAttempted(false);
     setFailure(null);
     setPending(true);
-    void runAction(() => onGenerate({ prompt: text, negativePrompt: withNegative ? negative.trim() : '', size, count, seed: withSeed ? seed : null }), l.generateFailed).then((error) => {
+    // シードは、0 以上の整数に直して渡す（欄の下限は、欄を離れたときにしか効かない。Enter で送ると、打ったままの数が来る）
+    const fixedSeed = withSeed && seed !== null && Number.isFinite(seed) ? Math.max(0, Math.round(seed)) : null;
+    void runAction(() => onGenerate({ prompt: text, negativePrompt: withNegative ? negative.trim() : '', size, count, seed: fixedSeed }), l.generateFailed).then((error) => {
       setPending(false);
       setFailure(error);
     });

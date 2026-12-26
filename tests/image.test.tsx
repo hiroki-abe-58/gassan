@@ -239,6 +239,47 @@ describe('拡大できる画像 / U-48', () => {
     expect(zoomRoot().style.getPropertyValue('--g-zoom-ratio')).toBe('0.75');
   });
 
+  it('U-48 利用側が受け入れなかった拡大は、積み上げない（次も、いまの拡大率から数える）。断られた回に覚えた位置も捨てる', () => {
+    const onScaleChange = vi.fn();
+    const { rerender } = render(<ImageZoom src="/a.jpg" alt="工場の全景" width={1200} height={900} scale={1} onScaleChange={onScaleChange} />);
+    fireEvent.click(zoomButton('拡大'));
+    fireEvent.click(zoomButton('拡大'));
+    fireEvent.keyDown(view(), { key: '+' });
+    wheel(view(), { deltaY: -400, ctrlKey: true });
+    wheel(view(), { deltaY: -400, ctrlKey: true });
+    expect(onScaleChange.mock.calls).toEqual([[1.5], [1.5], [1.5], [Math.exp(0.5)], [Math.exp(0.5)]]);
+    expect(level()).toBe('100%');
+
+    // 後から外で拡大率が変わっても、断られた回の位置へは送らない
+    Object.defineProperty(within(view()).getByRole('img'), 'offsetWidth', { configurable: true, value: 400 });
+    view().scrollLeft = 10;
+    rerender(<ImageZoom src="/a.jpg" alt="工場の全景" width={1200} height={900} scale={2} onScaleChange={onScaleChange} />);
+    expect(level()).toBe('200%');
+    expect(view().scrollLeft).toBe(10);
+  });
+
+  it('U-48 数でない拡大率は 1、数でない上限は既定の 4 として扱う。1 より小さい上限は 1 にする（器より小さくしない）', () => {
+    const onScaleChange = vi.fn();
+    const { unmount } = render(<ImageZoom src="/a.jpg" alt="工場の全景" width={1200} height={900} defaultScale={Number.NaN} onScaleChange={onScaleChange} />);
+    expect(level()).toBe('100%');
+    expect(zoomRoot().style.getPropertyValue('--g-zoom-scale')).toBe('1');
+    expect(zoomRoot().querySelector('[aria-live]')).toHaveTextContent('拡大率 100%');
+    fireEvent.click(zoomButton('拡大'));
+    expect(onScaleChange).toHaveBeenLastCalledWith(1.5);
+    expect(level()).toBe('150%');
+    unmount();
+
+    const wide = render(<ImageZoom src="/a.jpg" alt="工場の全景" width={1200} height={900} scale={9} maxScale={Number.NaN} />);
+    expect(level()).toBe('400%');
+    expect(zoomButton('拡大')).toHaveAttribute('aria-disabled', 'true');
+    wide.unmount();
+
+    render(<ImageZoom src="/a.jpg" alt="工場の全景" width={1200} height={900} maxScale={0.5} onScaleChange={onScaleChange} />);
+    expect(level()).toBe('100%');
+    expect(zoomRoot().style.getPropertyValue('--g-zoom-scale')).toBe('1');
+    expect(zoomButton('拡大')).toHaveAttribute('aria-disabled', 'true');
+  });
+
   it('U-48 data-* と className を器へ渡し、文言は GassanProvider の言語に従う', () => {
     render(
       <GassanProvider labels={englishLabels}>
@@ -610,6 +651,17 @@ describe('前後の比較 / U-50', () => {
     fireEvent.change(slider(), { target: { value: '10' } });
     expect(onValueChange).toHaveBeenLastCalledWith(10);
     expect(compare().style.getPropertyValue('--g-compare-at')).toBe('80%');
+  });
+
+  it('U-50 範囲の外の位置は 0〜100 に収め、数でない位置は 50 として扱う（切り抜き・つまみ・読み上げをそろえる）', () => {
+    const { rerender } = render(<ImageCompare label="色の補正" before={BEFORE} after={AFTER} value={150} />);
+    const slider = (): HTMLElement => within(compare()).getByRole('slider');
+    const shown = (): (string | null)[] => [compare().style.getPropertyValue('--g-compare-at'), (slider() as HTMLInputElement).value, slider().getAttribute('aria-valuetext')];
+    expect(shown()).toEqual(['100%', '100', '前 100%・後 0%']);
+    rerender(<ImageCompare label="色の補正" before={BEFORE} after={AFTER} value={-20} />);
+    expect(shown()).toEqual(['0%', '0', '前 0%・後 100%']);
+    rerender(<ImageCompare label="色の補正" before={BEFORE} after={AFTER} value={Number.NaN} />);
+    expect(shown()).toEqual(['50%', '50', '前 50%・後 50%']);
   });
 
   it('U-50 札の文言と比率を変えられ、data-* と className を器へ渡す。文言は GassanProvider の言語に従う', () => {

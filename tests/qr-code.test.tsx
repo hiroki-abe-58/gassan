@@ -340,6 +340,18 @@ describe('QrCode（U-78）', () => {
     expect(rule).not.toMatch(/var\(--g-(fg|surface|bg|accent)/);
   });
 
+  it('U-78 size が正の数でなければ（0・負・数でない）、既定の 200px にする', () => {
+    const { rerender } = render(<QrCode value="gassan" label="QR コード" size={Number.NaN} />);
+    const shown = (): string => screen.getByRole('img').style.getPropertyValue('--g-qr-size');
+    expect(shown()).toBe('200px');
+    rerender(<QrCode value="gassan" label="QR コード" size={-10} />);
+    expect(shown()).toBe('200px');
+    rerender(<QrCode value="gassan" label="QR コード" size={0} />);
+    expect(shown()).toBe('200px');
+    rerender(<QrCode value="gassan" label="QR コード" size={Number.POSITIVE_INFINITY} />);
+    expect(shown()).toBe('200px');
+  });
+
   it('U-78 値や誤り訂正の段が変わると、絵が変わる。段を強くすると、同じ値でもセルが増える', () => {
     const { rerender } = render(<QrCode value="https://example.com/a" label="QR コード" />);
     const d = (): string => screen.getByRole('img').querySelectorAll('path')[1]?.getAttribute('d') ?? '';
@@ -365,6 +377,21 @@ describe('QrCode（U-78）', () => {
     // 入る値に戻せば、描く
     rerender(<QrCode value={'a'.repeat(2953)} level="L" label="QR コード" />);
     expect(screen.getByRole('img')).toHaveAttribute('viewBox', '0 0 185 185');
+  });
+
+  it('U-78 誤り訂正の段が L・M・Q・H のどれでもなければ、M として描く（固まらない）。開発時に 1 回だけ警告する', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    // 型の外の値（設定や JSON から来た小文字・null）。符号器を直に呼んでも、同じ
+    const expected = text(matrixOf('gassan', 'M'));
+    expect(text(qrMatrix('gassan', 'm' as QrLevel) ?? [])).toEqual(expected);
+    expect(text(qrMatrix('gassan', null as unknown as QrLevel) ?? [])).toEqual(expected);
+    const { rerender } = render(<QrCode value="https://example.com/b" label="QR コード" level={'x' as QrLevel} />);
+    expect(screen.getByRole('img')).toHaveAttribute('viewBox', '0 0 33 33');
+    const d = screen.getByRole('img').querySelectorAll('path')[1]?.getAttribute('d');
+    rerender(<QrCode value="https://example.com/b" label="QR コード" level="M" />);
+    expect(screen.getByRole('img').querySelectorAll('path')[1]?.getAttribute('d')).toBe(d);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(warn.mock.calls[0]?.[0]).toContain('level');
   });
 
   it('U-78 data-* と className を渡せる', () => {

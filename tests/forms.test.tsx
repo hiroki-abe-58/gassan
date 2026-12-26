@@ -438,6 +438,35 @@ describe('セレクト / I-11', () => {
     expect(screen.getByRole('combobox', { name: '果物' })).toBeInTheDocument();
   });
 
+  it('I-11 <label for> で名前を付けたときは、一覧の名前もその label から取る（ボタンを名前にすると、いまの値が一覧の名前になる）', async () => {
+    const user = userEvent.setup();
+    render(
+      <Modal.Field label="果物">
+        {(control) => <Modal.Select {...control} options={FRUITS} defaultValue="apple" />}
+      </Modal.Field>,
+    );
+    await user.click(screen.getByRole('combobox', { name: /^果物/ }));
+    const label = document.querySelector('label');
+    expect(label?.id).toBeTruthy();
+    expect(screen.getByRole('listbox')).toHaveAttribute('aria-labelledby', label?.id);
+  });
+
+  it('I-11 label が無ければ、一覧の名前は aria-labelledby か、ボタン（aria-label）から取る', async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <span id="fruit-name">果物</span>
+        <Modal.Select aria-labelledby="fruit-name" options={FRUITS} />
+        <Modal.Select id="plain" aria-label="野菜" options={FRUITS} />
+      </>,
+    );
+    await user.click(screen.getByRole('combobox', { name: '果物' }));
+    expect(screen.getByRole('listbox')).toHaveAttribute('aria-labelledby', 'fruit-name');
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('combobox', { name: '野菜' }));
+    expect(screen.getByRole('listbox')).toHaveAttribute('aria-labelledby', 'plain');
+  });
+
   it('↓で開き、↓↑で動き（無効な選択肢は飛ばす）、Enter で決めて閉じる', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

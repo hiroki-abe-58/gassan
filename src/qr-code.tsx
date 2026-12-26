@@ -6,6 +6,9 @@ import { QR_QUIET, qrMatrix, qrPath, type QrLevel } from './internal/qr';
 
 const cx = (base: string, extra?: string): string => (extra ? `${base} ${extra}` : base);
 
+/** 一辺の長さの既定（px）。 */
+const DEFAULT_SIZE = 200;
+
 export interface QrCodeProps extends DataAttributes {
   /** QR コードにする文字列（URL など）。UTF-8 のバイト列として入れる。 */
   value: string;
@@ -25,7 +28,7 @@ export interface QrCodeProps extends DataAttributes {
  * まわりに、仕様どおり 4 セルの余白を持つ。長すぎて入らない値のときは、何も描かない（開発時に警告する）。
  * 読み取れない人のために、同じ中身を、字でも近くに出すこと（URL ならリンク、鍵なら字とコピーのボタン）。
  */
-export function QrCode({ value, label, level = 'M', size = 200, className, ...rest }: QrCodeProps): ReactNode {
+export function QrCode({ value, label, level = 'M', size = DEFAULT_SIZE, className, ...rest }: QrCodeProps): ReactNode {
   const matrix = useMemo(() => qrMatrix(value, level), [value, level]);
   const path = useMemo(() => (matrix ? qrPath(matrix) : ''), [matrix]);
   if (!matrix) {
@@ -41,7 +44,8 @@ export function QrCode({ value, label, level = 'M', size = 200, className, ...re
       aria-label={label}
       viewBox={`0 0 ${side} ${side}`}
       shapeRendering="crispEdges"
-      style={{ '--g-qr-size': `${String(size)}px` } as CSSProperties}
+      // 大きさにならない値（0・負・数でない）は、既定に戻す
+      style={{ '--g-qr-size': `${String(Number.isFinite(size) && size > 0 ? size : DEFAULT_SIZE)}px` } as CSSProperties}
     >
       <path fill="#fff" d={`M0 0h${side}v${side}h-${side}z`} />
       <path fill="#000" d={path} />
